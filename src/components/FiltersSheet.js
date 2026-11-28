@@ -15,7 +15,8 @@ const T = {
     d_7d: '7 jours', d_30d: '30 jours', opts: 'Options', photo: 'Avec photo', nego: 'Prix à discuter', deliv: 'Livraison possible',
     seller: 'Vendeur', s_: 'Tous', s_part: 'Particuliers', s_pro: 'Commerçants', sort: 'Trier', so_new: 'Plus récentes',
     so_pa: 'Prix croissant', so_pd: 'Prix décroissant', deal: 'Vente ou location', sale: 'Vente', rent: 'Location', kind: 'Type de bien',
-    brand: 'Marque (ex. Toyota)', yearMin: 'Année minimum',
+    brand: 'Marque (ex. Toyota)', yearMin: 'Année minimum', fuel: 'Carburant', gear: 'Boîte de vitesses',
+    kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
     title: 'تدقيق', reset: 'مسح', show: 'عرض الإعلانات ({n})', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
@@ -23,7 +24,8 @@ const T = {
     d_7d: '7 أيام', d_30d: '30 يوماً', opts: 'خيارات', photo: 'مع صور', nego: 'السعر قابل للنقاش', deliv: 'التوصيل ممكن',
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
     so_pa: 'السعر تصاعدياً', so_pd: 'السعر تنازلياً', deal: 'بيع أم إيجار', sale: 'بيع', rent: 'إيجار', kind: 'نوع العقار',
-    brand: 'الماركة (مثلاً تويوتا)', yearMin: 'أقل سنة',
+    brand: 'الماركة (مثلاً تويوتا)', yearMin: 'أقل سنة', fuel: 'الوقود', gear: 'ناقل الحركة',
+    kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
   },
 };
 const KINDS = ['apt', 'house', 'villa', 'duplex', 'land', 'room', 'shop', 'office', 'warehouse', 'building', 'farm'];
@@ -32,6 +34,13 @@ const KIND_L = {
   room: ['Chambre', 'غرفة'], shop: ['Boutique', 'محل'], office: ['Bureau', 'مكتب'], warehouse: ['Entrepôt', 'مستودع'],
   land: ['Terrain', 'قطعة أرضية'], building: ['Immeuble', 'عمارة'], farm: ['Ferme', 'مزرعة'],
 };
+const VL = {
+  fuel: { petrol: ['Essence', 'بنزين'], diesel: ['Diesel', 'ديزل'] },
+  gear: { manual: ['Manuelle', 'يدوي'], automatic: ['Automatique', 'أوتوماتيك'] },
+  cond: { new: ['Neuf', 'جديدة'], vgood: ['Très bon', 'ممتازة'], good: ['Bon', 'جيدة'], fair: ['Correct', 'مقبولة'], repair: ['À réparer', 'تحتاج إصلاح'] },
+  pcond: { sealed: ['Neuf sous emballage', 'جديد في علبته'], likenew: ['Comme neuf', 'كالجديد'], good: ['Bon état', 'حالة جيدة'], scratch: ['Rayures visibles', 'به خدوش'], broken: ['Écran cassé / à réparer', 'شاشة مكسورة / يحتاج إصلاح'] },
+};
+const STORAGE_OPTS = ['32', '64', '128', '256', '512'];
 const digits = (v) => String(v || '').replace(/\D/g, '');
 
 const Chip = ({ on, label, onPress }) => (
@@ -97,6 +106,13 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
                 <Chip on={!f.kind} label={t('s_')} onPress={() => set({ kind: '' })} />
                 {KINDS.map((k) => <Chip key={k} on={f.kind === k} label={KIND_L[k][L]} onPress={() => set({ kind: f.kind === k ? '' : k })} />)}
               </View>
+              <H>{t('surfaceMin')}</H>
+              <TextInput style={[s.input, s.inputTxt, al]} value={f.surfaceMin} onChangeText={(v) => set({ surfaceMin: digits(v) })} placeholder={t('min')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+              <H>{t('roomsMin')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.roomsMin} label={t('s_')} onPress={() => set({ roomsMin: '' })} />
+                {['1', '2', '3', '4', '5'].map((n) => <Chip key={n} on={f.roomsMin === n} label={n + '+'} onPress={() => set({ roomsMin: f.roomsMin === n ? '' : n })} />)}
+              </View>
             </>
           )}
           {cat === 'auto' && (
@@ -104,6 +120,44 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
               <TextInput style={[s.input, s.inputTxt, al, { flex: 2 }]} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} placeholderTextColor={colors.muted} />
               <TextInput style={[s.input, s.inputTxt, al, { flex: 1 }]} value={f.yearMin} onChangeText={(v) => set({ yearMin: digits(v).slice(0, 4) })} placeholder={t('yearMin')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
             </View>
+          )}
+          {cat === 'auto' && (
+            <>
+              <H>{t('fuel')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.fuel} label={t('s_')} onPress={() => set({ fuel: '' })} />
+                {Object.keys(VL.fuel).map((k) => <Chip key={k} on={f.fuel === k} label={VL.fuel[k][L]} onPress={() => set({ fuel: f.fuel === k ? '' : k })} />)}
+              </View>
+              <H>{t('gear')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.gear} label={t('s_')} onPress={() => set({ gear: '' })} />
+                {Object.keys(VL.gear).map((k) => <Chip key={k} on={f.gear === k} label={VL.gear[k][L]} onPress={() => set({ gear: f.gear === k ? '' : k })} />)}
+              </View>
+              <H>{t('cond')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.cond} label={t('s_')} onPress={() => set({ cond: '' })} />
+                {Object.keys(VL.cond).map((k) => <Chip key={k} on={f.cond === k} label={VL.cond[k][L]} onPress={() => set({ cond: f.cond === k ? '' : k })} />)}
+              </View>
+              <H>{t('kmMax')}</H>
+              <TextInput style={[s.input, s.inputTxt, al]} value={f.kmMax} onChangeText={(v) => set({ kmMax: digits(v) })} placeholder={t('max')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+            </>
+          )}
+          {(cat === 'phone' || cat === 'multi') && (
+            <>
+              <View style={[row, { gap: 8, marginTop: 8 }]}>
+                <TextInput style={[s.input, s.inputTxt, al, { flex: 1 }]} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} placeholderTextColor={colors.muted} />
+              </View>
+              <H>{t('storageMin')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.storageMin} label={t('s_')} onPress={() => set({ storageMin: '' })} />
+                {STORAGE_OPTS.map((n) => <Chip key={n} on={f.storageMin === n} label={n + ' Go'} onPress={() => set({ storageMin: f.storageMin === n ? '' : n })} />)}
+              </View>
+              <H>{t('dcond')}</H>
+              <View style={[s.chips, row]}>
+                <Chip on={!f.dcond} label={t('s_')} onPress={() => set({ dcond: '' })} />
+                {Object.keys(VL.pcond).map((k) => <Chip key={k} on={f.dcond === k} label={VL.pcond[k][L]} onPress={() => set({ dcond: f.dcond === k ? '' : k })} />)}
+              </View>
+            </>
           )}
 
           <H>{t('price')}</H>

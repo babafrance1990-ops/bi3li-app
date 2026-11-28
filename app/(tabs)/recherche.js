@@ -99,6 +99,7 @@ export default function Recherche() {
       q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
       pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '', photo: f.photo ? 1 : '', nego: f.nego ? 1 : '',
       date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '',
+      fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '',
     };
     searchServer(p).then((list) => { if (id === reqId.current) setServerRes(list); });
   }, [query, cat, f]);

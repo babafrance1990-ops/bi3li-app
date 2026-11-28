@@ -174,7 +174,10 @@ export const EMPTY_FILTERS = {
   photo: false, nego: false, deliv: false,
   seller: '',                  // '', part, pro
   deal: '', kind: '',          // immobilier
-  brand: '', yearMin: '',      // véhicules
+  brand: '', yearMin: '',      // véhicules et téléphones / électronique (marque)
+  fuel: '', gear: '', kmMax: '', cond: '',   // véhicules : carburant, boîte, kilométrage max, état
+  storageMin: '', dcond: '',   // téléphones / électronique : stockage min (Go), état
+  surfaceMin: '', roomsMin: '', // immobilier : surface min (m²), pièces min
   sort: 'new',                 // new, pa (prix croissant), pd (prix décroissant)
 };
 
@@ -191,7 +194,7 @@ function yearOf(a) {
 }
 
 export function countFilters(f) {
-  return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin'].filter((k) => f[k]).length
+  return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin'].filter((k) => f[k]).length
     + (f.pmin || f.pmax ? 1 : 0) + (f.photo ? 1 : 0) + (f.nego ? 1 : 0) + (f.deliv ? 1 : 0);
 }
 
@@ -221,11 +224,23 @@ export function search(ads, { q = '', cat = null, f = EMPTY_FILTERS }) {
       const e = a.estate || {};
       if (f.deal && e.deal !== f.deal) return false;
       if (f.kind && e.kind !== f.kind) return false;
+      if (f.surfaceMin && !(+e.surface >= +f.surfaceMin)) return false;
+      if (f.roomsMin && !(+e.rooms >= +f.roomsMin)) return false;
     }
     if (cat === 'auto') {
       const v = a.car || a.veh || {};
       if (f.brand && !norm(v.brand + ' ' + a.title).includes(norm(f.brand))) return false;
       if (f.yearMin && !(yearOf(a) >= +f.yearMin)) return false;
+      if (f.fuel && v.fuel !== f.fuel) return false;
+      if (f.gear && v.gear !== f.gear) return false;
+      if (f.kmMax && !(+v.km > 0 && +v.km <= +f.kmMax)) return false;
+      if (f.cond && v.cond !== f.cond) return false;
+    }
+    if (cat === 'phone' || cat === 'multi') {
+      const v = a.dev || a.mm || {};
+      if (f.brand && !norm(v.brand + ' ' + a.title).includes(norm(f.brand))) return false;
+      if (f.storageMin && !(+v.storage >= +f.storageMin)) return false;
+      if (f.dcond && v.cond !== f.dcond) return false;
     }
     return matchQuery(a, prepared);
   });
