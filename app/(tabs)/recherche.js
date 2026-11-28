@@ -1,7 +1,7 @@
 // Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { sKey, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
@@ -43,6 +43,7 @@ export default function Recherche() {
   const [cat, setCat] = useState(null);
   const [f, setF] = useState(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [recent, setRecent] = useState([]);
   const timer = useRef(null);
   const { user, saveSearches } = useAuth();
@@ -125,11 +126,6 @@ export default function Recherche() {
     <View>
       <CategoryBar grid value={cat} onChange={setCat} />
       {searching ? (
-        <Pressable style={[s.alertBtn, alertSaved && s.alertOn]} onPress={saveAlert}>
-          <Text style={[s.alertTxt, alertSaved && { color: '#fff' }]}>{alertSaved ? t('alertOn') : t('alert')}</Text>
-        </Pressable>
-      ) : null}
-      {searching ? (
         <View style={[s.resRow, row]}>
           <Text style={s.resTxt}>{t('results', { n: results.length })}{summary ? '  ·  📍 ' + summary : ''}</Text>
           {(nf > 0 || cat || query) && (
@@ -175,16 +171,6 @@ export default function Recherche() {
         </Pressable>
       </View>
 
-      {searching && (
-        <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 8 }]}>
-          {[['new', rtl ? 'الأحدث' : 'Plus récentes'], ['pa', rtl ? 'السعر تصاعدياً' : 'Prix croissant'], ['pd', rtl ? 'السعر تنازلياً' : 'Prix décroissant']].map(([k, label]) => (
-            <Pressable key={k} onPress={() => setF({ ...f, sort: k })} style={[s.chip, (f.sort || 'new') === k && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-              <Text style={[s.chipTxt, (f.sort || 'new') === k && { color: '#fff' }]}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
       {sugg.length > 0 && (
         <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 8 }]}>
           {sugg.map((x) => <Pressable key={x.value} style={s.chip} onPress={() => pick(x.value)}><Text style={s.chipTxt}>{x.label}</Text></Pressable>)}
@@ -204,7 +190,7 @@ export default function Recherche() {
           numColumns={2}
           keyExtractor={(a) => a.id}
           renderItem={({ item }) => <AdCard ad={item} />}
-          contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
+          contentContainerStyle={{ padding: 5, paddingBottom: searching ? 90 : 30 }}
           keyboardShouldPersistTaps="handled"
           onScrollBeginDrag={Keyboard.dismiss}
           ListHeaderComponent={header}
@@ -221,6 +207,32 @@ export default function Recherche() {
         />
       )}
 
+      {searching && (
+        <View style={[s.bottomBar, row]}>
+          <Pressable style={s.bBtn} onPress={() => setSortOpen(true)}>
+            <Text style={s.bTxt}>⇅ {rtl ? 'ترتيب' : 'Trier'}</Text>
+          </Pressable>
+          <Pressable style={s.bBtn} onPress={saveAlert}>
+            <Text style={[s.bTxt, alertSaved && { color: colors.primary }]}>🔖 {alertSaved ? t('alertOn') : t('alert')}</Text>
+          </Pressable>
+          <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
+            <Text style={[s.bTxt, nf > 0 && { color: colors.primary }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
+        <Pressable style={s.dim} onPress={() => setSortOpen(false)}>
+          <View style={s.sheet}>
+            {[['new', rtl ? 'الأحدث' : 'Plus récentes'], ['pa', rtl ? 'السعر تصاعدياً' : 'Prix croissant'], ['pd', rtl ? 'السعر تنازلياً' : 'Prix décroissant']].map(([k, label]) => (
+              <Pressable key={k} style={s.sortRow} onPress={() => { setF({ ...f, sort: k }); setSortOpen(false); }}>
+                <Text style={[s.sortTxt, rtl && { textAlign: 'right' }, (f.sort || 'new') === k && { color: colors.primary, fontWeight: '800' }]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+
       <FiltersSheet visible={open} value={f} cat={cat} count={results.length} onChange={setF} onClose={() => setOpen(false)} />
     </View>
   );
@@ -230,6 +242,13 @@ const s = StyleSheet.create({
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
   box: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
+  bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.white, borderRadius: 30, borderWidth: 1, borderColor: colors.border, paddingVertical: 10, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
+  bBtn: { flex: 1, alignItems: 'center' },
+  bTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
+  dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: colors.white, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  sortRow: { paddingVertical: 14 },
+  sortTxt: { fontSize: 16, color: colors.text },
   refine: { paddingHorizontal: 12, paddingVertical: 11, borderRadius: radius.l, borderWidth: 1, borderColor: colors.primary },
   refineTxt: { color: colors.primaryDark, fontWeight: '700' },
   alertBtn: { marginHorizontal: 10, marginBottom: 8, paddingVertical: 11, borderRadius: radius.m, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#EEF5F0', alignItems: 'center' },
