@@ -16,7 +16,7 @@ const T = {
     seller: 'Vendeur', s_: 'Tous', s_part: 'Particuliers', s_pro: 'Commerçants', sort: 'Trier', so_new: 'Plus récentes',
     so_pa: 'Prix croissant', so_pd: 'Prix décroissant', deal: 'Vente ou location', sale: 'Vente', rent: 'Location', kind: 'Type de bien',
     brand: 'Marque (ex. Toyota)', yearMin: 'Année minimum', fuel: 'Carburant', gear: 'Boîte de vitesses',
-    minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
+    size: 'Taille', color: 'Couleur', minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
     title: 'تدقيق', reset: 'مسح', show: 'عرض الإعلانات ({n})', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
@@ -25,7 +25,7 @@ const T = {
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
     so_pa: 'السعر تصاعدياً', so_pd: 'السعر تنازلياً', deal: 'بيع أم إيجار', sale: 'بيع', rent: 'إيجار', kind: 'نوع العقار',
     brand: 'الماركة (مثلاً تويوتا)', yearMin: 'أقل سنة', fuel: 'الوقود', gear: 'ناقل الحركة',
-    minCap: 'أقل سعر', maxCap: 'أعلى سعر', kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
+    size: 'المقاس', color: 'اللون', minCap: 'أقل سعر', maxCap: 'أعلى سعر', kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
   },
 };
 const KINDS = ['apt', 'house', 'villa', 'duplex', 'land', 'room', 'shop', 'office', 'warehouse', 'building', 'farm'];
@@ -38,8 +38,10 @@ const VL = {
   fuel: { petrol: ['Essence', 'بنزين'], diesel: ['Diesel', 'ديزل'] },
   gear: { manual: ['Manuelle', 'يدوي'], automatic: ['Automatique', 'أوتوماتيك'] },
   cond: { new: ['Neuf', 'جديدة'], vgood: ['Très bon', 'ممتازة'], good: ['Bon', 'جيدة'], fair: ['Correct', 'مقبولة'], repair: ['À réparer', 'تحتاج إصلاح'] },
+  beau: { new: ['Neuf', 'جديد'], used: ['Occasion', 'مستعمل'] },
   pcond: { sealed: ['Neuf sous emballage', 'جديد في علبته'], likenew: ['Comme neuf', 'كالجديد'], good: ['Bon état', 'حالة جيدة'], scratch: ['Rayures visibles', 'به خدوش'], broken: ['Écran cassé / à réparer', 'شاشة مكسورة / يحتاج إصلاح'] },
 };
+const HAS = { mode: ['brand', 'size', 'color', 'cond'], maison: ['cond'], menager: ['cond'], fam: ['size', 'cond'], beaute: ['brand', 'cond'], equip: ['brand', 'cond'] };
 const STORAGE_OPTS = ['32', '64', '128', '256', '512'];
 const digits = (v) => String(v || '').replace(/\D/g, '');
 
@@ -140,6 +142,39 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
               </View>
               <H>{t('kmMax')}</H>
               <TextInput style={[s.input, s.inputTxt, al]} value={f.kmMax} onChangeText={(v) => set({ kmMax: digits(v) })} placeholder={t('max')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+            </>
+          )}
+          {HAS[cat] && (
+            <>
+              {HAS[cat].includes('brand') && (
+                <>
+                  <H>{t('brand')}</H>
+                  <TextInput style={[s.input, s.inputTxt, al]} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} placeholderTextColor={colors.muted} />
+                </>
+              )}
+              {HAS[cat].includes('size') && (
+                <>
+                  <H>{t('size')}</H>
+                  <TextInput style={[s.input, s.inputTxt, al]} value={f.size} onChangeText={(v) => set({ size: v.slice(0, 10) })} placeholder={t('size')} placeholderTextColor={colors.muted} />
+                </>
+              )}
+              {HAS[cat].includes('color') && (
+                <>
+                  <H>{t('color')}</H>
+                  <TextInput style={[s.input, s.inputTxt, al]} value={f.color} onChangeText={(v) => set({ color: v.slice(0, 20) })} placeholder={t('color')} placeholderTextColor={colors.muted} />
+                </>
+              )}
+              {HAS[cat].includes('cond') && (
+                <>
+                  <H>{t('cond')}</H>
+                  <View style={[s.chips, row]}>
+                    <Chip on={!f.cond} label={t('s_')} onPress={() => set({ cond: '' })} />
+                    {(cat === 'beaute' ? ['new', 'used'] : ['new', 'vgood', 'good', 'fair', 'repair']).map((k) => (
+                      <Chip key={k} on={f.cond === k} label={(cat === 'beaute' ? VL.beau : VL.cond)[k][L]} onPress={() => set({ cond: f.cond === k ? '' : k })} />
+                    ))}
+                  </View>
+                </>
+              )}
             </>
           )}
           {(cat === 'phone' || cat === 'multi') && (

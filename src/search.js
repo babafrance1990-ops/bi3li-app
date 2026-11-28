@@ -178,6 +178,7 @@ export const EMPTY_FILTERS = {
   fuel: '', gear: '', kmMax: '', cond: '',   // véhicules : carburant, boîte, kilométrage max, état
   storageMin: '', dcond: '',   // téléphones / électronique : stockage min (Go), état
   surfaceMin: '', roomsMin: '', // immobilier : surface min (m²), pièces min
+  size: '', color: '',         // mode (taille, couleur), bébé (taille)
   sort: 'new',                 // new, pa (prix croissant), pd (prix décroissant)
 };
 
@@ -194,9 +195,18 @@ function yearOf(a) {
 }
 
 export function countFilters(f) {
-  return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin'].filter((k) => f[k]).length
+  return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin', 'size', 'color'].filter((k) => f[k]).length
     + (f.pmin || f.pmax ? 1 : 0) + (f.photo ? 1 : 0) + (f.nego ? 1 : 0) + (f.deliv ? 1 : 0);
 }
+
+// Autres catégories : nom du champ de l'annonce pour chaque critère (noms identiques au site)
+const OTHER = {
+  mode: { brand: 'mobrand', cond: 'mocond', size: 'mosize', color: 'mocolor' },
+  maison: { cond: 'hcond' }, menager: { cond: 'hcond' },
+  fam: { cond: 'fcond', size: 'fsize' },
+  beaute: { brand: 'bbrand', cond: 'bcond' },
+  equip: { brand: 'qbrand', cond: 'qcond' },
+};
 
 export function search(ads, { q = '', cat = null, f = EMPTY_FILTERS }) {
   const prepared = prepareQuery(q);
@@ -235,6 +245,13 @@ export function search(ads, { q = '', cat = null, f = EMPTY_FILTERS }) {
       if (f.gear && v.gear !== f.gear) return false;
       if (f.kmMax && !(+v.km > 0 && +v.km <= +f.kmMax)) return false;
       if (f.cond && v.cond !== f.cond) return false;
+    }
+    if (OTHER[cat]) {
+      const k = OTHER[cat];
+      if (k.brand && f.brand && !norm((a[k.brand] || '') + ' ' + a.title).includes(norm(f.brand))) return false;
+      if (k.cond && f.cond && a[k.cond] !== f.cond) return false;
+      if (k.size && f.size && norm(a[k.size] || '') !== norm(f.size)) return false;
+      if (k.color && f.color && norm(a[k.color] || '') !== norm(f.color)) return false;
     }
     if (cat === 'phone' || cat === 'multi') {
       const v = a.dev || a.mm || {};
