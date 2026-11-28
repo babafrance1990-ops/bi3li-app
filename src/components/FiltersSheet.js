@@ -16,7 +16,7 @@ const T = {
     seller: 'Vendeur', s_: 'Tous', s_part: 'Particuliers', s_pro: 'Commerçants', sort: 'Trier', so_new: 'Plus récentes',
     so_pa: 'Prix croissant', so_pd: 'Prix décroissant', deal: 'Vente ou location', sale: 'Vente', rent: 'Location', kind: 'Type de bien',
     brand: 'Marque (ex. Toyota)', yearMin: 'Année minimum', fuel: 'Carburant', gear: 'Boîte de vitesses',
-    kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
+    minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
     title: 'تدقيق', reset: 'مسح', show: 'عرض الإعلانات ({n})', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
@@ -25,7 +25,7 @@ const T = {
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
     so_pa: 'السعر تصاعدياً', so_pd: 'السعر تنازلياً', deal: 'بيع أم إيجار', sale: 'بيع', rent: 'إيجار', kind: 'نوع العقار',
     brand: 'الماركة (مثلاً تويوتا)', yearMin: 'أقل سنة', fuel: 'الوقود', gear: 'ناقل الحركة',
-    kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
+    minCap: 'أقل سعر', maxCap: 'أعلى سعر', kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
   },
 };
 const KINDS = ['apt', 'house', 'villa', 'duplex', 'land', 'room', 'shop', 'office', 'warehouse', 'building', 'farm'];
@@ -64,7 +64,7 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
   const Opt = ({ k, label }) => (
     <View style={[s.opt, row]}>
       <Text style={[s.optTxt, al]}>{label}</Text>
-      <Switch value={!!f[k]} onValueChange={(v) => set({ [k]: v })} trackColor={{ true: colors.primary }} />
+      <Switch value={!!f[k]} onValueChange={(v) => set({ [k]: v })} trackColor={{ false: '#B9B4A6', true: colors.primary }} thumbColor="#fff" ios_backgroundColor="#B9B4A6" style={{ transform: [{ scale: 1.15 }] }} />
     </View>
   );
 
@@ -162,8 +162,14 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
 
           <H>{t('price')}</H>
           <View style={[row, { gap: 8 }]}>
-            <TextInput style={[s.input, s.inputTxt, al, { flex: 1 }]} value={f.pmin} onChangeText={(v) => set({ pmin: digits(v) })} placeholder={t('min')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
-            <TextInput style={[s.input, s.inputTxt, al, { flex: 1 }]} value={f.pmax} onChangeText={(v) => set({ pmax: digits(v) })} placeholder={t('max')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.capTxt, al]}>{t('minCap')}</Text>
+              <TextInput style={[s.input, s.inputTxt, al]} value={f.pmin} onChangeText={(v) => set({ pmin: digits(v) })} placeholder={t('min')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.capTxt, al]}>{t('maxCap')}</Text>
+              <TextInput style={[s.input, s.inputTxt, al]} value={f.pmax} onChangeText={(v) => set({ pmax: digits(v) })} placeholder={t('max')} keyboardType="number-pad" placeholderTextColor={colors.muted} />
+            </View>
           </View>
 
           <H>{t('date')}</H>
@@ -208,6 +214,7 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 12, backgroundColor: colors.bg, alignItems: 'center' },
   inputTxt: { fontSize: 16, color: colors.text },
   muted: { color: colors.muted },
+  capTxt: { fontSize: 13, color: colors.muted, marginBottom: 4 },
   chips: { flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
