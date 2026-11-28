@@ -66,7 +66,7 @@ export default function Alertes({ embedded = false } = {}) {
     setPendingSearch(s);
     const k = sKey(s);
     saveSearches(user.searches.map((x) => (sKey(x) === k ? { ...x, seen: Date.now() } : x)));
-    router.navigate('/recherche');
+    router.push('/resultats');
   }
   const toggle = (s) => { const k = sKey(s); saveSearches(user.searches.map((x) => (sKey(x) === k ? { ...x, alert: x.alert === false } : x))); };
   const remove = (s) => notify(t('confirmDel'), [{ text: t('cancel'), style: 'cancel' }, {

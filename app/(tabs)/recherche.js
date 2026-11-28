@@ -175,6 +175,16 @@ export default function Recherche() {
         </Pressable>
       </View>
 
+      {searching && (
+        <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 8 }]}>
+          {[['new', rtl ? 'الأحدث' : 'Plus récentes'], ['pa', rtl ? 'السعر تصاعدياً' : 'Prix croissant'], ['pd', rtl ? 'السعر تنازلياً' : 'Prix décroissant']].map(([k, label]) => (
+            <Pressable key={k} onPress={() => setF({ ...f, sort: k })} style={[s.chip, (f.sort || 'new') === k && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+              <Text style={[s.chipTxt, (f.sort || 'new') === k && { color: '#fff' }]}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
       {sugg.length > 0 && (
         <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 8 }]}>
           {sugg.map((x) => <Pressable key={x.value} style={s.chip} onPress={() => pick(x.value)}><Text style={s.chipTxt}>{x.label}</Text></Pressable>)}

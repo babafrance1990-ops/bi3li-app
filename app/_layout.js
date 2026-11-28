@@ -49,6 +49,7 @@ function Nav() {
         <Stack.Screen name="admin/publish" options={{ title: '' }} />
         <Stack.Screen name="vus" options={{ title: '' }} />
         <Stack.Screen name="rechercher" options={{ title: '' }} />
+        <Stack.Screen name="resultats" options={{ title: rtl ? 'النتائج' : 'Résultats' }} />
         <Stack.Screen name="boutiques" options={{ title: '' }} />
         <Stack.Screen name="about" options={{ title: '' }} />
         <Stack.Screen name="choisir-categorie" options={{ title: '' }} />
