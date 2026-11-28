@@ -215,10 +215,10 @@ export default function Recherche() {
             <Text style={s.bTxt}>⇅ {rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={saveAlert}>
-            <Text style={[s.bTxt, alertSaved && { color: colors.primary }]}>{alertSaved ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
+            <Text style={[s.bTxt, alertSaved && { color: '#FFD166' }]}>{alertSaved ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <Text style={[s.bTxt, nf > 0 && { color: colors.primary }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
+            <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
           </Pressable>
         </View>
       )}
@@ -244,9 +244,9 @@ const s = StyleSheet.create({
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
   box: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
-  bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.white, borderRadius: 30, borderWidth: 1, borderColor: colors.border, paddingVertical: 10, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
+  bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.primaryDark, borderRadius: 30, paddingVertical: 14, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   bBtn: { flex: 1, alignItems: 'center' },
-  bTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
+  bTxt: { fontSize: 15, fontWeight: '800', color: '#fff' },
   dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.white, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   sortRow: { paddingVertical: 14 },
