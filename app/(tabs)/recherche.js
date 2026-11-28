@@ -1,7 +1,7 @@
 // Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { sKey, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
@@ -239,10 +239,10 @@ export default function Recherche() {
       )}
 
       <Modal visible={nameOpen} transparent animationType="fade" onRequestClose={() => setNameOpen(false)}>
-        <View style={s.dim}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.dim}>
           <View style={[s.sheet, { gap: 12 }]}>
             <Text style={[s.sortTxt, { fontWeight: '800', textAlign: rtl ? 'right' : 'left' }]}>{rtl ? 'اسم عملية البحث' : 'Nom de la recherche'}</Text>
-            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} autoFocus />
+            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} />
             <View style={[row, { gap: 10 }]}>
               <Pressable style={[s.nameBtn, { backgroundColor: colors.border }]} onPress={() => setNameOpen(false)}>
                 <Text style={[s.bTxt, { color: colors.text }]}>{rtl ? 'إلغاء' : 'Annuler'}</Text>
@@ -252,7 +252,7 @@ export default function Recherche() {
               </Pressable>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
