@@ -166,9 +166,11 @@ export default function Recherche() {
             returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
           {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text></Pressable>}
         </View>
-        <Pressable style={[s.refine, nf > 0 && { backgroundColor: colors.primary }]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-          <Text style={[s.refineTxt, nf > 0 && { color: '#fff' }]}>⚙︎ {nf ? t('refineN', { n: nf }) : t('refine')}</Text>
-        </Pressable>
+        {!searching && (
+          <Pressable style={[s.refine, nf > 0 && { backgroundColor: colors.primary }]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
+            <Text style={[s.refineTxt, nf > 0 && { color: '#fff' }]}>⚙︎ {nf ? t('refineN', { n: nf }) : t('refine')}</Text>
+          </Pressable>
+        )}
       </View>
 
       {sugg.length > 0 && (
