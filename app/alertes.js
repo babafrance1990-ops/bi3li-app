@@ -104,7 +104,7 @@ export default function Alertes({ embedded = false } = {}) {
                 </Pressable>
                 <Pressable style={{ flex: 1, gap: 3 }} onPress={() => open(x)}>
                   {c && <Text style={[s.cat, al, { color: c.c }]}>{c.icon} {c[lang]}</Text>}
-                  <Text style={[s.title, al]} numberOfLines={1}>{x.q ? '« ' + x.q + ' »' : c ? c[lang] : t('all')}</Text>
+                  <Text style={[s.title, al]} numberOfLines={1}>{x.name || (x.q ? '« ' + x.q + ' »' : c ? c[lang] : t('all'))}</Text>
                   {!!d && <Text style={[s.muted, al]} numberOfLines={1}>{d}</Text>}
                   <Text style={[s.muted, al]} numberOfLines={1}>📍 {[hoodLabel(x.hood), x.city ? cityName(x.city, lang) : t('allMr')].filter(Boolean).join(' · ')}</Text>
                   <Text style={[s.status, al, { color: on ? colors.primaryDark : colors.muted }]}>

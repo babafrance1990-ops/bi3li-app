@@ -11,6 +11,7 @@ import CategoryBar from '../../src/components/CategoryBar';
 import FiltersSheet from '../../src/components/FiltersSheet';
 import { useLang } from '../../src/i18n';
 import { cityName } from '../../src/places';
+import { CATEGORIES } from '../../src/categories';
 import { countFilters, EMPTY_FILTERS, norm, search, suggest } from '../../src/search';
 import { getAllAds, searchServer } from '../../src/store';
 import { colors, radius } from '../../src/theme';
@@ -44,6 +45,8 @@ export default function Recherche() {
   const [f, setF] = useState(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
   const timer = useRef(null);
   const { user, saveSearches } = useAuth();
@@ -109,11 +112,23 @@ export default function Recherche() {
   const nf = countFilters(f);
   const current = toSaved({ q: query, cat, f });
   const alertSaved = (user?.searches || []).some((x) => sKey(x) === sKey(current));
+  // Nom proposé : mots cherchés · catégorie · ville (modifiable avant d'enregistrer)
+  function suggestName() {
+    const c = CATEGORIES.find((x) => x.id === cat);
+    const parts = [query.trim(), c ? c[lang] : '', f.city ? cityName(f.city, lang) : ''].filter(Boolean);
+    return parts.join(' · ') || (rtl ? 'بحث' : 'Recherche');
+  }
   function saveAlert() {
     if (!user) { router.push('/connexion'); return; }
     if (alertSaved) { router.push('/alertes'); return; }
+    setNameTxt(suggestName());
+    setNameOpen(true);
+  }
+  function confirmSave() {
     const k = sKey(current);
-    saveSearches([current, ...(user.searches || []).filter((x) => sKey(x) !== k)].slice(0, 50));
+    const saved = toSaved({ q: query, cat, f }, nameTxt.trim() || suggestName());
+    saveSearches([saved, ...(user.searches || []).filter((x) => sKey(x) !== k)].slice(0, 50));
+    setNameOpen(false);
   }
   const searching = !!(query.trim() || cat || nf);
   const al = rtl ? { textAlign: 'right' } : null;
@@ -223,6 +238,23 @@ export default function Recherche() {
         </View>
       )}
 
+      <Modal visible={nameOpen} transparent animationType="fade" onRequestClose={() => setNameOpen(false)}>
+        <View style={s.dim}>
+          <View style={[s.sheet, { gap: 12 }]}>
+            <Text style={[s.sortTxt, { fontWeight: '800', textAlign: rtl ? 'right' : 'left' }]}>{rtl ? 'اسم عملية البحث' : 'Nom de la recherche'}</Text>
+            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} autoFocus />
+            <View style={[row, { gap: 10 }]}>
+              <Pressable style={[s.nameBtn, { backgroundColor: colors.border }]} onPress={() => setNameOpen(false)}>
+                <Text style={[s.bTxt, { color: colors.text }]}>{rtl ? 'إلغاء' : 'Annuler'}</Text>
+              </Pressable>
+              <Pressable style={[s.nameBtn, { backgroundColor: colors.primaryDark }]} onPress={confirmSave}>
+                <Text style={[s.bTxt]}>{rtl ? 'حفظ' : 'Enregistrer'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
         <Pressable style={s.dim} onPress={() => setSortOpen(false)}>
           <View style={s.sheet}>
@@ -250,6 +282,8 @@ const s = StyleSheet.create({
   dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.white, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   sortRow: { paddingVertical: 14 },
+  nameInput: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, fontSize: 16, color: colors.text },
+  nameBtn: { flex: 1, paddingVertical: 14, borderRadius: 24, alignItems: 'center' },
   sortTxt: { fontSize: 16, color: colors.text },
   refine: { paddingHorizontal: 12, paddingVertical: 11, borderRadius: radius.l, borderWidth: 1, borderColor: colors.primary },
   refineTxt: { color: colors.primaryDark, fontWeight: '700' },

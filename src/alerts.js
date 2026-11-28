@@ -7,10 +7,10 @@ import { EMPTY_FILTERS, search } from './search';
 import { getAllAds } from './store';
 
 // Recherche de l'écran « Recherche » → alerte enregistrable
-export function toSaved({ q, cat, f }) {
+export function toSaved({ q, cat, f }, name = '') {
   const now = Date.now();
   const s = {
-    q: (q || '').trim(), cat: cat || '', city: f.city || '', hood: f.hood || '',
+    name: (name || '').trim().slice(0, 60), q: (q || '').trim(), cat: cat || '', city: f.city || '', hood: f.hood || '',
     pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '', tonly: false, t: now, seen: now, alert: true,
   };
   // immobilier : mêmes clés que le site (mode = rent / buy, kind)
