@@ -67,7 +67,8 @@ export default function AdCard({ ad, preview }) {
         {!preview && <FavButton adId={ad.id} size={18} style={s.fav} />}
       </View>
       <View style={s.body}>
-        {!!sub && <Text style={[s.sub, rtl && s.rtl]} numberOfLines={1}>{sub}</Text>}
+        {/* La catégorie n'est pas répétée si le titre la contient déjà */}
+        {!!sub && !(cardTitle || '').includes(sub.split(' · ')[0]) && <Text style={[s.sub, rtl && s.rtl]} numberOfLines={1}>{sub}</Text>}
         {!!cardTitle && <Text style={[s.title, rtl && s.rtl]} numberOfLines={1}>{cardTitle}</Text>}
         <Text style={[s.price, rtl && s.rtl]} numberOfLines={1}>{priceText(ad, lang)}</Text>
         {!!facts && <Text style={[s.facts, rtl && s.rtl]} numberOfLines={1}>{facts}</Text>}

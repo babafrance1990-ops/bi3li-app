@@ -213,7 +213,7 @@ export default function Recherche() {
             <Text style={s.bTxt}>⇅ {rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={saveAlert}>
-            <Text style={[s.bTxt, alertSaved && { color: colors.primary }]}>🔖 {alertSaved ? t('alertOn') : t('alert')}</Text>
+            <Text style={[s.bTxt, alertSaved && { color: colors.primary }]}>{alertSaved ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
             <Text style={[s.bTxt, nf > 0 && { color: colors.primary }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
