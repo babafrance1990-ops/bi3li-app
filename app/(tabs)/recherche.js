@@ -47,6 +47,10 @@ const T = {
     alert: '🔔 نبّهني بالإعلانات الجديدة', alertOn: '✓ تم حفظ التنبيه — عرض تنبيهاتي', alertTip: 'سترى الإعلانات الجديدة لهذا البحث في «تنبيهاتي».',
   },
 };
+const EXAMPLES = {
+  fr: ['Corolla LE', 'Maison', 'Duplex', 'Terrain', 'Appartement à louer', 'Louer une voiture', 'iPhone 17 Pro Max'],
+  ar: ['كورولا LE', 'منزل', 'دوبلكس', 'أرض', 'شقة للإيجار', 'كراء سيارة', 'آيفون 17 برو ماكس'],
+};
 const IDEAS = { fr: ['Hilux', 'iPhone', 'frigo', 'villa', 'climatiseur', 'mouton', 'terrain'], ar: ['هيلكس', 'ايفون', 'ثلاجة', 'فيلا', 'مكيف', 'خروف', 'قطعة أرضية'] };
 const RECENT = 'bi3li_recent_q';
 
@@ -65,6 +69,13 @@ export default function Recherche() {
   const [nameOpen, setNameOpen] = useState(false);
   const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
+  // Exemples qui défilent dans la barre quand elle est vide (montrent ce qu'on peut chercher)
+  const [exIdx, setExIdx] = useState(0);
+  useEffect(() => {
+    if (q) return undefined;
+    const id = setInterval(() => setExIdx((i) => (i + 1) % EXAMPLES[lang].length), 2500);
+    return () => clearInterval(id);
+  }, [q, lang]);
   const [imgBusy, setImgBusy] = useState(false);
   const [imgHit, setImgHit] = useState(null); // { q, c } : recherche venue d'une photo
   const timer = useRef(null);
@@ -258,7 +269,7 @@ export default function Recherche() {
       <View style={[s.bar, row]}>
         <View style={[s.box, row]}>
           <Text style={{ fontSize: 16 }}>🔍</Text>
-          <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={t('ph')} placeholderTextColor={colors.muted}
+          <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={q ? t('ph') : EXAMPLES[lang][exIdx]} placeholderTextColor={colors.muted}
             returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
           {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text></Pressable>}
           <Pressable hitSlop={10} accessibilityLabel={t('imgBtn')} onPress={snapSearch} disabled={imgBusy}>
