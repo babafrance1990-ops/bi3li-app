@@ -221,25 +221,29 @@ export default function Boutique() {
     }]);
   }
 
-  // ---------- Boutique créée / enregistrée ----------
+  // ---------- Boutique créée / enregistrée : mêmes boutons que la fin de dépôt d'annonce ----------
   if (done && shop) {
     return (
-      <View style={[s.wrap, { alignItems: 'center', justifyContent: 'center', flex: 1 }]}>
+      <ScrollView contentContainerStyle={s.okCenter}>
         <Stack.Screen options={{ title: t('editT') }} />
         <Text style={{ fontSize: 56 }}>{done === 'created' ? '🎉' : '✅'}</Text>
-        <Text style={[s.h, { textAlign: 'center' }]}>{done === 'created' ? t('created') : t('saved')}</Text>
-        <Text style={[s.h, { textAlign: 'center', color: colors.primaryDark }]}>🏪 {shop.name}</Text>
+        <Text style={s.okT}>{done === 'created' ? t('created') : t('saved')}</Text>
+        <Text style={s.okName}>🏪 {shop.name}</Text>
         {link && (
-          <Pressable style={[s.btn, { backgroundColor: colors.whatsapp, alignSelf: 'stretch' }]}
-            onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent('🏪 ' + shop.name + '\n' + link))}>
-            <WaLabel style={s.btnTxt}>{t('share')}</WaLabel>
+          <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={shareWa}>
+            <Ionicons name="logo-whatsapp" size={24} color="#fff" />
+            <Text style={s.okBtnTxt}>{t('share')}</Text>
           </Pressable>
         )}
-        <Pressable style={[s.btnLight, { alignSelf: 'stretch' }]} onPress={() => router.replace('/vendeur/' + user.id)}>
-          <Text style={s.btnLightTxt}>👁 {t('see')}</Text>
+        <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/vendeur/' + user.id)}>
+          <Ionicons name="eye-outline" size={22} color="#fff" />
+          <Text style={s.okBtnTxt}>{t('see')}</Text>
         </Pressable>
-        <Pressable onPress={() => setDone(null)}><Text style={s.link}>✏️ {lang === 'ar' ? 'تعديل' : 'Modifier'}</Text></Pressable>
-      </View>
+        <Pressable style={[s.okBtn, { backgroundColor: '#F0B93A' }]} onPress={() => setDone(null)}>
+          <Ionicons name="create-outline" size={22} color={colors.primaryDark} />
+          <Text style={[s.okBtnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل' : 'Modifier'}</Text>
+        </Pressable>
+      </ScrollView>
     );
   }
 
@@ -509,5 +513,10 @@ const s = StyleSheet.create({
   prevFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   prevClose: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 14, alignItems: 'center' },
   prevCloseTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  okCenter: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
+  okT: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  okName: { fontSize: 18, fontWeight: '700', color: colors.primaryDark, textAlign: 'center' },
+  okBtn: { width: '100%', height: 56, borderRadius: radius.m, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 10 },
+  okBtnTxt: { fontSize: 17, fontWeight: '800', color: '#fff' },
   adsBox: { gap: 4, marginTop: 14, padding: 12, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
 });
