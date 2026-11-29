@@ -6,11 +6,11 @@ import { Image } from 'expo-image';
 import { router, Stack } from 'expo-router';
 import { api, mediaUrl } from '../src/api';
 import { useAuth } from '../src/auth';
-import CityPicker from '../src/components/CityPicker';
+import PickSheet from '../src/components/PickSheet';
 import { useLang } from '../src/i18n';
 import { notify } from '../src/notify';
 import { pickPhotos, preparePhoto } from '../src/photos';
-import { cityName } from '../src/places';
+import { CITY_OPTS } from '../src/places';
 import { colors, radius } from '../src/theme';
 
 const T = {
@@ -33,7 +33,6 @@ export default function Profil() {
   const [name, setName] = useState(user?.name || '');
   const [city, setCity] = useState(user?.city || '');
   const [photo, setPhoto] = useState(null);   // nouvelle photo choisie { uri, … } ; '' = retirer
-  const [cityOpen, setCityOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const al = rtl ? { textAlign: 'right' } : null;
   if (!user) return null;
@@ -78,15 +77,13 @@ export default function Profil() {
       <TextInput style={[s.input, al]} value={name} onChangeText={setName} maxLength={30} placeholderTextColor={colors.muted} />
 
       <Text style={[s.label, al]}>{t('city')}</Text>
-      <Pressable style={s.input} onPress={() => setCityOpen(true)}>
-        <Text style={[{ fontSize: 16, color: city ? colors.text : colors.muted }, al]}>📍 {city ? cityName(city, lang) : t('noCity')}</Text>
-      </Pressable>
+      <PickSheet value={city} options={CITY_OPTS} placeholder={t('noCity')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
+        onPick={(c) => setCity(c)} />
 
       <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('save')}</Text>}
       </Pressable>
 
-      <CityPicker visible={cityOpen} value={city} onClose={() => setCityOpen(false)} onPick={(c) => { setCity(c); setCityOpen(false); }} />
     </ScrollView>
   );
 }
