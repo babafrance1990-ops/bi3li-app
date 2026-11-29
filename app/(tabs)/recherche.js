@@ -1,7 +1,7 @@
 // Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
@@ -14,16 +14,23 @@ import { cityName } from '../../src/places';
 import { CATEGORIES } from '../../src/categories';
 import { countFilters, EMPTY_FILTERS, norm, search, suggest } from '../../src/search';
 import { getAllAds, searchServer } from '../../src/store';
+import { api } from '../../src/api';
+import { pickPhotos, preparePhoto } from '../../src/photos';
+import { notify } from '../../src/notify';
 import { colors, radius } from '../../src/theme';
 
 const T = {
   fr: {
+    imgBtn: 'Rechercher avec une photo', imgTitle: 'Recherche par photo', imgCam: 'Prendre une photo', imgLib: 'Choisir dans la galerie', imgCancel: 'Annuler',
+    imgBanner: 'Recherche par photo', imgClear: 'Effacer', imgNone: 'Bi3li n’a pas reconnu l’objet. Essayez une photo plus nette, ou écrivez le nom.', imgBusy: 'Reconnaissance indisponible pour le moment. Réessayez plus tard.', imgLimit: 'Vous avez atteint la limite de recherches par photo pour aujourd’hui.', imgPerm: 'Autorisez l’accès à la caméra ou aux photos dans les réglages du téléphone.',
     ph: 'Que recherchez-vous ?', refine: 'Affiner', refineN: 'Affiner ({n})', results: '{n} annonce(s)', recent: 'Recherches récentes',
     clear: 'Effacer', none: 'Aucune annonce ne correspond.', noneTip: 'Essayez un autre mot, ou enlevez des filtres.', resetAll: 'Tout effacer',
     err: 'Connexion impossible.', retry: 'Réessayer', ideas: 'Idées', in: 'à',
     alert: '🔔 M’alerter des nouvelles annonces', alertOn: '✓ Alerte enregistrée — voir mes alertes', alertTip: 'Vous verrez les nouvelles annonces de cette recherche dans « Mes alertes ».',
   },
   ar: {
+    imgBtn: 'البحث بصورة', imgTitle: 'البحث بالصورة', imgCam: 'التقاط صورة', imgLib: 'اختيار من المعرض', imgCancel: 'إلغاء',
+    imgBanner: 'بحث بالصورة', imgClear: 'مسح', imgNone: 'لم نتعرف على الشيء في الصورة. جرّب صورة أوضح أو اكتب اسمه.', imgBusy: 'التعرف على الصور غير متاح حالياً. حاول لاحقاً.', imgLimit: 'وصلت إلى حد البحث بالصورة لهذا اليوم.', imgPerm: 'اسمح بالوصول إلى الكاميرا أو الصور من إعدادات الهاتف.',
     ph: 'عمّ تبحث؟', refine: 'تدقيق', refineN: 'تدقيق ({n})', results: 'إعلانات: {n}', recent: 'عمليات البحث الأخيرة',
     clear: 'مسح', none: 'لا توجد إعلانات مطابقة.', noneTip: 'جرّب كلمة أخرى أو أزل بعض الفلاتر.', resetAll: 'مسح الكل',
     err: 'تعذّر الاتصال.', retry: 'إعادة المحاولة', ideas: 'أفكار', in: 'في',
@@ -48,6 +55,8 @@ export default function Recherche() {
   const [nameOpen, setNameOpen] = useState(false);
   const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
+  const [imgBusy, setImgBusy] = useState(false);
+  const [imgHit, setImgHit] = useState(null); // { q, c } : recherche venue d'une photo
   const timer = useRef(null);
   const { user, saveSearches } = useAuth();
 
@@ -84,9 +93,40 @@ export default function Recherche() {
   }, [focus]));
 
   function type(v) {
-    setQ(v);
+    setQ(v); setImgHit(null);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setQuery(v), 250);
+  }
+  // Recherche par photo : la photo est reconnue côté serveur, puis la recherche est lancée comme une saisie
+  function snapSearch() {
+    if (imgBusy) return;
+    Keyboard.dismiss();
+    Alert.alert(t('imgTitle'), undefined, [
+      { text: t('imgCam'), onPress: () => runImg('camera') },
+      { text: t('imgLib'), onPress: () => runImg('library') },
+      { text: t('imgCancel'), style: 'cancel' },
+    ]);
+  }
+  async function runImg(source) {
+    let p = null;
+    try { [p] = await pickPhotos(source, 1); } catch { notify(t('imgPerm')); return; }
+    if (!p) return;
+    setImgBusy(true);
+    try {
+      const img = await preparePhoto(p, 800, 0.7);
+      const d = await api.imgSearch(img);
+      const hit = d && d.hit;
+      if (!hit || !hit.fr) { notify(t('imgNone')); return; }
+      const cands = [hit.fr, hit.ar].filter(Boolean);
+      let best = cands[0], bn = -1;
+      cands.forEach((w) => { const n = ads ? search(ads, { q: w, cat: hit.cat || null, f: EMPTY_FILTERS }).length : 0; if (n > bn) { bn = n; best = w; } });
+      if (bn === 0 && lang === 'ar' && hit.ar) best = hit.ar;
+      const c = CATEGORIES.find((x) => x.id === hit.cat);
+      setQ(best); setQuery(best); setCat(hit.cat || null);
+      setImgHit({ q: best, c: c ? c[lang] : '' });
+    } catch (e) {
+      notify(e.status === 429 ? t('imgLimit') : e.status === 503 ? t('imgBusy') : t('imgNone'));
+    } finally { setImgBusy(false); }
   }
   function remember(v) {
     v = (v || '').trim();
@@ -158,6 +198,14 @@ export default function Recherche() {
   const header = (
     <View>
       <CategoryBar grid value={cat} onChange={setCat} />
+      {imgHit && (
+        <View style={[s.resRow, row]}>
+          <Text style={s.resTxt}>📷 {t('imgBanner')} : {imgHit.c ? imgHit.c + ' · ' : ''}{imgHit.q}</Text>
+          <Pressable onPress={() => { setImgHit(null); setQ(''); setQuery(''); setCat(null); }}>
+            <Text style={s.link}>{t('imgClear')}</Text>
+          </Pressable>
+        </View>
+      )}
       {searching ? (
         <View style={[s.resRow, row]}>
           <Text style={s.resTxt}>{t('results', { n: results.length })}{summary ? '  ·  📍 ' + summary : ''}</Text>
@@ -198,6 +246,9 @@ export default function Recherche() {
           <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={t('ph')} placeholderTextColor={colors.muted}
             returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
           {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text></Pressable>}
+          <Pressable hitSlop={10} accessibilityLabel={t('imgBtn')} onPress={snapSearch} disabled={imgBusy}>
+            <Text style={{ fontSize: 18 }}>{imgBusy ? '⏳' : '📷'}</Text>
+          </Pressable>
         </View>
         {!searching && (
           <Pressable style={[s.refine, nf > 0 && { backgroundColor: colors.primary }]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
