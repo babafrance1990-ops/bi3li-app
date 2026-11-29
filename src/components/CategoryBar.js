@@ -19,7 +19,10 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
   // Liste inversée en arabe : on part de la droite
   const thumbLeft = rtl ? (1 - prog) * room : prog * room;
   const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', c: colors.primary };
-  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', c: colors.primary }, ...CATEGORIES, ...(onShops ? [shopItem] : [])];
+  // La tuile « Boutiques » se place juste avant « Animaux »
+  const iAnim = CATEGORIES.findIndex((c) => c.id === 'anim');
+  const cats = onShops && iAnim >= 0 ? [...CATEGORIES.slice(0, iAnim), shopItem, ...CATEGORIES.slice(iAnim)] : [...CATEGORIES, ...(onShops ? [shopItem] : [])];
+  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', c: colors.primary }, ...cats];
 
   const pick = (id) => { if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
   const chip = (item, extra) => {
