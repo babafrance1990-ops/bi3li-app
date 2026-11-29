@@ -6,7 +6,8 @@ import { CATEGORIES } from '../categories';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 
-export default function CategoryBar({ value, onChange, grid = false }) {
+// onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
+export default function CategoryBar({ value, onChange, grid = false, onShops }) {
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
   // Position de défilement de la grille, pour la barre qui montre qu'il y a d'autres catégories
@@ -17,9 +18,10 @@ export default function CategoryBar({ value, onChange, grid = false }) {
   const prog = Math.min(1, Math.max(0, bar.x / max));
   // Liste inversée en arabe : on part de la droite
   const thumbLeft = rtl ? (1 - prog) * room : prog * room;
-  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', c: colors.primary }, ...CATEGORIES];
+  const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', c: colors.primary };
+  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', c: colors.primary }, ...CATEGORIES, ...(onShops ? [shopItem] : [])];
 
-  const pick = (id) => { onChange(id); setAll(false); };
+  const pick = (id) => { if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
   const chip = (item, extra) => {
     const on = value === item.id;
     return (

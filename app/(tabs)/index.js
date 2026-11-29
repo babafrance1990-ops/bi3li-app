@@ -5,6 +5,7 @@ import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
 import PickSheet from '../../src/components/PickSheet';
+import { router } from 'expo-router';
 import HomeHeader from '../../src/components/HomeHeader';
 import { useLang } from '../../src/i18n';
 import { CITY_OPTS } from '../../src/places';
@@ -54,7 +55,7 @@ export default function Home() {
       keyExtractor={(a) => a.id}
       renderItem={({ item }) => <AdCard ad={item} />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
-      ListHeaderComponent={<CategoryBar grid value={cat} onChange={setCat} />}
+      ListHeaderComponent={<CategoryBar grid value={cat} onChange={setCat} onShops={() => router.push('/boutiques')} />}
       onEndReached={() => more && !error && load(false)}
       onEndReachedThreshold={0.6}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
