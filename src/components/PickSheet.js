@@ -6,18 +6,21 @@ import { colors } from '../theme';
 
 const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);
 
-export default function PickSheet({ value, options, placeholder, title, onPick, rtl, ar, extra }) {
-  const [open, setOpen] = useState(false);
+// open / onOpenChange : ouverture pilotée de l'extérieur ; hideTrigger : pas de bouton (ouvert depuis un autre élément)
+export default function PickSheet({ value, options, placeholder, title, onPick, rtl, ar, extra, open: openProp, onOpenChange, hideTrigger }) {
+  const [openInt, setOpenInt] = useState(false);
+  const open = openProp !== undefined ? openProp : openInt;
+  const setOpen = (v) => { if (onOpenChange) onOpenChange(v); if (openProp === undefined) setOpenInt(v); };
   const cur = options.find((o) => o.v === value);
   const al = alignOf(rtl);
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
+      {!hideTrigger && <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
         <Text style={[s.pickTxt, !value && { color: colors.muted }, al]} numberOfLines={1}>
           {cur ? (ar ? cur.ar : cur.fr) : placeholder}
         </Text>
         <Text style={s.pickArrow}>▾</Text>
-      </Pressable>
+      </Pressable>}
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.sheetBg} onPress={() => setOpen(false)} />
         <View style={s.sheet}>

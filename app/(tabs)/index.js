@@ -4,13 +4,14 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
-import CityPicker from '../../src/components/CityPicker';
+import PickSheet from '../../src/components/PickSheet';
 import HomeHeader from '../../src/components/HomeHeader';
 import { useLang } from '../../src/i18n';
+import { CITY_OPTS } from '../../src/places';
 import { colors } from '../../src/theme';
 
 export default function Home() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [ads, setAds] = useState([]);
   const [more, setMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -43,7 +44,9 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <HomeHeader city={city} onCity={() => setPickCity(true)} />
-    <CityPicker visible={pickCity} value={city} onPick={(c) => { setCity(c); setPickCity(false); }} onAll={() => { setCity(null); setPickCity(false); }} onClose={() => setPickCity(false)} />
+    <PickSheet hideTrigger open={pickCity} onOpenChange={setPickCity} value={city || ''} title={lang === 'ar' ? 'المدينة' : 'Ville'}
+      options={[{ v: '', fr: 'Toutes les villes', ar: 'كل المدن' }, ...CITY_OPTS]} rtl={lang === 'ar'} ar={lang === 'ar'}
+      onPick={(c) => setCity(c || null)} />
     <FlatList
       style={{ flex: 1 }}
       data={shown}
