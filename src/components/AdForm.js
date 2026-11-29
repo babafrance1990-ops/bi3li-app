@@ -987,7 +987,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
             </View>
 
-            <Label rtl={rtl}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{user.phone}</Text></Label>
+            <Label rtl={rtl}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{'\u2066' + user.phone + '\u2069'}</Text></Label>
             <View style={[s.chips, row]}>
               <Chip on={d.wa} label={t('wa')} icon="logo-whatsapp" color="#25D366" onPress={() => update({ wa: !d.wa })} />
               <Chip on={d.call} label={t('call')} icon="call-outline" onPress={() => update({ call: !d.call })} />
@@ -1173,7 +1173,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             <Toggle rtl={rtl} label={t('deliv')} value={d.deliv} onChange={(v) => update({ deliv: v })} />
             {d.deliv && <Field rtl={rtl} value={d.delivNote} onChangeText={(v) => update({ delivNote: v })} placeholder={t('delivNote')} maxLength={80} />}
 
-            <Text style={[s.label, al]}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{user.phone}</Text></Text>
+            <Text style={[s.label, al]}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{'\u2066' + user.phone + '\u2069'}</Text></Text>
             <Toggle rtl={rtl} label={t('wa')} icon="logo-whatsapp" value={d.wa} onChange={(v) => update({ wa: v })} />
             <Toggle rtl={rtl} label={t('call')} icon="call-outline" iconColor={colors.primary} value={d.call} onChange={(v) => update({ call: v })} />
             <Err errors={errors} rtl={rtl} k="contact" />

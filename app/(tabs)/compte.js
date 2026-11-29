@@ -39,7 +39,7 @@ export default function Compte() {
         <View style={s.card}>
           {user.avatar ? <Image source={mediaUrl(user.avatar)} style={[s.avatar, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} /> : null}
           <Text style={[s.name, align]}>{user.name}</Text>
-          <Text style={[s.line, align]}>📞 {user.phone}</Text>
+          <Text style={[s.line, align]}>📞 {'\u2066' + user.phone + '\u2069'}</Text>
           <Text style={[s.line, align, { color: user.verified ? colors.primaryDark : colors.muted }]}>
             {user.verified ? t('verifiedNum') : t('notVerified')}
           </Text>
