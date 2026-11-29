@@ -2,7 +2,7 @@
 // Enregistrée dans le compte (PUT /api/me { shop }) : nom, marché, présentation, adresse, horaires, WhatsApp, livraison, agence.
 // Le logo de la boutique = la photo du compte. Le serveur met à jour le nom de boutique sur toutes mes annonces.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, Stack } from 'expo-router';
@@ -183,6 +183,8 @@ export default function Boutique() {
   }
 
   return (
+    // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
     <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: old ? t('editT') : t('createT') }} />
 
@@ -332,6 +334,7 @@ export default function Boutique() {
         </View>
       </Modal>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
