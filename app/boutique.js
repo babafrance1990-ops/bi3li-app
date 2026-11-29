@@ -1,9 +1,9 @@
 // Ouvrir / modifier ma boutique (vitrine) — mêmes champs et mêmes textes que le site.
-// Enregistrée dans le compte (PUT /api/me { shop }) : nom, ville, marché, présentation, adresse, horaires, WhatsApp, livraison, agence.
+// Enregistrée dans le compte (PUT /api/me { shop }) : nom, ville, quartier, marché, présentation, adresse, lien Google Maps, horaires, WhatsApp, livraison, agence.
 // Le logo de la boutique = la photo du compte. Le serveur met à jour le nom de boutique sur toutes mes annonces.
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -14,7 +14,7 @@ import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { notify } from '../src/notify';
 import { pickPhotos, preparePhoto } from '../src/photos';
-import { CITY_OPTS, cityName } from '../src/places';
+import { CITY_OPTS, HOOD_OPTS, cityName } from '../src/places';
 import PickSheet from '../src/components/PickSheet';
 import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
@@ -27,12 +27,17 @@ const T = {
     createT: 'Ouvrir ma boutique', editT: 'Ma boutique', free: 'Gratuit pendant le lancement.',
     intro: 'Une boutique regroupe toutes vos annonces sur une page à partager, avec votre adresse et vos horaires.',
     logo: 'Logo ou photo de la boutique', change: 'Changer', name: 'Nom de la boutique *', nameHelp: 'Ce nom apparaît sur toutes vos annonces.',
-    city: 'Ville', cityPh: 'Choisir une ville',
+    city: 'Ville', hood: 'Quartier (facultatif)', hoodNkc: 'Moughataa (facultatif)', cityPh: 'Choisir la ville', hoodPh: 'Choisir (facultatif)',
     market: 'Marché ou lieu', marketPh: 'Ex. : marché Capitale',
     desc: 'Présentation', descPh: 'Ex. : Vente d’électroménager neuf, garantie 6 mois, livraison à Nouakchott.',
-    addr: 'Adresse ou repère', addrPh: 'Ex. : Marché Capitale, en face de la BMCI', hours: 'Horaires', hoursPh: 'Ex. : Samedi–jeudi, 9 h – 21 h',
+    addr: 'Adresse ou repère', addrPh: 'Ex. : Marché Capitale, en face de la BMCI',
+    maps: 'Lien Google Maps (facultatif)', mapsPh: 'Collez le lien Google Maps du lieu', mapsHelp: 'Dans Google Maps, touchez le lieu, puis Partager, puis Copier le lien.',
+    mapsBtn: 'Itinéraire', errMaps: 'Le lien doit venir de Google Maps (https://…).',
+    hours: 'Horaires', hoursPh: 'Ex. : Samedi–jeudi, 9 h – 21 h', hoursDays: 'Jours d’ouverture', hoursHour: 'Heures d’ouverture',
+    hoursSel: 'Utiliser les listes', hoursFree: 'Saisir librement', hoursFrom: 'De', hoursTo: 'À',
+    hoursWarn: 'L’heure de fermeture doit être après l’ouverture.', hoursDayWarn: 'Le dernier jour doit être après le premier.',
     secContact: 'Contact', secOptions: 'Options',
-    wa: 'Numéro WhatsApp de la boutique', waHelp: 'Laissez vide pour utiliser le numéro de votre compte.',
+    wa: 'Numéro WhatsApp de la boutique', waHelp: 'Laissez vide pour utiliser le numéro de votre compte.', contactWa: 'Contacter sur WhatsApp',
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     agency: 'Je suis une agence immobilière', agencyHelp: 'Le badge « Agence vérifiée » apparaîtra après vérification par notre équipe.',
@@ -43,24 +48,27 @@ const T = {
     closeQ: 'Fermer votre boutique ? Vos annonces restent en ligne, à votre nom.', closed: 'Boutique fermée.',
     errName: 'Écrivez le nom de la boutique.', errWa: 'Le numéro WhatsApp doit avoir 8 chiffres.', err: 'Enregistrement impossible. Vérifiez votre connexion.',
     perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', login: 'Connectez-vous pour ouvrir une boutique.',
-    complete: 'Boutique complète à {p} %', moreInfo: 'Plus d’informations', lessInfo: 'Masquer les informations',
+    complete: 'Boutique complète à {p} %',
     preview: 'Aperçu de ma boutique', previewClose: 'Fermer l’aperçu', verifyAsk: 'Demander la vérification', verifyMsg: 'Bonjour, je demande la vérification de ma boutique « {n} » ({p}).',
     adsT: 'Annonces de ma boutique', myAds: 'Voir mes annonces', addAd: 'Ajouter une annonce à ma boutique',
-    hoursSel: 'Utiliser les sélecteurs', hoursFree: 'Saisir librement', hoursDays: 'Jours d’ouverture', hoursFrom: 'De', hoursTo: 'À', hoursWarn: 'L’heure de fermeture doit être après l’ouverture.',
-    closedWord: 'Fermé',
+    closedWord: 'Fermé', kbDone: 'Terminé',
     previewAddr: 'Adresse', previewHours: 'Horaires', previewWa: 'WhatsApp', previewDeliv: 'Livraison', previewMarket: 'Marché', previewCity: 'Ville',
-    draftSaved: 'Brouillon gardé sur ce téléphone.',
   },
   ar: {
     createT: 'افتح متجري', editT: 'متجري', free: 'مجاني خلال فترة الإطلاق.',
     intro: 'المتجر يجمع كل إعلاناتك في صفحة واحدة تشاركها، مع عنوانك وأوقات عملك.',
     logo: 'شعار أو صورة المتجر', change: 'تغيير', name: 'اسم المتجر *', nameHelp: 'يظهر هذا الاسم على كل إعلاناتك.',
-    city: 'المدينة', cityPh: 'اختر مدينة',
+    city: 'المدينة', hood: 'الحي (اختياري)', hoodNkc: 'المقاطعة (اختياري)', cityPh: 'اختر المدينة', hoodPh: 'اختر (اختياري)',
     market: 'السوق أو المكان', marketPh: 'مثال: سوق العاصمة',
     desc: 'تعريف بالمتجر', descPh: 'مثال: بيع أجهزة منزلية جديدة، ضمان 6 أشهر، توصيل في نواكشوط.',
-    addr: 'العنوان أو علامة مميزة', addrPh: 'مثال: سوق العاصمة، مقابل BMCI', hours: 'أوقات العمل', hoursPh: 'مثال: من السبت إلى الخميس، 9 – 21',
+    addr: 'العنوان أو علامة مميزة', addrPh: 'مثال: سوق العاصمة، مقابل BMCI',
+    maps: 'رابط خرائط جوجل (اختياري)', mapsPh: 'الصق رابط المكان من خرائط جوجل', mapsHelp: 'في خرائط جوجل، اضغط على المكان ثم مشاركة ثم نسخ الرابط.',
+    mapsBtn: 'الطريق', errMaps: 'يجب أن يكون الرابط من خرائط جوجل (https://…).',
+    hours: 'أوقات العمل', hoursPh: 'مثال: من السبت إلى الخميس، 9 – 21', hoursDays: 'أيام العمل', hoursHour: 'ساعات العمل',
+    hoursSel: 'اختيار بالقوائم', hoursFree: 'كتابة حرة', hoursFrom: 'من', hoursTo: 'إلى',
+    hoursWarn: 'يجب أن يكون وقت الإغلاق بعد وقت الفتح.', hoursDayWarn: 'يجب أن يكون آخر يوم بعد أول يوم.',
     secContact: 'التواصل', secOptions: 'خيارات',
-    wa: 'رقم واتساب المتجر', waHelp: 'اتركه فارغاً لاستعمال رقم حسابك.',
+    wa: 'رقم واتساب المتجر', waHelp: 'اتركه فارغاً لاستعمال رقم حسابك.', contactWa: 'راسل المتجر على واتساب',
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     agency: 'أنا وكالة عقارية', agencyHelp: 'ستظهر شارة «وكالة موثّقة» بعد تحقق فريقنا.',
@@ -71,35 +79,34 @@ const T = {
     closeQ: 'هل تريد إغلاق متجرك؟ تبقى إعلاناتك منشورة باسمك.', closed: 'تم إغلاق المتجر.',
     errName: 'اكتب اسم المتجر.', errWa: 'رقم واتساب يجب أن يكون 8 أرقام.', err: 'تعذّر الحفظ. تحقق من الاتصال.',
     perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', login: 'سجّل الدخول لفتح متجر.',
-    complete: 'اكتمال المتجر: {p} %', moreInfo: 'معلومات إضافية', lessInfo: 'إخفاء المعلومات',
+    complete: 'اكتمال المتجر: {p} %',
     preview: 'معاينة متجري', previewClose: 'إغلاق المعاينة', verifyAsk: 'طلب التوثيق', verifyMsg: 'السلام عليكم، أطلب توثيق متجري « {n} » ({p}).',
     adsT: 'إعلانات متجري', myAds: 'عرض إعلاناتي', addAd: 'إضافة إعلان لمتجري',
-    hoursSel: 'اختيار بالأزرار', hoursFree: 'كتابة حرة', hoursDays: 'أيام العمل', hoursFrom: 'من', hoursTo: 'إلى', hoursWarn: 'يجب أن يكون وقت الإغلاق بعد وقت الفتح.',
-    closedWord: 'مغلق',
+    closedWord: 'مغلق', kbDone: 'تم',
     previewAddr: 'العنوان', previewHours: 'أوقات العمل', previewWa: 'واتساب', previewDeliv: 'التوصيل', previewMarket: 'السوق', previewCity: 'المدينة',
-    draftSaved: 'المسودة محفوظة على هذا الهاتف.',
   },
 };
 const digits = (v) => String(v || '').replace(/\D/g, '');
-// Jours et heures choisis avec des boutons ; le texte enregistré est écrit à partir de ces choix
-const DAYS = [
-  { id: 'sa', fr: 'Sam', ar: 'السبت' }, { id: 'di', fr: 'Dim', ar: 'الأحد' }, { id: 'lu', fr: 'Lun', ar: 'الاثنين' },
-  { id: 'ma', fr: 'Mar', ar: 'الثلاثاء' }, { id: 'me', fr: 'Mer', ar: 'الأربعاء' }, { id: 'je', fr: 'Jeu', ar: 'الخميس' },
-  { id: 've', fr: 'Ven', ar: 'الجمعة' },
-];
-const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 h à 23 h
+const mapsOk = (u) => /^https:\/\/\S*(google\.[a-z.]+|goo\.gl)\S*$/i.test(String(u || '').trim());
 
-// Heures en grille (toutes visibles, sans défilement : la valeur choisie reste toujours affichée)
-function HourGrid({ value, onPick }) {
-  return (
-    <View style={s.gridH}>
-      {HOURS.map((h) => (
-        <Pressable key={h} onPress={() => onPick(h)} style={[s.hourCell, value === h && s.dayOn]}>
-          <Text style={[s.dayTxt, value === h && s.dayTxtOn]}>{h} h</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
+// Jours et heures choisis dans des listes ; le texte enregistré est écrit à partir de ces choix
+const DAYS = [
+  { id: 'sa', fr: 'Sam', full: 'Samedi', ar: 'السبت' }, { id: 'di', fr: 'Dim', full: 'Dimanche', ar: 'الأحد' }, { id: 'lu', fr: 'Lun', full: 'Lundi', ar: 'الاثنين' },
+  { id: 'ma', fr: 'Mar', full: 'Mardi', ar: 'الثلاثاء' }, { id: 'me', fr: 'Mer', full: 'Mercredi', ar: 'الأربعاء' }, { id: 'je', fr: 'Jeu', full: 'Jeudi', ar: 'الخميس' },
+  { id: 've', fr: 'Ven', full: 'Vendredi', ar: 'الجمعة' },
+];
+const DAY_OPTS = DAYS.map((d) => ({ v: d.id, fr: d.full, ar: d.ar }));
+const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => ({ v: String(i + 6), fr: i + 6 + ' h', ar: i + 6 + ' h' })); // 6 h à 23 h
+const HM0 = { d1: 'sa', d2: 'je', from: 9, to: 21 };
+const dayName = (d, lang) => (lang === 'ar' ? d.ar : d.full);
+const dayIdx = (id) => DAYS.findIndex((d) => d.id === id);
+// Texte enregistré : « Samedi – Jeudi · 9 h – 21 h »
+function hoursText(h, lang) {
+  const a = DAYS.find((d) => d.id === h.d1);
+  const b = DAYS.find((d) => d.id === h.d2);
+  if (!a || !b) return '';
+  const days = a.id === b.id ? dayName(a, lang) : dayName(a, lang) + ' – ' + dayName(b, lang);
+  return days + ' · ' + h.from + ' h – ' + h.to + ' h';
 }
 
 export default function Boutique() {
@@ -108,7 +115,8 @@ export default function Boutique() {
   const t = (k) => T[lang][k];
   const old = user?.shop || null;
   const [f, setF] = useState(() => ({
-    name: old?.name || '', city: old?.city || user?.city || '', market: old?.market || '', desc: old?.desc || '', addr: old?.addr || '', hours: old?.hours || '',
+    name: old?.name || '', city: old?.city || user?.city || '', hood: old?.hood || '', market: old?.market || '', desc: old?.desc || '',
+    addr: old?.addr || '', maps: old?.maps || '', hours: old ? (old.hours || '') : hoursText(HM0, lang),
     wa: old?.wa && digits(old.wa) !== digits(user?.phone) ? old.wa : '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', agency: !!old?.agency,
   }));
   const [photo, setPhoto] = useState(null);
@@ -118,12 +126,19 @@ export default function Boutique() {
   const insets = useSafeAreaInsets();
   const [support, setSupport] = useState('');
   const [hoursSel, setHoursSel] = useState(!old?.hours);
-  const [hm, setHM] = useState({ days: [], from: 9, to: 21 });
+  const [hm, setHM] = useState({ ...HM0 });
   const [draftReady, setDraftReady] = useState(false);
+  const [kbOpen, setKbOpen] = useState(false);
   const created = useRef(false);
   const pos = useRef({}); // position verticale de chaque section, pour la liste de progression
   const scrollRef = useRef(null);
   useEffect(() => { api.config().then((c) => setSupport(c.support || '')).catch(() => {}); }, []);
+  // Clavier ouvert : le bouton « Terminé » remplace le bouton d'enregistrement, comme sur le dépôt d'annonce
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setKbOpen(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setKbOpen(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
   // Brouillon (création seulement) : on reprend la saisie si l'écran a été quitté
   useEffect(() => {
     if (old) return;
@@ -131,7 +146,7 @@ export default function Boutique() {
       if (!v) return;
       const d = JSON.parse(v);
       if (d.f) setF((x) => ({ ...x, ...d.f }));
-      if (d.hm) setHM(d.hm);
+      if (d.hm && d.hm.d1) setHM(d.hm);
       if (typeof d.hoursSel === 'boolean') setHoursSel(d.hoursSel);
     }).catch(() => {}).finally(() => setDraftReady(true));
   }, []);
@@ -153,6 +168,7 @@ export default function Boutique() {
   const renamed = old?.verified && (f.name.trim() !== old.name || f.agency !== !!old.agency);
   const link = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
   const logo = photo?.uri || (user.avatar ? mediaUrl(user.avatar) : null);
+  const waNum = digits(f.wa) || digits(user.phone);
   // Liste de contrôle : ce qui rend la boutique complète ; toucher une ligne fait défiler jusqu'au champ
   const checks = [
     { key: 'logo', ok: !!logo, fr: 'Logo ou photo', ar: 'شعار أو صورة' },
@@ -163,20 +179,12 @@ export default function Boutique() {
   ];
   const pct = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
   const goTo = (k) => scrollRef.current?.scrollTo({ y: Math.max(0, (pos.current[k] || 0) - 16), animated: true });
-  // Horaires : jours et heures choisis avec des boutons, écrits dans le champ « horaires »
+  // Horaires : jours et heures choisis dans des listes, écrits dans le champ « horaires »
   function setHours(patch) {
     const n = { ...hm, ...patch };
     setHM(n);
-    const on = DAYS.filter((d) => n.days.includes(d.id));
-    const off = DAYS.filter((d) => !n.days.includes(d.id));
-    let txt = '';
-    if (on.length) {
-      txt = on.map((d) => d[lang]).join(', ') + ' · ' + n.from + ' h – ' + n.to + ' h';
-      if (off.length) txt += ' · ' + t('closedWord') + ' : ' + off.map((d) => d[lang]).join(', ');
-    }
-    set({ hours: txt });
+    set({ hours: hoursText(n, lang) });
   }
-  const toggleDay = (id) => setHours({ days: hm.days.includes(id) ? hm.days.filter((x) => x !== id) : [...hm.days, id] });
   const shareWa = () => Linking.openURL('https://wa.me/?text=' + encodeURIComponent('🏪 ' + (old?.name || f.name) + (link ? '\n' + link : '')));
   const askVerify = () => Linking.openURL('https://wa.me/222' + digits(support).slice(-8) + '?text=' + encodeURIComponent(t('verifyMsg').replace('{n}', old?.name || f.name).replace('{p}', user.phone)));
 
@@ -187,9 +195,10 @@ export default function Boutique() {
   async function save() {
     if (!f.name.trim()) { notify(t('errName')); return; }
     if (f.wa && digits(f.wa).length !== 8) { notify(t('errWa')); return; }
+    if (f.maps.trim() && !mapsOk(f.maps)) { notify(t('errMaps')); return; }
     setBusy(true);
     try {
-      const body = { shop: { ...f, name: f.name.trim(), wa: digits(f.wa) || digits(user.phone), delivNote: f.deliv ? f.delivNote : '' } };
+      const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa) || digits(user.phone), delivNote: f.deliv ? f.delivNote : '' } };
       if (photo) body.avatar = await preparePhoto(photo, 400, 0.8);
       await api.updateMe(body);
       await reloadUser();
@@ -230,8 +239,8 @@ export default function Boutique() {
     );
   }
 
-  const onDays = DAYS.filter((d) => hm.days.includes(d.id));
-  const offDays = DAYS.filter((d) => !hm.days.includes(d.id));
+  const hourBad = hm.to <= hm.from;
+  const dayBad = dayIdx(hm.d2) < dayIdx(hm.d1);
 
   return (
     // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
@@ -283,7 +292,19 @@ export default function Boutique() {
       {renamed && <Text style={[s.warn, al]}>{t('rename')}</Text>}
 
       <Text style={[s.label, al]}>{t('city')}</Text>
-      <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'} onPick={(c) => set({ city: c })} />
+      <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
+        onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
+      {f.city === 'Nouakchott' ? (
+        <>
+          <Text style={[s.label, al]}>{t('hoodNkc')}</Text>
+          <PickSheet value={f.hood} options={HOOD_OPTS} placeholder={t('hoodPh')} title={t('hoodNkc')} rtl={rtl} ar={lang === 'ar'} onPick={(h) => set({ hood: h })} />
+        </>
+      ) : (
+        <>
+          <Text style={[s.label, al]}>{t('hood')}</Text>
+          <TextInput style={[s.input, al]} value={f.hood} onChangeText={(v) => set({ hood: v })} maxLength={40} />
+        </>
+      )}
 
       <Text style={[s.label, al]}>{t('market')}</Text>
       <TextInput style={[s.input, al]} value={f.market} onChangeText={(v) => set({ market: v })} placeholder={t('marketPh')} placeholderTextColor={colors.muted} maxLength={100} />
@@ -299,33 +320,40 @@ export default function Boutique() {
         <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
       </View>
 
+      <Text style={[s.label, al]}>{t('maps')}</Text>
+      <TextInput style={[s.input, al]} value={f.maps} onChangeText={(v) => set({ maps: v })} placeholder={t('mapsPh')} placeholderTextColor={colors.muted}
+        autoCapitalize="none" keyboardType="url" maxLength={300} />
+      <Text style={[s.help, al]}>{t('mapsHelp')}</Text>
+
       <View {...at('hours')}>
         <Text style={[s.label, al]}>{t('hours')}</Text>
         {hoursSel ? (
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: 6 }}>
             <Text style={[s.help, al]}>{t('hoursDays')}</Text>
-            <View style={[s.gridD, row]}>
-              {DAYS.map((d) => {
-                const on = hm.days.includes(d.id);
-                return (
-                  <Pressable key={d.id} onPress={() => toggleDay(d.id)} style={[s.dayCell, on && s.dayOn]}>
-                    <Text style={[s.dayTxt, on && s.dayTxtOn]}>{d[lang]}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Text style={[s.help, al]}>{t('hoursFrom')}</Text>
-            <HourGrid value={hm.from} onPick={(h) => setHours({ from: h })} />
-            <Text style={[s.help, al]}>{t('hoursTo')}</Text>
-            <HourGrid value={hm.to} onPick={(h) => setHours({ to: h })} />
-            {hm.to <= hm.from && <Text style={[s.warn, al]}>{t('hoursWarn')}</Text>}
-            {onDays.length > 0 && (
-              <View style={{ gap: 2 }}>
-                <Text style={[s.p, al]}>{onDays.map((d) => d[lang]).join(', ')}</Text>
-                <Text style={[s.p, al]}>{hm.from} h – {hm.to} h</Text>
-                {offDays.length > 0 && <Text style={[s.help, al]}>{t('closedWord')} : {offDays.map((d) => d[lang]).join(', ')}</Text>}
+            <View style={[s.pair, row]}>
+              <View style={s.half}>
+                <Text style={[s.help, al]}>{t('hoursFrom')}</Text>
+                <PickSheet value={hm.d1} options={DAY_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursFrom')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ d1: v })} />
               </View>
-            )}
+              <View style={s.half}>
+                <Text style={[s.help, al]}>{t('hoursTo')}</Text>
+                <PickSheet value={hm.d2} options={DAY_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursTo')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ d2: v })} />
+              </View>
+            </View>
+            <Text style={[s.help, al]}>{t('hoursHour')}</Text>
+            <View style={[s.pair, row]}>
+              <View style={s.half}>
+                <Text style={[s.help, al]}>{t('hoursFrom')}</Text>
+                <PickSheet value={String(hm.from)} options={HOUR_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursFrom')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ from: +v })} />
+              </View>
+              <View style={s.half}>
+                <Text style={[s.help, al]}>{t('hoursTo')}</Text>
+                <PickSheet value={String(hm.to)} options={HOUR_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursTo')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ to: +v })} />
+              </View>
+            </View>
+            {dayBad && <Text style={[s.warn, al]}>{t('hoursDayWarn')}</Text>}
+            {hourBad && <Text style={[s.warn, al]}>{t('hoursWarn')}</Text>}
+            {!!f.hours && <Text style={[s.p, al]}>{f.hours}</Text>}
             <Pressable onPress={() => setHoursSel(false)}><Text style={s.link}>{t('hoursFree')}</Text></Pressable>
           </View>
         ) : (
@@ -362,8 +390,6 @@ export default function Boutique() {
       </View>
       <Text style={[s.help, al]}>{t('agencyHelp')}</Text>
 
-      {!old && !!f.name.trim() && <Text style={[s.help, { textAlign: 'center', marginTop: 12 }]}>{t('draftSaved')}</Text>}
-
       {old && (
         <View style={s.adsBox}>
           <Text style={[s.label, al]}>{t('adsT')}</Text>
@@ -386,14 +412,24 @@ export default function Boutique() {
           <View style={s.prevCard}>
             {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
             <Text style={[s.h, al]}>{f.name || '—'}</Text>
-            {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}</Text>}
+            {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}{f.hood ? ' · ' + f.hood : ''}</Text>}
             {!!f.market && <Text style={[s.p, al]}>{t('previewMarket')} : {f.market}</Text>}
             {!!f.desc && <Text style={[s.p, al]}>{f.desc}</Text>}
             {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
             {!!f.hours && <Text style={[s.p, al]}>{t('previewHours')} : {f.hours}</Text>}
-            <Text style={[s.p, al]}>{t('previewWa')} : {digits(f.wa) || digits(user.phone)}</Text>
+            <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
             {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
             {old?.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
+            {!!waNum && (
+              <Pressable style={[s.prevBtn, { backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + waNum)}>
+                <WaLabel style={s.prevBtnTxt}>{t('contactWa')}</WaLabel>
+              </Pressable>
+            )}
+            {mapsOk(f.maps) && (
+              <Pressable style={[s.prevBtn, s.btnLight]} onPress={() => Linking.openURL(f.maps.trim())}>
+                <Text style={[s.btnLightTxt, { marginTop: 0 }]}>🗺️ {t('mapsBtn')}</Text>
+              </Pressable>
+            )}
           </View>
         </ScrollView>
         {/* Bouton en bas : hors de la zone de l'encoche et de la caméra */}
@@ -402,19 +438,28 @@ export default function Boutique() {
         </View>
       </Modal>
     </ScrollView>
-    {/* Bouton d'enregistrement fixe : toujours visible, même pendant la saisie */}
-    <View style={[s.footer, { paddingBottom: insets.bottom + 10 }]}>
-      <Pressable style={[s.btn, { marginTop: 0 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{old ? t('save') : '🏪 ' + t('create')}</Text>}
-      </Pressable>
-    </View>
+
+    {/* Bouton d'enregistrement en bas (clavier fermé) ; clavier ouvert : « Terminé » à la place, comme sur le dépôt d'annonce */}
+    {kbOpen ? (
+      <View style={s.kbBar}>
+        <Pressable hitSlop={12} onPress={() => Keyboard.dismiss()}><Text style={s.kbDone}>{t('kbDone')}</Text></Pressable>
+      </View>
+    ) : (
+      <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
+        <Pressable style={[s.btn, { marginTop: 0 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{old ? t('save') : '🏪 ' + t('create')}</Text>}
+        </Pressable>
+      </View>
+    )}
     </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
   wrap: { padding: 18, gap: 8, paddingBottom: 30 },
-  footer: { paddingHorizontal: 18, paddingTop: 10, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
+  footer: { paddingHorizontal: 18, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  kbBar: { alignItems: 'flex-end', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#F3F3F3', borderTopWidth: 1, borderColor: colors.border },
+  kbDone: { color: colors.primary, fontSize: 17, fontWeight: '800' },
   intro: { backgroundColor: '#EEF5F0', borderRadius: radius.m, padding: 14, gap: 6, borderWidth: 1, borderColor: '#DCEFE3' },
   p: { fontSize: 15, color: colors.text, lineHeight: 22 },
   free: { fontSize: 14, color: colors.primaryDark, fontWeight: '800' },
@@ -426,6 +471,8 @@ const s = StyleSheet.create({
   help: { fontSize: 13, color: colors.muted },
   warn: { fontSize: 13, color: '#8A5A00' },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 13, fontSize: 16, backgroundColor: colors.white, color: colors.text },
+  pair: { gap: 10 },
+  half: { flex: 1, gap: 4 },
   waRow: { alignItems: 'stretch', gap: 8 },
   waPrefix: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: '#F4F2EC' },
   waPrefixTxt: { fontSize: 16, fontWeight: '700', color: colors.muted },
@@ -441,6 +488,8 @@ const s = StyleSheet.create({
   btnLightTxt: { color: colors.primaryDark, fontSize: 16, fontWeight: '700' },
   btnOutline: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white, borderRadius: radius.m, paddingVertical: 14, alignItems: 'center', marginTop: 14 },
   btnOutlineTxt: { color: colors.primary, fontSize: 16, fontWeight: '800' },
+  prevBtn: { borderRadius: radius.m, paddingVertical: 14, alignItems: 'center', marginTop: 10 },
+  prevBtnTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
   link: { color: colors.primaryDark, fontWeight: '700', textAlign: 'center', padding: 12 },
   progress: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6, marginTop: 8 },
   progTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
@@ -448,13 +497,7 @@ const s = StyleSheet.create({
   progFill: { height: 8, backgroundColor: colors.primary },
   progRow: { alignItems: 'center', gap: 8, paddingVertical: 3 },
   progItem: { fontSize: 14, color: colors.text, flex: 1 },
-  gridD: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  gridH: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  dayCell: { width: '23%', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingVertical: 10, backgroundColor: colors.white },
-  hourCell: { width: '15%', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 14, paddingVertical: 9, backgroundColor: colors.white },
-  dayOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   dayTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
-  dayTxtOn: { color: '#fff' },
   prevCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8, marginTop: 8 },
   prevLogo: { width: 80, height: 80, borderRadius: 14, alignSelf: 'center' },
   prevFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },

@@ -16,7 +16,7 @@ import WaLabel from '../../src/components/WaLabel';
 
 const T = {
   fr: {
-    since: 'Membre depuis {d}', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: '⚡ Répond vite',
+    since: 'Membre depuis {d}', contactWa: 'Contacter sur WhatsApp', mapsBtn: 'Itinéraire', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: '⚡ Répond vite',
     followers: '{n} abonné(s)', follow: '+ Suivre', following: '✓ Abonné', ads: 'Annonces ({n})', noAds: 'Aucune annonce en ligne.',
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: '⭐ Laisser un avis', myRate: '⭐ Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
@@ -24,7 +24,7 @@ const T = {
     wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: '🚚 Livraison possible', share: 'Partager la boutique',
   },
   ar: {
-    since: 'عضو منذ {d}', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: '⚡ يرد بسرعة',
+    since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: '⚡ يرد بسرعة',
     followers: 'المتابعون: {n}', follow: '+ متابعة', following: '✓ تتابعه', ads: 'الإعلانات ({n})', noAds: 'لا توجد إعلانات منشورة.',
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: '⭐ قيّم هذا البائع', myRate: '⭐ تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
@@ -77,6 +77,7 @@ export default function Vendeur() {
     } catch (e) { notify(e.code === 'no_contact' ? t('noContact') : t('err')); } finally { setBusy(false); }
   }
   const shareLink = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
+  const mapsOk = /^https:\/\/\S*(google\.[a-z.]+|goo\.gl)\S*$/i.test(String(shop?.maps || '').trim());
   const shown = allRev ? reviews : reviews.slice(0, 3);
 
   const header = (
@@ -101,10 +102,25 @@ export default function Vendeur() {
         {shop && (
           <View style={{ gap: 4 }}>
             {!!shop.desc && <Text style={[s.text, al]}>{shop.desc}</Text>}
+            {!!shop.city && <Text style={[s.muted, al]}>📍 {cityName(shop.city, lang)}{shop.hood ? ' · ' + shop.hood : ''}</Text>}
             {!!shop.addr && <Text style={[s.muted, al]}>📍 {t('addr')} : {shop.addr}</Text>}
             {!!shop.market && <Text style={[s.muted, al]}>🏬 {t('market')} : {shop.market}</Text>}
             {!!shop.hours && <Text style={[s.muted, al]}>🕘 {t('hours')} : {shop.hours}</Text>}
             {shop.deliv && <Text style={[s.muted, al]}>{t('deliv')}{shop.delivNote ? ' — ' + shop.delivNote : ''}</Text>}
+          </View>
+        )}
+        {shop && (shop.wa || mapsOk) && (
+          <View style={[row, { gap: 8, flexWrap: 'wrap' }]}>
+            {!!shop.wa && (
+              <Pressable style={[s.btn, { flexGrow: 1, backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
+                <WaLabel style={s.btnTxt}>{t('contactWa')}</WaLabel>
+              </Pressable>
+            )}
+            {mapsOk && (
+              <Pressable style={[s.btn, s.btnLight, { flexGrow: 1 }]} onPress={() => Linking.openURL(shop.maps.trim())}>
+                <Text style={[s.btnTxt, { color: colors.primaryDark }]}>🗺️ {t('mapsBtn')}</Text>
+              </Pressable>
+            )}
           </View>
         )}
         {!me && (
@@ -112,11 +128,6 @@ export default function Vendeur() {
             <Pressable style={[s.btn, u.following ? s.btnLight : s.btnMain]} onPress={follow}>
               <Text style={[s.btnTxt, u.following && { color: colors.primaryDark }]}>{u.following ? t('following') : t('follow')}</Text>
             </Pressable>
-            {shop?.wa && (
-              <Pressable style={[s.btn, { backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
-                <WaLabel style={s.btnTxt}>{t('wa')}</WaLabel>
-              </Pressable>
-            )}
             {u.canReview && (
               <Pressable style={[s.btn, s.btnLight]} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>
                 <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{u.myReview ? t('myRate') : t('rate')}</Text>
