@@ -189,7 +189,22 @@ export default function Boutique() {
     set({ hours: hoursText(n, lang) });
   }
   const shareWa = () => Linking.openURL('https://wa.me/?text=' + encodeURIComponent('🏪 ' + (old?.name || f.name) + (link ? '\n' + link : '')));
-  const askVerify = () => Linking.openURL('https://wa.me/222' + digits(support).slice(-8) + '?text=' + encodeURIComponent(t('verifyMsg').replace('{n}', old?.name || f.name).replace('{p}', user.phone)));
+  // Message de demande de vérification : toutes les informations de la boutique pour que l'équipe puisse contrôler
+  const verifyText = (sh) => {
+    const ar = lang === 'ar';
+    const L = [ar ? 'السلام عليكم، أطلب توثيق متجري.' : 'Bonjour, je demande la vérification de ma boutique.'];
+    const add = (fr, arLbl, v) => { if (v) L.push((ar ? arLbl : fr) + ' : ' + v); };
+    add('Nom', 'الاسم', sh.name);
+    add('Ville', 'المدينة', sh.city ? cityName(sh.city, lang) + (sh.hood ? ' · ' + sh.hood : '') : '');
+    add('Marché / lieu', 'السوق / المكان', sh.market);
+    add('Adresse', 'العنوان', sh.addr);
+    add('Horaires', 'أوقات العمل', sh.hours);
+    add('WhatsApp boutique', 'واتساب المتجر', sh.wa);
+    add('Lien Google Maps', 'رابط الخرائط', sh.maps);
+    add('Mon numéro', 'رقمي', user.phone);
+    return L.join('\n');
+  };
+  const askVerify = () => Linking.openURL('https://wa.me/222' + digits(support).slice(-8) + '?text=' + encodeURIComponent(verifyText(old || { name: f.name, city: f.city, hood: f.hood, market: f.market, addr: f.addr, hours: f.hours, wa: f.wa, maps: f.maps })));
 
   async function choose() {
     try { const [p] = await pickPhotos('library', 1); if (p) setPhoto(p); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
