@@ -13,7 +13,7 @@ const T = {
   fr: {
     title: 'Vérifier mon numéro', intro: 'Un seul message WhatsApp suffit. Les acheteurs font plus confiance aux numéros vérifiés.',
     limit: 'Sans vérification, vous pouvez avoir 3 annonces en ligne au maximum.',
-    s1: 'Appuyez sur le bouton vert. WhatsApp s’ouvre avec un message prêt.', s2: 'Envoyez ce message sans le modifier. Il contient votre code de vérification.',
+    s1: 'Appuyez sur le bouton vert. WhatsApp s’ouvre avec un message prêt.', s2: 'Envoyez ce message sans le modifier, depuis le WhatsApp du numéro {p} (celui de votre compte). Il contient votre code de vérification.',
     s3: 'Revenez sur Bi3li : votre numéro apparaît comme vérifié.', btn: 'Vérifier par WhatsApp',
     wait: 'En attente de votre message WhatsApp…', from: 'Envoyez le message depuis le WhatsApp du numéro {p}', code: 'Votre code : {c}',
     again: 'Ouvrir WhatsApp à nouveau', cancel: 'Annuler', expired: 'Le code a expiré. Recommencez.', retry: 'Recommencer',
@@ -23,7 +23,7 @@ const T = {
   ar: {
     title: 'توثيق رقمي', intro: 'رسالة واتساب واحدة تكفي. يثق المشترون أكثر في الأرقام المؤكَّدة.',
     limit: 'بدون توثيق، يمكنك نشر 3 إعلانات كحد أقصى.',
-    s1: 'اضغط الزر الأخضر. يفتح واتساب برسالة جاهزة.', s2: 'أرسل الرسالة كما هي دون تعديل. تحتوي على رمز التأكيد.',
+    s1: 'اضغط الزر الأخضر. يفتح واتساب برسالة جاهزة.', s2: 'أرسل الرسالة كما هي دون تعديل، من واتساب الرقم {p} (رقم حسابك). تحتوي على رمز التأكيد.',
     s3: 'ارجع إلى بيعلي: سيظهر رقمك كموثّق.', btn: 'التأكيد عبر واتساب',
     wait: 'في انتظار رسالتك على واتساب…', from: 'أرسل الرسالة من واتساب الرقم {p}', code: 'رمزك: {c}',
     again: 'فتح واتساب مرة أخرى', cancel: 'إلغاء', expired: 'انتهت صلاحية الرمز. أعد المحاولة.', retry: 'إعادة المحاولة',
@@ -78,7 +78,7 @@ export default function Verifier() {
             {['s1', 's2', 's3'].map((k, i) => (
               <View key={k} style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start' }}>
                 <Text style={s.num}>{i + 1}</Text>
-                <Text style={[s.p, al, { flex: 1 }]}>{t(k)}</Text>
+                <Text style={[s.p, al, { flex: 1 }]}>{t(k, { p: '⁦+222 ' + user.phone + '⁩' })}</Text>
               </View>
             ))}
           </View>
