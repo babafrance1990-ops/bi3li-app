@@ -122,6 +122,7 @@ export const api = {
   adminPublish: ({ phone, name, verify, ad }) => request('/api/admin/publish', { method: 'POST', body: { phone: cleanPhone(phone), name, verify: !!verify, ad } }), // → { ad, pass?, phone, name, verified }
   adminProspects: () => request('/api/admin/prospects'), // → { prospects, posted }
   adminAddProspect: (body) => request('/api/admin/prospects', { method: 'POST', body }), // { phone, name, src, note, item, txt, thumb, photos }
+  aiRead: (body) => request('/api/ai/read', { method: 'POST', body }), // { img, lang, schema } → { text, items, limit }
   adminUpdateProspect: (id, body) => request('/api/admin/prospects/' + id, { method: 'PUT', body }), // { status } ou { contacted: true } ou { nowa } ou { name, phone, item }
   adminDeleteProspect: (id) => request('/api/admin/prospects/' + id, { method: 'DELETE' }),
   adminVerifyProspect: (id) => request('/api/admin/prospects/' + id + '/verify', { method: 'POST' }),

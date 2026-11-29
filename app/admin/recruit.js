@@ -5,6 +5,9 @@ import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, T
 import { useFocusEffect } from 'expo-router';
 import { api, cleanPhone } from '../../src/api';
 import { adminT } from '../../src/adminShared';
+import { CATEGORIES } from '../../src/categories';
+import { pickPhotos, preparePhoto } from '../../src/photos';
+import { SUB_KEY, subsOf } from '../../src/subcategories';
 import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
@@ -39,7 +42,10 @@ export default function Recruit() {
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const lab = (x) => (lang === 'ar' ? x[1] : x[0]);
   const [list, setList] = useState(null);
-  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '' });
+  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null });
+  const [shot, setShot] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [target, setTarget] = useState(null);
   const [msg, setMsg] = useState('');
@@ -65,15 +71,42 @@ export default function Recruit() {
   // Messages envoyés aujourd'hui (le site limite à 30 par jour pour protéger le numéro WhatsApp)
   const today = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.getTime(); })();
   const sentToday = (list || []).filter((p) => p.contacted >= today).length;
+  const cnt = (k) => (list || []).filter((p) => (p.status || 'new') === k).length;
+  const shown = (list || []).filter((p) => (filter === 'all' || (p.status || 'new') === filter)
+    && (!q.trim() || (p.name || '').includes(q.trim()) || String(p.phone).includes(q.trim().replace(/\D/g, ''))));
 
   function save() {
     if (!/^[234]\d{7}$/.test(cleanPhone(form.phone))) { setMsg('Numéro invalide (8 chiffres, commence par 2, 3 ou 4).'); return; }
     if (!form.name.trim()) { setMsg('Indiquez le nom du vendeur.'); return; }
     act(async () => {
-      await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim() });
-      setForm({ phone: '', name: '', src: 'fb', note: '' });
+      await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item });
+      setForm({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null });
       setShowForm(false);
     });
+  }
+
+  // Agent : on prend une capture d'écran d'annonce, il lit le texte et remplit le formulaire
+  async function readShot() {
+    let p;
+    try { [p] = await pickPhotos('library', 1); } catch (e) { setMsg(t('err')); return; }
+    if (!p) return;
+    setShot(true); setMsg('');
+    try {
+      const img = await preparePhoto(p, 1400, 0.8);
+      const schema = CATEGORIES.filter((c) => c.id !== 'covoit').map((c) => c.id + ' (' + c.fr + ') : ' + (subsOf(c.id).map((x) => x.id).join(', ') || '—')).join('\n') + '\nimmo : préciser deal = sale (vente) ou rent (location)';
+      const r = await api.aiRead({ img, lang: lang === 'ar' ? 'ar' : 'fr', schema });
+      if (r.limit) { setMsg(lab(['Limite de lectures atteinte pour aujourd’hui.', 'تم بلوغ حد القراءة لليوم.'])); return; }
+      const it = (r.items || [])[0];
+      if (!it && !r.text) { setMsg(lab(['Aucun texte trouvé dans la capture.', 'لم يُعثر على نص في اللقطة.'])); return; }
+      const phone = String(it?.phone || '').replace(/\D/g, '').slice(-8);
+      const cat = it && CATEGORIES.some((c) => c.id === it.cat && c.id !== 'covoit') ? it.cat : '';
+      const sub = cat && subsOf(cat).some((x) => x.id === it.type) ? it.type : '';
+      const item = it ? { cat, title: it.title || '', desc: it.desc || r.text || '', price: it.price || 0, city: it.city || '', hood: it.hood || '', ...(sub && SUB_KEY[cat] ? { [SUB_KEY[cat]]: sub } : {}) } : null;
+      setForm((f) => ({ ...f, phone: /^[234]\d{7}$/.test(phone) ? phone : f.phone, name: it?.seller || f.name, note: it?.group || f.note, src: 'fb', txt: r.text || '', item }));
+      setShowForm(true);
+      setMsg(lab(['Capture lue : vérifiez les informations, puis enregistrez le vendeur.', 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.']));
+    } catch (e) { setMsg(t('err')); }
+    finally { setShot(false); }
   }
 
   function sendMessage(p, tpl) {
@@ -102,10 +135,26 @@ export default function Recruit() {
       <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Text style={[s.muted, al]}>{lab(['Trouvez une annonce sur Facebook, WhatsApp ou TikTok, notez le vendeur ici, puis publiez son annonce avec son accord.', 'ابحث عن إعلان على فيسبوك أو واتساب أو تيك توك، سجّل البائع هنا، ثم انشر إعلانه بموافقته.'])}</Text>
         <Text style={[s.muted, al]}>{lab(['Messages envoyés aujourd’hui : ' + sentToday + ' / 30', 'الرسائل المرسلة اليوم: ' + sentToday + ' / 30'])}</Text>
+        <Text style={[s.muted, al]}>{lab([cnt('new') + ' à contacter · ' + cnt('contacted') + ' en attente · ' + cnt('accepted') + ' d’accord · ' + cnt('published') + ' publiés', cnt('new') + ' للتواصل · ' + cnt('contacted') + ' في الانتظار · ' + cnt('accepted') + ' موافق · ' + cnt('published') + ' منشور'])}</Text>
 
-        <Pressable style={s.btn} onPress={() => setShowForm(!showForm)}>
-          <Text style={s.btnTxt}>{showForm ? '✕' : '+'} {lab(['Nouveau vendeur', 'بائع جديد'])}</Text>
-        </Pressable>
+        <View style={[s.btns, row]}>
+          <Pressable disabled={shot} style={[s.btn, s.on]} onPress={readShot}>
+            <Text style={s.onTxt}>🤖 {lab(['Lire une capture (agent)', 'جلب البائعين (وكيل ذكي)'])}</Text>
+          </Pressable>
+          <Pressable style={s.btn} onPress={() => setShowForm(!showForm)}>
+            <Text style={s.btnTxt}>{showForm ? '✕' : '+'} {lab(['Nouveau vendeur', 'بائع جديد'])}</Text>
+          </Pressable>
+        </View>
+        {shot && <ActivityIndicator color={colors.primary} />}
+
+        <View style={[s.btns, row]}>
+          {['all', 'new', 'relance', 'contacted', 'accepted', 'published', 'refused'].map((k) => (
+            <Pressable key={k} style={[s.btn, filter === k && s.on]} onPress={() => setFilter(k)}>
+              <Text style={[s.btnTxt, filter === k && s.onTxt]}>{k === 'all' ? lab(['Tous', 'الكل']) : lab(STATUS[k])}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <TextInput value={q} onChangeText={setQ} placeholder={lab(['Chercher un nom ou un numéro', 'ابحث عن اسم أو رقم'])} placeholderTextColor={colors.muted} style={[s.input, al]} />
 
         {showForm && (
           <View style={s.card}>
@@ -133,7 +182,7 @@ export default function Recruit() {
         {!list && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />}
         {list && list.length === 0 && <Text style={[s.muted, al]}>{lab(['Aucun vendeur pour l’instant.', 'لا يوجد بائعون بعد.'])}</Text>}
 
-        {(list || []).map((p) => {
+        {shown.map((p) => {
           const st = p.status || 'new';
           const L = isAr(p.name + ' ' + (p.item?.title || '')) ? 1 : 0;
           return (
