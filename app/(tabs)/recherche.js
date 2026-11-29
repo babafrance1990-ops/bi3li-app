@@ -1,7 +1,7 @@
 // Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -69,13 +69,28 @@ export default function Recherche() {
   const [nameOpen, setNameOpen] = useState(false);
   const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
-  // Exemples qui défilent dans la barre quand elle est vide (montrent ce qu'on peut chercher)
+  // Exemples qui défilent dans la barre quand elle est vide et non sélectionnée :
+  // ils glissent et s'effacent, puis disparaissent dès qu'on touche la barre pour écrire
   const [exIdx, setExIdx] = useState(0);
+  const [focused, setFocused] = useState(false);
+  const exAnim = useRef(new Animated.Value(1)).current;
+  const showEx = !q && !focused;
   useEffect(() => {
-    if (q) return undefined;
-    const id = setInterval(() => setExIdx((i) => (i + 1) % EXAMPLES[lang].length), 2500);
+    if (!showEx) {
+      Animated.timing(exAnim, { toValue: 0, duration: 160, useNativeDriver: true }).start();
+      return undefined;
+    }
+    exAnim.setValue(0);
+    Animated.timing(exAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+    const id = setInterval(() => {
+      Animated.timing(exAnim, { toValue: 0, duration: 200, useNativeDriver: true }).start(({ finished }) => {
+        if (!finished) return;
+        setExIdx((i) => (i + 1) % EXAMPLES[lang].length);
+        Animated.timing(exAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+      });
+    }, 2600);
     return () => clearInterval(id);
-  }, [q, lang]);
+  }, [showEx, lang, exAnim]);
   const [imgBusy, setImgBusy] = useState(false);
   const [imgHit, setImgHit] = useState(null); // { q, c } : recherche venue d'une photo
   const timer = useRef(null);
@@ -269,8 +284,17 @@ export default function Recherche() {
       <View style={[s.bar, row]}>
         <View style={[s.box, row]}>
           <Text style={{ fontSize: 16 }}>🔍</Text>
-          <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={q ? t('ph') : EXAMPLES[lang][exIdx]} placeholderTextColor={colors.muted}
-            returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
+          <View style={s.exWrap}>
+            <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={focused ? t('ph') : ''} placeholderTextColor={colors.muted}
+              onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+              returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
+            {showEx && (
+              <Animated.Text pointerEvents="none" numberOfLines={1}
+                style={[s.exText, al, { opacity: exAnim, transform: [{ translateY: exAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+                {EXAMPLES[lang][exIdx]}
+              </Animated.Text>
+            )}
+          </View>
           {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text></Pressable>}
           <Pressable hitSlop={10} accessibilityLabel={t('imgBtn')} onPress={snapSearch} disabled={imgBusy}>
             <Text style={{ fontSize: 18 }}>{imgBusy ? '⏳' : '📷'}</Text>
@@ -432,6 +456,8 @@ const s = StyleSheet.create({
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
   box: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
+  exWrap: { flex: 1, justifyContent: 'center' },
+  exText: { position: 'absolute', left: 0, right: 0, fontSize: 16, color: colors.muted, paddingVertical: 11 },
   bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.primaryDark, borderRadius: 30, paddingVertical: 14, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   bBtn: { flex: 1, alignItems: 'center' },
   bTxt: { fontSize: 15, fontWeight: '800', color: '#fff' },
