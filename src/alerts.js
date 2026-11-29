@@ -48,5 +48,7 @@ export function useAlertCount() {
 
 // Recherche à lancer à l'ouverture de l'écran « Recherche » (depuis « Mes alertes »)
 let pending = null;
-export const setPendingSearch = (x) => { pending = x; };
+let editing = null; // clé de la recherche enregistrée ouverte pour modification
+export const setPendingSearch = (x, editKey = null) => { pending = x; editing = editKey; };
 export const takePendingSearch = () => { const x = pending; pending = null; return x; };
+export const takeEditing = () => { const x = editing; editing = null; return x; };

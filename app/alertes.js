@@ -16,7 +16,7 @@ const T = {
   fr: {
     title: 'Mes alertes', empty: 'Aucune alerte pour l’instant.', emptyTip: 'Faites une recherche, puis touchez « 🔔 M’alerter des nouvelles annonces ».',
     go: 'Faire une recherche', all: 'Toutes les annonces', allMr: 'Toute la Mauritanie', newN: '{n} nouvelle(s)', none: 'Rien de nouveau',
-    on: 'Alerte activée', off: 'Alerte coupée', del: 'Supprimer', cancel: 'Annuler', confirmDel: 'Supprimer cette alerte ?',
+    create: 'Créer une recherche', on: 'Alerte activée', off: 'Alerte coupée', del: 'Supprimer', cancel: 'Annuler', confirmDel: 'Supprimer cette alerte ?',
     rent: 'Location', buy: 'Vente', from: 'dès', to: 'jusqu’à', pro: 'Commerçants', part: 'Particuliers',
     tip: 'Les alertes sont aussi visibles sur le site bi3li.net, dans le même compte.',
   },
@@ -25,7 +25,7 @@ const T = {
     go: 'ابحث الآن', all: 'كل الإعلانات', allMr: 'كل موريتانيا', newN: 'جديد: {n}', none: 'لا جديد',
     on: 'التنبيه مفعّل', off: 'التنبيه متوقف', del: 'حذف', cancel: 'إلغاء', confirmDel: 'حذف هذا التنبيه؟',
     rent: 'إيجار', buy: 'بيع', from: 'من', to: 'إلى', pro: 'التجار', part: 'الأفراد',
-    tip: 'تظهر التنبيهات أيضاً على موقع bi3li.net في نفس الحساب.',
+    create: 'إنشاء عملية بحث', tip: 'تظهر التنبيهات أيضاً على موقع bi3li.net في نفس الحساب.',
   },
 };
 const KIND_L = {
@@ -63,7 +63,7 @@ export default function Alertes({ embedded = false } = {}) {
 
   function open(s) {
     // la recherche s'ouvre dans l'onglet Recherche ; les annonces sont maintenant « vues »
-    setPendingSearch(s);
+    setPendingSearch(s, sKey(s));
     const k = sKey(s);
     saveSearches(user.searches.map((x) => (sKey(x) === k ? { ...x, seen: Date.now() } : x)));
     router.push('/resultats');
@@ -83,6 +83,11 @@ export default function Alertes({ embedded = false } = {}) {
           data={list}
           keyExtractor={(x) => sKey(x.s)}
           contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 }}
+          ListHeaderComponent={(
+            <Pressable style={s.create} onPress={() => router.push({ pathname: '/rechercher', params: { focus: '1' } })}>
+              <Text style={s.createTxt}>＋ {t('create')}</Text>
+            </Pressable>
+          )}
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListFooterComponent={list.length ? <Text style={[s.tip]}>{t('tip')}</Text> : null}
           ListEmptyComponent={(
@@ -125,6 +130,8 @@ export default function Alertes({ embedded = false } = {}) {
 }
 
 const s = StyleSheet.create({
+  create: { backgroundColor: colors.primaryDark, borderRadius: 24, paddingVertical: 14, alignItems: 'center', marginBottom: 4 },
+  createTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
   card: { backgroundColor: colors.white, borderRadius: radius.m, padding: 12, gap: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   bell: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   bellOn: { backgroundColor: '#EEF5F0' },

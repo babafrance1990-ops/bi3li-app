@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { sKey, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
+import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
@@ -52,8 +52,12 @@ export default function Recherche() {
   const { user, saveSearches } = useAuth();
 
   // Recherche demandée depuis « Mes alertes »
+  // Clé de la recherche enregistrée en cours de modification (null = nouvelle recherche)
+  const [editKey, setEditKey] = useState(null);
   useFocusEffect(useCallback(() => {
     const p = takePendingSearch();
+    const ek = takeEditing();
+    setEditKey(p && ek ? ek : null);
     if (!p) return;
     const x = fromSaved(p);
     setQ(x.q); setQuery(x.q); setCat(x.cat); setF(x.f);
@@ -118,16 +122,30 @@ export default function Recherche() {
     const parts = [query.trim(), c ? c[lang] : '', f.city ? cityName(f.city, lang) : ''].filter(Boolean);
     return parts.join(' · ') || (rtl ? 'بحث' : 'Recherche');
   }
+  // Recherche enregistrée ouverte (modification) : modifiée si un filtre ou le nom a changé
+  const origin = editKey ? (user?.searches || []).find((x) => sKey(x) === editKey) || null : null;
+  const changed = !!origin && sKey(current) !== editKey;
   function saveAlert() {
     if (!user) { router.push('/connexion'); return; }
-    if (alertSaved) { router.push('/alertes'); return; }
-    setNameTxt(suggestName());
+    if (origin && !changed) { router.push('/alertes'); return; }
+    if (!origin && alertSaved) { router.push('/alertes'); return; }
+    setNameTxt(origin ? origin.name || suggestName() : suggestName());
     setNameOpen(true);
   }
   function confirmSave() {
-    const k = sKey(current);
-    const saved = toSaved({ q: query, cat, f }, nameTxt.trim() || suggestName());
-    saveSearches([saved, ...(user.searches || []).filter((x) => sKey(x) !== k)].slice(0, 50));
+    const name = nameTxt.trim() || suggestName();
+    const saved = toSaved({ q: query, cat, f }, name);
+    const list = user.searches || [];
+    if (origin) {
+      // On remplace la recherche d'origine à la même place, en gardant sa date et son état d'alerte
+      const kept = { ...saved, t: origin.t, seen: origin.seen, alert: origin.alert };
+      const others = list.filter((x) => sKey(x) !== editKey && sKey(x) !== sKey(kept));
+      saveSearches([kept, ...others].slice(0, 50));
+      setEditKey(sKey(kept));
+    } else {
+      const k = sKey(saved);
+      saveSearches([saved, ...list.filter((x) => sKey(x) !== k)].slice(0, 50));
+    }
     setNameOpen(false);
   }
   const searching = !!(query.trim() || cat || nf);
@@ -230,7 +248,7 @@ export default function Recherche() {
             <Text style={s.bTxt}>⇅ {rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={saveAlert}>
-            <Text style={[s.bTxt, alertSaved && { color: '#FFD166' }]}>{alertSaved ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
+            <Text style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}>{origin && changed ? (rtl ? '💾 تحديث' : '💾 Mettre à jour') : alertSaved || origin ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
           </Pressable>
           <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
             <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
@@ -248,7 +266,7 @@ export default function Recherche() {
                 <Text style={[s.bTxt, { color: colors.text }]}>{rtl ? 'إلغاء' : 'Annuler'}</Text>
               </Pressable>
               <Pressable style={[s.nameBtn, { backgroundColor: colors.primaryDark }]} onPress={confirmSave}>
-                <Text style={[s.bTxt]}>{rtl ? 'حفظ' : 'Enregistrer'}</Text>
+                <Text style={[s.bTxt]}>{origin ? (rtl ? 'تحديث' : 'Mettre à jour') : (rtl ? 'حفظ' : 'Enregistrer')}</Text>
               </Pressable>
             </View>
           </View>
