@@ -1,10 +1,10 @@
-// Recruter des vendeurs : on note les vendeurs trouvés sur les réseaux, on leur écrit sur WhatsApp,
-// puis on publie leur annonce dans leur compte (avec leur accord).
+// Recruter des vendeurs : même écran que sur le site.
+// Capture d'écran (ou texte) → l'agent remplit l'annonce → on enregistre le vendeur,
+// on lui écrit sur WhatsApp, puis on publie son annonce avec son accord.
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { api, cleanPhone } from '../../src/api';
-import { adminT } from '../../src/adminShared';
 import { CATEGORIES } from '../../src/categories';
 import { pickPhotos, preparePhoto } from '../../src/photos';
 import { SUB_KEY, subsOf } from '../../src/subcategories';
@@ -14,46 +14,141 @@ import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
-const SRC = { fb: ['Facebook', 'فيسبوك'], wa: ['WhatsApp', 'واتساب'], tt: ['TikTok', 'تيك توك'], ig: ['Instagram', 'إنستغرام'], other: ['Autre', 'آخر'] };
-const STATUS = {
-  new: ['À contacter', 'للتواصل'], relance: ['À relancer', 'للتذكير'], contacted: ['Contacté', 'تم التواصل'],
-  accepted: ['D’accord', 'موافق'], refused: ['Refusé', 'رفض'], published: ['Publié', 'تم النشر'],
-};
-const MSG1 = {
-  fr: 'Bonjour{n},\nJ’ai vu votre annonce « {t} » sur {s}.\nNous sommes Bi3li, un nouveau site mauritanien de petites annonces, gratuit : https://bi3li.net\nNous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\nVous êtes d’accord ?',
-  ar: 'السلام عليكم{n}،\nشفت إعلانك «{t}» على {s}.\nنحن موقع بيعلي، موقع موريتاني جديد ومجاني للإعلانات: https://bi3li.net\nنقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\nتوافق؟',
-};
-const MSG2 = {
-  fr: 'Bonjour{n}, je reviens vers vous pour votre annonce « {t} ».\nL’offre tient toujours : nous la publions gratuitement pour vous sur Bi3li.\nSi cela ne vous intéresse pas, dites-le-moi simplement et je ne vous dérangerai plus.',
-  ar: 'السلام عليكم{n}، أعود إليك بخصوص إعلانك «{t}».\nما زال العرض قائماً: ننشره لك مجاناً في بيعلي.\nإذا لم تكن مهتماً، أخبرني فقط ولن أزعجك مرة أخرى.',
+const SITE = 'https://bi3li.net';
+const RC_SRC = ['fb', 'wa', 'tt', 'ig', 'other'];
+const RC_ST = ['new', 'relance', 'contacted', 'accepted', 'published', 'refused'];
+const ORDER = { relance: 0, accepted: 1, new: 2, contacted: 3, published: 4, refused: 5 };
+const ST_COL = { new: '#5A3B00', relance: '#B3261E', contacted: '#555', accepted: '#0B6B3A', published: colors.primary, refused: '#999' };
+
+// Textes (fr / ar), repris du site
+const RX = {
+  fr: {
+    title: 'Recruter des vendeurs',
+    intro: 'Trouvez une annonce sur Facebook, WhatsApp ou TikTok, faites une capture d’écran : l’agent prépare tout. Vous envoyez le message vous-même, puis vous publiez avec l’accord du vendeur.',
+    today: 'Messages envoyés aujourd’hui : {n} / 30',
+    todayTip: 'Pour protéger votre numéro WhatsApp, n’envoyez pas plus de 30 messages par jour, et jamais deux fois le même jour à la même personne.',
+    newSeller: 'Nouveau vendeur', cancel: 'Annuler', shotBtn: 'Choisir la capture', reading: 'L’agent lit la capture…',
+    orText: '… ou collez le texte de l’annonce', readText: 'Lire le texte', found: 'Annonce trouvée', editHint: 'vous pouvez corriger',
+    adTitle: 'Titre', price: 'Prix (MRU)', desc: 'Description', noPhoto: 'Aucune photo trouvée : vous les ajouterez dans le formulaire.',
+    phone: 'Numéro du vendeur (8 chiffres)', name: 'Nom du vendeur', srcLbl: 'Trouvé sur', note: 'Note (groupe, lien…)', save: 'Enregistrer le vendeur',
+    saved: 'Vendeur enregistré', errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Indiquez le nom du vendeur.',
+    readOk: 'Capture lue : vérifiez les informations, puis enregistrez le vendeur.', noText: 'Aucun texte trouvé dans la capture.',
+    limit: 'Limite de lectures atteinte pour aujourd’hui.', err: 'Action impossible. Vérifiez la connexion.',
+    team: 'Équipe', me: 'Moi', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
+    teamHelp: 'Pour ajouter un recruteur : Administration → Utilisateurs → « Nommer recruteur ».', by: 'Recruté par {n}',
+    stats: '{a} à contacter · {c} en attente · {k} d’accord · {p} publiés', search: 'Chercher un nom ou un numéro',
+    empty: 'Aucun vendeur pour l’instant. Commencez par une capture d’écran.', all: 'Tous',
+    st: { new: 'À contacter', relance: 'À relancer', contacted: 'Contacté', accepted: 'D’accord', published: 'Publié', refused: 'Refusé' },
+    src: { fb: 'Facebook', wa: 'WhatsApp', tt: 'TikTok', ig: 'Instagram', other: 'Autre' },
+    msg1: 'Envoyer le 1er message', msg1b: 'Renvoyer le 1er message', msg2: 'Relancer', yes: 'Il est d’accord', no: 'Il refuse',
+    prep: 'Préparer et publier l’annonce', see: 'Voir l’annonce', more: 'Publier une autre annonce pour lui', back: 'Remettre « à contacter »',
+    verify: 'Valider son numéro', verifySure: 'Confirmer : je lui ai parlé sur ce numéro', verifiedTag: '✓ Numéro vérifié',
+    noWa: 'Pas de WhatsApp', noWaTag: '⚠ Pas de WhatsApp : contacter par SMS ou appel', waBack: 'Il a WhatsApp', call: 'Appeler', lang: 'Langue du message',
+    isUser: 'Déjà inscrit sur Bi3li', tries: '{n} message(s) · dernier {d}', maxTries: 'Déjà 3 messages sans réponse : n’insistez plus, marquez « Refusé ».',
+    edit: 'Modifier', edSave: 'Enregistrer', del: 'Supprimer de la liste', delSure: 'Confirmer : supprimer', delAsk: 'Retirer ce vendeur de la liste ?',
+    unit: { min: 'min', h: 'h', d: 'j', now: 'à l’instant' },
+  },
+  ar: {
+    title: 'جلب البائعين',
+    intro: 'ابحث عن إعلان على فيسبوك أو واتساب أو تيك توك، وخذ لقطة شاشة: الوكيل يجهز كل شيء. ترسل الرسالة بنفسك، ثم تنشر بموافقة البائع.',
+    today: 'الرسائل المرسلة اليوم: {n} / 30',
+    todayTip: 'لحماية رقم واتساب، لا ترسل أكثر من 30 رسالة في اليوم، ولا ترسل مرتين لنفس الشخص في نفس اليوم.',
+    newSeller: 'بائع جديد', cancel: 'إغلاق', shotBtn: 'اختر اللقطة', reading: 'الوكيل يقرأ اللقطة…',
+    orText: '… أو الصق نص الإعلان', readText: 'اقرأ النص', found: 'الإعلان الموجود', editHint: 'يمكنك التصحيح',
+    adTitle: 'العنوان', price: 'السعر (أوقية جديدة)', desc: 'الوصف', noPhoto: 'لم يتم العثور على صور: ستضيفها في الاستمارة.',
+    phone: 'رقم البائع (8 أرقام)', name: 'اسم البائع', srcLbl: 'وجدته على', note: 'ملاحظة (المجموعة، الرابط…)', save: 'حفظ البائع',
+    saved: 'تم حفظ البائع', errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.',
+    readOk: 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.', noText: 'لم يُعثر على نص في اللقطة.',
+    limit: 'تم بلوغ حد القراءة لليوم.', err: 'تعذّر تنفيذ الإجراء. تحقق من الاتصال.',
+    team: 'الفريق', me: 'أنا', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
+    teamHelp: 'لإضافة عضو: الإدارة ← المستخدمون ← «تعيين كجالب بائعين».', by: 'جلبه {n}',
+    stats: '{a} للتواصل · {c} في الانتظار · {k} موافق · {p} منشور', search: 'ابحث عن اسم أو رقم',
+    empty: 'لا يوجد بائعون بعد. ابدأ بلقطة شاشة.', all: 'الكل',
+    st: { new: 'للتواصل', relance: 'للتذكير', contacted: 'تم التواصل', accepted: 'موافق', published: 'تم النشر', refused: 'رفض' },
+    src: { fb: 'فيسبوك', wa: 'واتساب', tt: 'تيك توك', ig: 'إنستغرام', other: 'آخر' },
+    msg1: 'إرسال الرسالة الأولى', msg1b: 'إعادة إرسال الرسالة الأولى', msg2: 'تذكير', yes: 'وافق', no: 'رفض',
+    prep: 'تجهيز الإعلان ونشره', see: 'عرض الإعلان', more: 'نشر إعلان آخر له', back: 'إرجاع إلى «للتواصل»',
+    verify: 'توثيق رقمه', verifySure: 'تأكيد: تحدثت معه على هذا الرقم', verifiedTag: '✓ رقم موثّق',
+    noWa: 'ليس عنده واتساب', noWaTag: '⚠ ليس عنده واتساب: تواصل عبر الرسائل القصيرة أو الاتصال', waBack: 'عنده واتساب', call: 'اتصال', lang: 'لغة الرسالة',
+    isUser: 'مسجل في بيعلي', tries: '{n} رسالة · آخرها {d}', maxTries: '3 رسائل بدون رد: لا تلح، ضع «رفض».',
+    edit: 'تعديل', edSave: 'حفظ', del: 'حذف من القائمة', delSure: 'تأكيد الحذف', delAsk: 'حذف هذا البائع من القائمة؟',
+    unit: { min: 'دقيقة', h: 'ساعة', d: 'يوم', now: 'الآن' },
+  },
 };
 
+// Messages WhatsApp (repris du site)
+const MSG = {
+  fr: {
+    m1: 'Bonjour{n},\nJ’ai vu votre annonce « {t} » sur {s}.\nNous sommes Bi3li, un nouveau site mauritanien de petites annonces, gratuit : ' + SITE + '\nNous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\nVous êtes d’accord ?',
+    m2: 'Bonjour{n}, je reviens vers vous pour votre annonce « {t} ».\nL’offre tient toujours : nous la publions gratuitement pour vous sur Bi3li.\nSi cela ne vous intéresse pas, pas de problème : dites-le-moi simplement et je ne vous dérangerai plus.',
+    anAd: 'votre article',
+  },
+  ar: {
+    m1: 'السلام عليكم{n}،\nشفت إعلانك «{t}» على {s}.\nنحن موقع بيعلي، موقع موريتاني جديد ومجاني للإعلانات: ' + SITE + '\nنقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\nتوافق؟',
+    m2: 'السلام عليكم{n}، أعود إليك بخصوص إعلانك «{t}».\nما زال العرض قائماً: ننشره لك مجاناً في بيعلي.\nإذا لم تكن مهتماً، لا مشكلة، أخبرني فقط ولن أزعجك مرة أخرى.',
+    anAd: 'منتجك',
+  },
+};
+
+const SCHEMA = CATEGORIES.filter((c) => c.id !== 'covoit').map((c) => c.id + ' (' + c.fr + ') : ' + (subsOf(c.id).map((x) => x.id).join(', ') || '—')).join('\n') + '\nimmo : préciser deal = sale (vente) ou rent (location)';
 const isAr = (x) => /[؀-ۿ]/.test(x || '');
-const fill = (tpl, p, L) => tpl
-  .replace('{n}', p.name ? (L === 'ar' ? ' ' : ' ') + p.name : '')
-  .replace('{t}', (p.item && p.item.title) || (L === 'ar' ? 'منتجك' : 'votre article'))
-  .replace('{s}', (SRC[p.src || 'fb'] || SRC.fb)[L === 'ar' ? 1 : 0]);
+const fmt = (str, v) => Object.entries(v).reduce((x, [a, b]) => x.split('{' + a + '}').join(b), str);
+const phoneFrom = (txt) => {
+  const m = String(txt || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/(?:\+?222[\s.-]*)?([234]\d)[\s.-]?(\d{2})[\s.-]?(\d{2})[\s.-]?(\d{2})\b/);
+  return m ? m[1] + m[2] + m[3] + m[4] : '';
+};
+const rawOf = (tx) => {
+  const clean = String(tx || '').replace(/(\+?222)?[\s.]*[234]\d([\s.-]?\d{2}){3}/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const first = (clean.split(/\n/).map((x) => x.trim()).filter((x) => x.replace(/[^\w؀-ۿ]/g, '').length > 2)[0] || '');
+  return { title: first.length > 70 ? first.slice(0, 70).replace(/\s+\S*$/, '') : first, desc: clean.slice(0, 1000) };
+};
+// Annonce à partir de la réponse de l'agent (catégorie et type seulement s'ils sont reconnus)
+function toItem(it, desc) {
+  const cat = it && CATEGORIES.some((c) => c.id === it.cat && c.id !== 'covoit') ? it.cat : '';
+  const sub = cat && subsOf(cat).some((x) => x.id === it.type) ? it.type : '';
+  return { cat, title: it?.title || '', desc: desc || it?.desc || '', price: it?.price || 0, city: it?.city || '', hood: it?.hood || '', ...(sub && SUB_KEY[cat] ? { [SUB_KEY[cat]]: sub } : {}) };
+}
+// Le statut « à relancer » : contacté il y a plus de 2 jours, moins de 3 messages
+const stateOf = (p) => (p.status === 'contacted' && (p.tries || 0) < 3 && Date.now() - p.contacted > 2 * 86400000 ? 'relance' : (p.status || 'new'));
+const startOfToday = () => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.getTime(); };
+function ago(ts, u, ar) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return u.now;
+  if (m < 60) return ar ? 'منذ ' + m + ' ' + u.min : 'il y a ' + m + ' ' + u.min;
+  const h = Math.floor(m / 60);
+  if (h < 24) return ar ? 'منذ ' + h + ' ' + u.h : 'il y a ' + h + ' ' + u.h;
+  const d = Math.floor(h / 24);
+  const dw = d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? 'أيام' : 'يوماً';
+  return ar ? 'منذ ' + d + ' ' + dw : 'il y a ' + d + ' ' + u.d;
+}
 
 export default function Recruit() {
   const { user } = useAuth();
   const { lang, rtl } = useLang();
-  const t = adminT(lang);
-  const al = rtl ? { textAlign: 'right' } : null;
+  const R = RX[lang];
+  const t = (k, v) => (v ? fmt(R[k], v) : R[k]);
+  const al = rtl ? { textAlign: 'right', writingDirection: rtl ? 'rtl' : 'ltr' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
-  const lab = (x) => (lang === 'ar' ? x[1] : x[0]);
+
   const [list, setList] = useState(null);
-  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null });
-  const [shot, setShot] = useState(false);
+  const [posted, setPosted] = useState({});
+  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '' });
+  const [showForm, setShowForm] = useState(false);
+  const [reading, setReading] = useState(false);
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
-  const [showForm, setShowForm] = useState(false);
   const [target, setTarget] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [langOf, setLangOf] = useState({}); // langue choisie par vendeur (id → fr | ar)
+  const [verAsk, setVerAsk] = useState(null);
+  const [delAsk, setDelAsk] = useState(null);
+  const [ed, setEd] = useState(null); // vendeur en cours de modification
 
   const load = useCallback(async () => {
     const r = await api.adminProspects();
     setList(r.prospects || []);
+    setPosted(r.posted || {});
   }, []);
 
   useFocusEffect(useCallback(() => {
@@ -68,52 +163,124 @@ export default function Recruit() {
     finally { setBusy(false); }
   }
 
-  // Messages envoyés aujourd'hui (le site limite à 30 par jour pour protéger le numéro WhatsApp)
-  const today = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.getTime(); })();
-  const sentToday = (list || []).filter((p) => p.contacted >= today).length;
-  const cnt = (k) => (list || []).filter((p) => (p.status || 'new') === k).length;
-  const shown = (list || []).filter((p) => (filter === 'all' || (p.status || 'new') === filter)
-    && (!q.trim() || (p.name || '').includes(q.trim()) || String(p.phone).includes(q.trim().replace(/\D/g, ''))));
+  const rows = list || [];
+  const cnt = { new: 0, relance: 0, contacted: 0, accepted: 0, published: 0, refused: 0 };
+  rows.forEach((p) => { cnt[stateOf(p)]++; });
+  const today = rows.filter((p) => p.contacted >= startOfToday() && (!p.ownerId || p.ownerId === user?.id)).length;
+  const query = q.trim();
+  const shown = rows
+    .filter((p) => (filter === 'all' || stateOf(p) === filter)
+      && (!query || (p.name || '').includes(query) || String(p.phone).includes(query.replace(/\D/g, ''))))
+    .sort((a, b) => ORDER[stateOf(a)] - ORDER[stateOf(b)] || (b.updated || 0) - (a.updated || 0));
+
+  // Équipe (admin seulement) : une ligne par recruteur
+  const team = {};
+  if (user?.admin) {
+    rows.forEach((p) => {
+      const k = p.ownerId || user.id;
+      const nm = p.ownerId && p.ownerId !== user.id ? (p.ownerName || '?') : t('me');
+      const o = team[k] || (team[k] = { n: nm, tot: 0, today: 0, ok: 0, pub: 0 });
+      o.tot++;
+      if (p.contacted >= startOfToday()) o.today++;
+      if (p.status === 'accepted') o.ok++;
+      if (p.status === 'published') o.pub++;
+    });
+  }
+  const teamKeys = Object.keys(team);
+  const showTeam = teamKeys.length > 1 || teamKeys.some((k) => k !== user?.id);
+
+  function resetForm() {
+    setForm({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '' });
+  }
 
   function save() {
-    if (!/^[234]\d{7}$/.test(cleanPhone(form.phone))) { setMsg('Numéro invalide (8 chiffres, commence par 2, 3 ou 4).'); return; }
-    if (!form.name.trim()) { setMsg('Indiquez le nom du vendeur.'); return; }
+    if (!/^[234]\d{7}$/.test(cleanPhone(form.phone))) { setMsg(t('errPhone')); return; }
+    if (!form.name.trim()) { setMsg(t('errName')); return; }
     act(async () => {
       await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item });
-      setForm({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null });
+      resetForm();
       setShowForm(false);
+      setFilter('all');
+      setMsg(t('saved'));
     });
   }
 
-  // Agent : on prend une capture d'écran d'annonce, il lit le texte et remplit le formulaire
+  // Agent : capture d'écran d'annonce → formulaire rempli
   async function readShot() {
     let p;
-    try { [p] = await pickPhotos('library', 1); } catch (e) { setMsg(t('err')); return; }
+    try { [p] = await pickPhotos('library', 1); } catch { setMsg(t('err')); return; }
     if (!p) return;
-    setShot(true); setMsg('');
+    setReading(true); setMsg('');
     try {
       const img = await preparePhoto(p, 1400, 0.8);
-      const schema = CATEGORIES.filter((c) => c.id !== 'covoit').map((c) => c.id + ' (' + c.fr + ') : ' + (subsOf(c.id).map((x) => x.id).join(', ') || '—')).join('\n') + '\nimmo : préciser deal = sale (vente) ou rent (location)';
-      const r = await api.aiRead({ img, lang: lang === 'ar' ? 'ar' : 'fr', schema });
-      if (r.limit) { setMsg(lab(['Limite de lectures atteinte pour aujourd’hui.', 'تم بلوغ حد القراءة لليوم.'])); return; }
+      const r = await api.aiRead({ img, lang: lang === 'ar' ? 'ar' : 'fr', schema: SCHEMA });
+      if (r.limit) { setMsg(t('limit')); return; }
       const it = (r.items || [])[0];
-      if (!it && !r.text) { setMsg(lab(['Aucun texte trouvé dans la capture.', 'لم يُعثر على نص في اللقطة.'])); return; }
-      const phone = String(it?.phone || '').replace(/\D/g, '').slice(-8);
-      const cat = it && CATEGORIES.some((c) => c.id === it.cat && c.id !== 'covoit') ? it.cat : '';
-      const sub = cat && subsOf(cat).some((x) => x.id === it.type) ? it.type : '';
-      const item = it ? { cat, title: it.title || '', desc: it.desc || r.text || '', price: it.price || 0, city: it.city || '', hood: it.hood || '', ...(sub && SUB_KEY[cat] ? { [SUB_KEY[cat]]: sub } : {}) } : null;
-      setForm((f) => ({ ...f, phone: /^[234]\d{7}$/.test(phone) ? phone : f.phone, name: it?.seller || f.name, note: it?.group || f.note, src: 'fb', txt: r.text || '', item }));
+      if (!it && !r.text) { setMsg(t('noText')); return; }
+      const ph = String(it?.phone || '').replace(/\D/g, '').slice(-8);
+      setForm((f) => ({
+        ...f,
+        phone: /^[234]\d{7}$/.test(ph) ? ph : f.phone,
+        name: it?.seller || f.name,
+        note: it?.group || f.note,
+        src: 'fb',
+        txt: r.text || '',
+        item: it ? toItem(it, r.text) : null,
+        thumb: p.uri || '',
+      }));
       setShowForm(true);
-      setMsg(lab(['Capture lue : vérifiez les informations, puis enregistrez le vendeur.', 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.']));
-    } catch (e) { setMsg(t('err')); }
-    finally { setShot(false); }
+      setMsg(t('readOk'));
+    } catch { setMsg(t('err')); }
+    finally { setReading(false); }
   }
 
-  function sendMessage(p, tpl) {
-    const L = isAr(p.name + ' ' + (p.item?.title || '')) ? 'ar' : 'fr';
-    const body = fill(tpl[L], p, L);
-    Linking.openURL('https://wa.me/222' + cleanPhone(p.phone) + '?text=' + encodeURIComponent(body)).catch(() => {});
-    act(() => api.adminUpdateProspect(p.id, { contacted: true }));
+  // Texte collé à la main (sans capture)
+  async function readText() {
+    if (!form.txt.trim()) return;
+    setReading(true); setMsg('');
+    try {
+      const r = await api.aiParse({ text: form.txt, multi: false, schema: SCHEMA });
+      const raw = rawOf(form.txt);
+      const item = toItem((r.items || [])[0], raw.desc);
+      if (raw.title) item.title = raw.title;
+      const ph = phoneFrom(form.txt);
+      setForm((f) => ({ ...f, item, phone: f.phone || ph }));
+    } catch { setMsg(t('err')); }
+    finally { setReading(false); }
+  }
+
+  // Message WhatsApp (ou SMS si le vendeur n'a pas WhatsApp)
+  function contact(p, kind, markContacted) {
+    const L = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const body = fmt(MSG[L][kind], {
+      n: p.name ? ' ' + p.name : '',
+      t: (p.item && p.item.title) || MSG[L].anAd,
+      s: RX[L].src[p.src || 'fb'] || RX[L].src.fb,
+    });
+    const url = p.nowa
+      ? 'sms:+222' + cleanPhone(p.phone) + '?&body=' + encodeURIComponent(body)
+      : 'https://wa.me/222' + cleanPhone(p.phone) + '?text=' + encodeURIComponent(body);
+    Linking.openURL(url).catch(() => setMsg(t('err')));
+    if (markContacted) act(() => api.adminUpdateProspect(p.id, { contacted: true }));
+  }
+
+  function saveEdit(p) {
+    const E = ed;
+    if (!/^[234]\d{7}$/.test(E.phone)) { setMsg(t('errPhone')); return; }
+    if (!E.name.trim()) { setMsg(t('errName')); return; }
+    setEd(null);
+    act(() => api.adminUpdateProspect(p.id, {
+      name: E.name.trim(), phone: E.phone,
+      item: { ...(p.item || {}), title: E.title, desc: E.desc, price: +E.price.replace(/\D/g, '') || 0 },
+    }));
+  }
+
+  // Publication : on ouvre le formulaire d'annonce pour ce vendeur
+  function prep(p) {
+    setTarget({
+      kind: 'prospect', id: p.id, phone: p.phone, name: p.name,
+      onDone: () => { setTarget(null); setMsg(lang === 'ar' ? 'تم نشر الإعلان ✓' : 'Annonce publiée ✓'); load(); },
+    });
   }
 
   if (target) {
@@ -122,7 +289,7 @@ export default function Recruit() {
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={[s.topBar, row]}>
             <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · +222 {target.phone}</Text>
-            <Pressable onPress={() => setTarget(null)}><Text style={s.link}>{lab(['Annuler', 'إلغاء'])}</Text></Pressable>
+            <Pressable onPress={() => setTarget(null)}><Text style={s.link}>{t('cancel')}</Text></Pressable>
           </View>
           <AdForm adminTarget={target} />
         </View>
@@ -130,100 +297,206 @@ export default function Recruit() {
     );
   }
 
+  // Boutons d'un vendeur, selon son statut (comme sur le site)
+  function buttonsFor(p, st) {
+    const b = [];
+    const lg = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const langBtn = { label: lg === 'ar' ? 'FR' : 'ع', title: t('lang'), onPress: () => setLangOf({ ...langOf, [p.id]: lg === 'ar' ? 'fr' : 'ar' }) };
+    const noWaBtn = (st === 'new' || st === 'contacted' || st === 'relance')
+      ? (p.nowa
+        ? [{ label: '📞 ' + t('call'), onPress: () => Linking.openURL('tel:+222' + cleanPhone(p.phone)).catch(() => {}) },
+          { label: t('waBack'), onPress: () => act(() => api.adminUpdateProspect(p.id, { nowa: false })) }]
+        : [{ label: t('noWa'), onPress: () => act(() => api.adminUpdateProspect(p.id, { nowa: true })) }])
+      : [];
+    if (st === 'new') b.push({ label: t('msg1'), primary: true, onPress: () => contact(p, 'm1', true) }, langBtn, ...noWaBtn);
+    if (st === 'contacted' || st === 'relance') {
+      b.push({ label: t('msg1b'), onPress: () => contact(p, 'm1', false) });
+      if ((p.tries || 0) < 3) b.push({ label: t('msg2'), primary: st === 'relance', onPress: () => contact(p, 'm2', true) });
+      b.push(langBtn, ...noWaBtn);
+      b.push({ label: t('yes'), primary: true, onPress: () => act(() => api.adminUpdateProspect(p.id, { status: 'accepted' })) });
+      b.push({ label: t('no'), onPress: () => act(() => api.adminUpdateProspect(p.id, { status: 'refused' })) });
+    }
+    if (st === 'accepted') {
+      b.push({ label: t('prep'), primary: true, onPress: () => prep(p) });
+      b.push({ label: t('no'), onPress: () => act(() => api.adminUpdateProspect(p.id, { status: 'refused' })) });
+    }
+    if (st === 'published') {
+      if (p.adId) b.push({ label: t('see'), onPress: () => Linking.openURL(SITE + '/?annonce=' + p.adId).catch(() => {}) });
+      b.push({ label: t('more'), primary: true, onPress: () => prep({ ...p, item: null }) });
+    }
+    if (!p.verified && st !== 'refused') {
+      if (verAsk === p.id) b.push({ label: t('verifySure'), primary: true, onPress: () => { setVerAsk(null); act(() => api.adminVerifyProspect(p.id)); } });
+      else b.push({ label: t('verify'), onPress: () => setVerAsk(p.id) });
+    }
+    if (st === 'refused') b.push({ label: t('back'), onPress: () => act(() => api.adminUpdateProspect(p.id, { status: 'new' })) });
+    if (st !== 'published') {
+      b.push({ label: t('edit'), onPress: () => setEd({ id: p.id, name: p.name || '', phone: p.phone, title: p.item?.title || '', desc: p.item?.desc || '', price: p.item?.price ? String(p.item.price) : '' }) });
+      if (delAsk === p.id) b.push({ label: t('delSure'), danger: true, onPress: () => { setDelAsk(null); act(() => api.adminDeleteProspect(p.id)); } });
+      else b.push({ label: '✕', onPress: () => setDelAsk(p.id) });
+    }
+    return b;
+  }
+
+  function card(p) {
+    const st = stateOf(p);
+    const lg = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const pic = (p.photos && p.photos[0]) || p.thumb;
+    const it = p.item || {};
+    const editing = ed && ed.id === p.id;
+    return (
+      <View key={p.id} style={s.card}>
+        <View style={[s.head, row]}>
+          {!!pic && <Image source={{ uri: pic }} style={s.thumb} />}
+          <View style={{ flex: 1, gap: 3 }}>
+            <View style={[s.between, row]}>
+              <Text style={[s.b, { flexShrink: 1 }, al]}>{p.name}</Text>
+              <Text style={[s.badge, { color: ST_COL[st], borderColor: ST_COL[st] }]}>{RX[lang].st[st] || st}</Text>
+            </View>
+            <Text style={[s.muted, al]} dir="ltr">+222 {String(p.phone).replace(/(\d{2})(?=\d)/g, '$1 ')} · {RX[lang].src[p.src] || RX[lang].src.other}{p.registered ? ' · ✓ ' + t('isUser') : ''}</Text>
+            {!!p.verified && <Text style={[s.tag, al]}>{t('verifiedTag')}</Text>}
+            {!!p.nowa && <Text style={[s.warn, al]}>{t('noWaTag')}</Text>}
+            {!!user?.admin && !!p.ownerId && p.ownerId !== user.id && <Text style={[s.owner, al]}>{t('by', { n: p.ownerName || '?' })}</Text>}
+            {!!it.title && <Text style={[s.itemT, al]}>{it.title}{it.price ? ' · ' + Number(it.price).toLocaleString('fr-FR') + ' MRU' : ''}</Text>}
+            {!!p.note && <Text style={[s.muted, al]}>{p.note}</Text>}
+            {!!p.tries && <Text style={[s.muted, al]}>{t('tries', { n: p.tries, d: ago(p.contacted, R.unit, lang === 'ar') })}</Text>}
+            {(st === 'contacted' || st === 'relance') && (p.tries || 0) >= 3 && <Text style={[s.warn, al]}>{t('maxTries')}</Text>}
+          </View>
+        </View>
+
+        {editing ? (
+          <View style={{ gap: 6 }}>
+            <Text style={[s.label, al]}>{t('name')}</Text>
+            <TextInput value={ed.name} onChangeText={(v) => setEd({ ...ed, name: v })} maxLength={30} style={[s.input, al]} />
+            <Text style={[s.label, al]}>{t('phone')}</Text>
+            <TextInput value={ed.phone} onChangeText={(v) => setEd({ ...ed, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} style={[s.input, { textAlign: 'left' }]} />
+            <Text style={[s.label, al]}>{t('adTitle')}</Text>
+            <TextInput value={ed.title} onChangeText={(v) => setEd({ ...ed, title: v })} maxLength={70} style={[s.input, al]} />
+            <Text style={[s.label, al]}>{t('price')}</Text>
+            <TextInput value={ed.price} onChangeText={(v) => setEd({ ...ed, price: v.replace(/\D/g, '') })} keyboardType="number-pad" style={[s.input, { textAlign: 'left' }]} />
+            <Text style={[s.label, al]}>{t('desc')}</Text>
+            <TextInput value={ed.desc} onChangeText={(v) => setEd({ ...ed, desc: v })} multiline maxLength={1000} style={[s.input, s.area, al]} />
+            <View style={[s.btns, row]}>
+              <Pressable disabled={busy} style={[s.btn, s.on]} onPress={() => saveEdit(p)}><Text style={s.onTxt}>{t('edSave')}</Text></Pressable>
+              <Pressable style={s.btn} onPress={() => setEd(null)}><Text style={s.btnTxt}>{t('cancel')}</Text></Pressable>
+            </View>
+          </View>
+        ) : (
+          <View style={[s.btns, row]}>
+            {buttonsFor(p, st).map((x, i) => (
+              <Pressable key={i} disabled={busy} onPress={x.onPress}
+                style={[s.btn, x.primary && s.on, x.danger && s.danger]}>
+                <Text style={[x.primary ? s.onTxt : s.btnTxt, x.danger && { color: colors.danger }]}>{x.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    );
+  }
+
   return (
     <AdminGate title={t('title')}>
       <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <Text style={[s.muted, al]}>{lab(['Trouvez une annonce sur Facebook, WhatsApp ou TikTok, notez le vendeur ici, puis publiez son annonce avec son accord.', 'ابحث عن إعلان على فيسبوك أو واتساب أو تيك توك، سجّل البائع هنا، ثم انشر إعلانه بموافقته.'])}</Text>
-        <Text style={[s.muted, al]}>{lab(['Messages envoyés aujourd’hui : ' + sentToday + ' / 30', 'الرسائل المرسلة اليوم: ' + sentToday + ' / 30'])}</Text>
-        <Text style={[s.muted, al]}>{lab([cnt('new') + ' à contacter · ' + cnt('contacted') + ' en attente · ' + cnt('accepted') + ' d’accord · ' + cnt('published') + ' publiés', cnt('new') + ' للتواصل · ' + cnt('contacted') + ' في الانتظار · ' + cnt('accepted') + ' موافق · ' + cnt('published') + ' منشور'])}</Text>
+        <Text style={[s.intro, al]}>{t('intro')}</Text>
 
-        <View style={[s.btns, row]}>
-          <Pressable disabled={shot} style={[s.btn, s.on]} onPress={readShot}>
-            <Text style={s.onTxt}>🤖 {lab(['Lire une capture (agent)', 'جلب البائعين (وكيل ذكي)'])}</Text>
-          </Pressable>
-          <Pressable style={s.btn} onPress={() => setShowForm(!showForm)}>
-            <Text style={s.btnTxt}>{showForm ? '✕' : '+'} {lab(['Nouveau vendeur', 'بائع جديد'])}</Text>
-          </Pressable>
+        <View style={[s.tipBox, { backgroundColor: today >= 30 ? '#FDE7E7' : '#EEF5F0' }]}>
+          <Text style={[s.b, al, today >= 30 && { color: '#8A1C1C' }]}>{t('today', { n: today })}</Text>
+          <Text style={[s.muted, al, today >= 30 && { color: '#8A1C1C' }]}>{t('todayTip')}</Text>
         </View>
-        {shot && <ActivityIndicator color={colors.primary} />}
 
-        <View style={[s.btns, row]}>
-          {['all', 'new', 'relance', 'contacted', 'accepted', 'published', 'refused'].map((k) => (
-            <Pressable key={k} style={[s.btn, filter === k && s.on]} onPress={() => setFilter(k)}>
-              <Text style={[s.btnTxt, filter === k && s.onTxt]}>{k === 'all' ? lab(['Tous', 'الكل']) : lab(STATUS[k])}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <TextInput value={q} onChangeText={setQ} placeholder={lab(['Chercher un nom ou un numéro', 'ابحث عن اسم أو رقم'])} placeholderTextColor={colors.muted} style={[s.input, al]} />
+        <Text style={[s.h2, al]}>{t('newSeller')}</Text>
+        <View style={s.card}>
+          <Pressable disabled={reading || busy} style={[s.bigBtn, (reading || busy) && { opacity: 0.5 }]} onPress={readShot}>
+            <Text style={s.onTxt}>📷 {t('shotBtn')}</Text>
+          </Pressable>
+          {reading && <View style={[s.btns, row, { alignItems: 'center' }]}><ActivityIndicator color={colors.primary} /><Text style={[s.b, al]}>{t('reading')}</Text></View>}
+          <Text style={[s.label, al]}>{t('orText')}</Text>
+          <TextInput value={form.txt} onChangeText={(v) => setForm({ ...form, txt: v })} multiline style={[s.input, s.area, al]} />
+          <Pressable disabled={reading || !form.txt.trim()} style={[s.btn, { alignSelf: rtl ? 'flex-end' : 'flex-start' }, !form.txt.trim() && { opacity: 0.5 }]} onPress={readText}>
+            <Text style={s.btnTxt}>{t('readText')}</Text>
+          </Pressable>
 
-        {showForm && (
-          <View style={s.card}>
-            <Text style={[s.label, al]}>{lab(['Numéro du vendeur (8 chiffres)', 'رقم البائع (8 أرقام)'])}</Text>
-            <TextInput value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} style={[s.input, al]} />
-            <Text style={[s.label, al]}>{lab(['Nom du vendeur', 'اسم البائع'])}</Text>
-            <TextInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} maxLength={30} style={[s.input, al]} />
-            <Text style={[s.label, al]}>{lab(['Trouvé sur', 'وجدته على'])}</Text>
-            <View style={[s.btns, row]}>
-              {Object.keys(SRC).map((k) => (
-                <Pressable key={k} style={[s.btn, form.src === k && s.on]} onPress={() => setForm({ ...form, src: k })}>
-                  <Text style={[s.btnTxt, form.src === k && s.onTxt]}>{lab(SRC[k])}</Text>
-                </Pressable>
-              ))}
+          {!!form.item && (
+            <View style={[s.found, { gap: 6 }]}>
+              <View style={[s.between, row]}>
+                {!!form.thumb && <Image source={{ uri: form.thumb }} style={s.thumb} />}
+                <Text style={[s.b, { flex: 1 }, al]}>{t('found')}</Text>
+                <Text style={[s.muted, al]}>{t('editHint')}</Text>
+              </View>
+              <Text style={[s.label, al]}>{t('adTitle')}</Text>
+              <TextInput value={form.item.title || ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, title: v } })} maxLength={70} style={[s.input, al]} />
+              <Text style={[s.label, al]}>{t('price')}</Text>
+              <TextInput value={form.item.price ? String(form.item.price) : ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, price: +v.replace(/\D/g, '') || 0 } })} keyboardType="number-pad" style={[s.input, { textAlign: 'left' }]} />
+              <Text style={[s.label, al]}>{t('desc')}</Text>
+              <TextInput value={form.item.desc || ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, desc: v } })} multiline maxLength={1000} style={[s.input, s.area, al]} />
             </View>
-            <Text style={[s.label, al]}>{lab(['Note (groupe, lien…)', 'ملاحظة (المجموعة، الرابط…)'])}</Text>
-            <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v })} style={[s.input, al]} />
-            <Pressable disabled={busy} style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={save}>
-              <Text style={s.onTxt}>{lab(['Enregistrer le vendeur', 'حفظ البائع'])}</Text>
-            </Pressable>
+          )}
+          {!form.item && !!form.thumb && <Text style={[s.muted, al]}>{t('noPhoto')}</Text>}
+
+          <Text style={[s.label, al]}>{t('phone')}</Text>
+          <TextInput value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} placeholder="XX XX XX XX" placeholderTextColor={colors.muted} style={[s.input, { textAlign: 'left' }]} />
+          <Text style={[s.label, al]}>{t('name')}</Text>
+          <TextInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} maxLength={30} style={[s.input, al]} />
+          <View style={[s.between, row, { alignItems: 'flex-start' }]}>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={[s.label, al]}>{t('srcLbl')}</Text>
+              <View style={[s.btns, row, { marginTop: 0 }]}>
+                {RC_SRC.map((k) => (
+                  <Pressable key={k} style={[s.btn, form.src === k && s.on]} onPress={() => setForm({ ...form, src: k })}>
+                    <Text style={[s.btnTxt, form.src === k && s.onTxt]}>{RX[lang].src[k]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
           </View>
-        )}
+          <Text style={[s.label, al]}>{t('note')}</Text>
+          <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v })} maxLength={300} style={[s.input, al]} />
+          <Pressable disabled={busy} style={[s.bigBtn, busy && { opacity: 0.5 }]} onPress={save}>
+            <Text style={s.onTxt}>✓ {t('save')}</Text>
+          </Pressable>
+        </View>
 
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
-        {!list && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />}
-        {list && list.length === 0 && <Text style={[s.muted, al]}>{lab(['Aucun vendeur pour l’instant.', 'لا يوجد بائعون بعد.'])}</Text>}
 
-        {shown.map((p) => {
-          const st = p.status || 'new';
-          const L = isAr(p.name + ' ' + (p.item?.title || '')) ? 1 : 0;
-          return (
-            <View key={p.id} style={s.card}>
-              <View style={[s.between, row]}>
-                <Text style={[s.b, { flexShrink: 1 }, al]}>{p.name}</Text>
-                <Text style={s.badge}>{STATUS[st] ? STATUS[st][L] : st}</Text>
-              </View>
-              <Text style={[s.muted, al]} dir="ltr">+222 {p.phone} · {(SRC[p.src] || SRC.other)[L]}{p.tries ? ' · ' + p.tries + ' msg' : ''}</Text>
-              {!!p.note && <Text style={[s.muted, al]}>{p.note}</Text>}
-              <View style={[s.btns, row]}>
-                <Pressable disabled={busy} style={[s.btn, s.on]} onPress={() => sendMessage(p, p.tries ? MSG2 : MSG1)}>
-                  <Text style={s.onTxt}>{p.tries ? lab(['Relancer', 'تذكير']) : lab(['Envoyer le 1er message', 'إرسال الرسالة الأولى'])}</Text>
-                </Pressable>
-                <Pressable disabled={busy} style={s.btn} onPress={() => act(() => api.adminUpdateProspect(p.id, { status: 'accepted' }))}>
-                  <Text style={s.btnTxt}>{lab(['Il est d’accord', 'وافق'])}</Text>
-                </Pressable>
-                <Pressable disabled={busy} style={s.btn} onPress={() => act(() => api.adminUpdateProspect(p.id, { status: 'refused' }))}>
-                  <Text style={s.btnTxt}>{lab(['Il refuse', 'رفض'])}</Text>
-                </Pressable>
-                {!p.verified && (
-                  <Pressable disabled={busy} style={s.btn} onPress={() => act(() => api.adminVerifyProspect(p.id))}>
-                    <Text style={s.btnTxt}>{lab(['Valider son numéro', 'توثيق رقمه'])}</Text>
-                  </Pressable>
-                )}
-                <Pressable disabled={busy} style={[s.btn, s.on]} onPress={() => setTarget({
-                  kind: 'prospect', id: p.id, phone: p.phone, name: p.name,
-                  onDone: () => { setTarget(null); setMsg(lab(['Annonce publiée ✓', 'تم نشر الإعلان ✓'])); load(); },
-                })}>
-                  <Text style={s.onTxt}>{lab(['Préparer et publier l’annonce', 'تجهيز الإعلان ونشره'])}</Text>
-                </Pressable>
-                <Pressable disabled={busy} style={s.btn} onPress={() => Alert.alert(lab(['Retirer de la liste ?', 'حذف من القائمة؟']), '', [
-                  { text: lab(['Annuler', 'إلغاء']), style: 'cancel' },
-                  { text: 'OK', style: 'destructive', onPress: () => act(() => api.adminDeleteProspect(p.id)) },
-                ])}>
-                  <Text style={s.btnTxt}>{lab(['Retirer', 'حذف'])}</Text>
-                </Pressable>
-              </View>
+        {showTeam && (
+          <>
+            <Text style={[s.h2, al]}>{t('team')}</Text>
+            <View style={s.card}>
+              {Object.keys(team).map((k) => {
+                const o = team[k];
+                return (
+                  <View key={k} style={[s.between, row]}>
+                    <Text style={[s.b, al]}>{o.n}</Text>
+                    <Text style={[s.muted, al, { flexShrink: 1 }]}>
+                      {t('teamRow', { t: o.tot, d: o.today, k: o.ok, p: o.pub })}
+                      {posted[k] ? ' · ' + t('teamAds', { a: posted[k].n, j: posted[k].today }) : ''}
+                    </Text>
+                  </View>
+                );
+              })}
+              <Text style={[s.muted, al]}>{t('teamHelp')}</Text>
             </View>
-          );
-        })}
+          </>
+        )}
+
+        <Text style={[s.h2, al]}>{t('stats', { a: cnt.new, c: cnt.contacted + cnt.relance, k: cnt.accepted, p: cnt.published })}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.btns, row, { marginTop: 0 }]}>
+          {['all', ...RC_ST].map((k) => {
+            const n = k === 'all' ? rows.length : cnt[k];
+            return (
+              <Pressable key={k} style={[s.btn, filter === k && s.on]} onPress={() => setFilter(k)}>
+                <Text style={[s.btnTxt, filter === k && s.onTxt]}>{k === 'all' ? t('all') : RX[lang].st[k]} ({n})</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        {rows.length > 5 && (
+          <TextInput value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
+        )}
+
+        {!list && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />}
+        {list && shown.length === 0 && <Text style={[s.muted, al]}>{t('empty')}</Text>}
+        {shown.map(card)}
         {busy && <ActivityIndicator color={colors.primary} />}
       </ScrollView>
     </AdminGate>
@@ -232,18 +505,31 @@ export default function Recruit() {
 
 const s = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 14 },
-  msg: { color: colors.danger, fontWeight: '700', fontSize: 14 },
+  msg: { color: colors.primaryDark, fontWeight: '700', fontSize: 14 },
+  intro: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  h2: { fontSize: 17, fontWeight: '800', color: colors.text, marginTop: 6 },
   label: { fontSize: 14, fontWeight: '700', color: colors.text },
   b: { fontSize: 15, fontWeight: '700', color: colors.text },
+  tag: { fontSize: 13, fontWeight: '700', color: colors.primaryDark },
+  warn: { fontSize: 13, fontWeight: '700', color: '#B3261E' },
+  owner: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  itemT: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 2 },
   link: { color: colors.primary, fontWeight: '700' },
-  badge: { fontSize: 12, fontWeight: '800', color: colors.primary, borderWidth: 1, borderColor: colors.primary, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  badge: { fontSize: 12, fontWeight: '800', borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
   topBar: { alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border },
-  card: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6 },
+  tipBox: { borderRadius: radius.m, padding: 12, gap: 4 },
+  card: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 10 },
+  found: { backgroundColor: colors.bg, borderRadius: radius.m, padding: 10 },
+  head: { gap: 10, alignItems: 'flex-start' },
+  thumb: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.bg },
   between: { justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  bigBtn: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   btns: { flexWrap: 'wrap', gap: 8, marginTop: 4 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   btnTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   on: { backgroundColor: colors.primary, borderColor: colors.primary },
   onTxt: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  danger: { borderColor: colors.danger },
   input: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: colors.text },
+  area: { minHeight: 90, textAlignVertical: 'top' },
 });
