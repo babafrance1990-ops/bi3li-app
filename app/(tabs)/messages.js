@@ -41,6 +41,7 @@ export default function Messages() {
     <FlatList
       data={convs || []}
       keyExtractor={(c) => c.id}
+      contentContainerStyle={{ paddingBottom: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]}
         onRefresh={() => { setRefreshing(true); refresh().catch(() => {}).finally(() => setRefreshing(false)); }} />}
       ListHeaderComponent={error && !convs ? <Text style={[s.err]}>{t('err')}</Text> : null}
@@ -56,9 +57,9 @@ export default function Messages() {
         const preview = (last.me ? t('you') : '') + (last.txt || (last.img ? t('photo') : ''));
         return (
           <Pressable style={({ pressed }) => [s.item, row, pressed && { backgroundColor: colors.bg }]} onPress={() => router.push('/conversation/' + c.id)}>
-            {c.otherAvatar
-              ? <Image source={mediaUrl(c.otherAvatar)} style={s.avatar} />
-              : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(c.seller || '?').trim().charAt(0).toUpperCase()}</Text></View>}
+            {c.adPhoto
+              ? <Image source={mediaUrl(c.adPhoto)} style={s.thumb} contentFit="cover" />
+              : <View style={[s.thumb, s.thumbEmpty]}><Text style={{ fontSize: 26 }}>{c.buyer ? '🛒' : '🏷️'}</Text></View>}
             <View style={{ flex: 1, gap: 2 }}>
               <View style={[row, { justifyContent: 'space-between', gap: 8 }]}>
                 <Text style={[s.name, al, { flex: 1 }]} numberOfLines={1}>{c.seller}</Text>
@@ -78,10 +79,10 @@ export default function Messages() {
 }
 
 const s = StyleSheet.create({
-  item: { gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
-  avatar: { width: 50, height: 50, borderRadius: 25 },
-  avatarEmpty: { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
-  initial: { fontSize: 20, fontWeight: '800', color: colors.primaryDark },
+  // une carte par conversation, séparée des autres (comme sur Leboncoin)
+  item: { gap: 12, marginHorizontal: 10, marginTop: 8, padding: 12, backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  thumb: { width: 76, height: 76, borderRadius: 10, backgroundColor: '#EEF5F0' },
+  thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   time: { fontSize: 12, color: colors.muted },
   title: { fontSize: 13, color: colors.primaryDark },
