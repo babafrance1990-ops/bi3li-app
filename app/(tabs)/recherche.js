@@ -1,7 +1,9 @@
 // Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
@@ -21,6 +23,10 @@ import { colors, radius } from '../../src/theme';
 
 const T = {
   fr: {
+    vsTitle: 'Découvrez la recherche visuelle', vsSub: 'Recherchez plus simplement avec une photo. Plus besoin de mot-clé !', vsGal: 'Importer depuis votre galerie', vsCam: 'Prendre une photo',
+    vsTipB: 'Utilisez une photo nette et lumineuse, avec un seul objet, dans ces catégories :', vsTipCats: 'Voitures & véhicules, Téléphones, Électronique, Électroménager, Meubles & maison, Mode, Famille ou Animaux',
+    vsEx: 'Afficher des exemples', vsExHide: 'Masquer les exemples', vsExList: 'Un réfrigérateur|Une télévision|Un téléphone|Une voiture ou un 4x4|Une moto|Un salon ou un canapé|Un mouton ou un chameau|Une montre ou un sac',
+    vsPriv: 'En lançant la recherche, vous acceptez que Bi3li envoie votre photo à son service d’analyse (Cloudflare) pour reconnaître l’objet. Bi3li ne conserve pas la photo.', vsGo: 'Rechercher',
     imgBtn: 'Rechercher avec une photo', imgTitle: 'Recherche par photo', imgCam: 'Prendre une photo', imgLib: 'Choisir dans la galerie', imgCancel: 'Annuler',
     imgBanner: 'Recherche par photo', imgClear: 'Effacer', imgNone: 'Bi3li n’a pas reconnu l’objet. Essayez une photo plus nette, ou écrivez le nom.', imgBusy: 'Reconnaissance indisponible pour le moment. Réessayez plus tard.', imgLimit: 'Vous avez atteint la limite de recherches par photo pour aujourd’hui.', imgPerm: 'Autorisez l’accès à la caméra ou aux photos dans les réglages du téléphone.',
     ph: 'Que recherchez-vous ?', refine: 'Affiner', refineN: 'Affiner ({n})', results: '{n} annonce(s)', recent: 'Recherches récentes',
@@ -29,6 +35,10 @@ const T = {
     alert: '🔔 M’alerter des nouvelles annonces', alertOn: '✓ Alerte enregistrée — voir mes alertes', alertTip: 'Vous verrez les nouvelles annonces de cette recherche dans « Mes alertes ».',
   },
   ar: {
+    vsTitle: 'اكتشف البحث بالصورة', vsSub: 'ابحث بسهولة بصورة. لا حاجة لكلمات مفتاحية!', vsGal: 'اختر من المعرض', vsCam: 'التقط صورة',
+    vsTipB: 'استعمل صورة واضحة ومضيئة لشيء واحد، من هذه الفئات:', vsTipCats: 'السيارات والمركبات، الهواتف، الإلكترونيات، الأجهزة المنزلية، أثاث ومنزل، الملابس والموضة، العائلة أو المواشي',
+    vsEx: 'عرض أمثلة', vsExHide: 'إخفاء الأمثلة', vsExList: 'ثلاجة|تلفاز|هاتف|سيارة أو سيارة دفع رباعي|دراجة نارية|صالون أو أريكة|خروف أو جمل|ساعة أو حقيبة',
+    vsPriv: 'عند بدء البحث، توافق على أن يرسل «بيعلي» صورتك إلى خدمة التحليل (Cloudflare) للتعرف على الشيء. لا يحتفظ «بيعلي» بالصورة.', vsGo: 'بحث',
     imgBtn: 'البحث بصورة', imgTitle: 'البحث بالصورة', imgCam: 'التقاط صورة', imgLib: 'اختيار من المعرض', imgCancel: 'إلغاء',
     imgBanner: 'بحث بالصورة', imgClear: 'مسح', imgNone: 'لم نتعرف على الشيء في الصورة. جرّب صورة أوضح أو اكتب اسمه.', imgBusy: 'التعرف على الصور غير متاح حالياً. حاول لاحقاً.', imgLimit: 'وصلت إلى حد البحث بالصورة لهذا اليوم.', imgPerm: 'اسمح بالوصول إلى الكاميرا أو الصور من إعدادات الهاتف.',
     ph: 'عمّ تبحث؟', refine: 'تدقيق', refineN: 'تدقيق ({n})', results: 'إعلانات: {n}', recent: 'عمليات البحث الأخيرة',
@@ -97,24 +107,28 @@ export default function Recherche() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setQuery(v), 250);
   }
-  // Recherche par photo : la photo est reconnue côté serveur, puis la recherche est lancée comme une saisie
+  // Recherche par photo, comme sur le site : on choisit une photo, on la vérifie, puis on lance la recherche
+  const [imgOpen, setImgOpen] = useState(false);
+  const [imgPrev, setImgPrev] = useState(null); // photo prête à être envoyée (data URL)
+  const [imgEx, setImgEx] = useState(false);
+  const insets = useSafeAreaInsets();
   function snapSearch() {
     if (imgBusy) return;
     Keyboard.dismiss();
-    Alert.alert(t('imgTitle'), undefined, [
-      { text: t('imgCam'), onPress: () => runImg('camera') },
-      { text: t('imgLib'), onPress: () => runImg('library') },
-      { text: t('imgCancel'), style: 'cancel' },
-    ]);
+    setImgPrev(null); setImgEx(false); setImgOpen(true);
   }
-  async function runImg(source) {
-    let p = null;
-    try { [p] = await pickPhotos(source, 1); } catch { notify(t('imgPerm')); return; }
-    if (!p) return;
+  async function pickImg(source) {
+    try {
+      const [p] = await pickPhotos(source, 1);
+      if (!p) return;
+      setImgPrev(await preparePhoto(p, 1000, 0.7));
+    } catch (e) { notify(e && e.message === 'permission' ? t('imgPerm') : t('imgNone')); }
+  }
+  async function doImgSearch() {
+    if (!imgPrev || imgBusy) return;
     setImgBusy(true);
     try {
-      const img = await preparePhoto(p, 800, 0.7);
-      const d = await api.imgSearch(img);
+      const d = await api.imgSearch(imgPrev);
       const hit = d && d.hit;
       if (!hit || !hit.fr) { notify(t('imgNone')); return; }
       const cands = [hit.fr, hit.ar].filter(Boolean);
@@ -124,8 +138,9 @@ export default function Recherche() {
       const c = CATEGORIES.find((x) => x.id === hit.cat);
       setQ(best); setQuery(best); setCat(hit.cat || null);
       setImgHit({ q: best, c: c ? c[lang] : '' });
+      setImgOpen(false); setImgPrev(null);
     } catch (e) {
-      notify(e.status === 429 ? t('imgLimit') : e.status === 503 ? t('imgBusy') : t('imgNone'));
+      notify(e.status === 429 ? t('imgLimit') : e.status === 503 ? t('imgBusy') : e.status === 413 ? t('imgNone') : t('imgBusy'));
     } finally { setImgBusy(false); }
   }
   function remember(v) {
@@ -307,6 +322,50 @@ export default function Recherche() {
         </View>
       )}
 
+      <Modal visible={imgOpen} animationType="slide" onRequestClose={() => setImgOpen(false)}>
+        <View style={[s.imgWrap, { paddingTop: insets.top + 8 }]}>
+          <View style={[s.imgTop, row]}>
+            <Pressable hitSlop={10} onPress={() => setImgOpen(false)}><Text style={s.imgClose}>✕</Text></Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>
+            <Text style={[s.imgH, al]}>{t('vsTitle')}</Text>
+            <Text style={[s.imgSub, al]}>{t('vsSub')}</Text>
+            {imgPrev ? (
+              <View style={{ alignItems: 'center', gap: 10 }}>
+                <Image source={{ uri: imgPrev }} style={s.imgPrev} contentFit="cover" />
+                <View style={[row, { gap: 8, flexWrap: 'wrap', justifyContent: 'center' }]}>
+                  <Pressable style={s.imgChip} onPress={() => pickImg('library')}><Text style={s.imgChipTxt}>{t('vsGal')}</Text></Pressable>
+                  <Pressable style={s.imgChip} onPress={() => pickImg('camera')}><Text style={s.imgChipTxt}>{t('vsCam')}</Text></Pressable>
+                </View>
+              </View>
+            ) : (
+              <View style={[row, { gap: 12 }]}>
+                <Pressable style={s.imgCard} onPress={() => pickImg('library')}>
+                  <Text style={s.imgCardIc}>🖼️</Text><Text style={s.imgCardTxt}>{t('vsGal')}</Text>
+                </Pressable>
+                <Pressable style={s.imgCard} onPress={() => pickImg('camera')}>
+                  <Text style={s.imgCardIc}>📷</Text><Text style={s.imgCardTxt}>{t('vsCam')}</Text>
+                </Pressable>
+              </View>
+            )}
+            <View style={[s.imgTip, row]}>
+              <Text style={{ fontSize: 20 }}>💡</Text>
+              <View style={{ flex: 1, gap: 6 }}>
+                <Text style={[s.imgTipTxt, al]}><Text style={{ fontWeight: '800' }}>{t('vsTipB')}</Text> {t('vsTipCats')}</Text>
+                <Pressable onPress={() => setImgEx(!imgEx)}><Text style={[s.link, al]}>{imgEx ? t('vsExHide') : t('vsEx')}</Text></Pressable>
+                {imgEx && t('vsExList').split('|').map((x) => <Text key={x} style={[s.imgTipTxt, al]}>• {x}</Text>)}
+              </View>
+            </View>
+          </ScrollView>
+          <View style={[s.imgFoot, { paddingBottom: insets.bottom + 12 }]}>
+            <Text style={[s.imgPriv, al]}>{t('vsPriv')}</Text>
+            <Pressable style={[s.imgGo, (!imgPrev || imgBusy) && { opacity: 0.45 }]} disabled={!imgPrev || imgBusy} onPress={doImgSearch}>
+              {imgBusy ? <ActivityIndicator color="#fff" /> : <Text style={s.imgGoTxt}>{t('vsGo')}</Text>}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={nameOpen} transparent animationType="fade" onRequestClose={() => setNameOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.dim}>
           <View style={[s.sheet, { gap: 12 }]}>
@@ -342,6 +401,23 @@ export default function Recherche() {
 }
 
 const s = StyleSheet.create({
+  imgWrap: { flex: 1, backgroundColor: colors.bg },
+  imgTop: { paddingHorizontal: 16, paddingBottom: 4 },
+  imgClose: { fontSize: 24, color: colors.text },
+  imgH: { fontSize: 26, fontWeight: '800', color: colors.text },
+  imgSub: { fontSize: 16, color: colors.text, lineHeight: 24 },
+  imgCard: { flex: 1, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.text, borderRadius: radius.l, paddingVertical: 34, alignItems: 'center', gap: 10 },
+  imgCardIc: { fontSize: 36 },
+  imgCardTxt: { fontWeight: '800', color: colors.primaryDark, fontSize: 16, textAlign: 'center' },
+  imgPrev: { width: 220, height: 220, borderRadius: 16 },
+  imgChip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.white },
+  imgChipTxt: { fontWeight: '700', color: colors.text },
+  imgTip: { backgroundColor: '#EFE9DA', borderRadius: 16, padding: 14, gap: 12, alignItems: 'flex-start' },
+  imgTipTxt: { fontSize: 15, color: colors.text, lineHeight: 22 },
+  imgFoot: { padding: 16, gap: 10, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  imgPriv: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  imgGo: { backgroundColor: colors.primary, height: 54, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center' },
+  imgGoTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
   box: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
