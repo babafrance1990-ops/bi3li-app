@@ -37,7 +37,7 @@ const T = {
     hoursSel: 'Utiliser les listes', hoursFree: 'Saisir librement', hoursFrom: 'De', hoursTo: 'À',
     hoursWarn: 'L’heure de fermeture doit être après l’ouverture.', hoursDayWarn: 'Le dernier jour doit être après le premier.',
     secContact: 'Contact', secOptions: 'Options',
-    wa: 'Numéro WhatsApp de la boutique', waHelp: 'Laissez vide pour utiliser le numéro de votre compte.', contactWa: 'Contacter sur WhatsApp',
+    wa: 'Numéro WhatsApp de la boutique', waHelp: 'Le numéro par lequel les acheteurs vous contactent.', contactWa: 'Contacter sur WhatsApp',
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     agency: 'Je suis une agence immobilière', agencyHelp: 'Le badge « Agence vérifiée » apparaîtra après vérification par notre équipe.',
@@ -46,7 +46,7 @@ const T = {
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
     see: 'Voir ma boutique', share: 'Partager ma boutique sur WhatsApp', close: 'Fermer ma boutique', cancel: 'Annuler',
     closeQ: 'Fermer votre boutique ? Vos annonces restent en ligne, à votre nom.', closed: 'Boutique fermée.',
-    errName: 'Écrivez le nom de la boutique.', errWa: 'Le numéro WhatsApp doit avoir 8 chiffres.', err: 'Enregistrement impossible. Vérifiez votre connexion.',
+    errName: 'Écrivez le nom de la boutique.', errReq: 'Complétez les champs marqués * : ville, horaires et numéro WhatsApp.', errWa: 'Le numéro WhatsApp doit avoir 8 chiffres.', err: 'Enregistrement impossible. Vérifiez votre connexion.',
     perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', login: 'Connectez-vous pour ouvrir une boutique.',
     complete: 'Boutique complète à {p} %',
     preview: 'Aperçu de ma boutique', previewClose: 'Fermer l’aperçu', verifyAsk: 'Demander la vérification', verifyMsg: 'Bonjour, je demande la vérification de ma boutique « {n} » ({p}).',
@@ -68,7 +68,7 @@ const T = {
     hoursSel: 'اختيار بالقوائم', hoursFree: 'كتابة حرة', hoursFrom: 'من', hoursTo: 'إلى',
     hoursWarn: 'يجب أن يكون وقت الإغلاق بعد وقت الفتح.', hoursDayWarn: 'يجب أن يكون آخر يوم بعد أول يوم.',
     secContact: 'التواصل', secOptions: 'خيارات',
-    wa: 'رقم واتساب المتجر', waHelp: 'اتركه فارغاً لاستعمال رقم حسابك.', contactWa: 'راسل المتجر على واتساب',
+    wa: 'رقم واتساب المتجر', waHelp: 'الرقم الذي يتواصل معك عبره الزبائن.', contactWa: 'راسل المتجر على واتساب',
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     agency: 'أنا وكالة عقارية', agencyHelp: 'ستظهر شارة «وكالة موثّقة» بعد تحقق فريقنا.',
@@ -77,7 +77,7 @@ const T = {
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
     see: 'عرض متجري', share: 'مشاركة متجري على واتساب', close: 'إغلاق متجري', cancel: 'إلغاء',
     closeQ: 'هل تريد إغلاق متجرك؟ تبقى إعلاناتك منشورة باسمك.', closed: 'تم إغلاق المتجر.',
-    errName: 'اكتب اسم المتجر.', errWa: 'رقم واتساب يجب أن يكون 8 أرقام.', err: 'تعذّر الحفظ. تحقق من الاتصال.',
+    errName: 'اكتب اسم المتجر.', errReq: 'أكمل الحقول المعلّمة *: المدينة، أوقات العمل، ورقم واتساب.', errWa: 'رقم واتساب يجب أن يكون 8 أرقام.', err: 'تعذّر الحفظ. تحقق من الاتصال.',
     perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', login: 'سجّل الدخول لفتح متجر.',
     complete: 'اكتمال المتجر: {p} %',
     preview: 'معاينة متجري', previewClose: 'إغلاق المعاينة', verifyAsk: 'طلب التوثيق', verifyMsg: 'السلام عليكم، أطلب توثيق متجري « {n} » ({p}).',
@@ -117,7 +117,7 @@ export default function Boutique() {
   const [f, setF] = useState(() => ({
     name: old?.name || '', city: old?.city || user?.city || '', hood: old?.hood || '', market: old?.market || '', desc: old?.desc || '',
     addr: old?.addr || '', maps: old?.maps || '', hours: old ? (old.hours || '') : hoursText(HM0, lang),
-    wa: old?.wa && digits(old.wa) !== digits(user?.phone) ? old.wa : '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', agency: !!old?.agency,
+    wa: old?.wa || '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', agency: !!old?.agency,
   }));
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -175,7 +175,8 @@ export default function Boutique() {
     { key: 'desc', ok: !!f.desc.trim(), fr: 'Présentation', ar: 'تعريف بالمتجر' },
     { key: 'addr', ok: !!f.addr.trim(), fr: 'Adresse', ar: 'العنوان' },
     { key: 'hours', ok: !!f.hours.trim(), fr: 'Horaires', ar: 'أوقات العمل' },
-    { key: 'wa', ok: !!f.wa, fr: 'Numéro WhatsApp de la boutique', ar: 'رقم واتساب المتجر' },
+    { key: 'wa', ok: !!f.wa, fr: 'Numéro WhatsApp de la boutique *', ar: 'رقم واتساب المتجر *' },
+    { key: 'city', ok: !!f.city, fr: 'Ville *', ar: 'المدينة *' },
   ];
   const pct = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
   const goTo = (k) => scrollRef.current?.scrollTo({ y: Math.max(0, (pos.current[k] || 0) - 16), animated: true });
@@ -194,11 +195,12 @@ export default function Boutique() {
 
   async function save() {
     if (!f.name.trim()) { notify(t('errName')); return; }
-    if (f.wa && digits(f.wa).length !== 8) { notify(t('errWa')); return; }
+    if (!f.city || !f.hours.trim() || !f.wa) { notify(t('errReq')); return; }
+    if (digits(f.wa).length !== 8) { notify(t('errWa')); return; }
     if (f.maps.trim() && !mapsOk(f.maps)) { notify(t('errMaps')); return; }
     setBusy(true);
     try {
-      const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa) || digits(user.phone), delivNote: f.deliv ? f.delivNote : '' } };
+      const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa), delivNote: f.deliv ? f.delivNote : '' } };
       if (photo) body.avatar = await preparePhoto(photo, 400, 0.8);
       await api.updateMe(body);
       await reloadUser();
@@ -291,7 +293,8 @@ export default function Boutique() {
       <Text style={[s.help, al]}>{t('nameHelp')}</Text>
       {renamed && <Text style={[s.warn, al]}>{t('rename')}</Text>}
 
-      <Text style={[s.label, al]}>{t('city')}</Text>
+      <View {...at('city')}>
+      <Text style={[s.label, al]}>{t('city')} *</Text>
       <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
         onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
       {f.city === 'Nouakchott' ? (
@@ -306,6 +309,7 @@ export default function Boutique() {
         </>
       )}
 
+      </View>
       <Text style={[s.label, al]}>{t('market')}</Text>
       <TextInput style={[s.input, al]} value={f.market} onChangeText={(v) => set({ market: v })} placeholder={t('marketPh')} placeholderTextColor={colors.muted} maxLength={100} />
 
@@ -326,7 +330,7 @@ export default function Boutique() {
       <Text style={[s.help, al]}>{t('mapsHelp')}</Text>
 
       <View {...at('hours')}>
-        <Text style={[s.label, al]}>{t('hours')}</Text>
+        <Text style={[s.label, al]}>{t('hours')} *</Text>
         {hoursSel ? (
           <View style={{ gap: 6 }}>
             <Text style={[s.help, al]}>{t('hoursDays')}</Text>
@@ -366,10 +370,10 @@ export default function Boutique() {
 
       <Text style={[s.sec, al]}>{t('secContact')}</Text>
       <View {...at('wa')}>
-        <Text style={[s.label, al]}>{t('wa')}</Text>
+        <Text style={[s.label, al]}>{t('wa')} *</Text>
         <View style={[s.waRow, row]}>
           <View style={s.waPrefix}><Text style={s.waPrefixTxt}>+222</Text></View>
-          <TextInput style={[s.input, al, { flex: 1 }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder={user.phone} placeholderTextColor={colors.muted} keyboardType="phone-pad" />
+          <TextInput style={[s.input, al, { flex: 1 }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
         </View>
         <Text style={[s.help, al]}>{t('waHelp')}</Text>
       </View>
