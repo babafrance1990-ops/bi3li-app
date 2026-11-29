@@ -55,6 +55,8 @@ export default function Messages() {
       renderItem={({ item: c }) => {
         const last = c.msgs[c.msgs.length - 1] || {};
         const preview = (last.me ? t('you') : '') + (last.txt || (last.img ? t('photo') : ''));
+        // titre de l'annonce en premier ; sans titre, le début de la description
+        const headline = (c.adTitle || '').trim() || (c.adDesc || '').trim() || c.title || '';
         return (
           <Pressable style={({ pressed }) => [s.item, row, pressed && { backgroundColor: colors.bg }]} onPress={() => router.push('/conversation/' + c.id)}>
             {c.adPhoto
@@ -62,14 +64,14 @@ export default function Messages() {
               : <View style={[s.thumb, s.thumbEmpty]}><Text style={{ fontSize: 26 }}>{c.buyer ? '🛒' : '🏷️'}</Text></View>}
             <View style={{ flex: 1, gap: 2 }}>
               <View style={[row, { justifyContent: 'space-between', gap: 8 }]}>
-                <Text style={[s.name, al, { flex: 1 }]} numberOfLines={1}>{c.seller}</Text>
+                <Text style={[s.name, al, { flex: 1 }]} numberOfLines={1}>{headline}</Text>
                 <Text style={[s.time, c.unread > 0 && { color: colors.primary, fontWeight: '700' }]}>{shortTime(c.updated, lang)}</Text>
               </View>
-              <Text style={[s.title, al]} numberOfLines={1}>{c.buyer ? '🛒 ' : '🏷️ '}{c.title}</Text>
               <View style={[row, { gap: 8, alignItems: 'center' }]}>
                 <Text style={[s.preview, al, { flex: 1 }, c.unread > 0 && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{preview}</Text>
                 {c.unread > 0 && <View style={s.badge}><Text style={s.badgeTxt}>{c.unread}</Text></View>}
               </View>
+              <Text style={[s.title, al]} numberOfLines={1}>{c.buyer ? '🛒 ' : '🏷️ '}{c.seller}</Text>
             </View>
           </Pressable>
         );
