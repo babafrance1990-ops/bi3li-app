@@ -56,6 +56,12 @@ export default function Compte() {
         </Pressable>
       )}
 
+      {user?.admin && (
+        <Block title={ar ? 'الإدارة' : 'Administration'}>
+          <Item icon="🛡️" label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
+        </Block>
+      )}
+
       <VerifyBanner />
 
       {user && (
@@ -80,12 +86,6 @@ export default function Compte() {
       <Block title={ar ? 'المساعدة والتواصل' : 'Aide et contact'}>
         <Item icon="ℹ️" label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
       </Block>
-
-      {user?.admin && (
-        <Block title={ar ? 'الإدارة' : 'Administration'}>
-          <Item icon="🛡️" label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
-        </Block>
-      )}
 
       {user && (
         <Pressable style={[s.item, s.logout]} onPress={logout}>
