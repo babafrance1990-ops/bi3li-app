@@ -16,7 +16,7 @@ const T = {
 export default function MesFavoris() {
   const { user } = useAuth();
   const { lang, rtl } = useLang();
-  const [tab, setTab] = useState('ads');
+  const [tab, setTab] = useState('searches'); // par défaut : Mes recherches (avec les alertes)
   const t = (k) => T[lang][k];
   const nFavs = user?.favs?.length || 0;
   const nNew = useAlertCount(); // nouvelles annonces trouvées par mes alertes
