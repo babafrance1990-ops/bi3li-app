@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import CityPicker from './CityPicker';
+import PickSheet from './PickSheet';
 import { useLang } from '../i18n';
-import { cityName, NKC } from '../places';
+import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
 
@@ -55,7 +55,6 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const insets = useSafeAreaInsets();
-  const [cityOpen, setCityOpen] = useState(false);
   const f = value;
   const set = (patch) => onChange({ ...f, ...patch });
   const al = rtl ? { textAlign: 'right' } : null;
@@ -81,17 +80,15 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
 
         <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
           <H>{t('place')}</H>
-          <Pressable style={[s.input, row, { justifyContent: 'space-between' }]} onPress={() => setCityOpen(true)}>
-            <Text style={s.inputTxt}>📍 {f.city ? cityName(f.city, lang) : t('all')}</Text>
-            {f.city ? <Pressable hitSlop={10} onPress={() => set({ city: '', hood: '' })}><Text style={s.muted}>✕</Text></Pressable> : <Text style={s.muted}>▾</Text>}
-          </Pressable>
+          <PickSheet value={f.city || ''} options={[{ v: '', fr: T.fr.all, ar: T.ar.all }, ...CITY_OPTS]} title={t('place')} rtl={rtl} ar={lang === 'ar'}
+            onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
           {f.city === 'Nouakchott' && (
             <View style={{ gap: 6 }}>
               <View style={[s.chips, row]}><Chip on={!f.hood} label={t('allNkc')} onPress={() => set({ hood: '' })} /></View>
               {NKC.map((g) => (
                 <View key={g.id} style={[s.chips, row]}>
                   <Chip on={f.hood === 'w:' + g.id} label={t('allW', { w: g[lang] })} onPress={() => set({ hood: 'w:' + g.id })} />
-                  {g.h.map((h) => <Chip key={h} on={f.hood === h} label={h} onPress={() => set({ hood: f.hood === h ? '' : h })} />)}
+                  {g.h.map((h) => <Chip key={h} on={f.hood === h} label={lang === 'ar' ? HOOD_AR[h] || h : h} onPress={() => set({ hood: f.hood === h ? '' : h })} />)}
                 </View>
               ))}
             </View>
@@ -232,8 +229,6 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
           <Pressable style={s.btn} onPress={onClose}><Text style={s.btnTxt}>{t('show', { n: count })}</Text></Pressable>
         </View>
       </View>
-      <CityPicker visible={cityOpen} value={f.city} onClose={() => setCityOpen(false)}
-        onPick={(c) => { set({ city: c, hood: c === f.city ? f.hood : '' }); setCityOpen(false); }} />
     </Modal>
   );
 }

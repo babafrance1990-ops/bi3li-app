@@ -23,13 +23,9 @@ import { notify } from '../notify';
 import { MAX_PHOTOS, pickPhotos, uploadPhoto } from '../photos';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
 import VoiceRecorder from './VoiceRecorder';
-import { HOOD_AR, NKC, WILAYAS } from '../places';
+import { CITY_OPTS, HOOD_OPTS } from '../places';
+import PickSheet from './PickSheet';
 
-// Listes des villes et des quartiers de Nouakchott (listes déroulantes, comme sur le site)
-const TOP_CITIES = ['Nouakchott', 'Nouadhibou', 'Rosso', 'Kaédi', 'Kiffa', 'Atar', 'Zouérate', 'Aleg', 'Sélibaby', 'Néma', 'Boghé', 'Tidjikja', 'Akjoujt', 'Kankossa', 'Boutilimit'];
-const CITY_ALL = WILAYAS.flatMap((w) => w.cities.map(([fr, ar]) => ({ v: fr, fr, ar })));
-const CITY_OPTS = [...TOP_CITIES.map((v) => CITY_ALL.find((o) => o.v === v)).filter(Boolean), ...CITY_ALL.filter((o) => !TOP_CITIES.includes(o.v))];
-const HOOD_OPTS = NKC.flatMap((w) => w.h.map((h) => ({ v: h, fr: h, ar: HOOD_AR[h] || h })));
 import { colors, radius } from '../theme';
 import { setCatCallback, takeCatCallback } from '../catPick';
 
@@ -156,43 +152,6 @@ let photoKey = 0;
 const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);
 const rowOf = (rtl) => (rtl ? { flexDirection: 'row-reverse' } : { flexDirection: 'row' });
 // Choix dans une liste : un seul bouton montre la réponse, la liste s'ouvre en dessous (plus simple pour débuter)
-const PickSheet = ({ value, options, placeholder, title, onPick, rtl, ar, extra }) => {
-  const [open, setOpen] = useState(false);
-  const cur = options.find((o) => o.v === value);
-  const al = alignOf(rtl);
-  return (
-    <>
-      <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
-        <Text style={[s.pickTxt, !value && { color: colors.muted }, al]} numberOfLines={1}>
-          {cur ? (ar ? cur.ar : cur.fr) : placeholder}
-        </Text>
-        <Text style={s.pickArrow}>▾</Text>
-      </Pressable>
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable style={s.sheetBg} onPress={() => setOpen(false)} />
-        <View style={s.sheet}>
-          <Text style={[s.sheetTitle, al]}>{title}</Text>
-          <ScrollView>
-            {options.map((o) => {
-              const on = o.v === value;
-              return (
-                <Pressable key={o.v} onPress={() => { onPick(o.v); setOpen(false); }} style={[s.sheetRow, on && s.sheetRowOn]}>
-                  <Text style={[s.sheetTxt, on && { color: colors.primary, fontWeight: '800' }, al]}>{ar ? o.ar : o.fr}</Text>
-                  {on && <Ionicons name="checkmark" size={20} color={colors.primary} />}
-                </Pressable>
-              );
-            })}
-            {extra}
-          </ScrollView>
-          <Pressable onPress={() => setOpen(false)} style={s.sheetClose}>
-            <Text style={s.sheetCloseTxt}>{ar ? 'إغلاق' : 'Fermer'}</Text>
-          </Pressable>
-        </View>
-      </Modal>
-    </>
-  );
-};
-
 const MONTHS = [['janvier', 'يناير'], ['février', 'فبراير'], ['mars', 'مارس'], ['avril', 'أبريل'], ['mai', 'مايو'], ['juin', 'يونيو'],
   ['juillet', 'يوليو'], ['août', 'أغسطس'], ['septembre', 'سبتمبر'], ['octobre', 'أكتوبر'], ['novembre', 'نوفمبر'], ['décembre', 'ديسمبر']];
 const pad2 = (n) => String(n).padStart(2, '0');

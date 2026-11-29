@@ -1,0 +1,59 @@
+// Liste déroulante avec volet (comme sur le dépôt d'une annonce) : villes, quartiers…
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../theme';
+
+const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);
+
+export default function PickSheet({ value, options, placeholder, title, onPick, rtl, ar, extra }) {
+  const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.v === value);
+  const al = alignOf(rtl);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
+        <Text style={[s.pickTxt, !value && { color: colors.muted }, al]} numberOfLines={1}>
+          {cur ? (ar ? cur.ar : cur.fr) : placeholder}
+        </Text>
+        <Text style={s.pickArrow}>▾</Text>
+      </Pressable>
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <Pressable style={s.sheetBg} onPress={() => setOpen(false)} />
+        <View style={s.sheet}>
+          <Text style={[s.sheetTitle, al]}>{title}</Text>
+          <ScrollView>
+            {options.map((o) => {
+              const on = o.v === value;
+              return (
+                <Pressable key={o.v} onPress={() => { onPick(o.v); setOpen(false); }} style={[s.sheetRow, on && s.sheetRowOn]}>
+                  <Text style={[s.sheetTxt, on && { color: colors.primary, fontWeight: '800' }, al]}>{ar ? o.ar : o.fr}</Text>
+                  {on && <Ionicons name="checkmark" size={20} color={colors.primary} />}
+                </Pressable>
+              );
+            })}
+            {extra}
+          </ScrollView>
+          <Pressable onPress={() => setOpen(false)} style={s.sheetClose}>
+            <Text style={s.sheetCloseTxt}>{ar ? 'إغلاق' : 'Fermer'}</Text>
+          </Pressable>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  pickBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primary, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 14 },
+  pickBtnOn: { borderColor: colors.primary },
+  pickTxt: { fontSize: 16, color: colors.text, fontWeight: '600', flex: 1 },
+  pickArrow: { fontSize: 16, color: colors.primary, marginLeft: 8 },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '70%' },
+  sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text, marginBottom: 10 },
+  sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
+  sheetRowOn: { backgroundColor: colors.primary + '12' },
+  sheetTxt: { fontSize: 16, color: colors.text, flex: 1 },
+  sheetClose: { marginTop: 12, backgroundColor: '#EEF5F0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  sheetCloseTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },
+});

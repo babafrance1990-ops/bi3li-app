@@ -1,7 +1,7 @@
 // Mes alertes : recherches enregistrées (« 🔔 نبّهني »), avec le nombre de nouvelles annonces depuis la dernière visite.
 // Toucher une alerte = voir ses annonces dans « Recherche » (et le compteur repart de zéro).
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { newFor, setPendingSearch, sKey } from '../src/alerts';
 import { useAuth } from '../src/auth';
@@ -17,6 +17,8 @@ const T = {
     title: 'Mes alertes', empty: 'Aucune alerte pour l’instant.', emptyTip: 'Faites une recherche, puis touchez « 🔔 M’alerter des nouvelles annonces ».',
     go: 'Faire une recherche', all: 'Toutes les annonces', allMr: 'Toute la Mauritanie', newN: '{n} nouvelle(s)', none: 'Rien de nouveau',
     create: 'Créer une recherche', on: 'Alerte activée', off: 'Alerte coupée', del: 'Supprimer', cancel: 'Annuler', confirmDel: 'Supprimer cette alerte ?',
+    menuT: 'Ma recherche', edit: 'Modifier la recherche', rename: 'Renommer la recherche', delS: 'Supprimer la recherche',
+    renameT: 'Renommer la recherche', namePh: 'Nom de la recherche', save: 'Enregistrer',
     rent: 'Location', buy: 'Vente', from: 'dès', to: 'jusqu’à', pro: 'Commerçants', part: 'Particuliers',
     tip: 'Les alertes sont aussi visibles sur le site bi3li.net, dans le même compte.',
   },
@@ -25,6 +27,8 @@ const T = {
     go: 'ابحث الآن', all: 'كل الإعلانات', allMr: 'كل موريتانيا', newN: 'جديد: {n}', none: 'لا جديد',
     on: 'التنبيه مفعّل', off: 'التنبيه متوقف', del: 'حذف', cancel: 'إلغاء', confirmDel: 'حذف هذا التنبيه؟',
     rent: 'إيجار', buy: 'بيع', from: 'من', to: 'إلى', pro: 'التجار', part: 'الأفراد',
+    menuT: 'بحثي', edit: 'تعديل البحث', rename: 'إعادة تسمية البحث', delS: 'حذف البحث',
+    renameT: 'إعادة تسمية البحث', namePh: 'اسم البحث', save: 'حفظ',
     create: 'إنشاء عملية بحث', tip: 'تظهر التنبيهات أيضاً على موقع bi3li.net في نفس الحساب.',
   },
 };
@@ -41,6 +45,9 @@ export default function Alertes({ embedded = false } = {}) {
   const L = lang === 'ar' ? 1 : 0;
   const [ads, setAds] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [menu, setMenu] = useState(null); // recherche ouverte dans le menu ⋮
+  const [renaming, setRenaming] = useState(null);
+  const [nameTxt, setNameTxt] = useState('');
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
@@ -72,6 +79,15 @@ export default function Alertes({ embedded = false } = {}) {
   const remove = (s) => notify(t('confirmDel'), [{ text: t('cancel'), style: 'cancel' }, {
     text: t('del'), style: 'destructive', onPress: () => { const k = sKey(s); saveSearches(user.searches.filter((x) => sKey(x) !== k)); },
   }]);
+
+  const modify = (x) => { setMenu(null); setPendingSearch(x, sKey(x)); router.push('/rechercher'); };
+  const askRename = (x) => { setMenu(null); setNameTxt(x.name || ''); setRenaming(x); };
+  const saveName = () => {
+    const k = sKey(renaming);
+    saveSearches(user.searches.map((x) => (sKey(x) === k ? { ...x, name: nameTxt.trim() } : x)));
+    setRenaming(null);
+  };
+  const askDelete = (x) => { setMenu(null); remove(x); };
 
   if (!user) return null;
 
@@ -118,13 +134,42 @@ export default function Alertes({ embedded = false } = {}) {
                 </Pressable>
                 <View style={{ alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   {on && n > 0 ? <View style={s.badge}><Text style={s.badgeTxt}>{n > 50 ? '50+' : n}</Text></View> : <View />}
-                  <Pressable onPress={() => remove(x)} hitSlop={8}><Text style={{ fontSize: 18 }}>🗑</Text></Pressable>
+                  <Pressable onPress={() => setMenu(x)} hitSlop={10} style={s.more}><Text style={s.moreTxt}>⋮</Text></Pressable>
                 </View>
               </View>
             );
           }}
         />
       )}
+
+      {/* Menu ⋮ : modifier, renommer, supprimer (comme sur Leboncoin) */}
+      <Modal visible={!!menu} transparent animationType="slide" onRequestClose={() => setMenu(null)}>
+        <Pressable style={s.sheetBg} onPress={() => setMenu(null)} />
+        <View style={s.sheet}>
+          <View style={s.handle} />
+          <Text style={[s.sheetT, al]}>{t('menuT')}</Text>
+          {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || (catById(menu.cat)?.[lang]) || t('all')}</Text>}
+          <Pressable style={[s.sheetRow, row]} onPress={() => modify(menu)}><Text style={[s.sheetTxt, al]}>✎  {t('edit')}</Text></Pressable>
+          <Pressable style={[s.sheetRow, row]} onPress={() => askRename(menu)}><Text style={[s.sheetTxt, al]}>🏷  {t('rename')}</Text></Pressable>
+          <Pressable style={[s.sheetRow, row]} onPress={() => askDelete(menu)}><Text style={[s.sheetTxt, s.danger, al]}>🗑  {t('delS')}</Text></Pressable>
+          <Pressable style={s.sheetClose} onPress={() => setMenu(null)}><Text style={s.sheetCloseTxt}>{t('cancel')}</Text></Pressable>
+        </View>
+      </Modal>
+
+      {/* Renommer */}
+      <Modal visible={!!renaming} transparent animationType="fade" onRequestClose={() => setRenaming(null)}>
+        <KeyboardAvoidingView style={s.renameBg} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setRenaming(null)} />
+          <View style={s.renameBox}>
+            <Text style={[s.sheetT, al]}>{t('renameT')}</Text>
+            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={setNameTxt} placeholder={t('namePh')} maxLength={40} autoFocus />
+            <View style={[s.renameBtns, row]}>
+              <Pressable style={s.renameCancel} onPress={() => setRenaming(null)}><Text style={s.sheetCloseTxt}>{t('cancel')}</Text></Pressable>
+              <Pressable style={s.renameOk} onPress={saveName}><Text style={s.renameOkTxt}>{t('save')}</Text></Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
@@ -141,6 +186,25 @@ const s = StyleSheet.create({
   muted: { fontSize: 13, color: colors.muted },
   badge: { minWidth: 28, height: 28, borderRadius: 14, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   badgeTxt: { color: '#fff', fontWeight: '800' },
+  more: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  moreTxt: { fontSize: 24, color: colors.muted, fontWeight: '800' },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 34 },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: 14 },
+  sheetT: { fontSize: 18, fontWeight: '800', color: colors.text },
+  sheetSub: { fontSize: 15, color: colors.muted, marginTop: 2, marginBottom: 6 },
+  sheetRow: { alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1, borderColor: colors.border },
+  sheetTxt: { fontSize: 16, fontWeight: '700', color: colors.text, flex: 1 },
+  danger: { color: colors.danger },
+  sheetClose: { marginTop: 14, backgroundColor: '#EEF5F0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  sheetCloseTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },
+  renameBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', padding: 24 },
+  renameBox: { backgroundColor: colors.white, borderRadius: 18, padding: 18, gap: 14 },
+  nameInput: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 12, fontSize: 16, backgroundColor: colors.bg, color: colors.text },
+  renameBtns: { gap: 10 },
+  renameCancel: { flex: 1, backgroundColor: '#EEF5F0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  renameOk: { flex: 1, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  renameOkTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   tip: { textAlign: 'center', color: colors.muted, fontSize: 12, marginTop: 6 },
   center: { alignItems: 'center', padding: 30, gap: 12, marginTop: 30 },
   emptyT: { fontSize: 17, fontWeight: '700', color: colors.text },

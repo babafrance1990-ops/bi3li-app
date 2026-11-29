@@ -16,3 +16,9 @@ export const HOOD_AR = {
   'Dar Naim': 'دار النعيم', Teyarett: 'تيارت', Toujounine: 'توجنين',
   Arafat: 'عرفات', 'El Mina': 'الميناء', Riyadh: 'الرياض',
 };
+
+// Options des listes déroulantes (comme sur le dépôt d'une annonce) : villes les plus grandes d'abord
+const TOP_CITIES = ['Nouakchott', 'Nouadhibou', 'Rosso', 'Kaédi', 'Kiffa', 'Atar', 'Zouérate', 'Aleg', 'Sélibaby', 'Néma', 'Boghé', 'Tidjikja', 'Akjoujt', 'Kankossa', 'Boutilimit'];
+const CITY_ALL = WILAYAS.flatMap((w) => w.cities.map(([fr, ar]) => ({ v: fr, fr, ar })));
+export const CITY_OPTS = [...TOP_CITIES.map((v) => CITY_ALL.find((o) => o.v === v)).filter(Boolean), ...CITY_ALL.filter((o) => !TOP_CITIES.includes(o.v))];
+export const HOOD_OPTS = NKC.flatMap((w) => w.h.map((h) => ({ v: h, fr: h, ar: HOOD_AR[h] || h })));
