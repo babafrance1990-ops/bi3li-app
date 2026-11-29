@@ -96,7 +96,9 @@ const DAYS = [
   { id: 've', fr: 'Ven', full: 'Vendredi', ar: 'الجمعة' },
 ];
 const DAY_OPTS = DAYS.map((d) => ({ v: d.id, fr: d.full, ar: d.ar }));
-const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => ({ v: String(i + 6), fr: i + 6 + ' h', ar: i + 6 + ' h' })); // 6 h à 23 h
+// 6 h à 23 h ; \u2066…\u2069 : l'heure reste lisible (« 6 h »), même dans une liste en arabe
+const hourLbl = (h) => '\u2066' + h + ' h\u2069';
+const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => ({ v: String(i + 6), fr: hourLbl(i + 6), ar: hourLbl(i + 6) }));
 const HM0 = { d1: 'sa', d2: 'je', from: 9, to: 21 };
 const dayName = (d, lang) => (lang === 'ar' ? d.ar : d.full);
 const dayIdx = (id) => DAYS.findIndex((d) => d.id === id);
