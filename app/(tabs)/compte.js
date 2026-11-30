@@ -1,5 +1,6 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { mediaUrl } from '../../src/api';
@@ -21,7 +22,10 @@ export default function Compte() {
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
   const Item = ({ icon, label, onPress, color }) => (
     <Pressable style={s.item} onPress={onPress}>
-      <Text style={[s.itemTxt, rtl && { textAlign: 'right' }, color && { color }]}>{icon}  {label}</Text>
+      <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
+        <Ionicons name={icon} size={22} color={color || colors.primary} />
+        <Text style={[s.itemTxt, rtl && { textAlign: 'right' }, color && { color }]}>{label}</Text>
+      </View>
       <Text style={s.chev}>{rtl ? '‹' : '›'}</Text>
     </Pressable>
   );
@@ -58,7 +62,7 @@ export default function Compte() {
 
       {user?.admin && (
         <Block title={ar ? 'الإدارة' : 'Administration'}>
-          <Item icon="🛡️" label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
+          <Item icon="shield-checkmark-outline" label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
         </Block>
       )}
 
@@ -66,25 +70,25 @@ export default function Compte() {
 
       {user && (
         <Block title={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'}>
-          <Item icon="📋" label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
-          <Item icon="🏪" label={user.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
+          <Item icon="document-text-outline" label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
+          <Item icon="storefront-outline" label={user.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
         </Block>
       )}
 
       {user && (
         <Block title={ar ? 'نشاطي' : 'Mon activité'}>
-          <Item icon="♥" label={(ar ? 'المفضلة' : 'Mes favoris') + (user.favs?.length ? ' (' + user.favs.length + ')' : '')} onPress={() => router.push('/favoris')} />
-          <Item icon="🔔" label={(ar ? 'تنبيهاتي' : 'Mes alertes') + (nAlerts ? ' (' + nAlerts + ')' : '') + (fresh > 0 ? '  ·  🆕 ' + (fresh > 50 ? '50+' : fresh) : '')} onPress={() => router.push('/alertes')} />
-          <Item icon="👁" label={ar ? 'شاهدتها مؤخراً' : 'Vus récemment'} onPress={() => router.push('/vus')} />
+          <Item icon="heart-outline" label={(ar ? 'المفضلة' : 'Mes favoris') + (user.favs?.length ? ' (' + user.favs.length + ')' : '')} onPress={() => router.push('/favoris')} />
+          <Item icon="notifications-outline" label={(ar ? 'تنبيهاتي' : 'Mes alertes') + (nAlerts ? ' (' + nAlerts + ')' : '') + (fresh > 0 ? '  ·  ' + (fresh > 50 ? '50+' : fresh) + ' ' + (ar ? 'جديد' : 'nouvelles') : '')} onPress={() => router.push('/alertes')} />
+          <Item icon="eye-outline" label={ar ? 'شاهدتها مؤخراً' : 'Vus récemment'} onPress={() => router.push('/vus')} />
         </Block>
       )}
 
       <Block title={ar ? 'اكتشف' : 'Découvrir'}>
-        <Item icon="🏬" label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
+        <Item icon="grid-outline" label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
       </Block>
 
       <Block title={ar ? 'المساعدة والتواصل' : 'Aide et contact'}>
-        <Item icon="ℹ️" label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
+        <Item icon="information-circle-outline" label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
       </Block>
 
       {user && (
@@ -110,6 +114,7 @@ const s = StyleSheet.create({
   blockTitle: { fontSize: 13, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', marginStart: 4 },
   blockBox: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: colors.border },
+  itemRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemTxt: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
   chev: { fontSize: 22, color: colors.muted, marginStart: 8 },
   logout: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, borderBottomWidth: 1, marginTop: 4 },
