@@ -1,6 +1,6 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Megaphone, Store, Heart, BellRing, Eye, Info, ShieldCheck } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { mediaUrl } from '../../src/api';
@@ -20,10 +20,10 @@ export default function Compte() {
   const ar = lang === 'ar';
 
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
-  const Item = ({ icon, label, onPress, color }) => (
+  const Item = ({ Icon, label, onPress, color }) => (
     <Pressable style={s.item} onPress={onPress}>
       <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
-        <Ionicons name={icon} size={22} color={color || colors.primary} />
+        <Icon size={22} color={color || colors.primary} strokeWidth={1.8} />
         <Text style={[s.itemTxt, rtl && { textAlign: 'right' }, color && { color }]}>{label}</Text>
       </View>
       <Text style={s.chev}>{rtl ? '‹' : '›'}</Text>
@@ -62,7 +62,7 @@ export default function Compte() {
 
       {user?.admin && (
         <Block title={ar ? 'الإدارة' : 'Administration'}>
-          <Item icon="shield-checkmark-outline" label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
+          <Item Icon={ShieldCheck} label={ar ? 'لوحة الإدارة' : 'Tableau de bord'} onPress={() => router.push('/admin')} />
         </Block>
       )}
 
@@ -70,25 +70,25 @@ export default function Compte() {
 
       {user && (
         <Block title={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'}>
-          <Item icon="document-text-outline" label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
-          <Item icon="storefront-outline" label={user.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
+          <Item Icon={Megaphone} label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
+          <Item Icon={Store} label={user.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
         </Block>
       )}
 
       {user && (
         <Block title={ar ? 'نشاطي' : 'Mon activité'}>
-          <Item icon="heart-outline" label={(ar ? 'المفضلة' : 'Mes favoris') + (user.favs?.length ? ' (' + user.favs.length + ')' : '')} onPress={() => router.push('/favoris')} />
-          <Item icon="notifications-outline" label={(ar ? 'تنبيهاتي' : 'Mes alertes') + (nAlerts ? ' (' + nAlerts + ')' : '') + (fresh > 0 ? '  ·  ' + (fresh > 50 ? '50+' : fresh) + ' ' + (ar ? 'جديد' : 'nouvelles') : '')} onPress={() => router.push('/alertes')} />
-          <Item icon="eye-outline" label={ar ? 'شاهدتها مؤخراً' : 'Vus récemment'} onPress={() => router.push('/vus')} />
+          <Item Icon={Heart} label={(ar ? 'المفضلة' : 'Mes favoris') + (user.favs?.length ? ' (' + user.favs.length + ')' : '')} onPress={() => router.push('/favoris')} />
+          <Item Icon={BellRing} label={(ar ? 'تنبيهاتي' : 'Mes alertes') + (nAlerts ? ' (' + nAlerts + ')' : '') + (fresh > 0 ? '  ·  ' + (fresh > 50 ? '50+' : fresh) + ' ' + (ar ? 'جديد' : 'nouvelles') : '')} onPress={() => router.push('/alertes')} />
+          <Item Icon={Eye} label={ar ? 'شاهدتها مؤخراً' : 'Vus récemment'} onPress={() => router.push('/vus')} />
         </Block>
       )}
 
       <Block title={ar ? 'اكتشف' : 'Découvrir'}>
-        <Item icon="grid-outline" label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
+        <Item Icon={Store} label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
       </Block>
 
       <Block title={ar ? 'المساعدة والتواصل' : 'Aide et contact'}>
-        <Item icon="information-circle-outline" label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
+        <Item Icon={Info} label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
       </Block>
 
       {user && (
