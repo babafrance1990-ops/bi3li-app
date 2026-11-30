@@ -885,7 +885,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         {/* ---------- Une seule page : photos, présentation, détails, prix, lieu, contact ---------- */}
         {ONE_SCREEN && (
           <>
-            {!editing && !admin && (
+            {!editing && !admin && (user?.shop || user?.admin || user?.role === 'recruiter') && (
               <Pressable onPress={() => router.push('/importer')} style={{ borderWidth: 1.5, borderColor: colors.primary, borderStyle: 'dashed', borderRadius: radius.l, padding: 14, alignItems: 'center', backgroundColor: colors.white }}>
                 <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 15 }}>{ar ? '✨ استيراد من نص أو لقطة شاشة' : '✨ Remplir depuis un texte ou une capture'}</Text>
               </Pressable>
