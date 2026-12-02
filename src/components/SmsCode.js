@@ -9,11 +9,11 @@ import { colors, radius } from '../theme';
 import { IconText } from './Icon';
 
 const T = {
-  fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Nous avons envoyé un code à 6 chiffres par SMS au {p}.', ph: 'Code à 6 chiffres',
+  fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Nous avons envoyé un code à 6 chiffres par SMS au :', ph: 'Code à 6 chiffres',
     ok: 'Valider', resend: 'Renvoyer le code', cancel: 'Annuler', alt: 'SMS pas reçu ? Utiliser WhatsApp',
     e_badcode: 'Code incorrect. Vérifiez et réessayez.', e_expired: 'Code expiré : demandez-en un nouveau.', e_too_many: 'Trop d’essais. Réessayez plus tard.',
     e_wait: 'Patientez une minute avant de redemander un code.', e_nouser: 'Aucun compte avec ce numéro.', e_sms_send: 'Impossible d’envoyer le SMS pour l’instant. Essayez avec WhatsApp.', e_net: 'Connexion impossible. Réessayez.' },
-  ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أرسلنا رمزاً من 6 أرقام برسالة SMS إلى الرقم {p}.', ph: 'الرمز (6 أرقام)',
+  ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أرسلنا رمزاً من 6 أرقام برسالة SMS إلى الرقم:', ph: 'الرمز (6 أرقام)',
     ok: 'تأكيد', resend: 'إعادة إرسال الرمز', cancel: 'إلغاء', alt: 'لم تصلك الرسالة؟ استعمل واتساب',
     e_badcode: 'الرمز غير صحيح. تحقق وأعد المحاولة.', e_expired: 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.', e_too_many: 'محاولات كثيرة. أعد المحاولة لاحقاً.',
     e_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_nouser: 'لا يوجد حساب بهذا الرقم.', e_sms_send: 'تعذّر إرسال الرسالة حالياً. جرّب واتساب.', e_net: 'تعذّر الاتصال. أعد المحاولة.' },
@@ -56,7 +56,8 @@ export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoSt
   }
   return (
     <View style={s.box}>
-      <Text style={[s.p, { textAlign: 'center' }]}>{t('sent').replace('{p}', '⁦+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ') + '⁩')}</Text>
+      <Text style={[s.p, { textAlign: 'center' }]}>{t('sent')}</Text>
+      <Text style={s.num}>{'+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ')}</Text>
       <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
         keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={s.code} />
       {!!err && <Text style={s.err}>{err}</Text>}
@@ -74,6 +75,7 @@ export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoSt
 
 const s = StyleSheet.create({
   box: { backgroundColor: colors.white, borderRadius: radius.l, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border },
+  num: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', writingDirection: 'ltr', letterSpacing: 1 },
   p: { fontSize: 15, color: colors.text, lineHeight: 23, fontWeight: '700' },
   code: { borderWidth: 1.5, borderColor: colors.primary, borderRadius: radius.m, paddingVertical: 12, fontSize: 26, letterSpacing: 10, textAlign: 'center', color: colors.text, backgroundColor: colors.white },
   btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 16, alignItems: 'center' },
