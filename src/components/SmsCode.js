@@ -1,8 +1,9 @@
 // Code reçu par SMS (ChinqIT) : envoi, saisie des 6 chiffres, vérification. Utilisé pour « Vérifier mon numéro »
-// et pour « Code oublié ». onDone(réponse du serveur) ; onWa : passer à WhatsApp si le SMS n'arrive pas.
+// et pour « Code oublié ». Deux canaux envoyés par ChinqIT : SMS ou WhatsApp, même case de saisie. onDone(réponse du serveur).
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Check, MessageSquareText } from 'lucide-react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../api';
 import { useLang } from '../i18n';
 import { colors, radius } from '../theme';
@@ -10,19 +11,22 @@ import { IconText } from './Icon';
 
 const T = {
   fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Nous avons envoyé un code à 6 chiffres par SMS au :', ph: 'Code à 6 chiffres',
-    ok: 'Valider', resend: 'Renvoyer le code', cancel: 'Annuler', alt: 'SMS pas reçu ? Utiliser WhatsApp',
+    ok: 'Valider', resend: 'Renvoyer le code', cancel: 'Annuler', alt: 'SMS pas reçu ? Recevoir le code sur WhatsApp',
+    sendWa: 'Recevoir le code sur WhatsApp', sentWa: 'Nous avons envoyé un code à 6 chiffres sur le WhatsApp du :', altWa: 'Pas reçu sur WhatsApp ? Recevoir le code par SMS', e_wa_send: 'Impossible d’envoyer le code sur WhatsApp pour l’instant. Essayez par SMS.',
     e_badcode: 'Code incorrect. Vérifiez et réessayez.', e_expired: 'Code expiré : demandez-en un nouveau.', e_too_many: 'Trop d’essais. Réessayez plus tard.',
     e_wait: 'Patientez une minute avant de redemander un code.', e_nouser: 'Aucun compte avec ce numéro.', e_sms_send: 'Impossible d’envoyer le SMS pour l’instant. Essayez avec WhatsApp.', e_net: 'Connexion impossible. Réessayez.' },
   ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أرسلنا رمزاً من 6 أرقام برسالة SMS إلى الرقم:', ph: 'الرمز (6 أرقام)',
-    ok: 'تأكيد', resend: 'إعادة إرسال الرمز', cancel: 'إلغاء', alt: 'لم تصلك الرسالة؟ استعمل واتساب',
+    ok: 'تأكيد', resend: 'إعادة إرسال الرمز', cancel: 'إلغاء', alt: 'لم تصلك الرسالة؟ استلم الرمز على واتساب',
+    sendWa: 'أرسل لي الرمز على واتساب', sentWa: 'أرسلنا رمزاً من 6 أرقام إلى واتساب الرقم:', altWa: 'لم يصلك على واتساب؟ استلم الرمز برسالة SMS', e_wa_send: 'تعذّر إرسال الرمز على واتساب حالياً. جرّب الرسالة القصيرة.',
     e_badcode: 'الرمز غير صحيح. تحقق وأعد المحاولة.', e_expired: 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.', e_too_many: 'محاولات كثيرة. أعد المحاولة لاحقاً.',
     e_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_nouser: 'لا يوجد حساب بهذا الرقم.', e_sms_send: 'تعذّر إرسال الرسالة حالياً. جرّب واتساب.', e_net: 'تعذّر الاتصال. أعد المحاولة.' },
 };
 
-export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoStart }) {
+export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart }) {
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k] ?? T.fr[k];
   const [nonce, setNonce] = useState('');
+  const [ch, setCh] = useState('sms'); // canal du dernier envoi
   const [shown, setShown] = useState(phone || '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,9 +34,9 @@ export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoSt
   const input = useRef(null);
   const msg = (e) => (T[lang]['e_' + (e && e.code)] ? t('e_' + e.code) : t('e_net'));
 
-  async function send() {
-    setBusy(true); setErr('');
-    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang); setNonce(r.nonce); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
+  async function send(c = ch) {
+    setBusy(true); setErr(''); setCh(c);
+    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang, c); setNonce(r.nonce); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
     catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   }
   async function check(v) {
@@ -42,21 +46,27 @@ export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoSt
     try { const r = await api.smsCheck(nonce, c); onDone(r); }
     catch (e) { setCode(''); setErr(msg(e)); } finally { setBusy(false); }
   }
-  useEffect(() => { if (autoStart) send(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (autoStart) send('sms'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!nonce) {
     return (
       <View style={{ gap: 10 }}>
-        <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={send}>
-          {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={MessageSquareText} rtl={rtl} center size={20} style={s.btnTxt} text={t('send')} />}
+        <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => send('sms')}>
+          {busy && ch === 'sms' ? <ActivityIndicator color="#fff" /> : <IconText icon={MessageSquareText} rtl={rtl} center size={20} style={s.btnTxt} text={t('send')} />}
         </Pressable>
+        <Pressable style={[s.btn, { backgroundColor: '#1E7A45' }, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => send('whatsapp')}>
+          {busy && ch === 'whatsapp' ? <ActivityIndicator color="#fff" /> : (
+            <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 8 }}><Ionicons name="logo-whatsapp" size={20} color="#fff" /><Text style={s.btnTxt}>{t('sendWa')}</Text></View>
+          )}
+        </Pressable>
+        {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted, textAlign: 'center' }]}>{t('cancel')}</Text></Pressable>}
         {!!err && <Text style={s.err}>{err}</Text>}
       </View>
     );
   }
   return (
     <View style={s.box}>
-      <Text style={[s.p, { textAlign: 'center' }]}>{t('sent')}</Text>
+      <Text style={[s.p, { textAlign: 'center' }]}>{t(ch === 'whatsapp' ? 'sentWa' : 'sent')}</Text>
       <Text style={s.num}>{'+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ')}</Text>
       <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
         keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={s.code} />
@@ -65,10 +75,10 @@ export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoSt
         {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Check} rtl={rtl} center size={20} style={s.btnTxt} text={t('ok')} />}
       </Pressable>
       <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between' }}>
-        <Pressable onPress={send} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>
+        <Pressable onPress={() => send()} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>
         {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted }]}>{t('cancel')}</Text></Pressable>}
       </View>
-      {!!onWa && <Pressable onPress={onWa}><Text style={[s.link, { textAlign: 'center' }]}>{t('alt')}</Text></Pressable>}
+      <Pressable onPress={() => send(ch === 'sms' ? 'whatsapp' : 'sms')} disabled={busy}><Text style={[s.link, { textAlign: 'center' }]}>{t(ch === 'sms' ? 'alt' : 'altWa')}</Text></Pressable>
     </View>
   );
 }

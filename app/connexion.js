@@ -174,7 +174,7 @@ export default function Connexion() {
 
       {step === 'login' && !wa.job && !smsF && (smsOn ? (
         <Pressable onPress={() => { setErr(''); setSmsF(true); }}>
-          <Text style={s.link}>{t('forgot')} — {lang === 'ar' ? 'رمز برسالة SMS' : 'code par SMS'}</Text>
+          <Text style={s.link}>{t('forgot')} — {lang === 'ar' ? 'استلم رمزاً' : 'recevoir un code'}</Text>
         </Pressable>
       ) : (
         <Pressable onPress={() => wa.start('reset', phone)}>
@@ -182,9 +182,9 @@ export default function Connexion() {
         </Pressable>
       ))}
       {step === 'login' && smsF && !wa.job && (
-        <SmsCode purpose="reset" phone={cleanPhone(phone)} autoStart
+        <SmsCode purpose="reset" phone={cleanPhone(phone)}
           onDone={async (r) => { if (r.token) { await signInWith(r); setSmsF(false); setNewPin({ a: '', b: '' }); } }}
-          onWa={() => { setSmsF(false); wa.start('reset', phone); }} onCancel={() => setSmsF(false)} />
+          onCancel={() => setSmsF(false)} />
       )}
       {!!wa.error && <Text style={s.err}>{wa.error === 'too_many' ? F.tooMany : t('netErr')}</Text>}
       {wa.job && (

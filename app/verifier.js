@@ -84,9 +84,7 @@ export default function Verifier() {
         <>
           <Text style={[s.h, al]}>{t('introSms')}</Text>
           <IconText icon={TriangleAlert} rtl={rtl} style={s.warn} text={t('limit')} />
-          <SmsCode purpose="verify" phone={user.phone} onDone={async () => { await reloadUser(); invalidateAds(); }} onWa={() => wa.start('verify')} />
-          {!!wa.error && <Text style={[s.err, al]}>{t('e_' + wa.error) !== 'e_' + wa.error ? t('e_' + wa.error) : t('e_net')}</Text>}
-          <Pressable style={[s.btnWa, { backgroundColor: '#EAF7EE' }]} onPress={() => wa.start('verify')}><WaLabel style={[s.btnTxt, { color: '#1E7A45' }]} color="#1E7A45">{t('orWa')}</WaLabel></Pressable>
+          <SmsCode purpose="verify" phone={user.phone} onDone={async () => { await reloadUser(); invalidateAds(); }} />
         </>
       ) : (
         <>
