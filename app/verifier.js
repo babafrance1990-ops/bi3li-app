@@ -1,6 +1,9 @@
 // Vérifier mon numéro par WhatsApp (comme la page « توثيق رقمي » du site).
 // Sans vérification : 3 annonces en ligne au maximum. Après : badge « رقم مؤكَّد ✓ » et plus de limite.
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { api } from '../src/api';
+import SmsCode from '../src/components/SmsCode';
 import { router, Stack } from 'expo-router';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
@@ -20,6 +23,7 @@ const T = {
     wait: 'En attente de votre message WhatsApp…', from: 'Envoyez le message depuis le WhatsApp du numéro {p}', code: 'Votre code : {c}',
     again: 'Ouvrir WhatsApp à nouveau', cancel: 'Annuler', expired: 'Le code a expiré. Recommencez.', retry: 'Recommencer',
     done: 'Votre numéro est vérifié. Merci !', back: 'Retour', login: 'Connectez-vous pour vérifier votre numéro.',
+    introSms: 'Un code par SMS suffit. Les acheteurs font plus confiance aux numéros vérifiés.', orWa: 'Ou vérifier par WhatsApp',
     e_too_many: 'Trop de demandes. Réessayez dans une heure.', e_wa_off: 'La vérification WhatsApp est momentanément indisponible.', e_net: 'Connexion impossible. Réessayez.',
   },
   ar: {
@@ -30,6 +34,7 @@ const T = {
     wait: 'في انتظار رسالتك على واتساب…', from: 'أرسل الرسالة من واتساب الرقم {p}', code: 'رمزك: {c}',
     again: 'فتح واتساب مرة أخرى', cancel: 'إلغاء', expired: 'انتهت صلاحية الرمز. أعد المحاولة.', retry: 'إعادة المحاولة',
     done: 'تم توثيق رقمك. شكراً!', back: 'رجوع', login: 'سجّل الدخول لتوثيق رقمك.',
+    introSms: 'رمز واحد برسالة SMS يكفي. يثق المشترون أكثر في الأرقام المؤكَّدة.', orWa: 'أو التأكيد عبر واتساب',
     e_too_many: 'طلبات كثيرة. أعد المحاولة بعد ساعة.', e_wa_off: 'التوثيق عبر واتساب غير متاح حالياً.', e_net: 'تعذّر الاتصال. أعد المحاولة.',
   },
 };
@@ -40,6 +45,9 @@ export default function Verifier() {
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const al = rtl ? { textAlign: 'right' } : null;
   const wa = useWaJob(lang, async () => { await reloadUser(); invalidateAds(); });
+  // SMS disponible quand la clé ChinqIT est réglée sur le serveur
+  const [sms, setSms] = useState(false);
+  useEffect(() => { api.config().then((c) => setSms(!!c.sms)).catch(() => {}); }, []);
 
   if (!user) return <View style={s.wrap}><Text style={s.p}>{t('login')}</Text></View>;
 
@@ -72,6 +80,14 @@ export default function Verifier() {
             </>
           )}
         </View>
+      ) : sms ? (
+        <>
+          <Text style={[s.h, al]}>{t('introSms')}</Text>
+          <IconText icon={TriangleAlert} rtl={rtl} style={s.warn} text={t('limit')} />
+          <SmsCode purpose="verify" phone={user.phone} onDone={async () => { await reloadUser(); invalidateAds(); }} onWa={() => wa.start('verify')} />
+          {!!wa.error && <Text style={[s.err, al]}>{t('e_' + wa.error) !== 'e_' + wa.error ? t('e_' + wa.error) : t('e_net')}</Text>}
+          <Pressable style={[s.btnWa, { backgroundColor: '#EAF7EE' }]} onPress={() => wa.start('verify')}><WaLabel style={[s.btnTxt, { color: '#1E7A45' }]} color="#1E7A45">{t('orWa')}</WaLabel></Pressable>
+        </>
       ) : (
         <>
           <Text style={[s.h, al]}>{t('intro')}</Text>

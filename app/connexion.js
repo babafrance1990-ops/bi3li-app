@@ -13,6 +13,7 @@ import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
 import { ArrowLeft, ArrowRight, Hourglass, KeyRound } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
+import SmsCode from '../src/components/SmsCode';
 
 // Champ de code secret à 4 chiffres : bouton œil pour afficher ou cacher les chiffres
 function PinInput({ inputRef, style, ...props }) {
@@ -49,7 +50,9 @@ export default function Connexion() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [support, setSupport] = useState('');
-  const [newPin, setNewPin] = useState(null); // { a, b } : choix d'un nouveau code après « code oublié »
+  const [newPin, setNewPin] = useState(null);
+  const [smsOn, setSmsOn] = useState(false); // SMS disponible (clé ChinqIT sur le serveur)
+  const [smsF, setSmsF] = useState(false);   // « code oublié » par SMS en cours // { a, b } : choix d'un nouveau code après « code oublié »
   const { lang } = useLang();
   const F = lang === 'ar'
     ? { forgotWa: 'استرجاع حسابي عبر واتساب', wait: 'في انتظار رسالتك على واتساب…', from: 'أرسل الرسالة من واتساب الرقم', again: 'فتح واتساب مرة أخرى', cancel: 'إلغاء', expired: 'انتهت صلاحية الرمز. أعد المحاولة.', noWa: 'لا يوجد واتساب على هذا الرقم؟ راسل فريق بيعلي', npT: 'اختر رمزك السري الجديد', np1: 'الرمز الجديد', np2: 'أكّد الرمز', npSave: 'حفظ رمزي الجديد', npLater: 'لاحقاً', tooMany: 'طلبات كثيرة. أعد المحاولة بعد ساعة.' }
@@ -57,7 +60,7 @@ export default function Connexion() {
   // « Code oublié » : message WhatsApp → connexion automatique → choix d'un nouveau code
   const wa = useWaJob(lang, async (r) => { if (r.token) { await signInWith(r); setNewPin({ a: '', b: '' }); } });
 
-  useEffect(() => { api.config().then((c) => setSupport(c.support)).catch(() => {}); }, []);
+  useEffect(() => { api.config().then((c) => { setSupport(c.support); setSmsOn(!!c.sms); }).catch(() => {}); }, []);
 
   function explain(e) {
     const m = {
@@ -169,10 +172,19 @@ export default function Connexion() {
           <Text style={s.btnTxt}>{step === 'phone' ? t('next') : step === 'login' ? t('enter') : t('create')}</Text>}
       </Pressable>
 
-      {step === 'login' && !wa.job && (
+      {step === 'login' && !wa.job && !smsF && (smsOn ? (
+        <Pressable onPress={() => { setErr(''); setSmsF(true); }}>
+          <Text style={s.link}>{t('forgot')} — {lang === 'ar' ? 'رمز برسالة SMS' : 'code par SMS'}</Text>
+        </Pressable>
+      ) : (
         <Pressable onPress={() => wa.start('reset', phone)}>
           <WaLabel style={s.link} color={colors.whatsapp}>{t('forgot')} — {F.forgotWa}</WaLabel>
         </Pressable>
+      ))}
+      {step === 'login' && smsF && !wa.job && (
+        <SmsCode purpose="reset" phone={cleanPhone(phone)} autoStart
+          onDone={async (r) => { if (r.token) { await signInWith(r); setSmsF(false); setNewPin({ a: '', b: '' }); } }}
+          onWa={() => { setSmsF(false); wa.start('reset', phone); }} onCancel={() => setSmsF(false)} />
       )}
       {!!wa.error && <Text style={s.err}>{wa.error === 'too_many' ? F.tooMany : t('netErr')}</Text>}
       {wa.job && (

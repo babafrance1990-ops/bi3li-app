@@ -1,0 +1,83 @@
+// Code reçu par SMS (ChinqIT) : envoi, saisie des 6 chiffres, vérification. Utilisé pour « Vérifier mon numéro »
+// et pour « Code oublié ». onDone(réponse du serveur) ; onWa : passer à WhatsApp si le SMS n'arrive pas.
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Check, MessageSquareText } from 'lucide-react-native';
+import { api } from '../api';
+import { useLang } from '../i18n';
+import { colors, radius } from '../theme';
+import { IconText } from './Icon';
+
+const T = {
+  fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Nous avons envoyé un code à 6 chiffres par SMS au {p}.', ph: 'Code à 6 chiffres',
+    ok: 'Valider', resend: 'Renvoyer le code', cancel: 'Annuler', alt: 'SMS pas reçu ? Utiliser WhatsApp',
+    e_badcode: 'Code incorrect. Vérifiez et réessayez.', e_expired: 'Code expiré : demandez-en un nouveau.', e_too_many: 'Trop d’essais. Réessayez plus tard.',
+    e_wait: 'Patientez une minute avant de redemander un code.', e_nouser: 'Aucun compte avec ce numéro.', e_sms_send: 'Impossible d’envoyer le SMS pour l’instant. Essayez avec WhatsApp.', e_net: 'Connexion impossible. Réessayez.' },
+  ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أرسلنا رمزاً من 6 أرقام برسالة SMS إلى الرقم {p}.', ph: 'الرمز (6 أرقام)',
+    ok: 'تأكيد', resend: 'إعادة إرسال الرمز', cancel: 'إلغاء', alt: 'لم تصلك الرسالة؟ استعمل واتساب',
+    e_badcode: 'الرمز غير صحيح. تحقق وأعد المحاولة.', e_expired: 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.', e_too_many: 'محاولات كثيرة. أعد المحاولة لاحقاً.',
+    e_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_nouser: 'لا يوجد حساب بهذا الرقم.', e_sms_send: 'تعذّر إرسال الرسالة حالياً. جرّب واتساب.', e_net: 'تعذّر الاتصال. أعد المحاولة.' },
+};
+
+export default function SmsCode({ purpose, phone, onDone, onWa, onCancel, autoStart }) {
+  const { lang, rtl } = useLang();
+  const t = (k) => T[lang][k] ?? T.fr[k];
+  const [nonce, setNonce] = useState('');
+  const [shown, setShown] = useState(phone || '');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const input = useRef(null);
+  const msg = (e) => (T[lang]['e_' + (e && e.code)] ? t('e_' + e.code) : t('e_net'));
+
+  async function send() {
+    setBusy(true); setErr('');
+    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang); setNonce(r.nonce); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
+    catch (e) { setErr(msg(e)); } finally { setBusy(false); }
+  }
+  async function check(v) {
+    const c = String(v ?? code).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '');
+    if (c.length !== 6) { setErr(t('e_badcode')); return; }
+    setBusy(true); setErr('');
+    try { const r = await api.smsCheck(nonce, c); onDone(r); }
+    catch (e) { setCode(''); setErr(msg(e)); } finally { setBusy(false); }
+  }
+  useEffect(() => { if (autoStart) send(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!nonce) {
+    return (
+      <View style={{ gap: 10 }}>
+        <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={send}>
+          {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={MessageSquareText} rtl={rtl} center size={20} style={s.btnTxt} text={t('send')} />}
+        </Pressable>
+        {!!err && <Text style={s.err}>{err}</Text>}
+      </View>
+    );
+  }
+  return (
+    <View style={s.box}>
+      <Text style={[s.p, { textAlign: 'center' }]}>{t('sent').replace('{p}', '⁦+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ') + '⁩')}</Text>
+      <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
+        keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={s.code} />
+      {!!err && <Text style={s.err}>{err}</Text>}
+      <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => check()}>
+        {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Check} rtl={rtl} center size={20} style={s.btnTxt} text={t('ok')} />}
+      </Pressable>
+      <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between' }}>
+        <Pressable onPress={send} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>
+        {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted }]}>{t('cancel')}</Text></Pressable>}
+      </View>
+      {!!onWa && <Pressable onPress={onWa}><Text style={[s.link, { textAlign: 'center' }]}>{t('alt')}</Text></Pressable>}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  box: { backgroundColor: colors.white, borderRadius: radius.l, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border },
+  p: { fontSize: 15, color: colors.text, lineHeight: 23, fontWeight: '700' },
+  code: { borderWidth: 1.5, borderColor: colors.primary, borderRadius: radius.m, paddingVertical: 12, fontSize: 26, letterSpacing: 10, textAlign: 'center', color: colors.text, backgroundColor: colors.white },
+  btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 16, alignItems: 'center' },
+  btnTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  link: { color: colors.primary, fontWeight: '700', textDecorationLine: 'underline' },
+  err: { color: colors.danger, fontWeight: '600', textAlign: 'center' },
+});
