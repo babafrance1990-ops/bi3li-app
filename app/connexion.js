@@ -1,7 +1,7 @@
 // Un seul écran « Se connecter / Créer un compte », comme sur le site :
 // 1) numéro → le serveur dit si le compte existe ; 2a) code → connexion ; 2b) nom + code + confirmation → création
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '../src/components/Ion';
@@ -35,12 +35,11 @@ export default function Connexion() {
   const insets = useSafeAreaInsets(); // page sans en-tête : on laisse la place de la barre d'état
   const confirmRef = useRef(null);    // passage automatique au champ « confirmer » après 4 chiffres
   const scrollRef = useRef(null);     // pour faire remonter le bouton et les messages au-dessus du clavier
-  const { height: winH } = useWindowDimensions();
   const toEnd = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 250);
   // Libellés au-dessus des champs (le texte d'exemple disparaît quand on tape)
   const L = rtl
-    ? { name: 'اسمك', code: 'الرمز السري (4 أرقام)', code2: 'أعد كتابة الرمز' }
-    : { name: 'Votre nom', code: 'Code secret (4 chiffres)', code2: 'Confirmez le code' };
+    ? { name: 'اسمك', code: 'الرمز السري (4 أرقام)', code2: 'أعد كتابة الرمز', num: 'رقم هاتفك', change: 'تغيير الرقم' }
+    : { name: 'Votre nom', code: 'Code secret (4 chiffres)', code2: 'Confirmez le code', num: 'Votre numéro', change: 'Changer de numéro' };
   const { login, register, signInWith } = useAuth();
   const [step, setStep] = useState('phone'); // phone | login | create
   const [phone, setPhone] = useState('');
@@ -98,6 +97,10 @@ export default function Connexion() {
   });
 
   const input = [s.input, rtl && { textAlign: 'right' }];
+  // Numéro : seulement 8 chiffres (les chiffres arabes ٠-٩ sont convertis) ; « التالي » reste grisé avant
+  const onPhoneText = (v) => setPhone(v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 8));
+  const phoneOk = /^[234]\d{7}$/.test(phone);
+  const btnOff = busy || (step === 'phone' && !phoneOk);
 
   async function savePin() {
     if (!/^\d{4}$/.test(newPin.a)) { setErr(t('errCode')); return; }
@@ -126,10 +129,10 @@ export default function Connexion() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.white }}>
       {/* Défilement : quand le clavier est ouvert, on peut toujours atteindre le bouton et les messages */}
       <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
-        contentContainerStyle={{ flexGrow: 1, minHeight: step === 'phone' ? winH : undefined }}>
+        contentContainerStyle={{ flexGrow: 1 }}>
       {/* Toucher une zone vide ferme le clavier ; les champs et boutons restent cliquables */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={[s.wrap, { flex: 1, paddingTop: insets.top + 64, paddingBottom: insets.bottom + 40, justifyContent: step === 'phone' ? 'center' : 'flex-start' }]}>
+      <View style={[s.wrap, { flex: 1, paddingTop: insets.top + 88, paddingBottom: insets.bottom + 40 }]}>
       {/* Retour : flèche à droite en arabe (vers la droite), à gauche en français */}
       <View style={[s.top, rtl && { flexDirection: 'row-reverse' }, { position: 'absolute', top: insets.top + 8, left: 24, right: 24, zIndex: 1 }]}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} hitSlop={12} style={s.back}>
@@ -138,8 +141,15 @@ export default function Connexion() {
       </View>
       <Text style={s.title}>{t('login')}</Text>
 
-      <TextInput style={input} value={phone} onChangeText={setPhone} placeholder={t('phone')}
-        keyboardType="phone-pad" maxLength={12} editable={step === 'phone'} />
+      {/* Indicatif +222 fixe à gauche (toujours écrit de gauche à droite), puis les 8 chiffres */}
+      <Text style={[s.label, rtl && s.labelRtl]}>{L.num}</Text>
+      <View style={[s.phoneRow, step !== 'phone' && { opacity: 0.7 }]}>
+        <Text style={s.prefix}>{'\u2066+222\u2069'}</Text>
+        <TextInput style={s.phoneIn} value={phone} onChangeText={onPhoneText} placeholder="XXXXXXXX"
+          placeholderTextColor="#B8B2A3" keyboardType="number-pad" maxLength={8} editable={step === 'phone'}
+          autoComplete="tel" textContentType="telephoneNumber" returnKeyType="next"
+          onSubmitEditing={() => phoneOk && onPhone()} />
+      </View>
 
       {step === 'login' && (
         <>
@@ -166,7 +176,7 @@ export default function Connexion() {
 
       {!!err && <Text style={s.err}>{err}</Text>}
 
-      <Pressable disabled={busy} style={[s.btn, busy && { opacity: 0.6 }]}
+      <Pressable disabled={btnOff} style={[s.btn, btnOff && (busy ? { opacity: 0.6 } : s.btnOff)]}
         onPress={step === 'phone' ? onPhone : step === 'login' ? onLogin : onCreate}>
         {busy ? <ActivityIndicator color="#fff" /> :
           <Text style={s.btnTxt}>{step === 'phone' ? t('next') : step === 'login' ? t('enter') : t('create')}</Text>}
@@ -207,7 +217,7 @@ export default function Connexion() {
       )}
       {step !== 'phone' && (
         <Pressable onPress={() => { setStep('phone'); setCode(''); setCode2(''); setErr(''); }}>
-          <IconText icon={rtl ? ArrowRight : ArrowLeft} rtl={rtl} center style={s.link} text={t('phone')} />
+          <IconText icon={rtl ? ArrowRight : ArrowLeft} rtl={rtl} center style={s.link} text={L.change} />
         </Pressable>
       )}
       </View>
@@ -230,6 +240,10 @@ const s = StyleSheet.create({
   labelRtl: { textAlign: 'right' },
   err: { color: colors.danger, textAlign: 'center' },
   btn: { backgroundColor: colors.primary, borderRadius: radius.m, padding: 16, alignItems: 'center', marginTop: 4 },
+  btnOff: { backgroundColor: '#B9C9BE' },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.bg, overflow: 'hidden' },
+  prefix: { paddingHorizontal: 14, paddingVertical: 14, fontSize: 18, fontWeight: '700', color: colors.text, borderRightWidth: 1, borderRightColor: colors.border, writingDirection: 'ltr' },
+  phoneIn: { flex: 1, minWidth: 0, padding: 14, fontSize: 20, letterSpacing: 2, color: colors.text, textAlign: 'left', writingDirection: 'ltr' },
   btnTxt: { color: '#fff', fontSize: 18, fontWeight: '800' },
   waBox: { gap: 10, padding: 14, borderRadius: radius.m, backgroundColor: '#EEF5F0', borderWidth: 1, borderColor: '#1E7A45', alignItems: 'center' },
   link: { color: colors.primaryDark, textAlign: 'center', padding: 8, fontWeight: '600' },
