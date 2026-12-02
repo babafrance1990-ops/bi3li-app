@@ -53,6 +53,7 @@ function Nav() {
         <Stack.Screen name="boutiques" options={{ title: '' }} />
         <Stack.Screen name="about" options={{ title: '' }} />
         <Stack.Screen name="choisir-categorie" options={{ title: '' }} />
+        <Stack.Screen name="code-oublie" options={{ title: '' }} />
       </Stack>
     </View>
   );

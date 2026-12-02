@@ -52,7 +52,7 @@ export default function Verifier() {
   if (!user) return <View style={s.wrap}><Text style={s.p}>{t('login')}</Text></View>;
 
   return (
-    <ScrollView contentContainerStyle={s.wrap}>
+    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: t('title') }} />
       <Badge as={user.verified ? BadgeCheck : Smartphone} size={84} />
 

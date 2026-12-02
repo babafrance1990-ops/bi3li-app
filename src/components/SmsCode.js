@@ -69,7 +69,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
       <Text style={[s.p, { textAlign: 'center' }]}>{t(ch === 'whatsapp' ? 'sentWa' : 'sent')}</Text>
       <Text style={s.num}>{'+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ')}</Text>
       <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
-        keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={s.code} />
+        keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={[s.code, !code && s.codeEmpty]} />
       {!!err && <Text style={s.err}>{err}</Text>}
       <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => check()}>
         {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Check} rtl={rtl} center size={20} style={s.btnTxt} text={t('ok')} />}
@@ -87,6 +87,7 @@ const s = StyleSheet.create({
   box: { backgroundColor: colors.white, borderRadius: radius.l, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border },
   num: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', writingDirection: 'ltr', letterSpacing: 1 },
   p: { fontSize: 15, color: colors.text, lineHeight: 23, fontWeight: '700' },
+  codeEmpty: { letterSpacing: 0, fontSize: 18 },
   code: { borderWidth: 1.5, borderColor: colors.primary, borderRadius: radius.m, paddingVertical: 12, fontSize: 26, letterSpacing: 10, textAlign: 'center', color: colors.text, backgroundColor: colors.white },
   btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 16, alignItems: 'center' },
   btnTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },

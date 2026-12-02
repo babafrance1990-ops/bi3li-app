@@ -173,8 +173,8 @@ export default function Connexion() {
       </Pressable>
 
       {step === 'login' && !wa.job && !smsF && (smsOn ? (
-        <Pressable onPress={() => { setErr(''); setSmsF(true); }}>
-          <Text style={s.link}>{t('forgot')} — {lang === 'ar' ? 'استلم رمزاً' : 'recevoir un code'}</Text>
+        <Pressable onPress={() => { setErr(''); router.push({ pathname: '/code-oublie', params: { phone: cleanPhone(phone) } }); }}>
+          <Text style={s.link}>{t('forgot')}</Text>
         </Pressable>
       ) : (
         <Pressable onPress={() => wa.start('reset', phone)}>
