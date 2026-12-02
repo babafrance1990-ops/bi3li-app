@@ -9,14 +9,14 @@ import AdCard from '../src/components/AdCard';
 import { useLang } from '../src/i18n';
 import { getAllAds } from '../src/store';
 import { colors, radius } from '../src/theme';
-import { Heart } from 'lucide-react-native';
-import { Badge } from '../src/components/Icon';
+import { Eye, Heart } from 'lucide-react-native';
+import { Badge, IconText } from '../src/components/Icon';
 
 const SNAP_KEY = 'favSnap';
 
 const T = {
-  fr: { title: 'Mes favoris', empty: 'Aucun favori pour l’instant.', tip: 'Touchez le cœur sur une annonce pour la garder ici.', go: 'Voir les annonces', unavail: 'Plus disponible', gone: '{n} annonce(s) retirée(s) par le vendeur', seen: '👁 Voir les annonces vues récemment' },
-  ar: { title: 'المفضلة', empty: 'لا توجد إعلانات مفضلة بعد.', tip: 'اضغط على القلب في أي إعلان لحفظه هنا.', go: 'تصفح الإعلانات', unavail: 'غير متوفر', gone: 'إعلانات حذفها البائع: {n}', seen: '👁 الإعلانات التي شاهدتها مؤخرا' },
+  fr: { title: 'Mes favoris', empty: 'Aucun favori pour l’instant.', tip: 'Touchez le cœur sur une annonce pour la garder ici.', go: 'Voir les annonces', unavail: 'Plus disponible', gone: '{n} annonce(s) retirée(s) par le vendeur', seen: 'Voir les annonces vues récemment' },
+  ar: { title: 'المفضلة', empty: 'لا توجد إعلانات مفضلة بعد.', tip: 'اضغط على القلب في أي إعلان لحفظه هنا.', go: 'تصفح الإعلانات', unavail: 'غير متوفر', gone: 'إعلانات حذفها البائع: {n}', seen: 'الإعلانات التي شاهدتها مؤخرا' },
 };
 
 export default function Favoris({ embedded = false } = {}) {
@@ -68,7 +68,7 @@ export default function Favoris({ embedded = false } = {}) {
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListHeaderComponent={(
             <View>
-              <Pressable onPress={() => router.push('/vus')} style={s.seen}><Text style={s.seenTxt}>{t('seen')}</Text></Pressable>
+              <Pressable onPress={() => router.push('/vus')} style={s.seen}><IconText icon={Eye} rtl={lang === 'ar'} center size={18} style={s.seenTxt} text={t('seen')} /></Pressable>
               {gone > 0 ? <Text style={s.gone}>{t('gone', { n: gone })}</Text> : null}
             </View>
           )}
