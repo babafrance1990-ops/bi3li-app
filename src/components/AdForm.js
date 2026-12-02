@@ -4,7 +4,7 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
-  ScrollView, StyleSheet, Text, TextInput, View, findNodeHandle,
+  ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
 import { Ionicons } from './Ion';
 import { Image } from 'expo-image';
@@ -47,7 +47,7 @@ const D = {
     stepOf: 'Étape {n} sur 3', next: 'Suivant', prev: 'Retour', publish: 'Publier',
     catL: 'Catégorie', catPh: 'Choisir la catégorie', pick1: '1 · Catégorie', pick2: '2 · Type',
     pickOk: 'Valider le choix', eFix: 'Complétez les champs marqués en rouge.',
-    addPhS: 'Ajouter photos', ePhotoAny: 'Ajoutez au moins une photo ou une vidéo.', cancelL: 'Annuler', contactN: 'Contact', optSuffix: ' (facultatif)', reqSuffix: ' (obligatoire)', reqCount: '{n} sur {m} obligatoires', reqMiss: 'Il manque : {x}', reqDone: 'Tous les champs obligatoires sont remplis', previewT: 'Aperçu de l’annonce', previewBtn: 'Aperçu', kbPrev: 'Précédent', kbNext: 'Suivant', descOpt: 'Description (facultatif)', sufNew: 'MRU', sufOld: 'MRO', kbDone: 'Terminé', msgApp: 'Messagerie', secPres: 'Présentation de l’article', secDet: 'Détails de l’article', secLoc: 'Lieu',
+    addPhS: 'Ajouter photos', ePhotoAny: 'Ajoutez au moins une photo ou une vidéo.', cancelL: 'Annuler', contactN: 'Contact', optSuffix: ' (facultatif)', reqSuffix: ' (obligatoire)', reqCount: '{n} sur {m} obligatoires', reqMiss: 'Il manque : {x}', reqDone: 'Tous les champs obligatoires sont remplis', previewT: 'Aperçu de l’annonce', previewBtn: 'Aperçu', kbPrev: 'Précédent', kbNext: 'Suivant', descOpt: 'Description (facultatif)', sufNew: 'MRU', sufOld: 'MRO', kbDone: 'Terminé', msgApp: 'Messagerie Bi3li', msgAlways: 'Toujours activée : les acheteurs peuvent toujours vous écrire ici.', secPres: 'Présentation de l’article', secDet: 'Détails de l’article', secLoc: 'Lieu',
     moreOpt: 'Vidéo et message vocal (facultatif)',
     st1: 'Que vendez-vous ?', st1sub: 'Choisissez la catégorie, puis le type.',
     st2: 'Photos et description', st2sub: 'Ajoutez de vraies photos : elles attirent plus d’acheteurs.',
@@ -92,7 +92,7 @@ const D = {
   },
   ar: {
     stepOf: 'الخطوة {n} من 3', next: 'التالي', prev: 'رجوع', publish: 'نشر',
-    addPhS: 'إضافة صور', ePhotoAny: 'أضف صورة أو فيديو على الأقل.', cancelL: 'إلغاء', contactN: 'التواصل', optSuffix: ' (اختياري)', reqSuffix: ' (إلزامي)', reqCount: '{n} من {m} إلزامية', reqMiss: 'ينقص: {x}', reqDone: 'كل الحقول الإلزامية مملوءة', previewT: 'معاينة الإعلان', previewBtn: 'معاينة', kbPrev: 'السابق', kbNext: 'التالي', descOpt: 'الوصف (اختياري)', sufNew: 'أوقية جديدة', sufOld: 'أوقية قديمة', kbDone: 'تم', msgApp: 'الرسائل', secPres: 'عرض المنتج', secDet: 'تفاصيل المنتج', secLoc: 'المكان',
+    addPhS: 'إضافة صور', ePhotoAny: 'أضف صورة أو فيديو على الأقل.', cancelL: 'إلغاء', contactN: 'التواصل', optSuffix: ' (اختياري)', reqSuffix: ' (إلزامي)', reqCount: '{n} من {m} إلزامية', reqMiss: 'ينقص: {x}', reqDone: 'كل الحقول الإلزامية مملوءة', previewT: 'معاينة الإعلان', previewBtn: 'معاينة', kbPrev: 'السابق', kbNext: 'التالي', descOpt: 'الوصف (اختياري)', sufNew: 'أوقية جديدة', sufOld: 'أوقية قديمة', kbDone: 'تم', msgApp: 'الرسائل داخل بيعلي', msgAlways: 'مفعّلة دائماً: يمكن للمشترين مراسلتك هنا دائماً.', secPres: 'عرض المنتج', secDet: 'تفاصيل المنتج', secLoc: 'المكان',
     moreOpt: 'فيديو ورسالة صوتية (اختياري)',
     catL: 'الفئة', catPh: 'اختر الفئة', pick1: '1 · الفئة', pick2: '2 · النوع',
     pickOk: 'تأكيد الاختيار', eFix: 'أكمل الحقول المعلّمة باللون الأحمر.',
@@ -297,6 +297,33 @@ const Toggle = ({ label, icon, iconColor = colors.whatsapp, value, onChange, rtl
   </Pressable>
 );
 
+// Ligne avec interrupteur (WhatsApp, appels) : icône, libellé, interrupteur à l'autre bout
+const SwitchRow = ({ label, sub, icon, iconColor = colors.primary, value, onChange, rtl, last }) => (
+  <Pressable onPress={() => onChange(!value)} style={[s.swRow, rowOf(rtl), !last && s.swSep]}>
+    <View style={[s.swIc, { backgroundColor: iconColor + '1A' }]}><Ionicons name={icon} size={20} color={iconColor} /></View>
+    <View style={{ flex: 1 }}>
+      <Text style={[s.swTxt, alignOf(rtl)]}>{label}</Text>
+      {!!sub && <Text style={[s.swSub, alignOf(rtl)]}>{sub}</Text>}
+    </View>
+    <Switch value={!!value} onValueChange={onChange} trackColor={{ false: '#D9D4C7', true: colors.primary }} thumbColor="#fff" ios_backgroundColor="#D9D4C7" />
+  </Pressable>
+);
+// Bloc des moyens de contact : messagerie Bi3li toujours active, WhatsApp et appels au choix
+const ContactBox = ({ d, update, t, rtl }) => (
+  <View style={s.swBox}>
+    <SwitchRow rtl={rtl} label={t('wa')} icon="logo-whatsapp" iconColor="#25D366" value={d.wa} onChange={(v) => update({ wa: v })} />
+    <SwitchRow rtl={rtl} label={t('call')} icon="call-outline" value={d.call} onChange={(v) => update({ call: v })} />
+    <View style={[s.swRow, rowOf(rtl)]}>
+      <View style={[s.swIc, { backgroundColor: colors.primary + '1A' }]}><Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.primary} /></View>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.swTxt, alignOf(rtl)]}>{t('msgApp')}</Text>
+        <Text style={[s.swSub, alignOf(rtl)]}>{t('msgAlways')}</Text>
+      </View>
+      <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
+    </View>
+  </View>
+);
+
 // Bloc repliable encadré : un en-tête cliquable, le contenu s'ouvre dessous
 const Fold = ({ title, open, onToggle, rtl, children, onLayout }) => (
   <View style={s.fold} onLayout={onLayout}>
@@ -328,7 +355,7 @@ function adToDraft(a) {
   d.price = String(a.punit === 'old' ? a.priceOld || a.price * 10 : a.price || '');
   d.nego = !!a.nego; d.hidep = !!a.hidep; d.city = a.city || d.city; d.hood = a.hood || ''; d.near = a.near || '';
   d.deliv = !!a.deliv; d.delivNote = a.delivNote || '';
-  if (a.contacts) { d.wa = !!a.contacts.wa; d.call = !!a.contacts.call; d.msg = !!a.contacts.msg; }
+  if (a.contacts) { d.wa = !!a.contacts.wa; d.call = !!a.contacts.call; d.msg = true; }
   // Véhicule : si l'annonce n'a pas le brouillon, on reprend les champs de l'annonce
   if (a.car) Object.entries({ brand: a.car.brand, model: a.car.model, vtype: a.car.vtype, color: a.car.color, seats: a.car.seats, doors: a.car.doors, year: a.car.year, km: a.car.km, fuel: a.car.fuel, gear: a.car.gear, cond: a.car.cond }).forEach(([k, v]) => { if (!d0[k] && v != null) d[k] = String(v); });
   if (a.veh) { const v = a.veh; Object.entries({ vbrand: v.brand, vmodel: v.model, vmtype: v.mtype, vcc: v.cc, vyear: v.year, vkm: v.km, vfuel: v.fuel, vseats: v.seats, vttype: v.ttype, vload: v.load, vbtype: v.btype, vpart: v.part, vcompat: v.compat, vservice: v.service, vhours: v.hours, vcond: v.cond }).forEach(([k, x]) => { if (!d0[k] && x != null) d[k] = String(x); }); if (!d0.vhome) d.vhome = !!v.home; if (!d0.vdriver) d.vdriver = !!v.driver; }
@@ -671,7 +698,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       nego: !!d.nego, hidep: !!d.hidep, deliv: !!d.deliv, delivNote: d.deliv ? d.delivNote.trim() : '',
       desc: d.desc.trim(), photos: photoUrls,
       video: video || '', voice: voice || '', // vidéo et message vocal, comme sur le site (vide = rien)
-      contacts: { wa: !!d.wa, call: !!d.call, msg: !!d.msg },
+      contacts: { wa: !!d.wa, call: !!d.call, msg: true }, // la messagerie Bi3li reste toujours ouverte
       stype: 'part',
     };
     if (d.sub && SUB_KEY[d.cat]) ad[SUB_KEY[d.cat]] = d.sub; // sous-catégorie : même champ que sur le site
@@ -990,11 +1017,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
 
             <Label rtl={rtl}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{'\u2066' + user.phone + '\u2069'}</Text></Label>
-            <View style={[s.chips, row]}>
-              <Chip on={d.wa} label={t('wa')} icon="logo-whatsapp" color="#25D366" onPress={() => update({ wa: !d.wa })} />
-              <Chip on={d.call} label={t('call')} icon="call-outline" onPress={() => update({ call: !d.call })} />
-              <Chip on={d.msg} label={t('msgApp')} icon="chatbubble-ellipses-outline" onPress={() => update({ msg: !d.msg })} />
-            </View>
+            <ContactBox d={d} update={update} t={t} rtl={rtl} />
             <Err errors={errors} rtl={rtl} k="contact" />
 
             <Fold title={t('moreOpt')} rtl={rtl} open={moreOpen} onLayout={(e) => { foldY.current.more = e.nativeEvent.layout.y; }} onToggle={() => { if (!moreOpen) revealFold('more'); setMoreOpen((v) => !v); }}>
@@ -1176,8 +1199,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             {d.deliv && <Field rtl={rtl} value={d.delivNote} onChangeText={(v) => update({ delivNote: v })} placeholder={t('delivNote')} maxLength={80} />}
 
             <Text style={[s.label, al]}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{'\u2066' + user.phone + '\u2069'}</Text></Text>
-            <Toggle rtl={rtl} label={t('wa')} icon="logo-whatsapp" value={d.wa} onChange={(v) => update({ wa: v })} />
-            <Toggle rtl={rtl} label={t('call')} icon="call-outline" iconColor={colors.primary} value={d.call} onChange={(v) => update({ call: v })} />
+            <ContactBox d={d} update={update} t={t} rtl={rtl} />
             <Err errors={errors} rtl={rtl} k="contact" />
 
             <Label rtl={rtl}>{t('preview')}</Label>
@@ -1363,6 +1385,12 @@ export function CatPickScreen() {
 }
 
 const s = StyleSheet.create({
+  swBox: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
+  swRow: { alignItems: 'center', gap: 12, paddingVertical: 12 },
+  swSep: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  swIc: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  swTxt: { fontSize: 16, fontWeight: '700', color: colors.text },
+  swSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   sep: { height: 1, backgroundColor: colors.border, marginVertical: 8 },
   fold: { borderWidth: 1, borderColor: '#E0A526', borderRadius: 14, backgroundColor: colors.white, marginTop: 10, overflow: 'hidden' },
   foldHead: { alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 12, backgroundColor: '#EEF5F0' },
