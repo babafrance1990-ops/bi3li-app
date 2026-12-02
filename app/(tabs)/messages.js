@@ -1,5 +1,5 @@
 // Liste des conversations, comme sur le site : la plus récente en haut, pastille verte = messages non lus
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -8,16 +8,18 @@ import { useAuth } from '../../src/auth';
 import { shortTime, useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { MessageCircleMore, ShoppingCart, Tag } from 'lucide-react-native';
+import { Check, MessageCircleMore, ShoppingCart, Tag } from 'lucide-react-native';
 import { Badge, Ic, IconText } from '../../src/components/Icon';
 
 const T = {
   fr: { login: 'Connectez-vous pour parler avec les vendeurs et les acheteurs.', loginBtn: 'Se connecter / Créer un compte',
     empty: 'Aucun message pour l’instant', emptyTip: 'Sur une annonce, touchez « Message » pour écrire au vendeur.',
-    you: 'Vous : ', photo: 'Photo', buying: 'Achat', selling: 'Vente', err: 'Connexion impossible' },
+    you: 'Vous : ', photo: 'Photo', buying: 'Achat', selling: 'Vente', err: 'Connexion impossible',
+    f_all: 'Tout', f_unread: 'Non lus', f_buy: 'Mes achats', f_sell: 'Mes ventes', none: 'Aucune conversation dans ce filtre.' },
   ar: { login: 'سجّل الدخول للتحدث مع البائعين والمشترين.', loginBtn: 'تسجيل الدخول / إنشاء حساب',
     empty: 'لا توجد رسائل بعد', emptyTip: 'في أي إعلان، اضغط «رسالة» لمراسلة البائع.',
-    you: 'أنت: ', photo: 'صورة', buying: 'شراء', selling: 'بيع', err: 'تعذّر الاتصال' },
+    you: 'أنت: ', photo: 'صورة', buying: 'شراء', selling: 'بيع', err: 'تعذّر الاتصال',
+    f_all: 'الكل', f_unread: 'غير مقروءة', f_buy: 'مشترياتي', f_sell: 'مبيعاتي', none: 'لا توجد محادثات في هذا التصنيف.' },
 };
 
 export default function Messages() {
@@ -26,6 +28,9 @@ export default function Messages() {
   const t = (k) => T[lang][k];
   const { convs, error, refresh } = useConvs(8000);
   const [refreshing, setRefreshing] = useState(false);
+  // Filtres comme sur le site : tout, non lus, mes achats, mes ventes
+  const [filt, setFilt] = useState('all');
+  const shown = (convs || []).filter((c) => (filt === 'unread' ? c.unread > 0 : filt === 'buy' ? c.buyer !== false : filt === 'sell' ? c.buyer === false : true));
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
@@ -41,13 +46,31 @@ export default function Messages() {
 
   return (
     <FlatList
-      data={convs || []}
+      data={shown}
       keyExtractor={(c) => c.id}
       contentContainerStyle={{ paddingBottom: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]}
         onRefresh={() => { setRefreshing(true); refresh().catch(() => {}).finally(() => setRefreshing(false)); }} />}
-      ListHeaderComponent={error && !convs ? <Text style={[s.err]}>{t('err')}</Text> : null}
-      ListEmptyComponent={convs ? (
+      ListHeaderComponent={(
+        <>
+          {error && !convs ? <Text style={[s.err]}>{t('err')}</Text> : null}
+          {(convs || []).length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.chips, row]}>
+              {['all', 'unread', 'buy', 'sell'].map((k) => {
+                const on = filt === k;
+                const n = k === 'unread' ? (convs || []).filter((c) => c.unread > 0).length : 0;
+                return (
+                  <Pressable key={k} onPress={() => setFilt(k)} style={[s.chip, row, on && s.chipOn]}>
+                    {on && <Check size={14} color="#fff" strokeWidth={3} />}
+                    <Text style={[s.chipTxt, on && { color: '#fff' }]}>{t('f_' + k)}{n ? ' (' + n + ')' : ''}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
+        </>
+      )}
+      ListEmptyComponent={convs && convs.length > 0 ? <Text style={[s.muted, { textAlign: 'center', marginTop: 30 }]}>{t('none')}</Text> : convs ? (
         <View style={s.center}>
           <Badge as={MessageCircleMore} />
           <Text style={s.emptyT}>{t('empty')}</Text>
@@ -83,6 +106,10 @@ export default function Messages() {
 }
 
 const s = StyleSheet.create({
+  chips: { gap: 8, paddingHorizontal: 10, paddingTop: 10 },
+  chip: { alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
   // une carte par conversation, séparée des autres (comme sur Leboncoin)
   item: { gap: 12, marginHorizontal: 10, marginTop: 8, padding: 12, backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   thumb: { width: 76, height: 76, borderRadius: 10, backgroundColor: '#EEF5F0' },
