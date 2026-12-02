@@ -2,7 +2,7 @@
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { BadgeCheck, BellRing, Eye, Heart, Info, MapPin, Megaphone, Pencil, Phone, ShieldCheck, Store } from 'lucide-react-native';
+import { BadgeCheck, BellRing, Eye, Heart, Info, MapPin, Megaphone, Pencil, Phone, ShieldCheck, Store, Trash2, UserX } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -100,6 +100,13 @@ export default function Compte() {
         <Item Icon={Info} label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
         {!!support && <Item Icon={WaIcon} label={ar ? 'اتصل بنا (واتساب)' : 'Nous contacter (WhatsApp)'} onPress={contactWa} />}
       </Block>
+
+      {user && (
+        <Block title={ar ? 'حسابي' : 'Mon compte'}>
+          <Item Icon={UserX} label={ar ? 'الأشخاص المحظورون' : 'Personnes bloquées'} onPress={() => router.push('/bloques')} />
+          <Item Icon={Trash2} color={colors.danger} label={ar ? 'حذف حسابي' : 'Supprimer mon compte'} onPress={() => router.push('/supprimer-compte')} />
+        </Block>
+      )}
 
       {user && (
         <Pressable style={[s.item, s.logout]} onPress={logout}>

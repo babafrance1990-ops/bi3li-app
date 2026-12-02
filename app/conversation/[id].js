@@ -17,7 +17,7 @@ import { pickPhotos, preparePhoto } from '../../src/photos';
 import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
-import { Camera, Check, CheckCheck, Lock, SendHorizontal, TriangleAlert } from 'lucide-react-native';
+import { Ban, Camera, Check, CheckCheck, Lock, MoreVertical, SendHorizontal, TriangleAlert } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 
 const T = {
@@ -28,6 +28,11 @@ const T = {
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
     first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
     perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
+    menu: 'Options', block: 'Bloquer {n}', unblock: 'Débloquer {n}', report: 'Signaler {n}', cancel: 'Annuler',
+    blockQ: 'Bloquer {n} ? Vous ne pourrez plus vous écrire. Vous pourrez le débloquer dans Mon compte.', blockYes: 'Bloquer',
+    blocked: 'Vous avez bloqué cette personne.', cant: 'Vous ne pouvez pas écrire à cette personne.',
+    reportQ: 'Signaler {n} à l’équipe Bi3li (arnaque, insultes, harcèlement…) ?', reportYes: 'Signaler', reported: 'Merci. L’équipe Bi3li va vérifier.',
+    alsoBlock: 'Signaler et bloquer',
   },
   ar: {
     ph: 'اكتب رسالة…', send: 'إرسال', seen: 'تمت القراءة', sent: 'أُرسلت', sending: 'جارٍ الإرسال…', failed: 'لم تُرسل — اضغط لإعادة المحاولة',
@@ -36,6 +41,11 @@ const T = {
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
     first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
     perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
+    menu: 'خيارات', block: 'حظر {n}', unblock: 'إلغاء حظر {n}', report: 'الإبلاغ عن {n}', cancel: 'إلغاء',
+    blockQ: 'حظر {n}؟ لن تتمكنا من المراسلة. يمكنك إلغاء الحظر من «حسابي».', blockYes: 'حظر',
+    blocked: 'لقد حظرت هذا الشخص.', cant: 'لا يمكنك مراسلة هذا الشخص.',
+    reportQ: 'الإبلاغ عن {n} لفريق بيعلي (احتيال، سبّ، إزعاج…)؟', reportYes: 'إبلاغ', reported: 'شكراً. سيتحقق فريق بيعلي من الأمر.',
+    alsoBlock: 'إبلاغ وحظر',
   },
 };
 
@@ -49,6 +59,7 @@ export default function Conversation() {
   const [ad, setAd] = useState(null);
   const [txt, setTxt] = useState('');
   const [pending, setPending] = useState([]); // messages en cours d'envoi ou échoués
+  const [cant, setCant] = useState(false);     // l'autre personne nous a bloqués (le serveur refuse l'envoi)
   const list = useRef(null);
   const adId = conv?.adId || adIdParam;
 
@@ -87,9 +98,29 @@ export default function Conversation() {
       setPending((p) => p.filter((m) => m.key !== local.key));
       if (conv) addLocalMessage(id, { me: true, txt: body, t: r.t, img: r.img || '' });
       refreshConvs().catch(() => {});
-    } catch {
+    } catch (e) {
+      if (e.code === 'blocked_user') { setPending((p) => p.filter((m) => m.key !== local.key)); setCant(true); return; }
       setPending((p) => p.map((m) => (m.key === local.key ? { ...m, status: 'failed' } : m)));
     }
+  }
+
+  // ---------- Bloquer / signaler (exigé par l'App Store) ----------
+  const iBlocked = !!conv?.iBlocked;
+  async function setBlock(on) {
+    try { await api.block(conv.otherId, on); await refreshConvs(); } catch { notify(t('err')); }
+  }
+  async function report(andBlock) {
+    try { await api.reportConv(id, andBlock ? 'block' : ''); if (andBlock) await setBlock(true); notify(t('reported')); } catch { notify(t('err')); }
+  }
+  function menu() {
+    if (!conv) return;
+    const n = otherName;
+    const b = iBlocked
+      ? { text: t('unblock', { n }), onPress: () => setBlock(false) }
+      : { text: t('block', { n }), style: 'destructive', onPress: () => notify(t('blockQ', { n }), [{ text: t('cancel'), style: 'cancel' }, { text: t('blockYes'), style: 'destructive', onPress: () => setBlock(true) }]) };
+    const r = { text: t('report', { n }), onPress: () => notify(t('reportQ', { n }), [{ text: t('cancel'), style: 'cancel' }, { text: t('reportYes'), onPress: () => report(false) }, ...(iBlocked ? [] : [{ text: t('alsoBlock'), style: 'destructive', onPress: () => report(true) }])]) };
+    if (Platform.OS === 'web') { notify(b.text + ' ?', [{ text: b.text, onPress: b.onPress }]); return; }
+    notify(t('menu'), [r, b, { text: t('cancel'), style: 'cancel' }]);
   }
   const retry = (m) => { setPending((p) => p.filter((x) => x.key !== m.key)); send(m.txt, m.photo); };
 
@@ -113,7 +144,11 @@ export default function Conversation() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#EEF5F0' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-      <Stack.Screen options={{ title: otherName }} />
+      <Stack.Screen options={{ title: otherName, headerRight: conv ? () => (
+        <Pressable onPress={menu} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('menu')} style={{ paddingHorizontal: 6 }}>
+          <MoreVertical size={22} color={colors.text} strokeWidth={2} />
+        </Pressable>
+      ) : undefined }} />
 
       {/* Rappel de l'annonce (toucher = ouvrir l'annonce) */}
       {(ad || conv) && (
@@ -164,7 +199,7 @@ export default function Conversation() {
       )}
 
       {/* Phrases rapides : elles remplissent la zone de texte (on peut les modifier avant d'envoyer) */}
-      {showQuick && (
+      {showQuick && !iBlocked && !cant && (
         <FlatList
           horizontal inverted={rtl} data={quick} keyExtractor={(q) => q} showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0, flexShrink: 0, height: 62 }} contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 8 }}
@@ -175,7 +210,14 @@ export default function Conversation() {
         />
       )}
 
-      {/* Zone d'écriture */}
+      {/* Zone d'écriture (remplacée par un message si la personne est bloquée) */}
+      {(iBlocked || cant) ? (
+        <View style={[s.blockBar, row, { paddingBottom: 12 + (Platform.OS === 'ios' ? insets.bottom : 0) }]}>
+          <Ban size={18} color={colors.muted} strokeWidth={2} />
+          <Text style={[s.blockTxt, al]}>{iBlocked ? t('blocked') : t('cant')}</Text>
+          {iBlocked && <Pressable onPress={() => setBlock(false)} hitSlop={8}><Text style={s.unblock}>{t('unblock', { n: '' }).trim()}</Text></Pressable>}
+        </View>
+      ) : (
       <View style={[s.inputBar, row, { paddingBottom: 8 + (Platform.OS === 'ios' ? insets.bottom : 0) }]}>
         <Pressable onPress={addPhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
         <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
@@ -184,6 +226,7 @@ export default function Conversation() {
           <SendHorizontal size={20} color="#fff" strokeWidth={2.2} style={rtl ? { transform: [{ scaleX: -1 }] } : null} />
         </Pressable>
       </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -207,5 +250,8 @@ const s = StyleSheet.create({
   iconBtn: { paddingBottom: 8 },
   input: { flex: 1, maxHeight: 110, minHeight: 42, backgroundColor: colors.bg, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, fontSize: 16, color: colors.text },
   sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  blockBar: { alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.border },
+  blockTxt: { flex: 1, color: colors.muted, fontSize: 14 },
+  unblock: { color: colors.primaryDark, fontWeight: '800' },
   sendTxt: { color: '#fff', fontSize: 18 },
 });
