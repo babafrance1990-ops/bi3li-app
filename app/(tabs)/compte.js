@@ -1,16 +1,21 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { BadgeCheck, BellRing, Eye, Heart, Info, MapPin, Megaphone, Pencil, Phone, ShieldCheck, Store } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { mediaUrl } from '../../src/api';
+import { api, mediaUrl } from '../../src/api';
 import { cityName } from '../../src/places';
 import { useAlertCount } from '../../src/alerts';
 import VerifyBanner from '../../src/components/VerifyBanner';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+
+// Logo WhatsApp (absent des icônes Lucide)
+const WaIcon = ({ size }) => <Ionicons name="logo-whatsapp" size={size} color="#25D366" />;
 
 export default function Compte() {
   const { user, ready, logout } = useAuth();
@@ -19,6 +24,10 @@ export default function Compte() {
   const fresh = useAlertCount();
   const nAlerts = (user?.searches || []).length;
   const ar = lang === 'ar';
+  // Numéro WhatsApp de l'équipe Bi3li (réglage du serveur, comme sur le site)
+  const [support, setSupport] = useState('');
+  useEffect(() => { api.config().then((c) => setSupport(String(c.support || '').replace(/\D/g, ''))).catch(() => {}); }, []);
+  const contactWa = () => Linking.openURL('https://wa.me/222' + support.slice(-8) + '?text=' + encodeURIComponent(ar ? 'السلام عليكم، لدي سؤال حول بيعلي.' : 'Bonjour, j’ai une question sur Bi3li.')).catch(() => {});
 
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
   const Item = ({ Icon, label, onPress, color }) => (
@@ -89,6 +98,7 @@ export default function Compte() {
 
       <Block title={ar ? 'المساعدة والتواصل' : 'Aide et contact'}>
         <Item Icon={Info} label={ar ? 'عن بيعلي' : 'À propos de Bi3li'} onPress={() => router.push('/about')} />
+        {!!support && <Item Icon={WaIcon} label={ar ? 'اتصل بنا (واتساب)' : 'Nous contacter (WhatsApp)'} onPress={contactWa} />}
       </Block>
 
       {user && (
