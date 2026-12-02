@@ -7,6 +7,7 @@ import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+import { Square, SquareCheck } from 'lucide-react-native';
 
 const T = {
   fr: { title: 'Publier pour un numéro', help: 'Tapez le numéro du vendeur : l’annonce sera publiée dans son compte. S’il n’a pas de compte, il sera créé.',
@@ -126,7 +127,8 @@ export default function Publish() {
               <Text style={[s.label, al]}>{t('name')}</Text>
               <TextInput value={name} onChangeText={setName} maxLength={30} style={[s.input, al]} />
               <Pressable style={[s.checkRow, row]} onPress={() => setVerify(!verify)}>
-                <Text style={[s.b, { flex: 1 }, al]}>{verify ? '☑' : '☐'} {t('verifyNew')}</Text>
+                {verify ? <SquareCheck size={22} color={colors.primary} strokeWidth={2.2} /> : <Square size={22} color={colors.muted} strokeWidth={2} />}
+                <Text style={[s.b, { flex: 1 }, al]}>{t('verifyNew')}</Text>
               </Pressable>
               <Pressable style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
             </View>

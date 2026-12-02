@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../src/components/Ion';
 import { Image } from 'expo-image';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,8 @@ import PickSheet from '../src/components/PickSheet';
 import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
+import { BadgeCheck, Clock, Eye, Gift, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck } from 'lucide-react-native';
+import { Badge, IconText } from '../src/components/Icon';
 
 const DRAFT_KEY = 'bi3li.shopDraft';
 
@@ -41,8 +43,8 @@ const T = {
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     agency: 'Je suis une agence immobilière', agencyHelp: 'Le badge « Agence vérifiée » apparaîtra après vérification par notre équipe.',
-    verified: '✓ Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
-    rename: '⚠️ Changer le nom (ou le type agence) retire le badge « vérifiée » jusqu’à une nouvelle vérification.',
+    verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
+    rename: 'Changer le nom (ou le type agence) retire le badge « vérifiée » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
     see: 'Voir ma boutique', share: 'Partager ma boutique sur WhatsApp', close: 'Fermer ma boutique', cancel: 'Annuler',
     closeQ: 'Fermer votre boutique ? Vos annonces restent en ligne, à votre nom.', closed: 'Boutique fermée.',
@@ -72,8 +74,8 @@ const T = {
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     agency: 'أنا وكالة عقارية', agencyHelp: 'ستظهر شارة «وكالة موثّقة» بعد تحقق فريقنا.',
-    verified: '✓ متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
-    rename: '⚠️ تغيير الاسم (أو نوع الوكالة) يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
+    verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
+    rename: 'تغيير الاسم (أو نوع الوكالة) يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
     see: 'عرض متجري', share: 'مشاركة متجري على واتساب', close: 'إغلاق متجري', cancel: 'إلغاء',
     closeQ: 'هل تريد إغلاق متجرك؟ تبقى إعلاناتك منشورة باسمك.', closed: 'تم إغلاق المتجر.',
@@ -241,9 +243,9 @@ export default function Boutique() {
     return (
       <ScrollView contentContainerStyle={s.okCenter}>
         <Stack.Screen options={{ title: t('editT') }} />
-        <Text style={{ fontSize: 56 }}>{done === 'created' ? '🎉' : '✅'}</Text>
+        <Badge as={done === 'created' ? PartyPopper : CircleCheck} size={80} />
         <Text style={s.okT}>{done === 'created' ? t('created') : t('saved')}</Text>
-        <Text style={s.okName}>🏪 {shop.name}</Text>
+        <IconText icon={Store} rtl={rtl} center size={20} style={s.okName} text={shop.name} />
         {link && (
           <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={shareWa}>
             <Ionicons name="logo-whatsapp" size={24} color="#fff" />
@@ -273,13 +275,13 @@ export default function Boutique() {
 
       {!old && (
         <View style={s.intro}>
-          <Text style={[s.p, al]}>🏪 {t('intro')}</Text>
-          <Text style={[s.free, al]}>🎁 {t('free')}</Text>
+          <IconText icon={Store} rtl={rtl} size={18} style={s.p} text={t('intro')} />
+          <IconText icon={Gift} rtl={rtl} size={17} style={s.free} text={t('free')} />
         </View>
       )}
       {old && (old.verified
-        ? <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>
-        : <Text style={[s.badge, al]}>⏳ {t('pending')}</Text>)}
+        ? <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />
+        : <IconText icon={Clock} rtl={rtl} size={15} box={s.badge} style={s.badge} text={t('pending')} />)}
 
       <View style={s.progress}>
         <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
@@ -304,15 +306,15 @@ export default function Boutique() {
       <View {...at('logo')}>
         <Text style={[s.label, al]}>{t('logo')}</Text>
         <View style={[row, { alignItems: 'center', gap: 14, marginTop: 6 }]}>
-          {logo ? <Image source={logo} style={s.logo} contentFit="cover" /> : <View style={[s.logo, s.logoEmpty]}><Text style={{ fontSize: 30 }}>🏪</Text></View>}
-          <Pressable style={s.chip} onPress={choose}><Text style={s.chipTxt}>🖼️ {t('change')}</Text></Pressable>
+          {logo ? <Image source={logo} style={s.logo} contentFit="cover" /> : <View style={[s.logo, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
+          <Pressable style={s.chip} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
         </View>
       </View>
 
       <Text style={[s.label, al]}>{t('name')}</Text>
       <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
       <Text style={[s.help, al]}>{t('nameHelp')}</Text>
-      {renamed && <Text style={[s.warn, al]}>{t('rename')}</Text>}
+      {renamed && <IconText icon={TriangleAlert} rtl={rtl} size={16} style={s.warn} text={t('rename')} />}
 
       <View {...at('city')}>
       <Text style={[s.label, al]}>{t('city')} *</Text>
@@ -401,7 +403,7 @@ export default function Boutique() {
 
       <Text style={[s.sec, al]}>{t('secOptions')}</Text>
       <View style={[s.toggle, row]}>
-        <Text style={[s.toggleTxt, al]}>🚚 {t('deliv')}</Text>
+        <IconText icon={Truck} rtl={rtl} size={18} gap={8} style={s.toggleTxt} text={t('deliv')} />
         <Switch value={f.deliv} onValueChange={(v) => set({ deliv: v })} trackColor={{ true: colors.primary }} />
       </View>
       <Text style={[s.help, al]}>{t('delivHelp')}</Text>
@@ -410,7 +412,7 @@ export default function Boutique() {
       )}
 
       <View style={[s.toggle, row]}>
-        <Text style={[s.toggleTxt, al]}>🏠 {t('agency')}</Text>
+        <IconText icon={House} rtl={rtl} size={18} gap={8} style={s.toggleTxt} text={t('agency')} />
         <Switch value={f.agency} onValueChange={(v) => set({ agency: v })} trackColor={{ true: colors.primary }} />
       </View>
       <Text style={[s.help, al]}>{t('agencyHelp')}</Text>
@@ -427,7 +429,7 @@ export default function Boutique() {
 
       {old && (
         <>
-          <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><Text style={s.btnLightTxt}>👁 {t('see')}</Text></Pressable>
+          <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
           <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{t('close')}</Text></Pressable>
         </>
       )}
@@ -444,7 +446,7 @@ export default function Boutique() {
             {!!f.hours && <Text style={[s.p, al]}>{t('previewHours')} : {f.hours}</Text>}
             <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
             {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
-            {old?.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
+            {old?.verified && <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />}
             {!!waNum && (
               <Pressable style={[s.prevBtn, { backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + waNum)}>
                 <WaLabel style={s.prevBtnTxt}>{t('contactWa')}</WaLabel>
@@ -452,7 +454,7 @@ export default function Boutique() {
             )}
             {mapsOk(f.maps) && (
               <Pressable style={[s.prevBtn, s.btnLight]} onPress={() => Linking.openURL(f.maps.trim())}>
-                <Text style={[s.btnLightTxt, { marginTop: 0 }]}>🗺️ {t('mapsBtn')}</Text>
+                <IconText icon={Map} rtl={rtl} center size={17} style={[s.btnLightTxt, { marginTop: 0 }]} text={t('mapsBtn')} />
               </Pressable>
             )}
           </View>
@@ -472,7 +474,7 @@ export default function Boutique() {
     ) : (
       <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
         <Pressable style={[s.btn, { marginTop: 0 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{old ? t('save') : '🏪 ' + t('create')}</Text>}
+          {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={old ? null : Store} rtl={rtl} center size={18} style={s.btnTxt} text={old ? t('save') : t('create')} />}
         </Pressable>
       </View>
     )}

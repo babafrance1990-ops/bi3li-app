@@ -5,6 +5,7 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { getInfoAsync } from 'expo-file-system/legacy';
 import { playbackMode } from '../voiceHooks';
 import { colors } from '../theme';
+import { Pause, Play, RotateCcw, RotateCw, TriangleAlert } from 'lucide-react-native';
 
 const mmss = (n) => { const x = Math.floor(n || 0); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); };
 
@@ -68,20 +69,20 @@ export default function VoicePlayer({ uri, dark, compact, mime }) {
   if (failed) {
     return (
       <View style={[s.row, compact && s.rowC]}>
-        <Text style={[s.warn, { color: ink }]}>⚠️ Vocal non lisible{mime ? ' (' + mime + ')' : ''}{size !== null ? ' · fichier : ' + (size < 0 ? 'introuvable' : size + ' octets') : ''}</Text>
+        <TriangleAlert size={14} color={ink} strokeWidth={2} /><Text style={[s.warn, { color: ink }]}>Vocal non lisible{mime ? ' (' + mime + ')' : ''}{size !== null ? ' · fichier : ' + (size < 0 ? 'introuvable' : size + ' octets') : ''}</Text>
       </View>
     );
   }
   return (
     <View style={[s.row, compact && s.rowC]}>
       <Pressable onPress={() => skip(-10)} hitSlop={6} style={s.skip}>
-        <Text style={[s.skipTxt, { color: ink }, compact && s.skipC]}>⏪</Text>
+        <RotateCcw size={compact ? 15 : 20} color={ink} strokeWidth={2} />
       </Pressable>
       <Pressable onPress={toggle} hitSlop={6} style={[s.play, { width: big, height: big, borderRadius: big / 2, backgroundColor: dark ? 'rgba(255,255,255,0.22)' : colors.primary }]}>
-        <Text style={[s.playTxt, { fontSize: compact ? 13 : 20, color: '#fff' }]}>{playing ? '❚❚' : '▶'}</Text>
+        {playing ? <Pause size={compact ? 14 : 20} color="#fff" fill="#fff" /> : <Play size={compact ? 14 : 20} color="#fff" fill="#fff" style={{ marginLeft: 2 }} />}
       </Pressable>
       <Pressable onPress={() => skip(10)} hitSlop={6} style={s.skip}>
-        <Text style={[s.skipTxt, { color: ink }, compact && s.skipC]}>⏩</Text>
+        <RotateCw size={compact ? 15 : 20} color={ink} strokeWidth={2} />
       </Pressable>
       <View style={s.barBox}>
         <Pressable onPress={(e) => seekAt(e.nativeEvent.locationX)} onLayout={(e) => setBarW(e.nativeEvent.layout.width)} hitSlop={10} style={s.barHit}>

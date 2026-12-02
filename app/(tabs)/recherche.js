@@ -20,6 +20,8 @@ import { api } from '../../src/api';
 import { pickPhotos, preparePhoto } from '../../src/photos';
 import { notify } from '../../src/notify';
 import { colors, radius } from '../../src/theme';
+import { ArrowUpDown, Bell, Camera, Check, Clock, Images, Lightbulb, MapPin, Save, Search, SearchX, SlidersHorizontal, X } from 'lucide-react-native';
+import { Badge, Ic, IconText } from '../../src/components/Icon';
 
 const T = {
   fr: {
@@ -32,7 +34,7 @@ const T = {
     ph: 'Que recherchez-vous ?', refine: 'Affiner', refineN: 'Affiner ({n})', results: '{n} annonce(s)', recent: 'Recherches récentes',
     clear: 'Effacer', none: 'Aucune annonce ne correspond.', noneTip: 'Essayez un autre mot, ou enlevez des filtres.', resetAll: 'Tout effacer',
     err: 'Connexion impossible.', retry: 'Réessayer', ideas: 'Idées', in: 'à',
-    alert: '🔔 M’alerter des nouvelles annonces', alertOn: '✓ Alerte enregistrée — voir mes alertes', alertTip: 'Vous verrez les nouvelles annonces de cette recherche dans « Mes alertes ».',
+    alert: 'M’alerter des nouvelles annonces', alertOn: 'Alerte enregistrée — voir mes alertes', alertTip: 'Vous verrez les nouvelles annonces de cette recherche dans « Mes alertes ».',
   },
   ar: {
     vsTitle: 'اكتشف البحث بالصورة', vsSub: 'ابحث بسهولة بصورة. لا حاجة لكلمات مفتاحية!', vsGal: 'اختر من المعرض', vsCam: 'التقط صورة',
@@ -44,7 +46,7 @@ const T = {
     ph: 'عمّ تبحث؟', refine: 'تدقيق', refineN: 'تدقيق ({n})', results: 'إعلانات: {n}', recent: 'عمليات البحث الأخيرة',
     clear: 'مسح', none: 'لا توجد إعلانات مطابقة.', noneTip: 'جرّب كلمة أخرى أو أزل بعض الفلاتر.', resetAll: 'مسح الكل',
     err: 'تعذّر الاتصال.', retry: 'إعادة المحاولة', ideas: 'أفكار', in: 'في',
-    alert: '🔔 نبّهني بالإعلانات الجديدة', alertOn: '✓ تم حفظ التنبيه — عرض تنبيهاتي', alertTip: 'سترى الإعلانات الجديدة لهذا البحث في «تنبيهاتي».',
+    alert: 'نبّهني بالإعلانات الجديدة', alertOn: 'تم حفظ التنبيه — عرض تنبيهاتي', alertTip: 'سترى الإعلانات الجديدة لهذا البحث في «تنبيهاتي».',
   },
 };
 const EXAMPLES = {
@@ -241,7 +243,7 @@ export default function Recherche() {
       <CategoryBar grid value={cat} onChange={setCat} />
       {imgHit && (
         <View style={[s.resRow, row]}>
-          <Text style={s.resTxt}>📷 {t('imgBanner')} : {imgHit.c ? imgHit.c + ' · ' : ''}{imgHit.q}</Text>
+          <IconText icon={Camera} rtl={rtl} size={15} style={s.resTxt} text={t('imgBanner') + ' : ' + (imgHit.c ? imgHit.c + ' · ' : '') + imgHit.q} />
           <Pressable onPress={() => { setImgHit(null); setQ(''); setQuery(''); setCat(null); }}>
             <Text style={s.link}>{t('imgClear')}</Text>
           </Pressable>
@@ -249,7 +251,7 @@ export default function Recherche() {
       )}
       {searching ? (
         <View style={[s.resRow, row]}>
-          <Text style={s.resTxt}>{t('results', { n: results.length })}{summary ? '  ·  📍 ' + summary : ''}</Text>
+          <View style={[row, { alignItems: 'center', gap: 4, flexShrink: 1 }]}><Text style={s.resTxt}>{t('results', { n: results.length })}</Text>{!!summary && <><Text style={s.resTxt}>  ·  </Text><IconText icon={MapPin} rtl={rtl} size={14} gap={3} style={s.resTxt} numberOfLines={1} text={summary} /></>}</View>
           {(nf > 0 || cat || query) && (
             <Pressable onPress={() => { setF(EMPTY_FILTERS); setCat(null); setQ(''); setQuery(''); }}>
               <Text style={s.link}>{t('resetAll')}</Text>
@@ -261,7 +263,7 @@ export default function Recherche() {
           {recent.length > 0 && (
             <>
               <View style={[row, { justifyContent: 'space-between' }]}>
-                <Text style={[s.h, al]}>🕘 {t('recent')}</Text>
+                <IconText icon={Clock} rtl={rtl} size={16} style={s.h} text={t('recent')} />
                 <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT); }}><Text style={s.link}>{t('clear')}</Text></Pressable>
               </View>
               <View style={[s.chips, row]}>
@@ -269,7 +271,7 @@ export default function Recherche() {
               </View>
             </>
           )}
-          <Text style={[s.h, al]}>💡 {t('ideas')}</Text>
+          <IconText icon={Lightbulb} rtl={rtl} size={16} style={s.h} text={t('ideas')} />
           <View style={[s.chips, row]}>
             {IDEAS[lang].map((r) => <Pressable key={r} style={s.chip} onPress={() => pick(r)}><Text style={s.chipTxt}>{r}</Text></Pressable>)}
           </View>
@@ -283,7 +285,7 @@ export default function Recherche() {
       {/* Barre de recherche + bouton « Affiner » */}
       <View style={[s.bar, row]}>
         <View style={[s.box, row]}>
-          <Text style={{ fontSize: 16 }}>🔍</Text>
+          <Ic as={Search} size={19} color={colors.muted} />
           <View style={s.exWrap}>
             <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={focused ? t('ph') : ''} placeholderTextColor={colors.muted}
               onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
@@ -295,14 +297,14 @@ export default function Recherche() {
               </Animated.Text>
             )}
           </View>
-          {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text></Pressable>}
+          {!!q && <Pressable hitSlop={10} onPress={() => { setQ(''); setQuery(''); }}><Ic as={X} size={18} color={colors.muted} /></Pressable>}
           <Pressable hitSlop={10} accessibilityLabel={t('imgBtn')} onPress={snapSearch} disabled={imgBusy}>
-            <Text style={{ fontSize: 18 }}>{imgBusy ? '⏳' : '📷'}</Text>
+            {imgBusy ? <ActivityIndicator size="small" color={colors.primary} /> : <Ic as={Camera} size={21} color={colors.primary} />}
           </Pressable>
         </View>
         {!searching && (
           <Pressable style={[s.refine, nf > 0 && { backgroundColor: colors.primary }]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <Text style={[s.refineTxt, nf > 0 && { color: '#fff' }]}>⚙︎ {nf ? t('refineN', { n: nf }) : t('refine')}</Text>
+            <IconText icon={SlidersHorizontal} rtl={rtl} size={16} style={[s.refineTxt, nf > 0 && { color: '#fff' }]} text={nf ? t('refineN', { n: nf }) : t('refine')} />
           </Pressable>
         )}
       </View>
@@ -335,7 +337,7 @@ export default function Recherche() {
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListEmptyComponent={searching ? (
             <View style={s.center}>
-              <Text style={{ fontSize: 40 }}>🔎</Text>
+              <Badge as={SearchX} />
               <Text style={s.emptyT}>{t('none')}</Text>
               <Text style={s.muted}>{t('noneTip')}</Text>
             </View>
@@ -346,13 +348,15 @@ export default function Recherche() {
       {searching && (
         <View style={[s.bottomBar, row]}>
           <Pressable style={s.bBtn} onPress={() => setSortOpen(true)}>
-            <Text style={s.bTxt}>⇅ {rtl ? 'ترتيب' : 'Trier'}</Text>
+            <IconText icon={ArrowUpDown} rtl={rtl} center size={17} style={s.bTxt} text={rtl ? 'ترتيب' : 'Trier'} />
           </Pressable>
           <Pressable style={s.bBtn} onPress={saveAlert}>
-            <Text style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}>{origin && changed ? (rtl ? '💾 تحديث' : '💾 Mettre à jour') : alertSaved || origin ? (rtl ? '✓ محفوظ' : '✓ Enregistré') : (rtl ? '🔔 نبّهني' : '🔔 Alerter')}</Text>
+            <IconText rtl={rtl} center size={17} style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}
+              icon={origin && changed ? Save : alertSaved || origin ? Check : Bell}
+              text={origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'نبّهني' : 'Alerter')} />
           </Pressable>
           <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>⚙︎ {rtl ? 'تدقيق' : 'Filtrer'}{nf ? ' (' + nf + ')' : ''}</Text>
+            <IconText icon={SlidersHorizontal} rtl={rtl} center size={17} style={[s.bTxt, nf > 0 && { color: '#FFD166' }]} text={(rtl ? 'تدقيق' : 'Filtrer') + (nf ? ' (' + nf + ')' : '')} />
           </Pressable>
         </View>
       )}
@@ -360,7 +364,7 @@ export default function Recherche() {
       <Modal visible={imgOpen} animationType="slide" onRequestClose={() => setImgOpen(false)}>
         <View style={[s.imgWrap, { paddingTop: insets.top + 8 }]}>
           <View style={[s.imgTop, row]}>
-            <Pressable hitSlop={10} onPress={() => setImgOpen(false)}><Text style={s.imgClose}>✕</Text></Pressable>
+            <Pressable hitSlop={10} onPress={() => setImgOpen(false)}><Ic as={X} size={26} color={colors.text} /></Pressable>
           </View>
           <ScrollView contentContainerStyle={{ padding: 18, gap: 16 }}>
             <Text style={[s.imgH, al]}>{t('vsTitle')}</Text>
@@ -376,15 +380,15 @@ export default function Recherche() {
             ) : (
               <View style={[row, { gap: 12 }]}>
                 <Pressable style={s.imgCard} onPress={() => pickImg('library')}>
-                  <Text style={s.imgCardIc}>🖼️</Text><Text style={s.imgCardTxt}>{t('vsGal')}</Text>
+                  <Ic as={Images} size={36} color={colors.primary} sw={1.7} /><Text style={s.imgCardTxt}>{t('vsGal')}</Text>
                 </Pressable>
                 <Pressable style={s.imgCard} onPress={() => pickImg('camera')}>
-                  <Text style={s.imgCardIc}>📷</Text><Text style={s.imgCardTxt}>{t('vsCam')}</Text>
+                  <Ic as={Camera} size={36} color={colors.primary} sw={1.7} /><Text style={s.imgCardTxt}>{t('vsCam')}</Text>
                 </Pressable>
               </View>
             )}
             <View style={[s.imgTip, row]}>
-              <Text style={{ fontSize: 20 }}>💡</Text>
+              <Ic as={Lightbulb} size={22} color="#B7791F" />
               <View style={{ flex: 1, gap: 6 }}>
                 <Text style={[s.imgTipTxt, al]}><Text style={{ fontWeight: '800' }}>{t('vsTipB')}</Text> {t('vsTipCats')}</Text>
                 <Pressable onPress={() => setImgEx(!imgEx)}><Text style={[s.link, al]}>{imgEx ? t('vsExHide') : t('vsEx')}</Text></Pressable>

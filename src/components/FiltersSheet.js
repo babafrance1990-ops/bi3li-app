@@ -7,6 +7,8 @@ import { useLang } from '../i18n';
 import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
+import { Camera, Handshake, Truck, X } from 'lucide-react-native';
+import { Ic, IconText } from './Icon';
 
 const T = {
   fr: {
@@ -62,9 +64,9 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
   const L = lang === 'ar' ? 1 : 0;
 
   const H = ({ children }) => <Text style={[s.h, al]}>{children}</Text>;
-  const Opt = ({ k, label }) => (
+  const Opt = ({ k, label, icon }) => (
     <View style={[s.opt, row]}>
-      <Text style={[s.optTxt, al]}>{label}</Text>
+      <IconText icon={icon} rtl={rtl} text={label} style={[s.optTxt, al]} size={18} gap={8} />
       <Switch value={!!f[k]} onValueChange={(v) => set({ [k]: v })} trackColor={{ false: '#B9B4A6', true: colors.primary }} thumbColor="#fff" ios_backgroundColor="#B9B4A6" style={{ transform: [{ scale: 1.15 }] }} />
     </View>
   );
@@ -73,7 +75,7 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[s.wrap, { paddingTop: insets.top }]}>
         <View style={[s.top, row]}>
-          <Pressable onPress={onClose} hitSlop={10}><Text style={s.close}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={10}><Ic as={X} size={24} color={colors.text} /></Pressable>
           <Text style={s.title}>{t('title')}{countFilters(f) ? ' (' + countFilters(f) + ')' : ''}</Text>
           <Pressable onPress={() => onChange({ ...EMPTY_FILTERS, sort: f.sort })} hitSlop={10}><Text style={s.reset}>{t('reset')}</Text></Pressable>
         </View>
@@ -215,9 +217,9 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
           </View>
 
           <H>{t('opts')}</H>
-          <Opt k="photo" label={'📷 ' + t('photo')} />
-          <Opt k="nego" label={'🤝 ' + t('nego')} />
-          <Opt k="deliv" label={'🚚 ' + t('deliv')} />
+          <Opt k="photo" icon={Camera} label={t('photo')} />
+          <Opt k="nego" icon={Handshake} label={t('nego')} />
+          <Opt k="deliv" icon={Truck} label={t('deliv')} />
 
           <H>{t('sort')}</H>
           <View style={[s.chips, row]}>

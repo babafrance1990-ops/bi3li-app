@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../src/components/Ion';
 import { api, cleanPhone } from '../src/api';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { useWaJob } from '../src/wa';
 import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
+import { ArrowLeft, ArrowRight, Hourglass, KeyRound } from 'lucide-react-native';
+import { Badge, IconText } from '../src/components/Icon';
 
 // Champ de code secret à 4 chiffres : bouton œil pour afficher ou cacher les chiffres
 function PinInput({ inputRef, style, ...props }) {
@@ -104,7 +106,8 @@ export default function Connexion() {
   if (newPin) {
     return (
       <View style={s.wrap}>
-        <Text style={s.title}>🔑 {F.npT}</Text>
+        <Badge as={KeyRound} size={64} />
+        <Text style={s.title}>{F.npT}</Text>
         <TextInput style={[input, s.pin]} value={newPin.a} onChangeText={(v) => setNewPin({ ...newPin, a: v })} placeholder={F.np1} keyboardType="number-pad" maxLength={4} secureTextEntry autoFocus />
         <TextInput style={[input, s.pin]} value={newPin.b} onChangeText={(v) => setNewPin({ ...newPin, b: v })} placeholder={F.np2} keyboardType="number-pad" maxLength={4} secureTextEntry />
         {!!err && <Text style={s.err}>{err}</Text>}
@@ -174,7 +177,7 @@ export default function Connexion() {
       {!!wa.error && <Text style={s.err}>{wa.error === 'too_many' ? F.tooMany : t('netErr')}</Text>}
       {wa.job && (
         <View style={s.waBox}>
-          {wa.job.expired ? <Text style={s.hint}>⌛ {F.expired}</Text> : (
+          {wa.job.expired ? <IconText icon={Hourglass} center style={s.hint} text={F.expired} /> : (
             <>
               <ActivityIndicator color="#1E7A45" />
               <Text style={s.hint}>{F.wait}</Text>
@@ -192,7 +195,7 @@ export default function Connexion() {
       )}
       {step !== 'phone' && (
         <Pressable onPress={() => { setStep('phone'); setCode(''); setCode2(''); setErr(''); }}>
-          <Text style={s.link}>↩︎ {t('phone')}</Text>
+          <IconText icon={rtl ? ArrowRight : ArrowLeft} rtl={rtl} center style={s.link} text={t('phone')} />
         </Pressable>
       )}
       </View>

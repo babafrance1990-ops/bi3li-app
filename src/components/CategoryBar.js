@@ -5,6 +5,8 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { CATEGORIES } from '../categories';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
+import { LayoutGrid, Store, X } from 'lucide-react-native';
+import { Ic } from './Icon';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
 export default function CategoryBar({ value, onChange, grid = false, onShops }) {
@@ -18,18 +20,18 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
   const prog = Math.min(1, Math.max(0, bar.x / max));
   // Liste inversée en arabe : on part de la droite
   const thumbLeft = rtl ? (1 - prog) * room : prog * room;
-  const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', c: colors.primary };
+  const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', I: Store, c: colors.primary };
   // La tuile « Boutiques » se place juste avant « Animaux »
   const iAnim = CATEGORIES.findIndex((c) => c.id === 'anim');
   const cats = onShops && iAnim >= 0 ? [...CATEGORIES.slice(0, iAnim), shopItem, ...CATEGORIES.slice(iAnim)] : [...CATEGORIES, ...(onShops ? [shopItem] : [])];
-  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', c: colors.primary }, ...cats];
+  const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', I: LayoutGrid, c: colors.primary }, ...cats];
 
   const pick = (id) => { if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
   const chip = (item, extra) => {
     const on = value === item.id;
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        <Text style={s.icon}>{item.icon}</Text>
+        <Ic as={item.I} size={17} color={on ? '#fff' : item.c} />
         <Text style={[s.label, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
@@ -91,14 +93,14 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
         <View style={s.sheet}>
           <View style={s.sheetHead}>
             <Text style={s.sheetTitle}>{lang === 'ar' ? 'كل الفئات' : 'Toutes les catégories'}</Text>
-            <Pressable onPress={() => setAll(false)} hitSlop={10}><Text style={s.close}>✕</Text></Pressable>
+            <Pressable onPress={() => setAll(false)} hitSlop={10}><Ic as={X} size={22} color={colors.muted} /></Pressable>
           </View>
           <ScrollView contentContainerStyle={s.wrap}>
             {items.map((c) => {
               const on = value === c.id;
               return (
                 <Pressable key={String(c.id)} onPress={() => pick(c.id)} style={[s.tile, on && { backgroundColor: c.c, borderColor: c.c }]}>
-                  <Text style={s.icon}>{c.icon}</Text>
+                  <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />
                   <Text style={[s.tileTxt, on && { color: '#fff' }]} numberOfLines={2}>{c[lang]}</Text>
                 </Pressable>
               );

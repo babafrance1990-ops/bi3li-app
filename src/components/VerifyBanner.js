@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../auth';
 import { useLang } from '../i18n';
+import { TriangleAlert } from 'lucide-react-native';
+import { IconText } from './Icon';
 
 export default function VerifyBanner({ style }) {
   const { user } = useAuth();
@@ -10,7 +12,7 @@ export default function VerifyBanner({ style }) {
   if (!user || user.verified || user.admin || user.recruiter || user.shop?.verified) return null;
   return (
     <Pressable style={[s.box, { flexDirection: rtl ? 'row-reverse' : 'row' }, style]} onPress={() => router.push('/verifier')}>
-      <Text style={s.txt}>⚠️ {lang === 'ar' ? 'رقمك غير موثّق' : 'Numéro non vérifié'}</Text>
+      <IconText icon={TriangleAlert} rtl={rtl} text={lang === 'ar' ? 'رقمك غير موثّق' : 'Numéro non vérifié'} style={s.txt} />
       <Text style={s.btn}>{lang === 'ar' ? 'وثّق الآن' : 'Vérifier'}</Text>
     </Pressable>
   );

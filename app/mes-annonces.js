@@ -12,6 +12,8 @@ import { cityName } from '../src/places';
 import { getAllAds, invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
+import { ArrowUpCircle, Camera, CircleCheck, Eye, Inbox, MapPin, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react-native';
+import { Badge, Ic, IconText } from '../src/components/Icon';
 
 const T = {
   fr: {
@@ -86,9 +88,9 @@ export default function MesAnnonces() {
 
   const share = (a) => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(a.title + '\n' + priceText(a, lang) + '\nhttps://bi3li.net/?annonce=' + a.id));
 
-  const Btn = ({ a, kind, label, color }) => (
+  const Btn = ({ a, kind, label, color, icon }) => (
     <Pressable style={[s.btn, color && { borderColor: color }]} disabled={!!busy} onPress={() => act(a, kind)}>
-      {busy === a.id + kind ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={[s.btnTxt, color && { color }]}>{label}</Text>}
+      {busy === a.id + kind ? <ActivityIndicator size="small" color={colors.primary} /> : <IconText icon={icon} rtl={rtl} size={15} gap={5} style={[s.btnTxt, color && { color }]} text={label} />}
     </Pressable>
   );
 
@@ -111,9 +113,9 @@ export default function MesAnnonces() {
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListEmptyComponent={(
             <View style={s.center}>
-              <Text style={{ fontSize: 44 }}>📭</Text>
+              <Badge as={Inbox} />
               <Text style={s.muted}>{t('empty')}</Text>
-              {tab === 'online' && <Pressable style={s.main} onPress={() => router.push('/deposer')}><Text style={s.mainTxt}>➕ {t('post')}</Text></Pressable>}
+              {tab === 'online' && <Pressable style={s.main} onPress={() => router.push('/deposer')}><IconText icon={Plus} center rtl={rtl} style={s.mainTxt} text={t('post')} /></Pressable>}
             </View>
           )}
           renderItem={({ item: a }) => {
@@ -122,22 +124,22 @@ export default function MesAnnonces() {
               <View style={s.card}>
                 <Pressable style={[row, { gap: 10 }]} onPress={() => { adCache.set(a.id, a); router.push('/annonce/' + a.id); }}>
                   <View>
-                    {a.photos?.[0] ? <Image source={mediaUrl(a.photos[0])} style={s.img} contentFit="cover" /> : <View style={[s.img, s.noImg]}><Text>📷</Text></View>}
+                    {a.photos?.[0] ? <Image source={mediaUrl(a.photos[0])} style={s.img} contentFit="cover" /> : <View style={[s.img, s.noImg]}><Ic as={Camera} size={26} color={colors.muted} /></View>}
                     {a.status === 'sold' && <Text style={s.soldTag}>{t('soldTag')}</Text>}
                   </View>
                   <View style={{ flex: 1, gap: 3 }}>
                     <Text style={[s.title, al]} numberOfLines={2}>{a.title}</Text>
                     <Text style={[s.price, al]}>{priceText(a, lang)}</Text>
-                    <Text style={[s.muted, al, { fontSize: 12 }]}>📍 {[a.hood, cityName(a.city, lang)].filter(Boolean).join(' · ')} · {new Date(a.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')}</Text>
-                    <Text style={[s.stats, al]}>👁 {st ? st.views : '…'} {t('views')}   ·   💬 {st ? st.contacts : '…'} {t('contacts')}</Text>
+                    <IconText icon={MapPin} rtl={rtl} size={12} gap={3} iconColor={colors.muted} style={[s.muted, { fontSize: 12 }]} text={[a.hood, cityName(a.city, lang)].filter(Boolean).join(' · ') + ' · ' + new Date(a.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')} />
+                    <View style={[row, { gap: 12 }]}><IconText icon={Eye} rtl={rtl} size={14} gap={4} style={s.stats} text={(st ? st.views : '…') + ' ' + t('views')} /><IconText icon={MessageCircle} rtl={rtl} size={14} gap={4} style={s.stats} text={(st ? st.contacts : '…') + ' ' + t('contacts')} /></View>
                   </View>
                 </Pressable>
                 <View style={[s.actions, row]}>
-                  <Pressable style={s.btn} onPress={() => router.push('/modifier/' + a.id)}><Text style={s.btnTxt}>✏️ {t('edit')}</Text></Pressable>
-                  {a.status !== 'sold' && <Btn a={a} kind="sold" label={'✅ ' + t('markSold')} />}
-                  {a.status !== 'sold' && <Btn a={a} kind="bump" label={'⬆️ ' + t('bump')} />}
+                  <Pressable style={s.btn} onPress={() => router.push('/modifier/' + a.id)}><IconText icon={Pencil} rtl={rtl} size={15} gap={5} style={s.btnTxt} text={t('edit')} /></Pressable>
+                  {a.status !== 'sold' && <Btn a={a} kind="sold" icon={CircleCheck} label={t('markSold')} />}
+                  {a.status !== 'sold' && <Btn a={a} kind="bump" icon={ArrowUpCircle} label={t('bump')} />}
                   {a.status !== 'sold' && <Pressable style={s.btn} onPress={() => share(a)}><WaLabel style={s.btnTxt}>{t('share')}</WaLabel></Pressable>}
-                  <Btn a={a} kind="del" label={'🗑 ' + t('del')} color={colors.danger} />
+                  <Btn a={a} kind="del" icon={Trash2} label={t('del')} color={colors.danger} />
                 </View>
               </View>
             );

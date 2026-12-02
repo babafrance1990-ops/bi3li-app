@@ -13,26 +13,28 @@ import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
+import { Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import { IconText } from '../../src/components/Icon';
 
 const T = {
   fr: {
-    since: 'Membre depuis {d}', contactWa: 'Contacter sur WhatsApp', mapsBtn: 'Itinéraire', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: '⚡ Répond vite',
+    since: 'Membre depuis {d}', contactWa: 'Contacter sur WhatsApp', mapsBtn: 'Itinéraire', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: 'Répond vite',
     followers: '{n} abonné(s)', follow: '+ Suivre', following: '✓ Abonné', ads: 'Annonces ({n})', noAds: 'Aucune annonce en ligne.',
-    reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: '⭐ Laisser un avis', myRate: '⭐ Modifier mon avis',
+    reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
-    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: '🚚 Livraison possible', share: 'Partager la boutique',
+    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique',
   },
   ar: {
-    since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: '⚡ يرد بسرعة',
+    since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
     followers: 'المتابعون: {n}', follow: '+ متابعة', following: '✓ تتابعه', ads: 'الإعلانات ({n})', noAds: 'لا توجد إعلانات منشورة.',
-    reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: '⭐ قيّم هذا البائع', myRate: '⭐ تعديل تقييمي',
+    reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
-    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: '🚚 التوصيل ممكن', share: 'مشاركة المتجر',
+    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر',
   },
 };
-const Stars = ({ n, size = 14 }) => <Text style={{ fontSize: size, color: '#F2B632' }}>{'★'.repeat(Math.round(n))}<Text style={{ color: '#E6DFCF' }}>{'★'.repeat(5 - Math.round(n))}</Text></Text>;
+const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
 
 export default function Vendeur() {
   const { id } = useLocalSearchParams();
@@ -86,27 +88,27 @@ export default function Vendeur() {
         <View style={[row, { gap: 14, alignItems: 'center' }]}>
           {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={[s.name, al]}>{shop ? '🏪 ' : ''}{name}</Text>
+            {shop ? <IconText icon={Store} rtl={rtl} size={20} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
             {shop && shop.name !== u.name && <Text style={[s.muted, al]}>{u.name}</Text>}
-            <Text style={[s.muted, al]}>{[u.city && '📍 ' + cityName(u.city, lang), t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })].filter(Boolean).join('  ·  ')}</Text>
+            <IconText icon={u.city ? MapPin : null} rtl={rtl} size={13} gap={3} iconColor={colors.muted} style={s.muted} text={[u.city && cityName(u.city, lang), t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })].filter(Boolean).join('  ·  ')} />
             {u.rating?.n > 0 && <View style={[row, { gap: 6, alignItems: 'center' }]}><Stars n={u.rating.avg} /><Text style={s.muted}>{u.rating.avg} ({u.rating.n})</Text></View>}
           </View>
         </View>
         <View style={[s.badges, row]}>
           {shop?.verified && <Text style={[s.badge, s.badgeOk]}>{t('shopOk')}</Text>}
-          {shop?.agency && <Text style={s.badge}>🏠 {t('agency')}</Text>}
+          {shop?.agency && <View style={[s.badge, s.badgeRow]}><House size={13} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('agency')}</Text></View>}
           {u.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
-          {u.reactive && <Text style={s.badge}>{t('reactive')}</Text>}
-          <Text style={s.badge}>👥 {t('followers', { n: u.followers })}</Text>
+          {u.reactive && <View style={[s.badge, s.badgeRow]}><Zap size={13} color="#B7791F" fill="#F2B632" strokeWidth={2} /><Text style={s.badgeTxt}>{t('reactive')}</Text></View>}
+          <View style={[s.badge, s.badgeRow]}><Users size={13} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('followers', { n: u.followers })}</Text></View>
         </View>
         {shop && (
           <View style={{ gap: 4 }}>
             {!!shop.desc && <Text style={[s.text, al]}>{shop.desc}</Text>}
-            {!!shop.city && <Text style={[s.muted, al]}>📍 {cityName(shop.city, lang)}{shop.hood ? ' · ' + shop.hood : ''}</Text>}
-            {!!shop.addr && <Text style={[s.muted, al]}>📍 {t('addr')} : {shop.addr}</Text>}
-            {!!shop.market && <Text style={[s.muted, al]}>🏬 {t('market')} : {shop.market}</Text>}
-            {!!shop.hours && <Text style={[s.muted, al]}>🕘 {t('hours')} : {shop.hours}</Text>}
-            {shop.deliv && <Text style={[s.muted, al]}>{t('deliv')}{shop.delivNote ? ' — ' + shop.delivNote : ''}</Text>}
+            {!!shop.city && <IconText icon={MapPin} rtl={rtl} size={14} iconColor={colors.muted} style={s.muted} text={cityName(shop.city, lang) + (shop.hood ? ' · ' + shop.hood : '')} />}
+            {!!shop.addr && <IconText icon={MapPin} rtl={rtl} size={14} iconColor={colors.muted} style={s.muted} text={t('addr') + ' : ' + shop.addr} />}
+            {!!shop.market && <IconText icon={Store} rtl={rtl} size={14} iconColor={colors.muted} style={s.muted} text={t('market') + ' : ' + shop.market} />}
+            {!!shop.hours && <IconText icon={Clock} rtl={rtl} size={14} iconColor={colors.muted} style={s.muted} text={t('hours') + ' : ' + shop.hours} />}
+            {shop.deliv && <IconText icon={Truck} rtl={rtl} size={14} iconColor={colors.muted} style={s.muted} text={t('deliv') + (shop.delivNote ? ' — ' + shop.delivNote : '')} />}
           </View>
         )}
         {shop && (shop.wa || mapsOk) && (
@@ -118,7 +120,7 @@ export default function Vendeur() {
             )}
             {mapsOk && (
               <Pressable style={[s.btn, s.btnLight, { flexGrow: 1 }]} onPress={() => Linking.openURL(shop.maps.trim())}>
-                <Text style={[s.btnTxt, { color: colors.primaryDark }]}>🗺️ {t('mapsBtn')}</Text>
+                <IconText icon={Map} rtl={rtl} center size={17} style={[s.btnTxt, { color: colors.primaryDark }]} text={t('mapsBtn')} />
               </Pressable>
             )}
           </View>
@@ -130,14 +132,14 @@ export default function Vendeur() {
             </Pressable>
             {u.canReview && (
               <Pressable style={[s.btn, s.btnLight]} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>
-                <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{u.myReview ? t('myRate') : t('rate')}</Text>
+                <IconText icon={Star} rtl={rtl} center size={16} style={[s.btnTxt, { color: colors.primaryDark }]} text={u.myReview ? t('myRate') : t('rate')} />
               </Pressable>
             )}
           </View>
         )}
         {shareLink && (
           <Pressable onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}>
-            <Text style={[s.link, al]}>🔗 {t('share')}</Text>
+            <IconText icon={Link} rtl={rtl} size={15} style={s.link} text={t('share')} />
           </Pressable>
         )}
       </View>
@@ -184,7 +186,7 @@ export default function Vendeur() {
             <View style={[row, { justifyContent: 'center', gap: 6 }]}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable key={n} hitSlop={6} onPress={() => setRating({ ...rating, stars: n })}>
-                  <Text style={{ fontSize: 38, color: n <= (rating?.stars || 0) ? '#F2B632' : '#E6DFCF' }}>★</Text>
+                  <Star size={38} color={n <= (rating?.stars || 0) ? '#F2B632' : '#D9D2C1'} fill={n <= (rating?.stars || 0) ? '#F2B632' : 'none'} strokeWidth={1.6} />
                 </Pressable>
               ))}
             </View>
@@ -212,6 +214,8 @@ const s = StyleSheet.create({
   muted: { fontSize: 13, color: colors.muted },
   text: { fontSize: 14, color: colors.text, lineHeight: 21 },
   badges: { flexWrap: 'wrap', gap: 6 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  badgeTxt: { fontSize: 12, fontWeight: '700', color: colors.text },
   badge: { fontSize: 12, fontWeight: '700', color: colors.text, backgroundColor: colors.bg, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4, overflow: 'hidden' },
   badgeOk: { backgroundColor: '#EEF5F0', color: colors.primaryDark },
   btn: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },

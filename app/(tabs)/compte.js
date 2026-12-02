@@ -1,6 +1,7 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Megaphone, Store, Heart, BellRing, Eye, Info, ShieldCheck } from 'lucide-react-native';
+import { BadgeCheck, BellRing, Eye, Heart, Info, MapPin, Megaphone, Pencil, Phone, ShieldCheck, Store } from 'lucide-react-native';
+import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { mediaUrl } from '../../src/api';
@@ -43,15 +44,14 @@ export default function Compte() {
         <View style={s.card}>
           {user.avatar ? <Image source={mediaUrl(user.avatar)} style={[s.avatar, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} /> : null}
           <Text style={[s.name, align]}>{user.name}</Text>
-          <Text style={[s.line, align]}>📞 {'\u2066' + user.phone + '\u2069'}</Text>
-          <Text style={[s.line, align, { color: user.verified ? colors.primaryDark : colors.muted }]}>
-            {user.verified ? t('verifiedNum') : t('notVerified')}
-          </Text>
-          {user.shop?.name && <Text style={[s.line, align]}>🏪 {user.shop.name}</Text>}
-          {!!user.city && <Text style={[s.line, align]}>📍 {cityName(user.city, lang)}</Text>}
+          <IconText icon={Phone} rtl={rtl} style={s.line} text={'\u2066' + user.phone + '\u2069'} />
+          <IconText icon={BadgeCheck} rtl={rtl} style={[s.line, { color: user.verified ? colors.primaryDark : colors.muted }]}
+            text={(user.verified ? t('verifiedNum') : t('notVerified')).replace(' ✓', '')} />
+          {user.shop?.name && <IconText icon={Store} rtl={rtl} style={s.line} text={user.shop.name} />}
+          {!!user.city && <IconText icon={MapPin} rtl={rtl} style={s.line} text={cityName(user.city, lang)} />}
           <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 14, marginTop: 6 }}>
-            <Pressable onPress={() => router.push('/profil')}><Text style={s.link}>✏️ {ar ? 'تعديل ملفي' : 'Modifier mon profil'}</Text></Pressable>
-            <Pressable onPress={() => router.push('/vendeur/' + user.id)}><Text style={s.link}>👁 {ar ? 'صفحتي كما يراها المشترون' : 'Ma page vendeur'}</Text></Pressable>
+            <Pressable onPress={() => router.push('/profil')}><IconText icon={Pencil} rtl={rtl} size={15} style={s.link} text={ar ? 'تعديل ملفي' : 'Modifier mon profil'} /></Pressable>
+            <Pressable onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} size={15} style={s.link} text={ar ? 'صفحتي كما يراها المشترون' : 'Ma page vendeur'} /></Pressable>
           </View>
         </View>
       ) : (

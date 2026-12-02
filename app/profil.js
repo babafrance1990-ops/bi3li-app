@@ -12,6 +12,8 @@ import { notify } from '../src/notify';
 import { pickPhotos, preparePhoto } from '../src/photos';
 import { CITY_OPTS } from '../src/places';
 import { colors, radius } from '../src/theme';
+import { Camera, ImagePlus, X } from 'lucide-react-native';
+import { IconText } from '../src/components/Icon';
 
 const T = {
   fr: {
@@ -66,9 +68,9 @@ export default function Profil() {
           <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>
         )}
         <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Pressable style={s.chip} onPress={() => choose('library')}><Text style={s.chipTxt}>🖼️ {t('photo')}</Text></Pressable>
-          <Pressable style={s.chip} onPress={() => choose('camera')}><Text style={s.chipTxt}>📷 {t('camera')}</Text></Pressable>
-          {!!shown && <Pressable style={s.chip} onPress={() => setPhoto('')}><Text style={[s.chipTxt, { color: colors.danger }]}>✕ {t('remove')}</Text></Pressable>}
+          <Pressable style={s.chip} onPress={() => choose('library')}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('photo')} /></Pressable>
+          <Pressable style={s.chip} onPress={() => choose('camera')}><IconText icon={Camera} rtl={rtl} size={16} style={s.chipTxt} text={t('camera')} /></Pressable>
+          {!!shown && <Pressable style={s.chip} onPress={() => setPhoto('')}><IconText icon={X} rtl={rtl} size={16} style={[s.chipTxt, { color: colors.danger }]} text={t('remove')} /></Pressable>}
         </View>
         <Text style={s.tip}>{t('tip')}</Text>
       </View>

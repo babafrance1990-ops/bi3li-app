@@ -13,6 +13,8 @@ import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+import { Camera, Check, Phone, X } from 'lucide-react-native';
+import { IconText } from '../../src/components/Icon';
 
 const SITE = 'https://bi3li.net';
 const RC_SRC = ['fb', 'wa', 'tt', 'ig', 'other'];
@@ -304,7 +306,7 @@ export default function Recruit() {
     const langBtn = { label: lg === 'ar' ? 'FR' : 'ع', title: t('lang'), onPress: () => setLangOf({ ...langOf, [p.id]: lg === 'ar' ? 'fr' : 'ar' }) };
     const noWaBtn = (st === 'new' || st === 'contacted' || st === 'relance')
       ? (p.nowa
-        ? [{ label: '📞 ' + t('call'), onPress: () => Linking.openURL('tel:+222' + cleanPhone(p.phone)).catch(() => {}) },
+        ? [{ label: t('call'), icon: Phone, onPress: () => Linking.openURL('tel:+222' + cleanPhone(p.phone)).catch(() => {}) },
           { label: t('waBack'), onPress: () => act(() => api.adminUpdateProspect(p.id, { nowa: false })) }]
         : [{ label: t('noWa'), onPress: () => act(() => api.adminUpdateProspect(p.id, { nowa: true })) }])
       : [];
@@ -332,7 +334,7 @@ export default function Recruit() {
     if (st !== 'published') {
       b.push({ label: t('edit'), onPress: () => setEd({ id: p.id, name: p.name || '', phone: p.phone, title: p.item?.title || '', desc: p.item?.desc || '', price: p.item?.price ? String(p.item.price) : '' }) });
       if (delAsk === p.id) b.push({ label: t('delSure'), danger: true, onPress: () => { setDelAsk(null); act(() => api.adminDeleteProspect(p.id)); } });
-      else b.push({ label: '✕', onPress: () => setDelAsk(p.id) });
+      else b.push({ label: '', icon: X, onPress: () => setDelAsk(p.id) });
     }
     return b;
   }
@@ -385,7 +387,7 @@ export default function Recruit() {
             {buttonsFor(p, st).map((x, i) => (
               <Pressable key={i} disabled={busy} onPress={x.onPress}
                 style={[s.btn, x.primary && s.on, x.danger && s.danger]}>
-                <Text style={[x.primary ? s.onTxt : s.btnTxt, x.danger && { color: colors.danger }]}>{x.label}</Text>
+                <IconText icon={x.icon} rtl={rtl} center size={16} gap={5} style={[x.primary ? s.onTxt : s.btnTxt, x.danger && { color: colors.danger }]} text={x.label} />
               </Pressable>
             ))}
           </View>
@@ -407,7 +409,7 @@ export default function Recruit() {
         <Text style={[s.h2, al]}>{t('newSeller')}</Text>
         <View style={s.card}>
           <Pressable disabled={reading || busy} style={[s.bigBtn, (reading || busy) && { opacity: 0.5 }]} onPress={readShot}>
-            <Text style={s.onTxt}>📷 {t('shotBtn')}</Text>
+            <IconText icon={Camera} rtl={rtl} center size={18} style={s.onTxt} text={t('shotBtn')} />
           </Pressable>
           {reading && <View style={[s.btns, row, { alignItems: 'center' }]}><ActivityIndicator color={colors.primary} /><Text style={[s.b, al]}>{t('reading')}</Text></View>}
           <Text style={[s.label, al]}>{t('orText')}</Text>
@@ -452,7 +454,7 @@ export default function Recruit() {
           <Text style={[s.label, al]}>{t('note')}</Text>
           <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v })} maxLength={300} style={[s.input, al]} />
           <Pressable disabled={busy} style={[s.bigBtn, busy && { opacity: 0.5 }]} onPress={save}>
-            <Text style={s.onTxt}>✓ {t('save')}</Text>
+            <IconText icon={Check} rtl={rtl} center size={18} style={s.onTxt} text={t('save')} />
           </Pressable>
         </View>
 

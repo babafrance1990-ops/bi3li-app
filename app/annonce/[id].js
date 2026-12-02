@@ -9,7 +9,7 @@ import { catById } from '../../src/categories';
 import { notify } from '../../src/notify';
 import { rememberSeen } from '../../src/seen';
 import { useAuth } from '../../src/auth';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../../src/components/Ion';
 import { SvgXml } from 'react-native-svg';
 import BackButton from '../../src/components/BackButton';
 import HomeButton from '../../src/components/HomeButton';
@@ -20,6 +20,8 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 import { AdVideo, AdVoice } from '../../src/components/AdMedia';
 import { adSubInfo } from '../../src/adInfo';
+import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, User } from 'lucide-react-native';
+import { Ic, IconText } from '../../src/components/Icon';
 
 const W = Dimensions.get('window').width;
 const H = Dimensions.get('window').height;
@@ -165,8 +167,8 @@ export default function Annonce() {
         ) : heroVideo ? (
           <AdVideo url={mediaUrl(ad.video)} width={W} label={t('playVid')} />
         ) : heroVoice ? (
-          <View style={[s.noPhoto, { height: W * 0.5 }]}><Text style={{ fontSize: 56 }}>🎙️</Text></View>
-        ) : <View style={[s.noPhoto, { height: W * 0.5 }]}><Text style={{ fontSize: 40, opacity: 0.4 }}>📷</Text></View>}
+          <View style={[s.noPhoto, { height: W * 0.5 }]}><Ic as={Mic} size={52} color={colors.primary} sw={1.6} /></View>
+        ) : <View style={[s.noPhoto, { height: W * 0.5 }]}><Ic as={Camera} size={44} color={colors.muted} sw={1.5} /></View>}
 
         {((photos.length > 0 && !!ad.video) || !!ad.voice) && (
           <View style={[s.box, { paddingBottom: 0 }]}>
@@ -179,7 +181,7 @@ export default function Annonce() {
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
-          <Text style={[s.muted, align]}>📍 {[ad.hood, cityName(ad.city, lang)].filter(Boolean).join(' · ')}  ·  {new Date(ad.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')}</Text>
+          <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[ad.hood, cityName(ad.city, lang)].filter(Boolean).join(' · ') + '  ·  ' + new Date(ad.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')} />
 
           {!!ad.desc && (
             <>
@@ -190,15 +192,15 @@ export default function Annonce() {
 
           <Text style={[s.h2, align]}>{t('seller')}</Text>
           <Pressable onPress={() => router.push('/vendeur/' + ad.owner)} style={[s.seller, rtl && { flexDirection: 'row-reverse' }]}>
-            {seller?.avatar ? <Image source={mediaUrl(seller.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text>👤</Text></View>}
+            {seller?.avatar ? <Image source={mediaUrl(seller.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Ic as={User} size={22} color={colors.muted} /></View>}
             <View style={{ flex: 1 }}>
               <Text style={[s.sellerName, align]}>{ad.shop?.name || ad.seller}</Text>
-              <Text style={[s.muted, align, seller?.verified && { color: colors.primaryDark }]}>
-                {seller ? (seller.verified ? t('verifiedNum') : t('notVerified')) : ' '}
-                {seller?.rating?.n ? '   ⭐ ' + seller.rating.avg + ' (' + seller.rating.n + ')' : ''}
-              </Text>
+              <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 10 }}>
+                <Text style={[s.muted, align, seller?.verified && { color: colors.primaryDark }]}>{seller ? (seller.verified ? t('verifiedNum') : t('notVerified')) : ' '}</Text>
+                {!!seller?.rating?.n && <IconText icon={Star} rtl={rtl} size={14} gap={3} iconColor="#F2B632" style={s.muted} text={seller.rating.avg + ' (' + seller.rating.n + ')'} />}
+              </View>
             </View>
-            <Text style={{ color: colors.muted, fontSize: 20 }}>{rtl ? '‹' : '›'}</Text>
+            <Ic as={rtl ? ChevronLeft : ChevronRight} size={20} color={colors.muted} />
           </Pressable>
           <Pressable onPress={() => router.push('/vendeur/' + ad.owner)}>
             <Text style={[s.link, align]}>{lang === 'ar' ? 'كل إعلانات هذا البائع ←' : 'Toutes les annonces de ce vendeur →'}</Text>
@@ -206,7 +208,7 @@ export default function Annonce() {
 
           {!(user && ad.owner === user.id) && (
             <Pressable onPress={() => (user ? setReport({ reason: '', txt: '' }) : router.push('/connexion'))} style={{ marginTop: 18 }}>
-              <Text style={[s.report, align]}>🚩 {lang === 'ar' ? 'الإبلاغ عن هذا الإعلان' : 'Signaler cette annonce'}</Text>
+              <IconText icon={Flag} rtl={rtl} size={15} style={s.report} text={lang === 'ar' ? 'الإبلاغ عن هذا الإعلان' : 'Signaler cette annonce'} />
             </Pressable>
           )}
         </View>
@@ -242,7 +244,7 @@ export default function Annonce() {
       <Modal visible={!!report} transparent animationType="fade" onRequestClose={() => setReport(null)}>
         <View style={s.overlay}>
           <View style={s.sheet}>
-            <Text style={s.sheetT}>🚩 {lang === 'ar' ? 'لماذا تبلغ عن هذا الإعلان؟' : 'Pourquoi signaler cette annonce ?'}</Text>
+            <IconText icon={Flag} rtl={rtl} center size={18} iconColor={colors.danger} style={s.sheetT} text={lang === 'ar' ? 'لماذا تبلغ عن هذا الإعلان؟' : 'Pourquoi signaler cette annonce ?'} />
             {REASONS.map(([k, fr, ar]) => (
               <Pressable key={k} style={[s.reason, report?.reason === k && s.reasonOn]} onPress={() => setReport({ ...report, reason: k })}>
                 <Text style={[s.reasonTxt, align, report?.reason === k && { color: '#fff' }]}>{lang === 'ar' ? ar : fr}</Text>
@@ -265,10 +267,10 @@ export default function Annonce() {
       {user && ad.owner === user.id ? (
         <View style={[s.bar, { paddingBottom: 10 + insets.bottom }]}>
           <Pressable style={[s.action, { backgroundColor: colors.primary }]} onPress={() => router.push('/modifier/' + ad.id)}>
-            <Text style={s.actionTxt}>✏️ {lang === 'ar' ? 'تعديل' : 'Modifier'}</Text>
+            <IconText icon={Pencil} rtl={rtl} center size={17} style={s.actionTxt} text={lang === 'ar' ? 'تعديل' : 'Modifier'} />
           </Pressable>
           <Pressable style={[s.action, s.actionLight]} onPress={() => router.push('/mes-annonces')}>
-            <Text style={[s.actionTxt, { color: colors.primaryDark }]}>📋 {lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'}</Text>
+            <IconText icon={Megaphone} rtl={rtl} center size={17} style={[s.actionTxt, { color: colors.primaryDark }]} text={lang === 'ar' ? 'إعلاناتي' : 'Mes annonces'} />
           </Pressable>
         </View>
       ) : ad.status !== 'sold' && !!phone && (

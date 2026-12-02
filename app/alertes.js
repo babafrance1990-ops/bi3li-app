@@ -11,10 +11,12 @@ import { notify } from '../src/notify';
 import { cityName, NKC } from '../src/places';
 import { getAllAds } from '../src/store';
 import { colors, radius } from '../src/theme';
+import { Bell, BellOff, EllipsisVertical, MapPin, Pencil, Search, Tag, Trash2 } from 'lucide-react-native';
+import { Badge, Ic, IconText } from '../src/components/Icon';
 
 const T = {
   fr: {
-    title: 'Mes alertes', empty: 'Aucune alerte pour l’instant.', emptyTip: 'Faites une recherche, puis touchez « 🔔 M’alerter des nouvelles annonces ».',
+    title: 'Mes alertes', empty: 'Aucune alerte pour l’instant.', emptyTip: 'Faites une recherche, puis touchez « M’alerter des nouvelles annonces ».',
     go: 'Faire une recherche', all: 'Toutes les annonces', allMr: 'Toute la Mauritanie', newN: '{n} nouvelle(s)', none: 'Rien de nouveau',
     create: 'Créer une recherche', on: 'Alerte activée', off: 'Alerte coupée', del: 'Supprimer', cancel: 'Annuler', confirmDel: 'Supprimer cette alerte ?',
     menuT: 'Ma recherche', edit: 'Modifier la recherche', rename: 'Renommer la recherche', delS: 'Supprimer la recherche',
@@ -23,7 +25,7 @@ const T = {
     tip: 'Les alertes sont aussi visibles sur le site bi3li.net, dans le même compte.',
   },
   ar: {
-    title: 'تنبيهاتي', empty: 'لا توجد تنبيهات بعد.', emptyTip: 'ابحث عن شيء ثم اضغط «🔔 نبّهني بالإعلانات الجديدة».',
+    title: 'تنبيهاتي', empty: 'لا توجد تنبيهات بعد.', emptyTip: 'ابحث عن شيء ثم اضغط «نبّهني بالإعلانات الجديدة».',
     go: 'ابحث الآن', all: 'كل الإعلانات', allMr: 'كل موريتانيا', newN: 'جديد: {n}', none: 'لا جديد',
     on: 'التنبيه مفعّل', off: 'التنبيه متوقف', del: 'حذف', cancel: 'إلغاء', confirmDel: 'حذف هذا التنبيه؟',
     rent: 'إيجار', buy: 'بيع', from: 'من', to: 'إلى', pro: 'التجار', part: 'الأفراد',
@@ -108,10 +110,10 @@ export default function Alertes({ embedded = false } = {}) {
           ListFooterComponent={list.length ? <Text style={[s.tip]}>{t('tip')}</Text> : null}
           ListEmptyComponent={(
             <View style={s.center}>
-              <Text style={{ fontSize: 44 }}>🔔</Text>
+              <Badge as={Bell} />
               <Text style={s.emptyT}>{t('empty')}</Text>
               <Text style={s.muted}>{t('emptyTip')}</Text>
-              <Pressable style={s.main} onPress={() => router.navigate('/recherche')}><Text style={s.mainTxt}>🔍 {t('go')}</Text></Pressable>
+              <Pressable style={s.main} onPress={() => router.navigate('/recherche')}><IconText icon={Search} center rtl={rtl} text={t('go')} style={s.mainTxt} /></Pressable>
             </View>
           )}
           renderItem={({ item: { s: x, n } }) => {
@@ -121,20 +123,20 @@ export default function Alertes({ embedded = false } = {}) {
             return (
               <View style={[s.card, row]}>
                 <Pressable onPress={() => toggle(x)} hitSlop={8} style={[s.bell, on && s.bellOn]}>
-                  <Text style={{ fontSize: 20, opacity: on ? 1 : 0.4 }}>{on ? '🔔' : '🔕'}</Text>
+                  <Ic as={on ? Bell : BellOff} size={21} color={on ? colors.primary : colors.muted} />
                 </Pressable>
                 <Pressable style={{ flex: 1, gap: 3 }} onPress={() => open(x)}>
-                  {c && <Text style={[s.cat, al, { color: c.c }]}>{c.icon} {c[lang]}</Text>}
+                  {c && <IconText icon={c.I} rtl={rtl} size={14} iconColor={c.c} text={c[lang]} style={[s.cat, { color: c.c }]} gap={5} />}
                   <Text style={[s.title, al]} numberOfLines={1}>{x.name || (x.q ? '« ' + x.q + ' »' : c ? c[lang] : t('all'))}</Text>
                   {!!d && <Text style={[s.muted, al]} numberOfLines={1}>{d}</Text>}
-                  <Text style={[s.muted, al]} numberOfLines={1}>📍 {[hoodLabel(x.hood), x.city ? cityName(x.city, lang) : t('allMr')].filter(Boolean).join(' · ')}</Text>
+                  <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} gap={4} numberOfLines={1} style={s.muted} text={[hoodLabel(x.hood), x.city ? cityName(x.city, lang) : t('allMr')].filter(Boolean).join(' · ')} />
                   <Text style={[s.status, al, { color: on ? colors.primaryDark : colors.muted }]}>
-                    {!on ? t('off') : n ? '🆕 ' + t('newN', { n: n > 50 ? '50+' : n }) : t('none')}
+                    {!on ? t('off') : n ? t('newN', { n: n > 50 ? '50+' : n }) : t('none')}
                   </Text>
                 </Pressable>
                 <View style={{ alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   {on && n > 0 ? <View style={s.badge}><Text style={s.badgeTxt}>{n > 50 ? '50+' : n}</Text></View> : <View />}
-                  <Pressable onPress={() => setMenu(x)} hitSlop={10} style={s.more}><Text style={s.moreTxt}>⋮</Text></Pressable>
+                  <Pressable onPress={() => setMenu(x)} hitSlop={10} style={s.more}><Ic as={EllipsisVertical} size={20} color={colors.muted} /></Pressable>
                 </View>
               </View>
             );
@@ -149,9 +151,9 @@ export default function Alertes({ embedded = false } = {}) {
           <View style={s.handle} />
           <Text style={[s.sheetT, al]}>{t('menuT')}</Text>
           {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || (catById(menu.cat)?.[lang]) || t('all')}</Text>}
-          <Pressable style={[s.sheetRow, row]} onPress={() => modify(menu)}><Text style={[s.sheetTxt, al]}>✎  {t('edit')}</Text></Pressable>
-          <Pressable style={[s.sheetRow, row]} onPress={() => askRename(menu)}><Text style={[s.sheetTxt, al]}>🏷  {t('rename')}</Text></Pressable>
-          <Pressable style={[s.sheetRow, row]} onPress={() => askDelete(menu)}><Text style={[s.sheetTxt, s.danger, al]}>🗑  {t('delS')}</Text></Pressable>
+          <Pressable style={[s.sheetRow, row]} onPress={() => modify(menu)}><IconText icon={Pencil} rtl={rtl} size={19} gap={12} iconColor={colors.text} text={t('edit')} style={s.sheetTxt} /></Pressable>
+          <Pressable style={[s.sheetRow, row]} onPress={() => askRename(menu)}><IconText icon={Tag} rtl={rtl} size={19} gap={12} iconColor={colors.text} text={t('rename')} style={s.sheetTxt} /></Pressable>
+          <Pressable style={[s.sheetRow, row]} onPress={() => askDelete(menu)}><IconText icon={Trash2} rtl={rtl} size={19} gap={12} text={t('delS')} style={[s.sheetTxt, s.danger]} /></Pressable>
           <Pressable style={s.sheetClose} onPress={() => setMenu(null)}><Text style={s.sheetCloseTxt}>{t('cancel')}</Text></Pressable>
         </View>
       </Modal>

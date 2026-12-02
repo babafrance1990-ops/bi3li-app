@@ -8,14 +8,16 @@ import { useAuth } from '../../src/auth';
 import { shortTime, useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+import { MessageCircleMore, ShoppingCart, Tag } from 'lucide-react-native';
+import { Badge, Ic, IconText } from '../../src/components/Icon';
 
 const T = {
   fr: { login: 'Connectez-vous pour parler avec les vendeurs et les acheteurs.', loginBtn: 'Se connecter / Créer un compte',
     empty: 'Aucun message pour l’instant', emptyTip: 'Sur une annonce, touchez « Message » pour écrire au vendeur.',
-    you: 'Vous : ', photo: '📷 Photo', buying: 'Achat', selling: 'Vente', err: 'Connexion impossible' },
+    you: 'Vous : ', photo: 'Photo', buying: 'Achat', selling: 'Vente', err: 'Connexion impossible' },
   ar: { login: 'سجّل الدخول للتحدث مع البائعين والمشترين.', loginBtn: 'تسجيل الدخول / إنشاء حساب',
     empty: 'لا توجد رسائل بعد', emptyTip: 'في أي إعلان، اضغط «رسالة» لمراسلة البائع.',
-    you: 'أنت: ', photo: '📷 صورة', buying: 'شراء', selling: 'بيع', err: 'تعذّر الاتصال' },
+    you: 'أنت: ', photo: 'صورة', buying: 'شراء', selling: 'بيع', err: 'تعذّر الاتصال' },
 };
 
 export default function Messages() {
@@ -30,7 +32,7 @@ export default function Messages() {
   if (!user) {
     return (
       <View style={s.center}>
-        <Text style={{ fontSize: 44 }}>💬</Text>
+        <Badge as={MessageCircleMore} />
         <Text style={s.muted}>{t('login')}</Text>
         <Pressable style={s.btn} onPress={() => router.push('/connexion')}><Text style={s.btnTxt}>{t('loginBtn')}</Text></Pressable>
       </View>
@@ -47,7 +49,7 @@ export default function Messages() {
       ListHeaderComponent={error && !convs ? <Text style={[s.err]}>{t('err')}</Text> : null}
       ListEmptyComponent={convs ? (
         <View style={s.center}>
-          <Text style={{ fontSize: 44 }}>💬</Text>
+          <Badge as={MessageCircleMore} />
           <Text style={s.emptyT}>{t('empty')}</Text>
           <Text style={s.muted}>{t('emptyTip')}</Text>
         </View>
@@ -61,7 +63,7 @@ export default function Messages() {
           <Pressable style={({ pressed }) => [s.item, row, pressed && { backgroundColor: colors.bg }]} onPress={() => router.push('/conversation/' + c.id)}>
             {c.adPhoto
               ? <Image source={mediaUrl(c.adPhoto)} style={s.thumb} contentFit="cover" />
-              : <View style={[s.thumb, s.thumbEmpty]}><Text style={{ fontSize: 26 }}>{c.buyer ? '🛒' : '🏷️'}</Text></View>}
+              : <View style={[s.thumb, s.thumbEmpty]}><Ic as={c.buyer ? ShoppingCart : Tag} size={26} color={colors.muted} /></View>}
             <View style={{ flex: 1, gap: 2 }}>
               <View style={[row, { justifyContent: 'space-between', gap: 8 }]}>
                 <Text style={[s.name, al, { flex: 1 }]} numberOfLines={1}>{headline}</Text>
@@ -71,7 +73,7 @@ export default function Messages() {
                 <Text style={[s.preview, al, { flex: 1 }, c.unread > 0 && { color: colors.text, fontWeight: '700' }]} numberOfLines={1}>{preview}</Text>
                 {c.unread > 0 && <View style={s.badge}><Text style={s.badgeTxt}>{c.unread}</Text></View>}
               </View>
-              <Text style={[s.title, al]} numberOfLines={1}>{c.buyer ? '🛒 ' : '🏷️ '}{c.seller}</Text>
+              <IconText icon={c.buyer ? ShoppingCart : Tag} rtl={rtl} size={13} gap={4} iconColor={colors.muted} style={s.title} numberOfLines={1} text={c.seller} />
             </View>
           </Pressable>
         );

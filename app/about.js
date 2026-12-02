@@ -5,6 +5,8 @@ import { Stack } from 'expo-router';
 import { api } from '../src/api';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
+import { CircleCheck } from 'lucide-react-native';
+import { IconText } from '../src/components/Icon';
 
 const AB = {
   fr: {
@@ -58,7 +60,7 @@ export default function About() {
       <Text style={[s.p, { flex: 1 }, al]}>{a[k]}</Text>
     </View>
   ));
-  const list = (keys) => keys.map((k) => <Text key={k} style={[s.p, al]}>✓ {a[k]}</Text>);
+  const list = (keys) => keys.map((k) => <IconText key={k} icon={CircleCheck} rtl={rtl} size={17} gap={8} style={s.p} text={a[k]} />);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>

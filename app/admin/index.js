@@ -8,6 +8,8 @@ import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+import { ChevronLeft, ChevronRight, FilePenLine, Flag, Handshake, Store, Users } from 'lucide-react-native';
+import { Ic, IconText } from '../../src/components/Icon';
 
 export default function Admin() {
   const { user } = useAuth();
@@ -31,11 +33,11 @@ export default function Admin() {
   const nRep = data?.reports?.length || 0;
 
   const nav = [
-    { label: t('reportsBtn') + (nRep ? ' (' + nRep + ')' : ''), path: '/admin/reports', icon: '🚩' },
-    { label: t('usersBtn'), path: '/admin/users', icon: '👥' },
-    { label: t('shopsBtn'), path: '/admin/shops', icon: '🏪' },
-    { label: t('recruitBtn'), path: '/admin/recruit', icon: '🤝' },
-    { label: t('publishBtn'), path: '/admin/publish', icon: '📝' },
+    { label: t('reportsBtn') + (nRep ? ' (' + nRep + ')' : ''), path: '/admin/reports', icon: Flag },
+    { label: t('usersBtn'), path: '/admin/users', icon: Users },
+    { label: t('shopsBtn'), path: '/admin/shops', icon: Store },
+    { label: t('recruitBtn'), path: '/admin/recruit', icon: Handshake },
+    { label: t('publishBtn'), path: '/admin/publish', icon: FilePenLine },
   ];
 
   return (
@@ -56,8 +58,8 @@ export default function Admin() {
 
         {nav.map((b) => (
           <Pressable key={b.path} style={[s.navBtn, row]} onPress={() => router.push(b.path)}>
-            <Text style={s.navTxt}>{b.icon} {b.label}</Text>
-            <Text style={s.navArrow}>{rtl ? '‹' : '›'}</Text>
+            <IconText icon={b.icon} rtl={rtl} size={21} gap={12} style={s.navTxt} text={b.label} />
+            <Ic as={rtl ? ChevronLeft : ChevronRight} size={20} color={colors.muted} />
           </Pressable>
         ))}
       </ScrollView>

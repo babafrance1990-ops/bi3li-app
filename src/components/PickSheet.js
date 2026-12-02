@@ -1,7 +1,7 @@
 // Liste déroulante avec volet (comme sur le dépôt d'une annonce) : villes, quartiers…
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Ion';
 import { colors } from '../theme';
 
 const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);

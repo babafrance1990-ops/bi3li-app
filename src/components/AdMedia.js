@@ -7,6 +7,7 @@ import { videoPoster } from '../videoPoster';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
 import { colors, radius } from '../theme';
+import { Clapperboard, Play } from 'lucide-react-native';
 
 // Vidéo : on affiche une image de la vidéo ; la lecture ne démarre qu'à l'appui (économie de données)
 export function AdVideo({ url, width, label }) {
@@ -30,9 +31,9 @@ export function AdVideo({ url, width, label }) {
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setStarted(true)}>
           {poster && <Image source={poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
           <View style={styles.playWrap}>
-            <View style={styles.play}><Text style={styles.playTxt}>▶</Text></View>
+            <View style={styles.play}><Play size={26} color="#fff" fill="#fff" /></View>
           </View>
-          <Text style={styles.tag}>🎬 {label}</Text>
+          <View style={[styles.tag, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}><Clapperboard size={14} color="#fff" strokeWidth={2} /><Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{label}</Text></View>
         </Pressable>
       )}
     </View>

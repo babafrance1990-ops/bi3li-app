@@ -1,7 +1,7 @@
 // Bouton Accueil : ramène à l'accueil depuis n'importe quelle page
 import { Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Ion';
 import { colors } from '../theme';
 
 export default function HomeButton() {

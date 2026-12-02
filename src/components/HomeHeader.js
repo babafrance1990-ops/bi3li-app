@@ -1,7 +1,7 @@
 // En-tête de l'accueil, comme sur le site : logo + nom, choix de la ville, zone de recherche
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Ion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cityName } from '../places';
 import { useLang } from '../i18n';

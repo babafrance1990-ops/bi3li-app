@@ -8,6 +8,8 @@ import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import { useWaJob } from '../src/wa';
 import WaLabel from '../src/components/WaLabel';
+import { BadgeCheck, Hourglass, Smartphone, TriangleAlert } from 'lucide-react-native';
+import { Badge, IconText } from '../src/components/Icon';
 
 const T = {
   fr: {
@@ -44,19 +46,19 @@ export default function Verifier() {
   return (
     <ScrollView contentContainerStyle={s.wrap}>
       <Stack.Screen options={{ title: t('title') }} />
-      <Text style={{ fontSize: 54, textAlign: 'center' }}>{user.verified ? '✅' : '📱'}</Text>
+      <Badge as={user.verified ? BadgeCheck : Smartphone} size={84} />
 
       {user.verified ? (
         <>
           <Text style={[s.h, { textAlign: 'center' }]}>{t('done')}</Text>
-          <Text style={[s.badge]}>✓ {lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié'} · +222 {user.phone}</Text>
+          <View style={{ alignSelf: 'center' }}><IconText icon={BadgeCheck} rtl={rtl} box={s.badge} style={s.badge} text={(lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié') + ' · +222 ' + user.phone} /></View>
           <Pressable style={s.btnLight} onPress={() => router.back()}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>
         </>
       ) : wa.job ? (
         <View style={s.card}>
           {wa.job.expired ? (
             <>
-              <Text style={[s.p, { textAlign: 'center' }]}>⌛ {t('expired')}</Text>
+              <IconText icon={Hourglass} rtl={rtl} center style={s.p} text={t('expired')} />
               <Pressable style={s.btnWa} onPress={() => wa.start('verify')}><Text style={s.btnTxt}>{t('retry')}</Text></Pressable>
             </>
           ) : (
@@ -73,7 +75,7 @@ export default function Verifier() {
       ) : (
         <>
           <Text style={[s.h, al]}>{t('intro')}</Text>
-          <Text style={[s.warn, al]}>⚠️ {t('limit')}</Text>
+          <IconText icon={TriangleAlert} rtl={rtl} style={s.warn} text={t('limit')} />
           <View style={s.card}>
             {['s1', 's2', 's3'].map((k, i) => (
               <View key={k} style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start' }}>

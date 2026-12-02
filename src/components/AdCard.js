@@ -12,6 +12,8 @@ import { cityName } from '../places';
 import FavButton from './FavButton';
 import { colors, radius } from '../theme';
 import { adCardTitle, adCondLabel, adFacts, adSubInfo } from '../adInfo';
+import { Camera, Clapperboard, MapPin, Mic, Play } from 'lucide-react-native';
+import { Ic, IconText } from './Icon';
 
 // Type du message vocal (ex. audio/webm) : affiché si le téléphone ne le lit pas
 const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
@@ -49,15 +51,15 @@ export default function AdCard({ ad, preview }) {
         {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
         {!photo && videoUrl && (poster
           ? <Image source={poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-          : <View style={[StyleSheet.absoluteFill, s.plain]}><Text style={s.bigIcon}>🎬</Text></View>)}
-        {!photo && voiceOnly && <View style={[StyleSheet.absoluteFill, s.plain]}><Text style={s.bigIcon}>🎙️</Text></View>}
-        {!photo && !videoUrl && !voiceOnly && <View style={[StyleSheet.absoluteFill, s.plain]}><Text style={s.bigIcon}>📷</Text></View>}
-        {!!videoUrl && !!poster && <View style={s.playWrap} pointerEvents="none"><View style={s.play}><Text style={s.playTxt}>▶</Text></View></View>}
+          : <View style={[StyleSheet.absoluteFill, s.plain]}><Ic as={Clapperboard} size={40} color={colors.muted} sw={1.5} /></View>)}
+        {!photo && voiceOnly && <View style={[StyleSheet.absoluteFill, s.plain]}><Ic as={Mic} size={40} color={colors.muted} sw={1.5} /></View>}
+        {!photo && !videoUrl && !voiceOnly && <View style={[StyleSheet.absoluteFill, s.plain]}><Ic as={Camera} size={40} color={colors.muted} sw={1.5} /></View>}
+        {!!videoUrl && !!poster && <View style={s.playWrap} pointerEvents="none"><View style={s.play}><Ic as={Play} size={20} color="#fff" fill="#fff" /></View></View>}
         {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
         {ad.status !== 'sold' && !!cond && <Text style={s.cond}>{cond}</Text>}
-        {ad.photos?.length > 1 && <Text style={[s.count, !!ad.voice && { bottom: 44 }]}>📷 {ad.photos.length}</Text>}
+        {ad.photos?.length > 1 && <View style={[s.count, s.pill, !!ad.voice && { bottom: 44 }]}><Ic as={Camera} size={12} color="#fff" sw={2} /><Text style={s.pillTxt}>{ad.photos.length}</Text></View>}
         {/* Vidéo : pastille comme sur le site */}
-        {!!photo && !!ad.video && <View style={[s.flags, !!ad.voice && { bottom: 44 }]}><Text style={s.flag}>🎬</Text></View>}
+        {!!photo && !!ad.video && <View style={[s.flags, !!ad.voice && { bottom: 44 }]}><View style={[s.flag, s.pill]}><Ic as={Clapperboard} size={12} color="#fff" sw={2} /></View></View>}
         {/* Message vocal : lecteur en bas de la photo (pause, 10 s, barre) */}
         {!!ad.voice && (
           <View style={s.voiceBar}>
@@ -72,7 +74,7 @@ export default function AdCard({ ad, preview }) {
         {!!cardTitle && <Text style={[s.title, rtl && s.rtl]} numberOfLines={1}>{cardTitle}</Text>}
         <Text style={[s.price, rtl && s.rtl]} numberOfLines={1}>{priceText(ad, lang)}</Text>
         {!!facts && <Text style={[s.facts, rtl && s.rtl]} numberOfLines={1}>{facts}</Text>}
-        {!!place && <Text style={[s.place, rtl && s.rtl]} numberOfLines={1}>📍 {place}</Text>}
+        {!!place && <IconText icon={MapPin} size={12} iconColor={colors.muted} text={place} style={s.place} rtl={rtl} gap={3} numberOfLines={1} />}
       </View>
     </Pressable>
   );
@@ -83,6 +85,8 @@ const s = StyleSheet.create({
   photoBox: { aspectRatio: 1, backgroundColor: '#EEF5F0', overflow: 'hidden' },
   plain: { alignItems: 'center', justifyContent: 'center' },
   bigIcon: { fontSize: 44, opacity: 0.55 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 3 },
+  pillTxt: { color: '#fff', fontSize: 11, fontWeight: '600' },
   voiceBar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)' },
   fav: { position: 'absolute', top: 6, right: 6 },
   playWrap: { position: 'absolute', top: '50%', left: '50%', width: 52, height: 52, marginLeft: -26, marginTop: -26 },

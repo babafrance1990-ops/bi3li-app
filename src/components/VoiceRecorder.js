@@ -7,6 +7,8 @@ import { notify } from '../notify';
 import { colors, radius } from '../theme';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
+import { Mic, Square } from 'lucide-react-native';
+import { IconText } from './Icon';
 
 export const MAX_VOICE_SEC = 60;
 
@@ -66,16 +68,16 @@ export default function VoiceRecorder({ uri, saved, savedData, savedId, onRecord
     <View style={{ gap: 8 }}>
       {uri || saved ? (
         <View style={[styles.row, rowStyle]}>
-          {(uri || savedUri) ? <View style={styles.previewBox}><VoicePlayer uri={uri || savedUri} /></View> : <Text style={styles.ok}>🎙️ {t('voiceOk')}</Text>}
+          {(uri || savedUri) ? <View style={styles.previewBox}><VoicePlayer uri={uri || savedUri} /></View> : <IconText icon={Mic} text={t('voiceOk')} style={styles.ok} />}
           <Pressable onPress={onRemove} hitSlop={8}><Text style={styles.del}>{t('voiceDel')}</Text></Pressable>
         </View>
       ) : recording ? (
         <Pressable style={[styles.btn, styles.recOn]} onPress={stop}>
-          <Text style={styles.btnTxt}>⏹ {t('voiceStop')} · {mmss(sec)}</Text>
+          <IconText icon={Square} center text={t('voiceStop') + ' · ' + mmss(sec)} style={styles.btnTxt} />
         </Pressable>
       ) : (
         <Pressable style={styles.btn} onPress={start}>
-          <Text style={styles.btnTxt}>🎙️ {t('voiceRec')}</Text>
+          <IconText icon={Mic} center size={19} text={t('voiceRec')} style={styles.btnTxt} />
         </Pressable>
       )}
       <Text style={[styles.help, alignStyle]}>{t('voiceHelp')}</Text>

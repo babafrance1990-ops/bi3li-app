@@ -1,6 +1,6 @@
 // Bouton « Publier » de la barre du bas : grand rond jaune à bordure verte, qui dépasse, comme sur le site
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Plus } from 'lucide-react-native';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 
@@ -11,7 +11,7 @@ export default function AddTabButton({ onPress, onLongPress, accessibilityState,
       accessibilityRole="button" accessibilityState={accessibilityState}
       accessibilityLabel={lang === 'ar' ? 'أضف إعلان' : 'Déposer une annonce'}>
       <View style={s.circle}>
-        <Ionicons name="add" size={36} color={colors.primaryDark} />
+        <Plus size={34} color={colors.primaryDark} strokeWidth={2.6} />
       </View>
       <Text style={s.label} numberOfLines={2}>{lang === 'ar' ? 'انشر إعلانك مجاناً' : 'Publiez gratuitement'}</Text>
     </Pressable>

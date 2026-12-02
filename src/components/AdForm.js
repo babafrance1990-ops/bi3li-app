@@ -6,7 +6,7 @@ import {
   ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Ion';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { adCache, api, mediaUrl, priceText } from '../api';
@@ -38,6 +38,8 @@ import { ELEC_ERR } from '../details/electronics';
 import { L3 } from '../details/labels3';
 const T3 = (k, ar) => (ar ? L3[k][1] : L3[k][0]);
 import { detailAdObject, detailErrors, detailFields, detailsFilled, detailsOpenByDefault, detailTitle, l3FromAd, l4FromAd, l5FromAd, l6FromAd } from '../details';
+import { CircleCheck, Clapperboard, Images, Plus, RotateCw, Square, SquareCheck, TriangleAlert, Video, X } from 'lucide-react-native';
+import { Badge, IconText } from './Icon';
 
 // ---------- Textes du dépôt ----------
 const D = {
@@ -54,7 +56,7 @@ const D = {
     photos: 'Photos', photosN: '{n} / 6', titlePh: 'Facultatif : sinon, le début de la description', gallery: 'Galerie', camera: 'Appareil photo', main: 'Principale',
     photoErr: 'Échec — toucher pour réessayer', perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.',
     permAv: 'Autorisez l’accès à la caméra, aux photos ou au micro dans les réglages du téléphone.',
-    vidL: 'Vidéo (facultatif, 2 minutes max)', vidCam: '🎥 Filmer', vidGal: '🎞️ Galerie vidéo', vidOk: 'Vidéo ajoutée', vidDel: 'Retirer la vidéo',
+    vidL: 'Vidéo (facultatif, 2 minutes max)', vidCam: 'Filmer', vidGal: 'Galerie vidéo', vidOk: 'Vidéo ajoutée', vidDel: 'Retirer la vidéo',
     vidHelp: 'Une courte vidéo montre mieux votre article. 20 Mo maximum après allègement.', vidBig: 'Vidéo trop lourde (20 Mo maximum). Essayez une vidéo plus courte.',
     upVid: 'Envoi de la vidéo… {p} %',
     animInfo: 'Détails de l’animal', species: 'Espèce', count: 'Nombre de têtes', sex: 'Sexe', sx_m: 'Mâle', sx_f: 'Femelle', sx_mix: 'Mâles et femelles',
@@ -101,7 +103,7 @@ const D = {
     photos: 'الصور', photosN: '{n} / 6', titlePh: 'اختياري: وإلا فبداية الوصف', gallery: 'المعرض', camera: 'الكاميرا', main: 'الرئيسية',
     photoErr: 'فشل — اضغط لإعادة المحاولة', perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.',
     permAv: 'اسمح بالوصول إلى الكاميرا أو الصور أو الميكروفون من إعدادات الهاتف.',
-    vidL: 'فيديو (اختياري، دقيقتان كحد أقصى)', vidCam: '🎥 تصوير', vidGal: '🎞️ معرض الفيديو', vidOk: 'تمت إضافة الفيديو', vidDel: 'حذف الفيديو',
+    vidL: 'فيديو (اختياري، دقيقتان كحد أقصى)', vidCam: 'تصوير', vidGal: 'معرض الفيديو', vidOk: 'تمت إضافة الفيديو', vidDel: 'حذف الفيديو',
     vidHelp: 'فيديو قصير يُظهر سلعتك أفضل. 20 ميغابايت كحد أقصى بعد التخفيف.', vidBig: 'الفيديو كبير جداً (20 ميغابايت كحد أقصى). جرّب فيديو أقصر.',
     upVid: 'جارٍ إرسال الفيديو… {p}٪',
     animInfo: 'تفاصيل الحيوان', species: 'النوع', count: 'عدد الرؤوس', sex: 'الجنس', sx_m: 'ذكر', sx_f: 'أنثى', sx_mix: 'ذكور وإناث',
@@ -460,7 +462,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   if (!user) {
     return (
       <View style={s.center}>
-        <Text style={{ fontSize: 44 }}>➕</Text>
+        <Badge as={Plus} size={64} />
         <Text style={s.centerTxt}>{t('needLogin')}</Text>
         <Pressable style={s.btnMain} onPress={() => router.push('/connexion')}><Text style={s.btnMainTxt}>{t('login')}</Text></Pressable>
       </View>
@@ -473,7 +475,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     // Mêmes boutons que après une publication : WhatsApp, voir, retour
     return (
       <ScrollView contentContainerStyle={s.center}>
-        <Text style={{ fontSize: 56 }}>✅</Text>
+        <Badge as={CircleCheck} size={80} />
         <Text style={s.okT}>{t('savedT')}</Text>
         <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]}
           onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(done.title + '\n' + priceText(done, lang) + '\n' + link))}>
@@ -497,7 +499,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     const link = 'https://bi3li.net/?annonce=' + done.id;
     return (
       <ScrollView contentContainerStyle={s.center}>
-        <Text style={{ fontSize: 56 }}>✅</Text>
+        <Badge as={CircleCheck} size={80} />
         <Text style={s.okT}>{t('okT')}</Text>
         <Text style={s.centerTxt}>{t('okS')}</Text>
         {/* Trois boutons de même taille, chacun d'une couleur : WhatsApp, voir, publier un autre */}
@@ -902,9 +904,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                     <Pressable key={p.key} style={s.thumbS} onPress={() => (p.status === 'err' ? startUpload(p) : makeMain(p.key))}>
                       <Image source={p.uri || mediaUrl(p.url) || null} style={s.thumbImg} contentFit="cover" />
                       {p.status === 'up' && <View style={s.thumbOver}><ActivityIndicator color="#fff" /></View>}
-                      {(p.status === 'err' || (p.status === 'todo' && !p.uri)) && <View style={[s.thumbOver, { backgroundColor: 'rgba(220,38,38,0.7)' }]}><Text style={s.thumbErr}>⚠︎ ↻</Text></View>}
+                      {(p.status === 'err' || (p.status === 'todo' && !p.uri)) && <View style={[s.thumbOver, { backgroundColor: 'rgba(220,38,38,0.7)' }]}><View style={{ flexDirection: 'row', gap: 4 }}><TriangleAlert size={16} color="#fff" strokeWidth={2.2} /><RotateCw size={16} color="#fff" strokeWidth={2.2} /></View></View>}
                       {i === 0 && <Text style={s.mainTag}>{t('main')}</Text>}
-                      <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><Text style={s.delTxt}>✕</Text></Pressable>
+                      <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><X size={13} color="#fff" strokeWidth={3} /></Pressable>
                     </Pressable>
                   ))}
                   {d.photos.length < MAX_PHOTOS && (
@@ -999,13 +1001,13 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               <View style={[row, { gap: 8 }]}>
                 {d.videoUri || d.video ? (
                   <View style={[s.mediaRow, row, { flex: 1 }]}>
-                    <Text style={s.mediaOk}>🎬 {t('vidOk')}</Text>
+                    <IconText icon={Clapperboard} rtl={rtl} text={t('vidOk')} style={s.mediaOk} />
                     <Pressable hitSlop={8} onPress={() => update({ videoUri: '', video: '' })}><Text style={s.linkDanger}>{t('vidDel')}</Text></Pressable>
                   </View>
                 ) : (
                   <>
-                    <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><Text style={s.btnLightTxt}>{t('vidCam')}</Text></Pressable>
-                    <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('library')}><Text style={s.btnLightTxt}>{t('vidGal')}</Text></Pressable>
+                    <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><IconText icon={Video} center rtl={rtl} size={18} text={t('vidCam')} style={s.btnLightTxt} /></Pressable>
+                    <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('library')}><IconText icon={Images} center rtl={rtl} size={18} text={t('vidGal')} style={s.btnLightTxt} /></Pressable>
                   </>
                 )}
               </View>
@@ -1043,7 +1045,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                 <Field rtl={rtl} style={CF} value={d.breed} maxLength={30} placeholder={t('breedPh')} onChangeText={(v) => update({ breed: v })} />
                 {d.sub !== 'volaille' && d.sub !== 'autre' && (
                   <Pressable onPress={() => update({ tabaski: !d.tabaski })} style={[row, { alignItems: 'center', gap: 8 }]}>
-                    <Text style={s.chipTxt}>{d.tabaski ? '☑' : '☐'}</Text>
+                    {d.tabaski ? <SquareCheck size={20} color={colors.primary} strokeWidth={2.2} /> : <Square size={20} color={colors.muted} strokeWidth={2} />}
                     <Text style={s.chipTxt}>{t('tabaski')}</Text>
                   </Pressable>
                 )}
@@ -1077,9 +1079,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                   onPress={() => (p.status === 'err' ? startUpload(p) : makeMain(p.key))}>
                   <Image source={p.uri || mediaUrl(p.url) || null} style={s.thumbImg} contentFit="cover" />
                   {p.status === 'up' && <View style={s.thumbOver}><ActivityIndicator color="#fff" /></View>}
-                  {(p.status === 'err' || (p.status === 'todo' && !p.uri)) && <View style={[s.thumbOver, { backgroundColor: 'rgba(220,38,38,0.7)' }]}><Text style={s.thumbErr}>⚠︎ ↻</Text></View>}
+                  {(p.status === 'err' || (p.status === 'todo' && !p.uri)) && <View style={[s.thumbOver, { backgroundColor: 'rgba(220,38,38,0.7)' }]}><View style={{ flexDirection: 'row', gap: 4 }}><TriangleAlert size={16} color="#fff" strokeWidth={2.2} /><RotateCw size={16} color="#fff" strokeWidth={2.2} /></View></View>}
                   {i === 0 && <Text style={s.mainTag}>{t('main')}</Text>}
-                  <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><Text style={s.delTxt}>✕</Text></Pressable>
+                  <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><X size={13} color="#fff" strokeWidth={3} /></Pressable>
                 </Pressable>
               ))}
             </View>
@@ -1105,13 +1107,13 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               <Label rtl={rtl}>{t('vidL')}</Label>
               {d.videoUri || d.video ? (
                 <View style={[s.mediaRow, row]}>
-                  <Text style={s.mediaOk}>🎬 {t('vidOk')}</Text>
+                  <IconText icon={Clapperboard} rtl={rtl} text={t('vidOk')} style={s.mediaOk} />
                   <Pressable hitSlop={8} onPress={() => update({ videoUri: '', video: '' })}><Text style={s.linkDanger}>{t('vidDel')}</Text></Pressable>
                 </View>
               ) : (
                 <View style={[row, { gap: 8 }]}>
-                  <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><Text style={s.btnLightTxt}>{t('vidCam')}</Text></Pressable>
-                  <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('library')}><Text style={s.btnLightTxt}>{t('vidGal')}</Text></Pressable>
+                  <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><IconText icon={Video} center rtl={rtl} size={18} text={t('vidCam')} style={s.btnLightTxt} /></Pressable>
+                  <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('library')}><IconText icon={Images} center rtl={rtl} size={18} text={t('vidGal')} style={s.btnLightTxt} /></Pressable>
                 </View>
               )}
               <Text style={[s.help, al]}>{t('vidHelp')}</Text>

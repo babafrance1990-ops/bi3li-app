@@ -17,6 +17,8 @@ import { pickPhotos, preparePhoto } from '../../src/photos';
 import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
+import { Camera, Check, CheckCheck, Lock, SendHorizontal, TriangleAlert } from 'lucide-react-native';
+import { IconText } from '../../src/components/Icon';
 
 const T = {
   fr: {
@@ -24,7 +26,7 @@ const T = {
     q1: 'Bonjour, est-ce toujours disponible ?', q2: 'Quel est votre dernier prix ?', q3: 'Où peut-on se voir ?',
     r1: 'Oui, c’est toujours disponible. Vous pouvez passer le voir.', r2: 'Mon dernier prix est {p}. On peut en discuter sur place.',
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
-    first: 'Le vendeur verra la conversation dès votre premier message.', safety: '🔒 Ne payez jamais avant d’avoir vu l’article.',
+    first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
     perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
   },
   ar: {
@@ -32,7 +34,7 @@ const T = {
     q1: 'السلام عليكم، هل ما زال متاحاً؟', q2: 'ما هو آخر سعر؟', q3: 'أين يمكن أن نلتقي؟',
     r1: 'نعم، ما زال متاحاً. يمكنك المرور لرؤيته.', r2: 'آخر سعر هو {p}. يمكننا التفاهم عند اللقاء.',
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
-    first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: '🔒 لا تدفع أبداً قبل رؤية السلعة.',
+    first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
     perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
   },
 };
@@ -135,7 +137,7 @@ export default function Conversation() {
           ListHeaderComponent={(
             <View style={{ alignItems: 'center', gap: 6, marginBottom: 6 }}>
               {!conv && <Text style={s.info}>{t('first')}</Text>}
-              <Text style={s.info}>{t('safety')}</Text>
+              <View style={[s.info, { flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 5, alignSelf: 'center' }]}><Lock size={12} color={colors.muted} strokeWidth={2} /><Text style={{ fontSize: 12, color: colors.muted }}>{t('safety')}</Text></View>
             </View>
           )}
           renderItem={({ item: m }) => {
@@ -147,12 +149,14 @@ export default function Conversation() {
                 <View style={[s.bubble, mine ? s.mine : s.theirs, m.status === 'failed' && { opacity: 0.6 }]}>
                   {img && <Image source={img} style={s.msgImg} contentFit="cover" />}
                   {!!m.txt && <Text style={[s.msgTxt, mine && { color: '#fff' }]}>{m.txt}</Text>}
-                  <Text style={[s.msgTime, mine && { color: '#EEF5F0' }]}>
-                    {m.status === 'sending' ? t('sending') : shortTime(m.t, lang)}
-                    {mine && !m.status && m === lastMine ? (conv.otherRead >= m.t ? '  ✓✓ ' + t('seen') : '  ✓ ' + t('sent')) : ''}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end' }}>
+                    <Text style={[s.msgTime, mine && { color: '#EEF5F0' }]}>{m.status === 'sending' ? t('sending') : shortTime(m.t, lang)}</Text>
+                    {mine && !m.status && m === lastMine && (conv.otherRead >= m.t
+                      ? <><CheckCheck size={14} color="#A7F3D0" strokeWidth={2.2} /><Text style={[s.msgTime, { color: '#EEF5F0' }]}>{t('seen')}</Text></>
+                      : <><Check size={14} color="#EEF5F0" strokeWidth={2.2} /><Text style={[s.msgTime, { color: '#EEF5F0' }]}>{t('sent')}</Text></>)}
+                  </View>
                 </View>
-                {m.status === 'failed' && <Text style={[s.failed, { alignSelf: side }]}>⚠︎ {t('failed')}</Text>}
+                {m.status === 'failed' && <View style={{ alignSelf: side }}><IconText icon={TriangleAlert} rtl={rtl} size={13} gap={4} style={s.failed} text={t('failed')} /></View>}
               </Pressable>
             );
           }}
@@ -173,11 +177,11 @@ export default function Conversation() {
 
       {/* Zone d'écriture */}
       <View style={[s.inputBar, row, { paddingBottom: 8 + (Platform.OS === 'ios' ? insets.bottom : 0) }]}>
-        <Pressable onPress={addPhoto} hitSlop={8} style={s.iconBtn}><Text style={{ fontSize: 22 }}>📷</Text></Pressable>
+        <Pressable onPress={addPhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
         <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
           multiline maxLength={500} />
         <Pressable onPress={() => send(txt)} disabled={!txt.trim()} style={[s.sendBtn, !txt.trim() && { opacity: 0.4 }]}>
-          <Text style={s.sendTxt}>{rtl ? '◀' : '▶'}</Text>
+          <SendHorizontal size={20} color="#fff" strokeWidth={2.2} style={rtl ? { transform: [{ scaleX: -1 }] } : null} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>
