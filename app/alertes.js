@@ -113,7 +113,7 @@ export default function Alertes({ embedded = false } = {}) {
               <Badge as={Bell} />
               <Text style={s.emptyT}>{t('empty')}</Text>
               <Text style={s.muted}>{t('emptyTip')}</Text>
-              <Pressable style={s.main} onPress={() => router.navigate('/recherche')}><IconText icon={Search} center rtl={rtl} text={t('go')} style={s.mainTxt} /></Pressable>
+              <Pressable style={s.main} onPress={() => router.push({ pathname: '/rechercher', params: { focus: '1' } })}><IconText icon={Search} center rtl={rtl} text={t('go')} style={s.mainTxt} /></Pressable>
             </View>
           )}
           renderItem={({ item: { s: x, n } }) => {

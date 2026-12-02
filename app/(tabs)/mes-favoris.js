@@ -10,7 +10,7 @@ import { colors, radius } from '../../src/theme';
 
 const T = {
   fr: { ads: 'Annonces favorites', searches: 'Recherches sauvées' },
-  ar: { ads: 'الإعلانات المفضلة', searches: 'عمليات البحث' },
+  ar: { ads: 'الإعلانات المفضلة', searches: 'عمليات البحث المحفوظة' },
 };
 
 export default function MesFavoris() {
