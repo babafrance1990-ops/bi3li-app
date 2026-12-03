@@ -2,13 +2,13 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useLang } from '../i18n';
 
-export default function LangPill({ onDark = false }) {
+export default function LangPill({ onDark = false, small = false }) {
   const { lang, setLang } = useLang();
   return (
     <Pressable
       onPress={() => setLang(lang === 'ar' ? 'fr' : 'ar')}
       hitSlop={10}
-      style={[s.pill, onDark && s.dark]}
+      style={[s.pill, onDark && s.dark, small && { height: 34, minWidth: 40, borderRadius: 17 }]}
       accessibilityRole="button"
       accessibilityLabel={lang === 'ar' ? 'Passer en français' : 'التحويل إلى العربية'}
     >
