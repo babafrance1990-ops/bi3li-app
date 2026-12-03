@@ -1,5 +1,5 @@
 // Accueil : catégories qui défilent + toutes les annonces, chargées par pages de 40
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
@@ -40,11 +40,22 @@ export default function Home() {
 
   useEffect(() => { load(true); }, []);
 
+  // Replier l'en-tête en descendant, le rouvrir en remontant ou tout en haut
+  const [collapsed, setCollapsed] = useState(false);
+  const lastY = useRef(0);
+  const onScroll = (e) => {
+    const y = e.nativeEvent.contentOffset.y, dy = y - lastY.current;
+    if (y < 60) { if (collapsed) setCollapsed(false); }
+    else if (dy > 10) { if (!collapsed) setCollapsed(true); }
+    else if (dy < -10) { if (collapsed) setCollapsed(false); }
+    if (Math.abs(dy) > 10 || y < 60) lastY.current = y;
+  };
+
   const shown = useMemo(() => ads.filter((a) => (!cat || a.cat === cat) && (!city || a.city === city)), [ads, cat, city]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-    <HomeHeader city={city} onCity={() => setPickCity(true)} />
+    <HomeHeader city={city} onCity={() => setPickCity(true)} collapsed={collapsed} />
     <PickSheet hideTrigger open={pickCity} onOpenChange={setPickCity} value={city || ''} title={lang === 'ar' ? 'المدينة' : 'Ville'}
       options={[{ v: '', fr: 'Toutes les villes', ar: 'كل المدن' }, ...CITY_OPTS]} rtl={lang === 'ar'} ar={lang === 'ar'}
       onPick={(c) => setCity(c || null)} />
@@ -56,6 +67,8 @@ export default function Home() {
       renderItem={({ item }) => <AdCard ad={item} />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
       ListHeaderComponent={<CategoryBar grid value={cat} onChange={setCat} onShops={() => router.push('/boutiques')} />}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       onEndReached={() => more && !error && load(false)}
       onEndReachedThreshold={0.6}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
