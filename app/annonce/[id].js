@@ -16,13 +16,17 @@ import HomeButton from '../../src/components/HomeButton';
 import FavButton from '../../src/components/FavButton';
 import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
+import { SUB_KEY } from '../../src/subcategories';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 import { AdVideo, AdVoice } from '../../src/components/AdMedia';
 import { adSubInfo } from '../../src/adInfo';
-import { adDetailRows } from '../../src/adDetails';
+import { adDetailRows, adKeyFacts, timeAgo } from '../../src/adDetails';
+import { HOOD_AR } from '../../src/places';
+import AdCard from '../../src/components/AdCard';
 import { adListAround } from '../../src/adNav';
-import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, Trash2, User } from 'lucide-react-native';
+import { BedDouble, Calendar, Camera, ChevronLeft, ChevronRight, Cog, Flag, Fuel, Gauge, HardDrive, MapPin, Megaphone, Mic, Pencil, Ruler, ShieldCheck, Sparkles, Star, Tag, Trash2, User } from 'lucide-react-native';
+const FACT_IC = { year: Calendar, vyear: Calendar, km: Gauge, vkm: Gauge, fuel: Fuel, vfuel: Fuel, gear: Cog, surface: Ruler, rooms: BedDouble, baths: BedDouble, pbrand: Tag, mbrand: Tag, pstorage: HardDrive, mstorage: HardDrive, pram: HardDrive, mram: HardDrive, pcond: Sparkles, mcond: Sparkles, cond: Sparkles, vcond: Sparkles };
 import { Ic, IconText } from '../../src/components/Icon';
 
 const W = Dimensions.get('window').width;
@@ -81,6 +85,8 @@ function AnnonceView({ id, active }) {
   const [viewer, setViewer] = useState(null);       // photo ouverte en plein écran (numéro) ou null
   const [viewerIdx, setViewerIdx] = useState(null);
   const [report, setReport] = useState(null);       // { reason, txt } pendant un signalement
+  const [allDet, setAllDet] = useState(false);      // tableau des détails déplié
+  const [similar, setSimilar] = useState([]);       // annonces de la même catégorie
   const [ad, setAd] = useState(() => adCache.get(id));
   useEffect(() => { if (ad && active) rememberSeen(ad); }, [ad?.id, active]);
   const [missing, setMissing] = useState(false);
@@ -121,7 +127,20 @@ function AnnonceView({ id, active }) {
       .then((a) => { if (a) setAd(a); else setMissing(true); }).catch(() => setMissing(true));
   }, [id]);
 
-  useEffect(() => { if (ad && active) api.view(ad.id).catch(() => {}); }, [ad?.id, active]); // vue comptée seulement à l'affichage
+  useEffect(() => { if (ad && active) api.view(ad.id).catch(() => {}); }, [ad?.id, active]);
+  // Annonces similaires : même catégorie (même type d'abord), en vente
+  useEffect(() => {
+    if (!ad || !active) return undefined;
+    let on = true;
+    getAllAds().then((all) => {
+      if (!on) return;
+      const sk = SUB_KEY[ad.cat];
+      const same = all.filter((a) => a.id !== ad.id && a.cat === ad.cat && a.status !== 'sold');
+      const score = (a) => (sk && a[sk] && a[sk] === ad[sk] ? 2 : 0) + (a.city === ad.city ? 1 : 0);
+      setSimilar(same.sort((a, b) => score(b) - score(a) || b.t - a.t).slice(0, 10));
+    }).catch(() => {});
+    return () => { on = false; };
+  }, [ad?.id, active]); // vue comptée seulement à l'affichage
   useEffect(() => {
     if (!ad) return;
     api.user(ad.owner).then((r) => setSeller(r.user)).catch(() => {});
@@ -234,23 +253,48 @@ function AnnonceView({ id, active }) {
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
-          <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[ad.hood, cityName(ad.city, lang)].filter(Boolean).join(' · ') + '  ·  ' + new Date(ad.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')} />
+          {/* Négociable + équivalent en anciennes ouguiyas */}
+          {(ad.nego || (ad.price > 0 && !ad.hidep && ad.punit !== 'old')) && (
+            <View style={[s.priceRow, rtl && { flexDirection: 'row-reverse' }]}>
+              {!!ad.nego && !ad.hidep && <Text style={s.nego}>{lang === 'ar' ? 'قابل للتفاوض' : 'Négociable'}</Text>}
+              {ad.price > 0 && !ad.hidep && ad.punit !== 'old' && <Text style={[s.old, align]}>{(lang === 'ar' ? 'أي ' : 'soit ') + '\u2066' + Math.round(ad.price * 10).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + '\u2069' + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM')}</Text>}
+            </View>
+          )}
+          <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ') + '  ·  ' + timeAgo(ad.t, lang)} />
 
-          {/* Détails de l'annonce (comme sur le site) : marque, année, kilométrage, surface… */}
+          {/* Détails de l'annonce (comme sur le site) : critères clés en cases, puis le tableau (5 lignes, puis « tout voir ») */}
           {(() => {
             const det = adDetailRows(ad, lang);
             if (!det) return null;
+            const keys = adKeyFacts(det);
+            const rows = allDet ? det.rows : det.rows.slice(0, 5);
             return (
               <>
+                {keys.length > 0 && (
+                  <View style={[s.keys, rtl && { flexDirection: 'row-reverse' }]}>
+                    {keys.map((r) => (
+                      <View key={r.k} style={s.key}>
+                        <Ic as={FACT_IC[r.k] || Tag} size={20} color={colors.primaryDark} />
+                        <Text style={s.keyVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{r.val}</Text>
+                        <Text style={s.keyLbl} numberOfLines={1}>{/km$/.test(r.k) ? (lang === 'ar' ? 'العداد' : 'Kilométrage') : r.label}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
                 <Text style={[s.h2, align]}>{det.title}</Text>
                 <View style={s.detBox}>
-                  {det.rows.map((r, i) => (
-                    <View key={r.k} style={[s.detRow, rtl && { flexDirection: 'row-reverse' }, i === det.rows.length - 1 && { borderBottomWidth: 0 }]}>
+                  {rows.map((r, i) => (
+                    <View key={r.k} style={[s.detRow, rtl && { flexDirection: 'row-reverse' }, i === rows.length - 1 && { borderBottomWidth: 0 }]}>
                       <Text style={[s.detLabel, align]}>{r.label}</Text>
                       <Text style={[s.detVal, rtl ? { textAlign: 'left' } : { textAlign: 'right' }]}>{r.val}</Text>
                     </View>
                   ))}
                 </View>
+                {det.rows.length > 5 && (
+                  <Pressable onPress={() => setAllDet(!allDet)} hitSlop={6}>
+                    <Text style={[s.link, align]}>{allDet ? (lang === 'ar' ? 'عرض أقل' : 'Voir moins') : (lang === 'ar' ? 'عرض كل التفاصيل (' + det.rows.length + ')' : 'Voir tous les détails (' + det.rows.length + ')')}</Text>
+                  </Pressable>
+                )}
               </>
             );
           })()}
@@ -278,10 +322,34 @@ function AnnonceView({ id, active }) {
             <Text style={[s.link, align]}>{lang === 'ar' ? 'كل إعلانات هذا البائع ←' : 'Toutes les annonces de ce vendeur →'}</Text>
           </Pressable>
 
+          {/* Conseils de sécurité (comme sur le site) */}
           {!(user && ad.owner === user.id) && (
-            <Pressable onPress={() => (user ? setReport({ reason: '', txt: '' }) : router.push('/connexion'))} style={{ marginTop: 18 }}>
-              <IconText icon={Flag} rtl={rtl} size={15} style={s.report} text={lang === 'ar' ? 'الإبلاغ عن هذا الإعلان' : 'Signaler cette annonce'} />
+            <View style={s.tips}>
+              <IconText icon={ShieldCheck} rtl={rtl} size={18} gap={6} iconColor={colors.primaryDark} style={s.tipsT} text={lang === 'ar' ? 'نصائح للشراء بأمان' : 'Conseils pour acheter en confiance'} />
+              {(lang === 'ar'
+                ? ['التقِ بالبائع في مكان عام وفي النهار.', 'افحص السلعة (وأوراق المركبة) قبل الدفع.', 'لا تدفع أبداً مسبقاً، ولا حتى عبر بنكيلي أو مصرفي أو سداد.']
+                : ['Rencontrez le vendeur dans un lieu public, de jour.', 'Vérifiez l’article (et les papiers d’un véhicule) avant de payer.', 'Ne payez jamais à l’avance, même par Bankily, Masrvi ou Sedad.']
+              ).map((x) => <Text key={x} style={[s.tip, align]}>{'•  ' + x}</Text>)}
+            </View>
+          )}
+
+          {/* Signaler : bouton bien visible */}
+          {!(user && ad.owner === user.id) && (
+            <Pressable onPress={() => (user ? setReport({ reason: '', txt: '' }) : router.push('/connexion'))} style={({ pressed }) => [s.reportBtn, rtl && { flexDirection: 'row-reverse' }, pressed && { opacity: 0.7 }]}>
+              <Ic as={Flag} size={18} color={colors.danger} />
+              <Text style={s.reportTxt}>{lang === 'ar' ? 'الإبلاغ عن هذا الإعلان' : 'Signaler cette annonce'}</Text>
             </Pressable>
+          )}
+
+          {/* Annonces similaires (défilement horizontal simple : pas de FlatList dans la page horizontale) */}
+          {similar.length > 0 && (
+            <>
+              <Text style={[s.h2, align]}>{lang === 'ar' ? 'إعلانات مشابهة' : 'Annonces similaires'}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}
+                contentContainerStyle={{ paddingHorizontal: 11, flexDirection: rtl ? 'row-reverse' : 'row' }}>
+                {similar.map((a) => <View key={a.id} style={{ width: 168 }}><AdCard ad={a} list={similar} /></View>)}
+              </ScrollView>
+            </>
           )}
 
           {/* Administrateur : modifier ou supprimer n'importe quelle annonce (comme sur le site) */}
@@ -386,6 +454,18 @@ const s = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 13 },
   h2: { fontSize: 16, fontWeight: '700', marginTop: 16, color: colors.text },
   desc: { fontSize: 15, lineHeight: 23, color: colors.text },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 2 },
+  nego: { color: colors.primaryDark, backgroundColor: '#E8F1EA', fontWeight: '700', fontSize: 13, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },
+  old: { color: colors.muted, fontSize: 13 },
+  keys: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  key: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 12, backgroundColor: '#F3F7F4', borderWidth: 1, borderColor: '#E1ECE4' },
+  keyVal: { fontSize: 14, fontWeight: '800', color: colors.text },
+  keyLbl: { fontSize: 11, color: colors.muted },
+  tips: { marginTop: 18, padding: 14, borderRadius: 12, backgroundColor: '#F3F7F4', borderWidth: 1, borderColor: '#E1ECE4', gap: 6 },
+  tipsT: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
+  tip: { fontSize: 14, lineHeight: 21, color: colors.text },
+  reportBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#F1C9C4', backgroundColor: '#FDF3F2' },
+  reportTxt: { color: colors.danger, fontWeight: '700', fontSize: 15 },
   detBox: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.white, paddingHorizontal: 12 },
   detRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   detLabel: { flex: 1, fontSize: 14, color: colors.muted },

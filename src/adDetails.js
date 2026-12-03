@@ -31,3 +31,24 @@ export function adDetailRows(ad, lang) {
   if (!rows.length) return null;
   return { title: detailTitle(d, ar), rows };
 }
+
+// Critères clés affichés en cases sous le prix (comme Leboncoin) : au plus 4
+const KEY_ORDER = ['year', 'vyear', 'km', 'vkm', 'fuel', 'vfuel', 'gear', 'surface', 'rooms', 'baths', 'pbrand', 'mbrand', 'pstorage', 'mstorage', 'pram', 'mram', 'pcond', 'mcond', 'cond', 'vcond'];
+export function adKeyFacts(det) {
+  if (!det) return [];
+  const by = Object.fromEntries(det.rows.map((r) => [r.k, r]));
+  return KEY_ORDER.filter((k) => by[k]).slice(0, 4).map((k) => by[k]);
+}
+
+// « il y a 2 heures » / « منذ ساعتين »
+export function timeAgo(t, lang) {
+  const ar = lang === 'ar';
+  const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+  if (m < 60) return ar ? 'منذ ' + m + ' دقيقة' : 'il y a ' + m + ' min';
+  const h = Math.round(m / 60);
+  if (h < 24) return ar ? (h === 1 ? 'منذ ساعة' : h === 2 ? 'منذ ساعتين' : 'منذ ' + h + ' ساعات') : 'il y a ' + h + ' h';
+  const d = Math.round(h / 24);
+  if (d === 1) return ar ? 'أمس' : 'hier';
+  if (d < 30) return ar ? (d === 2 ? 'منذ يومين' : 'منذ ' + d + ' أيام') : 'il y a ' + d + ' jours';
+  return new Date(t).toLocaleDateString(ar ? 'ar' : 'fr-FR');
+}
