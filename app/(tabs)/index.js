@@ -5,7 +5,7 @@ import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
 import PickSheet from '../../src/components/PickSheet';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import HomeHeader from '../../src/components/HomeHeader';
 import { useLang } from '../../src/i18n';
 import { CITY_OPTS } from '../../src/places';
@@ -51,6 +51,15 @@ export default function Home() {
     if (Math.abs(dy) > 10 || y < 60) lastY.current = y;
   };
 
+  // Toucher « الرئيسية » quand on est déjà sur l'accueil : remonter en haut de la liste (et rouvrir l'en-tête)
+  const listRef = useRef(null);
+  const navigation = useNavigation();
+  useEffect(() => navigation.addListener('tabPress', () => {
+    if (!navigation.isFocused()) return;
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setCollapsed(false);
+  }), [navigation]);
+
   const shown = useMemo(() => ads.filter((a) => (!cat || a.cat === cat) && (!city || a.city === city)), [ads, cat, city]);
 
   return (
@@ -60,6 +69,7 @@ export default function Home() {
       options={[{ v: '', fr: 'Toutes les villes', ar: 'كل المدن' }, ...CITY_OPTS]} rtl={lang === 'ar'} ar={lang === 'ar'}
       onPick={(c) => setCity(c || null)} />
     <FlatList
+      ref={listRef}
       style={{ flex: 1 }}
       data={shown}
       numColumns={2}
