@@ -53,7 +53,10 @@
     },
     "ios": {
       "bundleIdentifier": "net.bi3li.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "extra": {
       "apiUrl": "https://bi3li.net",
