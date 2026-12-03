@@ -25,7 +25,7 @@ import { adDetailRows, adKeyFacts, timeAgo } from '../../src/adDetails';
 import { HOOD_AR } from '../../src/places';
 import AdCard from '../../src/components/AdCard';
 import { adListAround } from '../../src/adNav';
-import { BedDouble, Calendar, Camera, ChevronLeft, ChevronRight, Cog, Flag, Fuel, Gauge, HardDrive, MapPin, Megaphone, Mic, Pencil, Ruler, ShieldCheck, Sparkles, Star, Tag, Trash2, User } from 'lucide-react-native';
+import { BedDouble, Calendar, Camera, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Cog, Flag, Fuel, Gauge, HardDrive, MapPin, Megaphone, Mic, Pencil, Ruler, ShieldCheck, Sparkles, Star, Tag, Trash2, User } from 'lucide-react-native';
 const FACT_IC = { year: Calendar, vyear: Calendar, km: Gauge, vkm: Gauge, fuel: Fuel, vfuel: Fuel, gear: Cog, surface: Ruler, rooms: BedDouble, baths: BedDouble, pbrand: Tag, mbrand: Tag, pstorage: HardDrive, mstorage: HardDrive, pram: HardDrive, mram: HardDrive, pcond: Sparkles, mcond: Sparkles, cond: Sparkles, vcond: Sparkles };
 import { Ic, IconText } from '../../src/components/Icon';
 
@@ -155,6 +155,14 @@ function AnnonceView({ id, active }) {
   const phone = String(ad.phone || '').replace(/\D/g, '');
   const cat = catById(ad.cat);
   const link = 'https://bi3li.net/?annonce=' + ad.id; // même lien que le site (aperçu WhatsApp)
+  // WhatsApp directement (groupes, contacts) ; sinon le partage du téléphone
+  const shareWa = async () => {
+    const place = [cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ');
+    const msg = [cardHead, priceText(ad, lang) + (ad.nego ? (lang === 'ar' ? ' (قابل للتفاوض)' : ' (négociable)') : ''), place, link].filter(Boolean).join('\n');
+    const url = 'whatsapp://send?text=' + encodeURIComponent(msg);
+    try { if (await Linking.canOpenURL(url)) return Linking.openURL(url); } catch {}
+    try { await Linking.openURL('https://wa.me/?text=' + encodeURIComponent(msg)); } catch { Share.share({ message: msg }).catch(() => {}); }
+  };
   const cardHead = ad.tauto ? (adSubInfo(ad, lang, t) || ad.title) : ad.title;
   const align = rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null;
 
@@ -291,13 +299,20 @@ function AnnonceView({ id, active }) {
                   ))}
                 </View>
                 {det.rows.length > 5 && (
-                  <Pressable onPress={() => setAllDet(!allDet)} hitSlop={6}>
-                    <Text style={[s.link, align]}>{allDet ? (lang === 'ar' ? 'عرض أقل' : 'Voir moins') : (lang === 'ar' ? 'عرض كل التفاصيل (' + det.rows.length + ')' : 'Voir tous les détails (' + det.rows.length + ')')}</Text>
+                  <Pressable onPress={() => setAllDet(!allDet)} style={({ pressed }) => [s.moreBtn, rtl && { flexDirection: 'row-reverse' }, pressed && { opacity: 0.7 }]}>
+                    <Text style={s.moreTxt}>{allDet ? (lang === 'ar' ? 'عرض أقل' : 'Voir moins') : (lang === 'ar' ? 'عرض كل التفاصيل (' + det.rows.length + ')' : 'Voir tous les détails (' + det.rows.length + ')')}</Text>
+                    <Ic as={allDet ? ChevronUp : ChevronDown} size={20} color={colors.primaryDark} />
                   </Pressable>
                 )}
               </>
             );
           })()}
+
+          {/* Partage dans les groupes WhatsApp (comme sur le site) */}
+          <Pressable onPress={shareWa} style={({ pressed }) => [s.waShare, rtl && { flexDirection: 'row-reverse' }, pressed && { opacity: 0.7 }]}>
+            <Ionicons name="logo-whatsapp" size={20} color="#1E8E3E" />
+            <Text style={s.waShareTxt}>{lang === 'ar' ? 'مشاركة على واتساب' : 'Partager sur WhatsApp'}</Text>
+          </Pressable>
 
           {!!ad.desc && (
             <>
@@ -317,9 +332,6 @@ function AnnonceView({ id, active }) {
               </View>
             </View>
             <Ic as={rtl ? ChevronLeft : ChevronRight} size={20} color={colors.muted} />
-          </Pressable>
-          <Pressable onPress={() => router.push('/vendeur/' + ad.owner)}>
-            <Text style={[s.link, align]}>{lang === 'ar' ? 'كل إعلانات هذا البائع ←' : 'Toutes les annonces de ce vendeur →'}</Text>
           </Pressable>
 
           {/* Conseils de sécurité (comme sur le site) */}
@@ -454,6 +466,10 @@ const s = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 13 },
   h2: { fontSize: 16, fontWeight: '700', marginTop: 16, color: colors.text },
   desc: { fontSize: 15, lineHeight: 23, color: colors.text },
+  waShare: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#1E8E3E', backgroundColor: colors.white },
+  waShareTxt: { color: '#1E8E3E', fontWeight: '800', fontSize: 15 },
+  moreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 10, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  moreTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 15 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 2 },
   nego: { color: colors.primaryDark, backgroundColor: '#E8F1EA', fontWeight: '700', fontSize: 13, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },
   old: { color: colors.muted, fontSize: 13 },
