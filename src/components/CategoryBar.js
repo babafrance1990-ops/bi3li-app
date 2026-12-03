@@ -31,7 +31,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
     const on = value === item.id;
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        <Ic as={item.I} size={17} color={on ? '#fff' : item.c} />
+        <Ic as={item.I} size={16} color={on ? '#fff' : item.c} />
         <Text style={[s.label, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
@@ -69,7 +69,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
         onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
         contentContainerStyle={{ paddingHorizontal: 8, paddingVertical: 6 }}
         renderItem={({ item: col }) => (
-          <View style={s.column}>
+          <View style={[s.column, { alignItems: rtl ? 'flex-end' : 'flex-start' }]}>
             {col.map((c) => chip(c, { marginVertical: 3 }))}
           </View>
         )}
@@ -116,10 +116,10 @@ const s = StyleSheet.create({
   frame: { marginHorizontal: 8, marginTop: 8, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.border, paddingBottom: 8, overflow: 'hidden' },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
-  column: { marginHorizontal: 4, justifyContent: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
+  column: { marginHorizontal: 3, justifyContent: 'center' },
   icon: { fontSize: 16 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
   more: { justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
   moreTxt: { fontSize: 14, fontWeight: '700', color: colors.primary },
   moreArrow: { fontSize: 18, fontWeight: '700', color: colors.primary },

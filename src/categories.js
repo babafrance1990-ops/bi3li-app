@@ -2,7 +2,7 @@ import { Baby, BrickWall, Briefcase, Bus, Car, House, Laptop, Package, PawPrint,
 // Catégories Bi3li — mêmes identifiants et couleurs que le site (CATS dans public/index.html)
 // I = icône Lucide de la catégorie ; icon = emoji gardé pour les textes partagés
 export const CATEGORIES = [
-  { I: Car, id: 'auto', fr: 'Véhicules', ar: 'سيارات ومركبات', c: '#9A3412', icon: '🚗' },
+  { I: Car, id: 'auto', fr: 'Véhicules', ar: 'مركبات', c: '#9A3412', icon: '🚗' },
   { I: House, id: 'immo', fr: 'Immobilier', ar: 'عقارات', c: '#0B6B3A', icon: '🏠' },
   { I: Smartphone, id: 'phone', fr: 'Téléphones', ar: 'هواتف', c: '#5B4BA8', icon: '📱' },
   { I: Refrigerator, id: 'menager', fr: 'Électroménager', ar: 'أجهزة منزلية', c: '#C2410C', icon: '🧊' },
