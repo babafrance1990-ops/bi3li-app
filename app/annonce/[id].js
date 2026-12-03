@@ -1,6 +1,6 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +21,7 @@ import { colors, radius } from '../../src/theme';
 import { AdVideo, AdVoice } from '../../src/components/AdMedia';
 import { adSubInfo } from '../../src/adInfo';
 import { adListAround } from '../../src/adNav';
-import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, User } from 'lucide-react-native';
+import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, Trash2, User } from 'lucide-react-native';
 import { Ic, IconText } from '../../src/components/Icon';
 
 const W = Dimensions.get('window').width;
@@ -144,6 +144,22 @@ function AnnonceView({ id, active }) {
     Linking.openURL('https://wa.me/222' + phone + '?text=' + encodeURIComponent(msg));
   };
   const call = () => { api.contact(ad.id, 'call').catch(() => {}); Linking.openURL('tel:+222' + phone); };
+  // Administrateur : supprimer l'annonce (sans prévenir le vendeur, pour le moment)
+  function confirmAdminDelete() {
+    const ar = lang === 'ar';
+    Alert.alert(ar ? 'حذف هذا الإعلان؟' : 'Supprimer cette annonce ?', '', [
+      { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
+      { text: ar ? 'حذف' : 'Supprimer', style: 'destructive', onPress: async () => {
+        try {
+          await api.deleteAd(ad.id);
+          adCache.delete(ad.id);
+          notify(ar ? 'تم حذف الإعلان.' : 'Annonce supprimée.');
+          if (router.canGoBack()) router.back(); else router.replace('/');
+        } catch { notify(t('netErr')); }
+      } },
+    ]);
+  }
+
   async function sendReport() {
     const r = REASONS.find((x) => x[0] === report.reason);
     try {
@@ -247,6 +263,21 @@ function AnnonceView({ id, active }) {
               <IconText icon={Flag} rtl={rtl} size={15} style={s.report} text={lang === 'ar' ? 'الإبلاغ عن هذا الإعلان' : 'Signaler cette annonce'} />
             </Pressable>
           )}
+
+          {/* Administrateur : modifier ou supprimer n'importe quelle annonce (comme sur le site) */}
+          {user?.admin && ad.owner !== user.id && (
+            <View style={s.adminBox}>
+              <Text style={[s.adminT, align]}>{lang === 'ar' ? 'إدارة' : 'Administration'}</Text>
+              <View style={[s.adminRow, rtl && { flexDirection: 'row-reverse' }]}>
+                <Pressable style={[s.adminBtn, { backgroundColor: colors.primary }]} onPress={() => router.push('/modifier/' + ad.id)}>
+                  <IconText icon={Pencil} rtl={rtl} center size={15} gap={5} style={s.actionTxt} text={lang === 'ar' ? 'تعديل' : 'Modifier'} />
+                </Pressable>
+                <Pressable style={[s.adminBtn, { backgroundColor: colors.danger }]} onPress={confirmAdminDelete}>
+                  <IconText icon={Trash2} rtl={rtl} center size={15} gap={5} style={s.actionTxt} text={lang === 'ar' ? 'حذف' : 'Supprimer'} />
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -340,6 +371,10 @@ const s = StyleSheet.create({
   avatarEmpty: { backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   link: { color: colors.primaryDark, fontWeight: '700', marginTop: 8 },
   report: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline' },
+  adminBox: { marginTop: 18, borderWidth: 1, borderColor: colors.danger, borderRadius: radius.m, padding: 12, gap: 8 },
+  adminT: { color: colors.danger, fontWeight: '700', fontSize: 13 },
+  adminRow: { flexDirection: 'row', gap: 8 },
+  adminBtn: { flex: 1, borderRadius: radius.m, paddingVertical: 11, alignItems: 'center' },
   back: { position: 'absolute', zIndex: 10, elevation: 10, width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   backTxt: { color: '#111', fontSize: 30, lineHeight: 34, fontWeight: '600' },
   viewerCount: { position: 'absolute', alignSelf: 'center', color: '#fff', fontWeight: '700', backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 10 },
