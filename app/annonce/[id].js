@@ -185,19 +185,19 @@ function AnnonceView({ id, active }) {
         </Pressable>
         {photos.length > 0 ? (
           <View>
-            <FlatList
-              data={photos}
+            {/* ScrollView simple (pas de FlatList) : une FlatList dans la page horizontale des annonces s'affichait à la verticale */}
+            <ScrollView
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              keyExtractor={(u, i) => u + i}
-              onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / W))}
-              renderItem={({ item, index: i }) => (
-                <Pressable onPress={() => setViewer(i)}>
+              style={{ width: W, height: W }}
+              onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / W))}>
+              {photos.map((item, i) => (
+                <Pressable key={item + i} onPress={() => setViewer(i)}>
                   <Image source={item} style={{ width: W, height: W }} contentFit="cover" />
                 </Pressable>
-              )}
-            />
+              ))}
+            </ScrollView>
             {photos.length > 1 && <Text style={s.counter}>{index + 1} / {photos.length}</Text>}
           </View>
         ) : heroVideo ? (
@@ -253,20 +253,20 @@ function AnnonceView({ id, active }) {
       {/* Photos en plein écran (toucher une photo) : on fait défiler, on peut zoomer avec deux doigts sur iPhone */}
       <Modal visible={viewer !== null} transparent={false} animationType="fade" onRequestClose={() => { zoomed.current = false; setViewer(null); }}>
         <Animated.View style={{ flex: 1, backgroundColor: '#000', transform: [{ translateY: drag }], opacity: drag.interpolate({ inputRange: [0, H], outputRange: [1, 0.3] }) }} {...swipe.panHandlers}>
-          <FlatList
-            data={photos} horizontal pagingEnabled showsHorizontalScrollIndicator={false} alwaysBounceVertical={false}
-            initialScrollIndex={viewer || 0} getItemLayout={(_, i) => ({ length: W, offset: W * i, index: i })}
-            keyExtractor={(u, i) => 'v' + i}
-            onMomentumScrollEnd={(e) => setViewerIdx(Math.round(e.nativeEvent.contentOffset.x / W))}
-            renderItem={({ item }) => (
-              <ScrollView style={{ width: W }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+          <ScrollView
+            horizontal pagingEnabled showsHorizontalScrollIndicator={false} alwaysBounceVertical={false}
+            ref={(r) => { if (r && !r.__placed) { r.__placed = true; setTimeout(() => r.scrollTo({ x: W * (viewer || 0), animated: false }), 0); } }}
+            contentOffset={{ x: W * (viewer || 0), y: 0 }}
+            onMomentumScrollEnd={(e) => setViewerIdx(Math.round(e.nativeEvent.contentOffset.x / W))}>
+            {photos.map((item, i) => (
+              <ScrollView key={'v' + i} style={{ width: W }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
                 maximumZoomScale={4} minimumZoomScale={1} centerContent showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}
                 alwaysBounceVertical={false}
                 scrollEventThrottle={16} onScroll={(e) => { zoomed.current = e.nativeEvent.zoomScale > 1.01; }}>
                 <Image source={item} style={{ width: W, height: H * 0.8 }} contentFit="contain" />
               </ScrollView>
-            )}
-          />
+            ))}
+          </ScrollView>
           {/* Retour : flèche en haut, toujours visible (sinon glisser l'image vers le bas) */}
           <Pressable onPress={() => { zoomed.current = false; setViewer(null); }} hitSlop={12}
             style={[s.back, { top: insets.top + 8 }, rtl ? { right: 14 } : { left: 14 }]}>
