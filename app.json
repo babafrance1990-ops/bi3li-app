@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "بيعلي – Bi3li",
+    "name": "Bi3li",
     "slug": "bi3li",
     "scheme": "bi3li",
     "version": "1.0.0",
@@ -58,7 +58,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": [
           "whatsapp"
-        ]
+        ],
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "extra": {
@@ -90,6 +91,10 @@
       "fallbackToCacheTimeout": 0,
       "url": "https://u.expo.dev/536f30df-ef1a-485d-a9e0-0f409191e78c"
     },
-    "owner": "bi3li-apps-team"
+    "owner": "bi3li-apps-team",
+    "locales": {
+      "ar": "./locales/ar.json",
+      "fr": "./locales/fr.json"
+    }
   }
 }
