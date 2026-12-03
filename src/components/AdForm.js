@@ -344,7 +344,7 @@ const Tick = ({ on, label, onPress, rtl }) => (
 );
 
 // Annonce existante → formulaire (à partir de la copie « _d » gardée par le site, sinon des champs de l'annonce)
-function adToDraft(a) {
+export function adToDraft(a) {
   const base = newDraft();
   const d0 = a._d || {};
   const pick = Object.fromEntries(Object.keys(base).filter((k) => d0[k] !== undefined && d0[k] !== null).map((k) => [k, d0[k]]));

@@ -20,6 +20,7 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 import { AdVideo, AdVoice } from '../../src/components/AdMedia';
 import { adSubInfo } from '../../src/adInfo';
+import { adDetailRows } from '../../src/adDetails';
 import { adListAround } from '../../src/adNav';
 import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, Trash2, User } from 'lucide-react-native';
 import { Ic, IconText } from '../../src/components/Icon';
@@ -235,6 +236,25 @@ function AnnonceView({ id, active }) {
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
           <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[ad.hood, cityName(ad.city, lang)].filter(Boolean).join(' · ') + '  ·  ' + new Date(ad.t).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR')} />
 
+          {/* Détails de l'annonce (comme sur le site) : marque, année, kilométrage, surface… */}
+          {(() => {
+            const det = adDetailRows(ad, lang);
+            if (!det) return null;
+            return (
+              <>
+                <Text style={[s.h2, align]}>{det.title}</Text>
+                <View style={s.detBox}>
+                  {det.rows.map((r, i) => (
+                    <View key={r.k} style={[s.detRow, rtl && { flexDirection: 'row-reverse' }, i === det.rows.length - 1 && { borderBottomWidth: 0 }]}>
+                      <Text style={[s.detLabel, align]}>{r.label}</Text>
+                      <Text style={[s.detVal, rtl ? { textAlign: 'left' } : { textAlign: 'right' }]}>{r.val}</Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            );
+          })()}
+
           {!!ad.desc && (
             <>
               <Text style={[s.h2, align]}>{t('description')}</Text>
@@ -366,6 +386,10 @@ const s = StyleSheet.create({
   muted: { color: colors.muted, fontSize: 13 },
   h2: { fontSize: 16, fontWeight: '700', marginTop: 16, color: colors.text },
   desc: { fontSize: 15, lineHeight: 23, color: colors.text },
+  detBox: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.white, paddingHorizontal: 12 },
+  detRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  detLabel: { flex: 1, fontSize: 14, color: colors.muted },
+  detVal: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   seller: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.m, backgroundColor: colors.bg },
   avatar: { width: 46, height: 46, borderRadius: 23 },
   avatarEmpty: { backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },

@@ -23,7 +23,7 @@ export function adFacts(ad, lang) {
   const out = [];
   if (ad.car) {
     if (ad.car.year) out.push(String(ad.car.year));
-    if (+ad.car.km > 0) out.push(Number(ad.car.km).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' km');
+    if (+ad.car.km > 0) out.push('\u2066' + Number(ad.car.km).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' km\u2069'); // isolé de gauche à droite : sinon « km 000 240 » en arabe
   }
   if (ad.estate) {
     if (+ad.estate.surface > 0) out.push(ad.estate.surface + ' m²');
