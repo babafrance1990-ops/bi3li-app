@@ -74,7 +74,7 @@ export default function AdCard({ ad, preview, list }) {
       </View>
       <View style={s.body}>
         {!!cardTitle && <Text style={[s.title, rtl && s.rtl]} numberOfLines={2}>{cardTitle}</Text>}
-        <Text style={[s.price, rtl && s.rtl]} numberOfLines={1}>{priceText(ad, lang)}</Text>
+        <Text style={[s.price, rtl && s.rtl]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{priceText(ad, lang)}</Text>
         {!!catLine && <Text style={[s.sub, rtl && s.rtl]} numberOfLines={1}>{catLine}</Text>}
         {!!place && <Text style={[s.place, rtl && s.rtl]} numberOfLines={1}>{place}</Text>}
       </View>
@@ -100,10 +100,10 @@ const s = StyleSheet.create({
   count: { position: 'absolute', bottom: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, borderRadius: 6, fontSize: 11 },
   body: { padding: 8, gap: 4 },
   sub: { fontSize: 13, color: colors.text },
-  title: { fontSize: 16, lineHeight: 21, color: colors.text, fontWeight: '800' },
+  title: { fontSize: 15, lineHeight: 20, color: colors.text, fontWeight: '800' },
   facts: { fontSize: 12, color: colors.muted },
   cond: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden', fontWeight: '700' },
-  price: { fontSize: 16, color: colors.primaryDark, fontWeight: '800' },
+  price: { fontSize: 15, color: colors.primaryDark, fontWeight: '800' },
   place: { fontSize: 13, color: colors.muted },
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
 });
