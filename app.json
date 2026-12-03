@@ -30,6 +30,15 @@
           "color": "#0B6B3A",
           "defaultChannel": "default"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-mark.png",
+          "imageWidth": 190,
+          "resizeMode": "contain",
+          "backgroundColor": "#FAF8F2"
+        }
       ]
     ],
     "android": {

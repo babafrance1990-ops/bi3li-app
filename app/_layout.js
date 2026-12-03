@@ -1,5 +1,7 @@
 // Point de départ de l'application : langue, compte, navigation
+import { useState } from 'react';
 import { View } from 'react-native';
+import LaunchSplash from '../src/components/LaunchSplash';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -63,12 +65,14 @@ function Nav() {
 
 export default function RootLayout() {
   usePushNavigation(); // toucher une notification ouvre le bon écran
+  const [splash, setSplash] = useState(true); // animation du logo à l'ouverture, une fois par lancement
   return (
     <SafeAreaProvider>
       <LangProvider>
         <AuthProvider>
           <StatusBar style="dark" />
           <Nav />
+          {splash && <LaunchSplash onDone={() => setSplash(false)} />}
         </AuthProvider>
       </LangProvider>
     </SafeAreaProvider>
