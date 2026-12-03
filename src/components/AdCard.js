@@ -9,7 +9,7 @@ import { videoPoster } from '../videoPoster';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
 import { useLang } from '../i18n';
-import { cityName } from '../places';
+import { cityName, HOOD_AR } from '../places';
 import FavButton from './FavButton';
 import { colors, radius } from '../theme';
 import { adCardTitle, adCondLabel, adSubInfo } from '../adInfo';
@@ -35,7 +35,7 @@ export default function AdCard({ ad, preview, list }) {
     return () => { on = false; };
   }, [videoUrl]);
   // Carte comme Leboncoin : titre en grand (sinon début de la description), prix, catégorie, ville · moughataa
-  const place = [cityName(ad.city, lang), ad.hood].filter(Boolean).join(' · ');
+  const place = [cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ');
   const catName = (catById(ad.cat) || {})[lang] || '';
   const sub = adSubInfo(ad, lang, t) || catName;
   const cond = adCondLabel(ad, lang);
@@ -103,7 +103,7 @@ const s = StyleSheet.create({
   title: { fontSize: 15, lineHeight: 20, color: colors.text, fontWeight: '800' },
   facts: { fontSize: 12, color: colors.muted },
   cond: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden', fontWeight: '700' },
-  price: { fontSize: 15, color: colors.primaryDark, fontWeight: '800' },
+  price: { fontSize: 13, color: colors.primary, fontWeight: '700' },
   place: { fontSize: 13, color: colors.muted },
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
 });
