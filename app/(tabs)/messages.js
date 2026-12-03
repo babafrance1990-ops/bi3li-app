@@ -1,4 +1,5 @@
 // Liste des conversations, comme sur le site : la plus récente en haut, pastille verte = messages non lus
+import SiteLogo from '../../src/components/SiteLogo';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -37,7 +38,7 @@ export default function Messages() {
   if (!user) {
     return (
       <View style={s.center}>
-        <Badge as={MessageCircleMore} />
+        <SiteLogo />
         <Text style={s.muted}>{t('login')}</Text>
         <Pressable style={s.btn} onPress={() => router.push('/connexion')}><Text style={s.btnTxt}>{t('loginBtn')}</Text></Pressable>
       </View>

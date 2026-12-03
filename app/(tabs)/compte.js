@@ -1,4 +1,5 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
+import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,9 +65,12 @@ export default function Compte() {
           </View>
         </View>
       ) : (
+        <>
+        <SiteLogo style={{ marginBottom: 18 }} />
         <Pressable style={s.btn} onPress={() => router.push('/connexion')}>
           <Text style={s.btnTxt}>{t('login')}</Text>
         </Pressable>
+        </>
       )}
 
       {user?.admin && (

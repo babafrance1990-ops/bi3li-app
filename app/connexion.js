@@ -1,5 +1,6 @@
 // Un seul écran « Se connecter / Créer un compte », comme sur le site :
 // 1) numéro → le serveur dit si le compte existe ; 2a) code → connexion ; 2b) nom + code + confirmation → création
+import SiteLogo from '../src/components/SiteLogo';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
 import { router } from 'expo-router';
@@ -132,13 +133,14 @@ export default function Connexion() {
         contentContainerStyle={{ flexGrow: 1 }}>
       {/* Toucher une zone vide ferme le clavier ; les champs et boutons restent cliquables */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <View style={[s.wrap, { flex: 1, paddingTop: insets.top + 88, paddingBottom: insets.bottom + 40 }]}>
+      <View style={[s.wrap, { flex: 1, paddingTop: insets.top + (step === 'phone' ? 56 : 88), paddingBottom: insets.bottom + 40 }]}>
       {/* Retour : flèche à droite en arabe (vers la droite), à gauche en français */}
       <View style={[s.top, rtl && { flexDirection: 'row-reverse' }, { position: 'absolute', top: insets.top + 8, left: 24, right: 24, zIndex: 1 }]}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} hitSlop={12} style={s.back}>
           <Text style={s.backTxt}>{rtl ? '›' : '‹'}</Text>
         </Pressable>
       </View>
+      {step === 'phone' && <SiteLogo width={130} style={{ marginBottom: 4 }} />}
       <Text style={s.title}>{t('login')}</Text>
 
       {/* Indicatif +222 fixe à gauche (toujours écrit de gauche à droite), puis les 8 chiffres */}

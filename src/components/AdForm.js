@@ -1,6 +1,7 @@
 // Formulaire d'annonce en 3 étapes (dépôt d'une nouvelle annonce ET modification d'une annonce existante), comme sur le site :
 // 1) catégorie et type ; 2) photos, titre (facultatif), description ; 3) prix, lieu, contact, aperçu, « Publier ».
 // Les photos partent au serveur dès qu'elles sont ajoutées : à « Publier », il ne reste presque que le texte à envoyer.
+import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
@@ -489,7 +490,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   if (!user) {
     return (
       <View style={s.center}>
-        <Badge as={Plus} size={64} />
+        <SiteLogo />
         <Text style={s.centerTxt}>{t('needLogin')}</Text>
         <Pressable style={s.btnMain} onPress={() => router.push('/connexion')}><Text style={s.btnMainTxt}>{t('login')}</Text></Pressable>
       </View>
