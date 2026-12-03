@@ -327,7 +327,7 @@ export default function Recherche() {
           data={searching ? results : []}
           numColumns={2}
           keyExtractor={(a) => a.id}
-          renderItem={({ item }) => <AdCard ad={item} />}
+          renderItem={({ item }) => <AdCard ad={item} list={results} />}
           contentContainerStyle={{ padding: 5, paddingBottom: searching ? 90 : 30 }}
           keyboardShouldPersistTaps="handled"
           onScrollBeginDrag={Keyboard.dismiss}

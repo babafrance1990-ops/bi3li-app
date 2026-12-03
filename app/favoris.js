@@ -63,7 +63,7 @@ export default function Favoris({ embedded = false } = {}) {
               <View style={{ opacity: 0.55 }}><AdCard ad={item} /></View>
               <View style={s.unavail}><Text style={s.unavailTxt}>{t('unavail')}</Text></View>
             </View>
-          ) : <AdCard ad={item} />}
+          ) : <AdCard ad={item} list={list} />}
           contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListHeaderComponent={(

@@ -1,4 +1,5 @@
 // Carte d'annonce (2 par ligne sur l'accueil)
+import { setAdList } from '../adNav';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -18,7 +19,7 @@ import { Ic, IconText } from './Icon';
 // Type du message vocal (ex. audio/webm) : affiché si le téléphone ne le lit pas
 const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
 
-export default function AdCard({ ad, preview }) {
+export default function AdCard({ ad, preview, list }) {
   const { lang, rtl, t } = useLang();
   const photo = mediaUrl(ad.photos?.[0]);
   // Sans photo : la vidéo (image prise dans la vidéo) ou le message vocal remplacent la photo
@@ -42,6 +43,7 @@ export default function AdCard({ ad, preview }) {
   function open() {
     if (preview) return; // aperçu dans le formulaire de dépôt
     adCache.set(ad.id, ad);
+    setAdList(list || [ad]); // pour glisser vers l'annonce suivante / précédente sur la fiche
     router.push('/annonce/' + ad.id);
   }
 

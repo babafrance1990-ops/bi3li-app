@@ -26,7 +26,7 @@ export default function Vus() {
         data={list}
         numColumns={2}
         keyExtractor={(a) => a.id}
-        renderItem={({ item }) => <AdCard ad={item} />}
+        renderItem={({ item }) => <AdCard ad={item} list={list} />}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
         ListEmptyComponent={<Text style={s.empty}>{ar ? 'لم تشاهد أي إعلان بعد.' : 'Aucune annonce consultée pour l’instant.'}</Text>}
       />

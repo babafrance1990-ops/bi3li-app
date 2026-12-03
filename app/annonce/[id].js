@@ -1,5 +1,5 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -20,6 +20,7 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 import { AdVideo, AdVoice } from '../../src/components/AdMedia';
 import { adSubInfo } from '../../src/adInfo';
+import { adListAround } from '../../src/adNav';
 import { Camera, ChevronLeft, ChevronRight, Flag, MapPin, Megaphone, Mic, Pencil, Star, User } from 'lucide-react-native';
 import { Ic, IconText } from '../../src/components/Icon';
 
@@ -35,8 +36,43 @@ const REASONS = [
   ['other', 'Autre', 'سبب آخر'],
 ];
 
+// Fiche d'annonce. Comme sur Leboncoin : on glisse l'écran de droite à gauche pour passer à l'annonce
+// suivante de la liste d'où l'on vient (accueil, recherche, favoris…), et de gauche à droite pour la précédente.
+// Chaque annonce est une page d'un défilement horizontal ; la galerie photo garde son propre glissement.
 export default function Annonce() {
   const { id } = useLocalSearchParams();
+  const pages = useMemo(() => adListAround(id), [id]);
+  const start = Math.max(0, pages.findIndex((a) => a.id === id));
+  const [cur, setCur] = useState(start);
+  const [h, setH] = useState(0);
+  if (pages.length < 2) return <AnnonceView id={id} active />;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
+      {h > 0 && (
+        <FlatList
+          data={pages}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          initialScrollIndex={start}
+          getItemLayout={(_, i) => ({ length: W, offset: W * i, index: i })}
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          windowSize={3}
+          keyExtractor={(a) => a.id}
+          onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / W))}
+          renderItem={({ item, index }) => (
+            <View style={{ width: W, height: h }}>
+              <AnnonceView id={item.id} active={index === cur} />
+            </View>
+          )}
+        />
+      )}
+    </View>
+  );
+}
+
+function AnnonceView({ id, active }) {
   const { lang, t, rtl } = useLang();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -45,7 +81,7 @@ export default function Annonce() {
   const [viewerIdx, setViewerIdx] = useState(null);
   const [report, setReport] = useState(null);       // { reason, txt } pendant un signalement
   const [ad, setAd] = useState(() => adCache.get(id));
-  useEffect(() => { if (ad) rememberSeen(ad); }, [ad?.id]);
+  useEffect(() => { if (ad && active) rememberSeen(ad); }, [ad?.id, active]);
   const [missing, setMissing] = useState(false);
   const [seller, setSeller] = useState(null);
   const [index, setIndex] = useState(0);
@@ -84,9 +120,9 @@ export default function Annonce() {
       .then((a) => { if (a) setAd(a); else setMissing(true); }).catch(() => setMissing(true));
   }, [id]);
 
+  useEffect(() => { if (ad && active) api.view(ad.id).catch(() => {}); }, [ad?.id, active]); // vue comptée seulement à l'affichage
   useEffect(() => {
     if (!ad) return;
-    api.view(ad.id).catch(() => {});
     api.user(ad.owner).then((r) => setSeller(r.user)).catch(() => {});
   }, [ad?.id]);
 
@@ -133,12 +169,12 @@ export default function Annonce() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }}>
-      <Stack.Screen options={{
+      {active && <Stack.Screen options={{
         title: cat ? cat[lang] : '',
         // en arabe : accueil + favori à gauche, retour à droite ; en français : favori + accueil à droite
         headerLeft: rtl ? () => <HomeButton /> : undefined,
         headerRight: rtl ? () => <BackButton /> : () => <HomeButton />,
-      }} />
+      }} />}
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         {/* Favori : bouton seul sur la photo (séparé de l'accueil dans l'en-tête) */}
         <FavButton adId={ad.id} size={20} style={[s.favOver, rtl ? { left: 12 } : { right: 12 }]} />

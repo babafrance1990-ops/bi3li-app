@@ -171,7 +171,7 @@ export default function Vendeur() {
         data={ads || []}
         numColumns={2}
         keyExtractor={(a) => a.id}
-        renderItem={({ item }) => <AdCard ad={item} />}
+        renderItem={({ item }) => <AdCard ad={item} list={ads} />}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
         ListHeaderComponent={header}
         ListEmptyComponent={ads ? <Text style={[s.muted, { textAlign: 'center', padding: 20 }]}>{t('noAds')}</Text> : <ActivityIndicator color={colors.primary} />}
