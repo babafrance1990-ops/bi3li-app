@@ -53,5 +53,5 @@ export function adCardTitle(ad) {
   const first = (ad.desc || '').trim().split('\n')[0].trim();
   if (first.length < 10) return '';
   if (/\d[\d\s.+-]{6,}\d/.test(first)) return '';
-  return first.length > 60 ? first.slice(0, 57) + '…' : first;
+  return first.length > 90 ? first.slice(0, 87) + '…' : first;
 }

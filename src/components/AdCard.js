@@ -12,7 +12,8 @@ import { useLang } from '../i18n';
 import { cityName } from '../places';
 import FavButton from './FavButton';
 import { colors, radius } from '../theme';
-import { adCardTitle, adCondLabel, adFacts, adSubInfo } from '../adInfo';
+import { adCardTitle, adCondLabel, adSubInfo } from '../adInfo';
+import { catById } from '../categories';
 import { Camera, Clapperboard, MapPin, Mic, Play } from 'lucide-react-native';
 import { Ic, IconText } from './Icon';
 
@@ -33,12 +34,13 @@ export default function AdCard({ ad, preview, list }) {
     videoPoster(videoUrl).then((u) => { if (on) setPoster(u); });
     return () => { on = false; };
   }, [videoUrl]);
-  const place = [ad.hood, cityName(ad.city, lang)].filter(Boolean).join(' · ');
-  // Sous-catégorie toujours présente ; titre seulement s'il est saisi ; deux faits clés ; état sur la photo
-  const sub = adSubInfo(ad, lang, t);
-  const facts = adFacts(ad, lang).join(' · ');
+  // Carte comme Leboncoin : titre en grand (sinon début de la description), prix, catégorie, ville · moughataa
+  const place = [cityName(ad.city, lang), ad.hood].filter(Boolean).join(' · ');
+  const catName = (catById(ad.cat) || {})[lang] || '';
+  const sub = adSubInfo(ad, lang, t) || catName;
   const cond = adCondLabel(ad, lang);
-  const cardTitle = adCardTitle(ad);
+  const cardTitle = adCardTitle(ad) || sub;
+  const catLine = cardTitle === sub ? (sub === catName ? '' : catName) : sub;
 
   function open() {
     if (preview) return; // aperçu dans le formulaire de dépôt
@@ -71,12 +73,10 @@ export default function AdCard({ ad, preview, list }) {
         {!preview && <FavButton adId={ad.id} size={18} style={s.fav} />}
       </View>
       <View style={s.body}>
-        {/* La catégorie n'est pas répétée si le titre la contient déjà */}
-        {!!sub && !(cardTitle || '').includes(sub.split(' · ')[0]) && <Text style={[s.sub, rtl && s.rtl]} numberOfLines={1}>{sub}</Text>}
-        {!!cardTitle && <Text style={[s.title, rtl && s.rtl]} numberOfLines={1}>{cardTitle}</Text>}
+        {!!cardTitle && <Text style={[s.title, rtl && s.rtl]} numberOfLines={2}>{cardTitle}</Text>}
         <Text style={[s.price, rtl && s.rtl]} numberOfLines={1}>{priceText(ad, lang)}</Text>
-        {!!facts && <Text style={[s.facts, rtl && s.rtl]} numberOfLines={1}>{facts}</Text>}
-        {!!place && <IconText icon={MapPin} size={12} iconColor={colors.muted} text={place} style={s.place} rtl={rtl} gap={3} numberOfLines={1} />}
+        {!!catLine && <Text style={[s.sub, rtl && s.rtl]} numberOfLines={1}>{catLine}</Text>}
+        {!!place && <Text style={[s.place, rtl && s.rtl]} numberOfLines={1}>{place}</Text>}
       </View>
     </Pressable>
   );
@@ -98,12 +98,12 @@ const s = StyleSheet.create({
   flags: { position: 'absolute', bottom: 6, left: 6, flexDirection: 'row', gap: 4 },
   flag: { backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden' },
   count: { position: 'absolute', bottom: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, borderRadius: 6, fontSize: 11 },
-  body: { padding: 8, gap: 3 },
-  sub: { fontSize: 12, color: colors.primary, fontWeight: '700' },
-  title: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  body: { padding: 8, gap: 4 },
+  sub: { fontSize: 13, color: colors.text },
+  title: { fontSize: 16, lineHeight: 21, color: colors.text, fontWeight: '800' },
   facts: { fontSize: 12, color: colors.muted },
   cond: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden', fontWeight: '700' },
-  price: { fontSize: 14, color: colors.primaryDark, fontWeight: '800' },
-  place: { fontSize: 12, color: colors.muted },
+  price: { fontSize: 16, color: colors.primaryDark, fontWeight: '800' },
+  place: { fontSize: 13, color: colors.muted },
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
 });
