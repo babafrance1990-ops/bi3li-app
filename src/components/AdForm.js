@@ -7,6 +7,7 @@ import {
   ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
+import { useKbHeight } from '../useKbPad';
 import { Ionicons } from './Ion';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -390,6 +391,9 @@ function mergeAd(orig, ad) {
 }
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
+  // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
+  // (seulement pendant qu'il est ouvert) pour pouvoir faire remonter les derniers champs au-dessus.
+  const kbA = useKbHeight();
   const editing = !!editAd;
   const admin = !!adminTarget; // publication pour un autre compte (administrateur) : rien n'est gardé comme brouillon
   const { user } = useAuth();
@@ -857,7 +861,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         </View>}
       </View>
 
-      <ScrollView ref={scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled" scrollEventThrottle={16} onScroll={(e) => { offY.current = e.nativeEvent.contentOffset.y; }}>
+      <ScrollView ref={scroll} contentContainerStyle={[s.body, kbA > 0 && { paddingBottom: kbA }]} keyboardShouldPersistTaps="handled" scrollEventThrottle={16} onScroll={(e) => { offY.current = e.nativeEvent.contentOffset.y; }}>
         {/* ---------- Une seule page : la catégorie ouvre sa propre page (voir plus bas, « Détails de l'article ») ---------- */}
 
         {/* ---------- Étape 1 : catégorie et type (ancien formulaire en 3 étapes) ---------- */}
