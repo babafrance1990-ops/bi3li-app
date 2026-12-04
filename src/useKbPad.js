@@ -8,7 +8,10 @@ import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// Sur Android bord à bord, la hauteur donnée par le système ne compte pas la barre des boutons
+// du téléphone (◀ ● ■) : on l'ajoute, sinon le clavier cache encore le bas du champ.
 export function useKbHeight() {
+  const insets = useSafeAreaInsets();
   const [kb, setKb] = useState(0);
   useEffect(() => {
     if (Platform.OS !== 'android') return undefined;
@@ -16,13 +19,13 @@ export function useKbHeight() {
     const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
     return () => { a.remove(); b.remove(); };
   }, []);
-  return kb;
+  return kb > 0 ? kb + insets.bottom : 0;
 }
 
 // marge du bas pour une barre collée en bas de l'écran (zone d'écriture, boutons d'action)
 export function useBottomPad() {
   const insets = useSafeAreaInsets();
-  const kb = useKbHeight();
+  const kb = useKbHeight(); // déjà avec la barre des boutons
   if (Platform.OS === 'android') return kb > 0 ? kb : insets.bottom;
   return insets.bottom;
 }
