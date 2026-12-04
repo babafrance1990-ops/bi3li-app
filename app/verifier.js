@@ -59,7 +59,7 @@ export default function Verifier() {
       {user.verified ? (
         <>
           <Text style={[s.h, { textAlign: 'center' }]}>{t('done')}</Text>
-          <View style={{ alignSelf: 'center' }}><IconText icon={BadgeCheck} rtl={rtl} box={s.badge} style={s.badge} text={(lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié') + ' · +222 ' + user.phone} /></View>
+          <View style={{ alignSelf: 'center' }}><IconText icon={BadgeCheck} rtl={rtl} box={s.badge} style={s.badge} text={(lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié') + ' · \u2066+222 ' + user.phone + '\u2069'} /></View>
           <Pressable style={s.btnLight} onPress={() => router.back()}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>
         </>
       ) : wa.job ? (

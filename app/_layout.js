@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import BackButton from '../src/components/BackButton';
 import HomeButton from '../src/components/HomeButton';
+import DialogHost from '../src/components/DialogHost';
 import { AuthProvider } from '../src/auth';
 import { LangProvider, useLang } from '../src/i18n';
 import { usePushNavigation } from '../src/push';
@@ -72,6 +73,7 @@ export default function RootLayout() {
         <AuthProvider>
           <StatusBar style="dark" />
           <Nav />
+          <DialogHost />
           {splash && <LaunchSplash onDone={() => setSplash(false)} />}
         </AuthProvider>
       </LangProvider>

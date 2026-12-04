@@ -1,6 +1,7 @@
 // Utilisateurs : recherche par numéro, vérification, recruteur, code à 4 chiffres, blocage
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -76,7 +77,7 @@ export default function Users() {
                 <Text style={s.btnTxt}>{t('pw')}</Text>
               </Pressable>
               {u.id !== user.id && (
-                <Pressable disabled={busy} style={[s.btn, !u.blocked && s.danger]} onPress={() => Alert.alert(t('confirmBlock'), '', [
+                <Pressable disabled={busy} style={[s.btn, !u.blocked && s.danger]} onPress={() => ask(t('confirmBlock'), '', [
                   { text: t('cancel'), style: 'cancel' },
                   { text: 'OK', style: 'destructive', onPress: () => act(() => api.adminBlock(u.id, !u.blocked)) },
                 ])}>

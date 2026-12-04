@@ -1,12 +1,12 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adCache, api, mediaUrl, priceText } from '../../src/api';
 import { catById } from '../../src/categories';
-import { notify } from '../../src/notify';
+import { notify, ask } from '../../src/notify';
 import { rememberSeen } from '../../src/seen';
 import { useAuth } from '../../src/auth';
 import { Ionicons } from '../../src/components/Ion';
@@ -175,7 +175,7 @@ function AnnonceView({ id, active }) {
   // Administrateur : supprimer l'annonce (sans prévenir le vendeur, pour le moment)
   function confirmAdminDelete() {
     const ar = lang === 'ar';
-    Alert.alert(ar ? 'حذف هذا الإعلان؟' : 'Supprimer cette annonce ?', '', [
+    ask(ar ? 'حذف هذا الإعلان؟' : 'Supprimer cette annonce ?', '', [
       { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
       { text: ar ? 'حذف' : 'Supprimer', style: 'destructive', onPress: async () => {
         try {

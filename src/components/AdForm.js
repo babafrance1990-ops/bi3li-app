@@ -4,7 +4,7 @@
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
+  ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
 import { Ionicons } from './Ion';
@@ -20,7 +20,7 @@ import { KIND_L } from '../kindArt';
 import AdCard from './AdCard';
 import { clearDraft, loadDraft, newDraft, saveDraft, saveLast } from '../draft';
 import { useLang } from '../i18n';
-import { notify } from '../notify';
+import { notify, ask } from '../notify';
 import { MAX_PHOTOS, pickPhotos, uploadPhoto } from '../photos';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
 import VoiceRecorder from './VoiceRecorder';
@@ -632,7 +632,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
   // Photos : une feuille « Galerie / Appareil photo » s'ouvre au clic
   function askPhotos() {
-    Alert.alert(t('addPhS'), undefined, [
+    ask(t('addPhS'), undefined, [
       { text: t('gallery'), onPress: () => addPhotos('library') },
       { text: t('camera'), onPress: () => addPhotos('camera') },
       { text: t('cancelL'), style: 'cancel' },

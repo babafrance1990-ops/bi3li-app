@@ -458,9 +458,10 @@ const s = StyleSheet.create({
   imgGo: { backgroundColor: colors.primary, height: 54, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center' },
   imgGoTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
-  box: { flex: 1, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
-  input: { flex: 1, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
-  exWrap: { flex: 1, justifyContent: 'center' },
+  box: { flex: 1, minHeight: 46, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
+  // pas de flex: 1 ici (le parent est une colonne) : sinon la hauteur du champ peut tomber à 0 pendant la saisie et la barre rétrécit
+  input: { alignSelf: 'stretch', minHeight: 44, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
+  exWrap: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },
   exText: { position: 'absolute', left: 0, right: 0, fontSize: 16, color: colors.muted, paddingVertical: 11 },
   bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.primaryDark, borderRadius: 30, paddingVertical: 14, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   bBtn: { flex: 1, alignItems: 'center' },

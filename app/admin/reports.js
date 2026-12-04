@@ -1,6 +1,7 @@
 // Signalements : supprimer l'annonce signalée ou ignorer le signalement
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -48,7 +49,7 @@ export default function Reports() {
             {!!r.reasons && <Text style={[s.muted, al]}>{r.reasons}</Text>}
             <Text style={[s.muted, al]} dir="ltr">{r.ownerName} · +222 {r.ownerPhone}</Text>
             <View style={[s.btns, row]}>
-              <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => Alert.alert(t('confirmDel'), '', [
+              <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDel'), '', [
                 { text: t('cancel'), style: 'cancel' },
                 { text: 'OK', style: 'destructive', onPress: () => act(() => api.deleteAd(r.adId)) },
               ])}>
