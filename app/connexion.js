@@ -3,6 +3,7 @@
 import SiteLogo from '../src/components/SiteLogo';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
+import { useKbHeight } from '../src/useKbPad';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '../src/components/Ion';
@@ -23,6 +24,10 @@ export default function Connexion() {
   const confirmRef = useRef(null);    // passage automatique au champ « confirmer » après 4 chiffres
   const scrollRef = useRef(null);     // pour faire remonter le bouton et les messages au-dessus du clavier
   const toEnd = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 250);
+  // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
+  // (place pour faire défiler) et on descend pour voir le 2e champ du code et le bouton.
+  const kbA = useKbHeight();
+  useEffect(() => { if (kbA > 0) toEnd(); }, [kbA]);
   // Libellés au-dessus des champs (le texte d'exemple disparaît quand on tape)
   const L = rtl
     ? { name: 'اسمك', code: 'الرمز السري (4 أرقام)', code2: 'أعد كتابة الرمز', num: 'رقم هاتفك', change: 'تغيير الرقم' }
@@ -116,7 +121,7 @@ export default function Connexion() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.white }}>
       {/* Défilement : quand le clavier est ouvert, on peut toujours atteindre le bouton et les messages */}
       <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
-        contentContainerStyle={{ flexGrow: 1 }}>
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: kbA }}>
       {/* Toucher une zone vide ferme le clavier ; les champs et boutons restent cliquables */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={[s.wrap, { flex: 1, paddingTop: insets.top + (step === 'phone' ? 56 : 88), paddingBottom: insets.bottom + 40 }]}>
