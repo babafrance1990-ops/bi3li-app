@@ -3,6 +3,7 @@
 import SiteLogo from '../src/components/SiteLogo';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
+import { useKbHeight } from '../src/useKbPad';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '../src/components/Ion';
@@ -18,6 +19,7 @@ import SmsCode from '../src/components/SmsCode';
 import PinField from '../src/components/PinField';
 
 export default function Connexion() {
+  const kbA = useKbHeight(); // Android : hauteur du clavier (l'écran ne se réduit plus tout seul)
   const { t, rtl } = useLang();
   const insets = useSafeAreaInsets(); // page sans en-tête : on laisse la place de la barre d'état
   const confirmRef = useRef(null);    // passage automatique au champ « confirmer » après 4 chiffres
@@ -113,7 +115,7 @@ export default function Connexion() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.white }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, paddingBottom: kbA, backgroundColor: colors.white }}>
       {/* Défilement : quand le clavier est ouvert, on peut toujours atteindre le bouton et les messages */}
       <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1 }}>

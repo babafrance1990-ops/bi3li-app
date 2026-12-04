@@ -18,6 +18,7 @@ import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import BackButton from '../../src/components/BackButton';
+import { useBottomPad } from '../../src/useKbPad';
 import HomeButton from '../../src/components/HomeButton';
 import { Ban, Camera, Check, CheckCheck, Lock, MoreVertical, SendHorizontal, TriangleAlert } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
@@ -140,6 +141,7 @@ export default function Conversation() {
     : [t('r1'), ad?.price > 0 ? t('r2', { p: priceText(ad, lang) }) : null, place ? t('r3', { l: place }) : null].filter(Boolean);
   const showQuick = !txt && (msgs.length === 0 || (!isBuyer && msgs.length < 6) || (isBuyer && msgs.length < 2));
 
+  const bottomPad = useBottomPad(); // Android : barre des boutons du téléphone, puis clavier
   const lastMine = [...(conv?.msgs || [])].reverse().find((m) => m.me);
   const al = rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
@@ -154,7 +156,7 @@ export default function Conversation() {
           </Pressable>
           {rtl ? <BackButton /> : <HomeButton />}
         </View>
-      ) : undefined }} />
+      ) : () => (rtl ? <BackButton /> : <HomeButton />) }} />
 
       {/* Rappel de l'annonce (toucher = ouvrir l'annonce) */}
       {(ad || conv) && (
@@ -218,13 +220,13 @@ export default function Conversation() {
 
       {/* Zone d'écriture (remplacée par un message si la personne est bloquée) */}
       {(iBlocked || cant) ? (
-        <View style={[s.blockBar, row, { paddingBottom: 12 + (Platform.OS === 'ios' ? insets.bottom : 0) }]}>
+        <View style={[s.blockBar, row, { paddingBottom: 12 + bottomPad }]}>
           <Ban size={18} color={colors.muted} strokeWidth={2} />
           <Text style={[s.blockTxt, al]}>{iBlocked ? t('blocked') : t('cant')}</Text>
           {iBlocked && <Pressable onPress={() => setBlock(false)} hitSlop={8}><Text style={s.unblock}>{t('unblock', { n: '' }).trim()}</Text></Pressable>}
         </View>
       ) : (
-      <View style={[s.inputBar, row, { paddingBottom: 8 + (Platform.OS === 'ios' ? insets.bottom : 0) }]}>
+      <View style={[s.inputBar, row, { paddingBottom: 8 + bottomPad }]}>
         <Pressable onPress={addPhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
         <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
           multiline maxLength={500} />

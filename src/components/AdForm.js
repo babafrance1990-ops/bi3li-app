@@ -7,6 +7,7 @@ import {
   ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
+import { useKbHeight } from '../useKbPad';
 import { Ionicons } from './Ion';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -390,6 +391,7 @@ function mergeAd(orig, ad) {
 }
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
+  const kbA = useKbHeight(); // Android : hauteur du clavier (l'écran ne se réduit plus tout seul)
   const editing = !!editAd;
   const admin = !!adminTarget; // publication pour un autre compte (administrateur) : rien n'est gardé comme brouillon
   const { user } = useAuth();
@@ -825,7 +827,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   })();
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView style={{ flex: 1, paddingBottom: kbA }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       {/* En-tête : étape + barre de progression */}
       <View style={s.head}>
         <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>

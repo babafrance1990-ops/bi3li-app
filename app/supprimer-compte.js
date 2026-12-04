@@ -2,6 +2,7 @@
 // On explique ce qui sera effacé, puis on confirme avec le code secret.
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useKbHeight } from '../src/useKbPad';
 import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { api } from '../src/api';
@@ -29,6 +30,7 @@ const T = {
 };
 
 export default function SupprimerCompte() {
+  const kbA = useKbHeight(); // Android : hauteur du clavier (l'écran ne se réduit plus tout seul)
   const { lang, rtl } = useLang();
   const t = T[lang] || T.ar;
   const { user, logout } = useAuth();
@@ -52,7 +54,7 @@ export default function SupprimerCompte() {
   const ok = /^\d{4}$/.test(pin) && !busy;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, paddingBottom: kbA, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Badge as={Trash2} size={64} color={colors.danger} />
         <Text style={s.title}>{t.title}</Text>
