@@ -4,7 +4,6 @@
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { useKbHeight } from '../src/useKbPad';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
 import { Image } from 'expo-image';
@@ -115,7 +114,6 @@ function hoursText(h, lang) {
 }
 
 export default function Boutique() {
-  const kbA = useKbHeight(); // Android : hauteur du clavier (l'écran ne se réduit plus tout seul)
   const { user, reloadUser } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k];
@@ -271,7 +269,7 @@ export default function Boutique() {
 
   return (
     // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
-    <KeyboardAvoidingView style={{ flex: 1, paddingBottom: kbA }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
     <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: old ? t('editT') : t('createT') }} />
 
