@@ -617,6 +617,18 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
   // Le champ en cours de saisie remonte au-dessus du clavier s'il est caché
   function revealField() {
+    // Le champ réellement en cours de saisie : les champs des détails (année, km, marque…)
+    // n'appellent pas focusedOn ; sans ça, on remontait vers l'ancien champ (la description).
+    const cur = TextInput.State?.currentlyFocusedInput?.();
+    if (cur) {
+      const known = Object.keys(fref.current).find((k) => fref.current[k] === cur);
+      curF.current = known || '_other';
+      if (!known) {
+        const host = scroll.current ? findNodeHandle(scroll.current) : null;
+        if (host && cur.measureLayout) cur.measureLayout(host, (x, y) => { scroll.current?.scrollTo({ y: Math.max(0, offY.current + y - 120), animated: true }); }, () => {});
+        return;
+      }
+    }
     // Position connue par onLayout (plus fiable que la mesure native sur ce champ)
     if (curF.current === 'desc') { scroll.current?.scrollTo({ y: Math.max(0, pos.current.pres + pos.current.desc - 120), animated: true }); return; }
     if (curF.current === 'price') { scroll.current?.scrollTo({ y: Math.max(0, pos.current.price - 120), animated: true }); return; }
