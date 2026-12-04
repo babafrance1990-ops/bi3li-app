@@ -15,21 +15,7 @@ import WaLabel from '../src/components/WaLabel';
 import { ArrowLeft, ArrowRight, Hourglass, KeyRound } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
 import SmsCode from '../src/components/SmsCode';
-
-// Champ de code secret à 4 chiffres : bouton œil pour afficher ou cacher les chiffres
-function PinInput({ inputRef, style, ...props }) {
-  const [show, setShow] = useState(false);
-  return (
-    <View>
-      <TextInput ref={inputRef} style={[style, { paddingEnd: 52 }]} secureTextEntry={!show}
-        keyboardType="number-pad" maxLength={4} autoCorrect={false} {...props} />
-      <Pressable onPress={() => setShow((v) => !v)} hitSlop={12} style={s.eye}
-        accessibilityRole="button" accessibilityLabel={show ? 'Cacher le code' : 'Afficher le code'}>
-        <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.muted} />
-      </Pressable>
-    </View>
-  );
-}
+import PinField from '../src/components/PinField';
 
 export default function Connexion() {
   const { t, rtl } = useLang();
@@ -115,8 +101,8 @@ export default function Connexion() {
       <View style={s.wrap}>
         <Badge as={KeyRound} size={64} />
         <Text style={s.title}>{F.npT}</Text>
-        <TextInput style={[input, s.pin]} value={newPin.a} onChangeText={(v) => setNewPin({ ...newPin, a: v })} placeholder={F.np1} keyboardType="number-pad" maxLength={4} secureTextEntry autoFocus />
-        <TextInput style={[input, s.pin]} value={newPin.b} onChangeText={(v) => setNewPin({ ...newPin, b: v })} placeholder={F.np2} keyboardType="number-pad" maxLength={4} secureTextEntry />
+        <PinField style={[input, s.pin]} value={newPin.a} onChangeText={(v) => setNewPin({ ...newPin, a: v })} placeholder={F.np1} autoFocus />
+        <PinField style={[input, s.pin]} value={newPin.b} onChangeText={(v) => setNewPin({ ...newPin, b: v })} placeholder={F.np2} />
         {!!err && <Text style={s.err}>{err}</Text>}
         <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={savePin}>
           {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{F.npSave}</Text>}
@@ -156,7 +142,7 @@ export default function Connexion() {
       {step === 'login' && (
         <>
           <Text style={s.hint}>{t('welcomeBack')}</Text>
-          <PinInput style={[input, s.pin]} value={code} onChangeText={setCode} placeholder={t('code')} autoFocus />
+          <PinField style={[input, s.pin]} value={code} onChangeText={setCode} placeholder={t('code')} autoFocus />
         </>
       )}
 
@@ -167,10 +153,10 @@ export default function Connexion() {
           <TextInput style={input} value={name} onChangeText={setName} maxLength={30} autoFocus
             returnKeyType="next" />
           <Text style={[s.label, rtl && s.labelRtl]}>{L.code}</Text>
-          <PinInput style={[input, s.pin]} value={code}
+          <PinField style={[input, s.pin]} value={code}
             onFocus={toEnd} onChangeText={(v) => { setCode(v); if (v.length === 4) confirmRef.current?.focus(); }} />
           <Text style={[s.label, rtl && s.labelRtl]}>{L.code2}</Text>
-          <PinInput inputRef={confirmRef} style={[input, s.pin]} value={code2}
+          <PinField inputRef={confirmRef} style={[input, s.pin]} value={code2}
             onFocus={toEnd} onChangeText={(v) => { setCode2(v); if (v.length === 4) toEnd(); }} />
           {code2.length === 4 && code !== code2 && <Text style={s.err}>{t('errSame')}</Text>}
         </>

@@ -17,6 +17,8 @@ import { pickPhotos, preparePhoto } from '../../src/photos';
 import { cityName } from '../../src/places';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
+import BackButton from '../../src/components/BackButton';
+import HomeButton from '../../src/components/HomeButton';
 import { Ban, Camera, Check, CheckCheck, Lock, MoreVertical, SendHorizontal, TriangleAlert } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 
@@ -144,10 +146,14 @@ export default function Conversation() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#EEF5F0' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+      {/* Menu ⋮ à côté du bouton retour (arabe) ou accueil (français) : on garde toujours le retour visible */}
       <Stack.Screen options={{ title: otherName, headerRight: conv ? () => (
-        <Pressable onPress={menu} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('menu')} style={{ paddingHorizontal: 6 }}>
-          <MoreVertical size={22} color={colors.text} strokeWidth={2} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Pressable onPress={menu} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('menu')} style={{ paddingHorizontal: 6 }}>
+            <MoreVertical size={22} color={colors.text} strokeWidth={2} />
+          </Pressable>
+          {rtl ? <BackButton /> : <HomeButton />}
+        </View>
       ) : undefined }} />
 
       {/* Rappel de l'annonce (toucher = ouvrir l'annonce) */}

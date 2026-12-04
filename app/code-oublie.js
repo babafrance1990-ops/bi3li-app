@@ -8,6 +8,7 @@ import { KeyRound } from 'lucide-react-native';
 import { api, cleanPhone } from '../src/api';
 import { useAuth } from '../src/auth';
 import { Badge } from '../src/components/Icon';
+import PinField from '../src/components/PinField';
 import SmsCode from '../src/components/SmsCode';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
@@ -66,8 +67,8 @@ export default function CodeOublie() {
         ) : (
           <>
             <Text style={s.h}>{t('npT')}</Text>
-            <TextInput style={s.pin} value={pin.a} onChangeText={(v) => setPin({ ...pin, a: v.replace(/\D/g, '') })} placeholder={t('np1')} placeholderTextColor={colors.muted} keyboardType="number-pad" maxLength={4} secureTextEntry autoFocus />
-            <TextInput style={s.pin} value={pin.b} onChangeText={(v) => setPin({ ...pin, b: v.replace(/\D/g, '') })} placeholder={t('np2')} placeholderTextColor={colors.muted} keyboardType="number-pad" maxLength={4} secureTextEntry />
+            <PinField style={s.pin} value={pin.a} onChangeText={(v) => setPin({ ...pin, a: v.replace(/\D/g, '') })} placeholder={t('np1')} autoFocus />
+            <PinField style={s.pin} value={pin.b} onChangeText={(v) => setPin({ ...pin, b: v.replace(/\D/g, '') })} placeholder={t('np2')} />
             {!!err && <Text style={s.err}>{err}</Text>}
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('npSave')}</Text>}
