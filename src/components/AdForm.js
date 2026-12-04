@@ -974,7 +974,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
             <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
             <Label rtl={rtl}>{t('descOpt')}</Label>
-            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: Math.max(44, descH), textAlignVertical: 'top' }]} value={d.desc} onChangeText={(v) => update({ desc: v })}
+            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: Math.min(Math.max(44, descH), 200), textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
+              // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
               onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
               placeholder={descEx} multiline maxLength={3000} />
             </View>
