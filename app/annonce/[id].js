@@ -442,8 +442,9 @@ function AnnonceView({ id, active }) {
         </View>
       ) : ad.status !== 'sold' && !!phone && (
         <View style={[s.bar, { paddingBottom: 10 + insets.bottom }]}>
-          <Pressable style={[s.action, { backgroundColor: colors.whatsapp }]} onPress={whatsapp}><View style={s.actionRow}><Ionicons name="logo-whatsapp" size={18} color="#fff" /><Text style={s.actionTxt}>{t('whatsapp')}</Text></View></Pressable>
-          <Pressable style={[s.action, { backgroundColor: colors.primary }]} onPress={call}><View style={s.actionRow}><Ionicons name="call-outline" size={18} color="#fff" /><Text style={s.actionTxt}>{t('call')}</Text></View></Pressable>
+          {/* Boutons selon les choix du vendeur : WhatsApp / appels décochés dans le formulaire = boutons cachés ; la messagerie reste toujours */}
+          {(!ad.contacts || !!ad.contacts.wa) && <Pressable style={[s.action, { backgroundColor: colors.whatsapp }]} onPress={whatsapp}><View style={s.actionRow}><Ionicons name="logo-whatsapp" size={18} color="#fff" /><Text style={s.actionTxt}>{t('whatsapp')}</Text></View></Pressable>}
+          {(!ad.contacts || !!ad.contacts.call) && <Pressable style={[s.action, { backgroundColor: colors.primary }]} onPress={call}><View style={s.actionRow}><Ionicons name="call-outline" size={18} color="#fff" /><Text style={s.actionTxt}>{t('call')}</Text></View></Pressable>}
           <Pressable style={[s.action, s.actionLight]} onPress={message}><View style={s.actionRow}><Ionicons name="chatbubble-outline" size={18} color={colors.primaryDark} /><Text style={[s.actionTxt, { color: colors.primaryDark }]}>{t('message')}</Text></View></Pressable>
         </View>
       )}
