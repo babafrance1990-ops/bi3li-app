@@ -2,6 +2,7 @@
 // Sans vérification : 3 annonces en ligne au maximum. Après : badge « رقم مؤكَّد ✓ » et plus de limite.
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { ltr } from '../src/ltr';
 import { api } from '../src/api';
 import SmsCode from '../src/components/SmsCode';
 import { router, Stack } from 'expo-router';
@@ -59,7 +60,7 @@ export default function Verifier() {
       {user.verified ? (
         <>
           <Text style={[s.h, { textAlign: 'center' }]}>{t('done')}</Text>
-          <View style={{ alignSelf: 'center' }}><IconText icon={BadgeCheck} rtl={rtl} box={s.badge} style={s.badge} text={(lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié') + ' · \u2066+222 ' + user.phone + '\u2069'} /></View>
+          <View style={{ alignSelf: 'center' }}><IconText icon={BadgeCheck} rtl={rtl} box={s.badge} style={s.badge} text={(lang === 'ar' ? 'رقم مؤكَّد' : 'Numéro vérifié') + ' · ' + ltr('+222 ' + user.phone)} /></View>
           <Pressable style={s.btnLight} onPress={() => router.back()}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>
         </>
       ) : wa.job ? (
@@ -73,7 +74,7 @@ export default function Verifier() {
             <>
               <ActivityIndicator color={colors.whatsapp} size="large" />
               <Text style={[s.h, { textAlign: 'center' }]}>{t('wait')}</Text>
-              <Text style={[s.p, { textAlign: 'center' }]}>{t('from', { p: '⁦+222 ' + user.phone + '⁩' })}</Text>
+              <Text style={[s.p, { textAlign: 'center' }]}>{t('from', { p: ltr('+222 ' + user.phone) })}</Text>
               <Text style={s.code}>{t('code', { c: wa.job.code })}</Text>
               <Pressable style={s.btnWa} onPress={wa.reopen}><WaLabel style={s.btnTxt}>{t('again')}</WaLabel></Pressable>
               <Pressable onPress={wa.cancel}><Text style={s.link}>{t('cancel')}</Text></Pressable>
@@ -94,7 +95,7 @@ export default function Verifier() {
             {['s1', 's2', 's3'].map((k, i) => (
               <View key={k} style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start' }}>
                 <Text style={s.num}>{i + 1}</Text>
-                <Text style={[s.p, al, { flex: 1 }]}>{t(k, { p: '⁦+222 ' + user.phone + '⁩' })}</Text>
+                <Text style={[s.p, al, { flex: 1 }]}>{t(k, { p: ltr('+222 ' + user.phone) })}</Text>
               </View>
             ))}
           </View>

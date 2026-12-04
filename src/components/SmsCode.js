@@ -2,6 +2,7 @@
 // et pour « Code oublié ». Le SMS d'abord ; WhatsApp (ChinqIT) n'est proposé qu'au bout d'une minute si le SMS n'arrive pas. onDone(réponse du serveur).
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ltr } from '../ltr';
 import { Check, MessageSquareText } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../api';
@@ -64,7 +65,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
   return (
     <View style={s.box}>
       <Text style={[s.p, { textAlign: 'center' }]}>{t(ch === 'whatsapp' ? 'sentWa' : 'sent')}</Text>
-      <Text style={s.num}>{'\u2066+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 ') + '\u2069'}</Text>
+      <Text style={s.num}>{ltr('+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 '))}</Text>
       <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
         keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={[s.code, !code && s.codeEmpty]} />
       {!!err && <Text style={s.err}>{err}</Text>}

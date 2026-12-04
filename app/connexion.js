@@ -3,6 +3,7 @@
 import SiteLogo from '../src/components/SiteLogo';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
+import { ltr } from '../src/ltr';
 import { useKbHeight } from '../src/useKbPad';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -196,7 +197,7 @@ export default function Connexion() {
             <>
               <ActivityIndicator color="#1E7A45" />
               <Text style={s.hint}>{F.wait}</Text>
-              <Text style={{ textAlign: 'center', color: colors.muted }}>{F.from} {'\u2066+222 ' + cleanPhone(phone) + '\u2069'}</Text>
+              <Text style={{ textAlign: 'center', color: colors.muted }}>{F.from} {ltr('+222 ' + cleanPhone(phone))}</Text>
             </>
           )}
           <Pressable onPress={wa.job.expired ? () => wa.start('reset', phone) : wa.reopen}><Text style={s.link}>{wa.job.expired ? F.forgotWa : F.again}</Text></Pressable>
