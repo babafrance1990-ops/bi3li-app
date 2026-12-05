@@ -4,7 +4,7 @@
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
+  ActivityIndicator, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
 import { useKbHeight } from '../useKbPad';
@@ -312,7 +312,11 @@ function VideoPicked({ loading, uri, rtl, row, t, onDel }) {
   );
 }
 
-const Field = forwardRef(({ rtl, style, ...props }, ref) => <TextInput ref={ref} placeholderTextColor={colors.muted} {...props} style={[s.input, alignOf(rtl), style]} />);
+// Chaque champ prévient le formulaire quand on le touche (pour le faire remonter au-dessus du clavier,
+// même quand le clavier est déjà ouvert et qu'on passe d'un champ des détails à l'autre)
+let onAnyFieldFocus = null;
+const Field = forwardRef(({ rtl, style, onFocus, ...props }, ref) => <TextInput ref={ref} placeholderTextColor={colors.muted} {...props}
+  onFocus={(e) => { onFocus?.(e); onAnyFieldFocus?.(); }} style={[s.input, alignOf(rtl), style]} />);
 // Choix à cocher : un cadre avec la case et le libellé
 const Toggle = ({ label, icon, iconColor = colors.whatsapp, value, onChange, rtl }) => (
   <Pressable onPress={() => onChange(!value)} style={[s.checkRow, rowOf(rtl)]}>
@@ -418,6 +422,12 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
   // (seulement pendant qu'il est ouvert) pour pouvoir faire remonter les derniers champs au-dessus.
   const kbA = useKbHeight();
+  const kbARef = useRef(0); kbARef.current = kbA; // lu dans les minuteries (valeur toujours à jour)
+  // (revealField est déclarée plus bas : les fonctions sont connues dans tout le composant)
+  useEffect(() => {
+    onAnyFieldFocus = () => [200, 500, 850].forEach((ms) => setTimeout(revealField, ms));
+    return () => { onAnyFieldFocus = null; };
+  });
   const editing = !!editAd;
   const admin = !!adminTarget; // publication pour un autre compte (administrateur) : rien n'est gardé comme brouillon
   const { user } = useAuth();
@@ -652,8 +662,17 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       const known = Object.keys(fref.current).find((k) => fref.current[k] === cur);
       curF.current = known || '_other';
       if (!known) {
-        const host = scroll.current ? findNodeHandle(scroll.current) : null;
-        if (host && cur.measureLayout) cur.measureLayout(host, (x, y) => { scroll.current?.scrollTo({ y: Math.max(0, offY.current + y - 120), animated: true }); }, () => {});
+        // Position du champ à l'écran (measureInWindow marche sur Android et iPhone ; measureLayout
+        // vers la page échouait sans rien dire sur Android). On le fait remonter vers le haut de la
+        // zone visible, sous l'en-tête et le bandeau (≈ 190 px du haut de l'écran).
+        if (cur.measureInWindow) {
+          cur.measureInWindow((x, y, w, h) => {
+            if (!(h > 0)) return;
+            const keyTop = Platform.OS === 'android' && kbARef.current > 0 ? Dimensions.get('window').height - kbARef.current : (kbTop.current || Dimensions.get('window').height);
+            if (y + h + 16 <= keyTop && y >= 150) return; // déjà visible au-dessus du clavier
+            scroll.current?.scrollTo({ y: Math.max(0, offY.current + y - 190), animated: true });
+          });
+        }
         return;
       }
     }
