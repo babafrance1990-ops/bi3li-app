@@ -81,6 +81,7 @@ export default function Annonce() {
 }
 
 function AnnonceView({ id, active, onInnerScroll }) {
+  const repScroll = useRef(null); const repFocus = useRef(false); // fenêtre « Signaler »
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const insets = useSafeAreaInsets();
@@ -418,7 +419,9 @@ function AnnonceView({ id, active, onInnerScroll }) {
       {/* Signaler l'annonce */}
       <Modal visible={!!report} transparent animationType="fade" onRequestClose={() => setReport(null)}>
         <KbAvoid style={s.overlay}>
-          <View style={s.sheet}>
+          {/* La fenêtre défile si elle ne tient pas au-dessus du clavier ; à l'ouverture du clavier, on descend au champ et aux boutons */}
+          <ScrollView ref={repScroll} style={[s.sheet, { flexGrow: 0, flexShrink: 1, padding: 0 }]} contentContainerStyle={{ padding: 18, gap: 10 }}
+            keyboardShouldPersistTaps="handled" onContentSizeChange={() => { if (repFocus.current) repScroll.current?.scrollToEnd({ animated: true }); }}>
             <IconText icon={Flag} rtl={rtl} center size={18} iconColor={colors.danger} style={s.sheetT} text={lang === 'ar' ? 'لماذا تبلغ عن هذا الإعلان؟' : 'Pourquoi signaler cette annonce ?'} />
             {REASONS.map(([k, fr, ar]) => (
               <Pressable key={k} style={[s.reason, report?.reason === k && s.reasonOn]} onPress={() => setReport({ ...report, reason: k })}>
@@ -426,7 +429,9 @@ function AnnonceView({ id, active, onInnerScroll }) {
               </Pressable>
             ))}
             <TextInput style={[s.input, align]} value={report?.txt || ''} onChangeText={(v) => setReport({ ...report, txt: v })}
-              placeholder={lang === 'ar' ? 'تفاصيل (اختياري)' : 'Détails (facultatif)'} placeholderTextColor={colors.muted} multiline maxLength={250} />
+              placeholder={lang === 'ar' ? 'تفاصيل (اختياري)' : 'Détails (facultatif)'} placeholderTextColor={colors.muted} multiline maxLength={250}
+              onFocus={() => { repFocus.current = true; [150, 400, 700].forEach((ms) => setTimeout(() => repScroll.current?.scrollToEnd({ animated: true }), ms)); }}
+              onBlur={() => { repFocus.current = false; }} />
             <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8 }}>
               <Pressable style={[s.sheetBtn, { backgroundColor: '#EEF5F0' }]} onPress={() => setReport(null)}>
                 <Text style={[s.sheetBtnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text>
@@ -435,7 +440,7 @@ function AnnonceView({ id, active, onInnerScroll }) {
                 <Text style={s.sheetBtnTxt}>{lang === 'ar' ? 'إرسال البلاغ' : 'Envoyer'}</Text>
               </Pressable>
             </View>
-          </View>
+          </ScrollView>
         </KbAvoid>
       </Modal>
 
