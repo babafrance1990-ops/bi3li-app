@@ -11,19 +11,19 @@ import { colors, radius } from '../theme';
 import { IconText } from './Icon';
 
 const T = {
-  fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Nous avons envoyé un code à 6 chiffres par SMS au :', ph: 'Code à 6 chiffres',
+  fr: { send: 'Recevoir un code par SMS', sending: 'Envoi…', sent: 'Entrez le code reçu par SMS au', ph: 'Code à 6 chiffres',
     ok: 'Valider', resend: 'Renvoyer le code', cancel: 'Annuler', alt: 'SMS pas reçu ? Recevoir le code sur WhatsApp',
-    wait: 'Pas reçu ? Autre choix dans {s} s', sendWa: 'Recevoir le code sur WhatsApp', sentWa: 'Nous avons envoyé un code à 6 chiffres sur le WhatsApp du :', altWa: 'Pas reçu sur WhatsApp ? Recevoir le code par SMS', e_wa_send: 'Impossible d’envoyer le code sur WhatsApp pour l’instant. Essayez par SMS.',
+    wait: 'Pas reçu ? Autre choix dans {s} s', sendWa: 'Recevoir le code sur WhatsApp', sentWa: 'Entrez le code reçu sur WhatsApp au', altWa: 'Pas reçu sur WhatsApp ? Recevoir le code par SMS', e_wa_send: 'Impossible d’envoyer le code sur WhatsApp pour l’instant. Essayez par SMS.',
     e_badcode: 'Code incorrect. Vérifiez et réessayez.', e_expired: 'Code expiré : demandez-en un nouveau.', e_too_many: 'Trop d’essais. Réessayez plus tard.',
     e_wait: 'Patientez une minute avant de redemander un code.', e_nouser: 'Aucun compte avec ce numéro.', e_sms_send: 'Impossible d’envoyer le SMS pour l’instant. Essayez avec WhatsApp.', e_net: 'Connexion impossible. Réessayez.' },
-  ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أرسلنا رمزاً من 6 أرقام برسالة SMS إلى الرقم:', ph: 'الرمز (6 أرقام)',
+  ar: { send: 'أرسل لي رمزاً برسالة SMS', sending: 'جارٍ الإرسال…', sent: 'أدخل الرمز المرسل إلى', ph: 'الرمز (6 أرقام)',
     ok: 'تأكيد', resend: 'إعادة إرسال الرمز', cancel: 'إلغاء', alt: 'لم تصلك الرسالة؟ استلم الرمز على واتساب',
-    wait: 'لم يصلك؟ خيار آخر بعد {s} ثانية', sendWa: 'أرسل لي الرمز على واتساب', sentWa: 'أرسلنا رمزاً من 6 أرقام إلى واتساب الرقم:', altWa: 'لم يصلك على واتساب؟ استلم الرمز برسالة SMS', e_wa_send: 'تعذّر إرسال الرمز على واتساب حالياً. جرّب الرسالة القصيرة.',
+    wait: 'لم يصلك؟ خيار آخر بعد {s} ثانية', sendWa: 'أرسل لي الرمز على واتساب', sentWa: 'أدخل الرمز المرسل على واتساب إلى', altWa: 'لم يصلك على واتساب؟ استلم الرمز برسالة SMS', e_wa_send: 'تعذّر إرسال الرمز على واتساب حالياً. جرّب الرسالة القصيرة.',
     e_badcode: 'الرمز غير صحيح. تحقق وأعد المحاولة.', e_expired: 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.', e_too_many: 'محاولات كثيرة. أعد المحاولة لاحقاً.',
     e_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_nouser: 'لا يوجد حساب بهذا الرقم.', e_sms_send: 'تعذّر إرسال الرسالة حالياً. جرّب واتساب.', e_net: 'تعذّر الاتصال. أعد المحاولة.' },
 };
 
-export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart }) {
+export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, onSent }) {
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k] ?? T.fr[k];
   const [nonce, setNonce] = useState('');
@@ -38,7 +38,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
 
   async function send(c = ch) {
     setBusy(true); setErr(''); setCh(c);
-    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang, c); setNonce(r.nonce); setLeft(60); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
+    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang, c); setNonce(r.nonce); onSent?.(); setLeft(60); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
     catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   }
   async function check(v) {
@@ -64,8 +64,8 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
   }
   return (
     <View style={s.box}>
-      <Text style={[s.p, { textAlign: 'center' }]}>{t(ch === 'whatsapp' ? 'sentWa' : 'sent')}</Text>
-      <Text style={s.num}>{ltr('+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 '))}</Text>
+      {/* Une seule ligne : « Entrez le code reçu au +222 … » */}
+      <Text style={[s.p, { textAlign: 'center' }]}>{t(ch === 'whatsapp' ? 'sentWa' : 'sent')} <Text style={s.num}>{ltr('+222 ' + String(shown).replace(/(\d{2})(?=\d)/g, '$1 '))}</Text></Text>
       <TextInput ref={input} value={code} onChangeText={(v) => { const c = v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) check(c); }}
         keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" maxLength={6} placeholder={t('ph')} placeholderTextColor={colors.muted} style={[s.code, !code && s.codeEmpty]} />
       {!!err && <Text style={s.err}>{err}</Text>}
@@ -73,8 +73,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
         {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Check} rtl={rtl} center size={20} style={s.btnTxt} text={t('ok')} />}
       </Pressable>
       <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between' }}>
-        {left > 0 ? <Text style={[s.link, { color: colors.muted, textDecorationLine: 'none' }]}>{t('wait').replace('{s}', left)}</Text>
-          : <Pressable onPress={() => send()} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>}
+        {left > 0 ? <View /> : <Pressable onPress={() => send()} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>}
         {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted }]}>{t('cancel')}</Text></Pressable>}
       </View>
       {left <= 0 && (
@@ -90,7 +89,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart })
 
 const s = StyleSheet.create({
   box: { backgroundColor: colors.white, borderRadius: radius.l, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.border },
-  num: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', writingDirection: 'ltr', letterSpacing: 1 },
+  num: { fontWeight: '800', color: colors.text },
   p: { fontSize: 15, color: colors.text, lineHeight: 23, fontWeight: '700' },
   waBtn: { borderWidth: 1.5, borderColor: '#25D366', backgroundColor: '#EAF7EE', borderRadius: radius.m, paddingVertical: 12, paddingHorizontal: 10 },
   waTxt: { color: '#1E7A45', fontWeight: '800', fontSize: 15, flexShrink: 1 },
