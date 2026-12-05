@@ -682,7 +682,10 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             if (!(h > 0)) return;
             const keyTop = Platform.OS === 'android' && kbARef.current > 0 ? Dimensions.get('window').height - kbARef.current : (kbTop.current || Dimensions.get('window').height);
             if (y + h + 16 <= keyTop && y >= 150) return; // déjà visible au-dessus du clavier
-            scroll.current?.scrollTo({ y: Math.max(0, offY.current + y - 190), animated: true });
+            // Caché par le clavier : on remonte juste assez pour que le champ soit posé au-dessus
+            // du clavier (pas tout en haut de l'écran). Caché sous l'en-tête : on le redescend.
+            const delta = y < 150 ? y - 190 : (y + h + 40) - keyTop;
+            scroll.current?.scrollTo({ y: Math.max(0, offY.current + delta), animated: true });
           });
         }
         return;
