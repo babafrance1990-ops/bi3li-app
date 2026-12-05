@@ -73,7 +73,8 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, o
         {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Check} rtl={rtl} center size={20} style={s.btnTxt} text={t('ok')} />}
       </Pressable>
       <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between' }}>
-        {left > 0 ? <View /> : <Pressable onPress={() => send()} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>}
+        {left > 0 ? <Text style={[s.link, { color: colors.muted, textDecorationLine: 'none' }]}>{t('wait').replace('{s}', left)}</Text>
+          : <Pressable onPress={() => send()} disabled={busy}><Text style={s.link}>{t('resend')}</Text></Pressable>}
         {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted }]}>{t('cancel')}</Text></Pressable>}
       </View>
       {left <= 0 && (

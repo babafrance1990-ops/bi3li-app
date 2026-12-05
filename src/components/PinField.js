@@ -9,9 +9,13 @@ import { colors } from '../theme';
 
 export default function PinField({ inputRef, style, placeholder, value, eye = true, ...props }) {
   const [show, setShow] = useState(false);
+  // Les marges du champ vont sur le cadre : le texte d'aide et l'œil restent bien au milieu du champ
+  const flat = StyleSheet.flatten(style) || {};
+  const outer = {}; const inner = {};
+  Object.keys(flat).forEach((k) => { (/^margin/.test(k) ? outer : inner)[k] = flat[k]; });
   return (
-    <View>
-      <TextInput ref={inputRef} style={[style, eye && { paddingEnd: 52 }]} secureTextEntry={!show}
+    <View style={outer}>
+      <TextInput ref={inputRef} style={[inner, eye && { paddingEnd: 52 }]} secureTextEntry={!show}
         keyboardType="number-pad" maxLength={4} autoCorrect={false} value={value}
         accessibilityLabel={placeholder} {...props} />
       {!value && !!placeholder && (
