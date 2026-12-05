@@ -2,6 +2,7 @@
 // (modifier, marquer comme vendu, remonter en tête de liste une fois par semaine, partager, supprimer).
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { adCache, api, mediaUrl, priceText } from '../src/api';
@@ -33,6 +34,7 @@ const T = {
 };
 
 export default function MesAnnonces() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -109,7 +111,7 @@ export default function MesAnnonces() {
         <FlatList
           data={shown}
           keyExtractor={(a) => a.id}
-          contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 }}
+          contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 + bottomInset }}
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListEmptyComponent={(
             <View style={s.center}>

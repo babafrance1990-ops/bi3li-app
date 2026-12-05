@@ -78,6 +78,7 @@ export default function Annonce() {
 }
 
 function AnnonceView({ id, active }) {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -219,7 +220,7 @@ function AnnonceView({ id, active }) {
         headerLeft: rtl ? () => <HomeButton /> : undefined,
         headerRight: rtl ? () => <BackButton /> : () => <HomeButton />,
       }} />}
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 110 + bottomInset }}>
         {/* Favori : bouton seul sur la photo (séparé de l'accueil dans l'en-tête) */}
         <FavButton adId={ad.id} size={20} style={[s.favOver, rtl ? { left: 12 } : { right: 12 }]} />
         <Pressable onPress={() => Share.share({ message: [cardHead, priceText(ad, lang), link].filter(Boolean).join('\n') }).catch(() => {})} hitSlop={8}

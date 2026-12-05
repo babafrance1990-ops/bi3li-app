@@ -43,7 +43,8 @@ const KIND_L = {
 };
 
 export default function Alertes({ embedded = false } = {}) {
-  const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
+  const safeBottom = useSafeAreaInsets().bottom; // menus du bas : au-dessus des boutons du téléphone
+  const bottomInset = embedded ? 0 : safeBottom;  // fin de liste (dans un onglet, la barre d'onglets s'en charge)
   const kbA = useKbHeight(); // Android : le clavier ne réduit pas l'écran
   const { user, saveSearches } = useAuth();
   const { lang, rtl } = useLang();
@@ -104,7 +105,7 @@ export default function Alertes({ embedded = false } = {}) {
         <FlatList
           data={list}
           keyExtractor={(x) => sKey(x.s)}
-          contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 }}
+          contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 + bottomInset }}
           ListHeaderComponent={(
             <Pressable style={s.create} onPress={() => router.push({ pathname: '/rechercher', params: { focus: '1' } })}>
               <Text style={s.createTxt}>＋ {t('create')}</Text>
@@ -151,7 +152,7 @@ export default function Alertes({ embedded = false } = {}) {
       {/* Menu ⋮ : modifier, renommer, supprimer (comme sur Leboncoin) */}
       <Modal visible={!!menu} transparent animationType="slide" onRequestClose={() => setMenu(null)}>
         <Pressable style={s.sheetBg} onPress={() => setMenu(null)} />
-        <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
+        <View style={[s.sheet, { paddingBottom: 16 + safeBottom }]}>
           <View style={s.handle} />
           <Text style={[s.sheetT, al]}>{t('menuT')}</Text>
           {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || (catById(menu.cat)?.[lang]) || t('all')}</Text>}

@@ -1,6 +1,7 @@
 // Utilisateurs : recherche par numéro, vérification, recruteur, code à 4 chiffres, blocage
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
@@ -12,6 +13,7 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 export default function Users() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = adminT(lang);
@@ -52,7 +54,7 @@ export default function Users() {
 
   return (
     <AdminGate title={t('users')}>
-      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <TextInput value={q} onChangeText={typeSearch} placeholder={t('search')} placeholderTextColor={colors.muted} keyboardType="number-pad"
           style={[s.input, al]} />
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}

@@ -1,6 +1,7 @@
 // Vus récemment : les annonces consultées sur ce téléphone
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useFocusEffect } from 'expo-router';
 import AdCard from '../src/components/AdCard';
 import { useLang } from '../src/i18n';
@@ -8,6 +9,7 @@ import { clearSeen, loadSeen } from '../src/seen';
 import { colors, radius } from '../src/theme';
 
 export default function Vus() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang } = useLang();
   const ar = lang === 'ar';
   const [list, setList] = useState([]);
@@ -27,7 +29,7 @@ export default function Vus() {
         numColumns={2}
         keyExtractor={(a) => a.id}
         renderItem={({ item }) => <AdCard ad={item} list={list} />}
-        contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListEmptyComponent={<Text style={s.empty}>{ar ? 'لم تشاهد أي إعلان بعد.' : 'Aucune annonce consultée pour l’instant.'}</Text>}
       />
     </View>

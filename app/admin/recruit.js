@@ -3,6 +3,7 @@
 // on lui écrit sur WhatsApp, puis on publie son annonce avec son accord.
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useFocusEffect } from 'expo-router';
 import { api, cleanPhone } from '../../src/api';
@@ -126,6 +127,7 @@ function ago(ts, u, ar) {
 }
 
 export default function Recruit() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const R = RX[lang];
@@ -399,7 +401,7 @@ export default function Recruit() {
 
   return (
     <AdminGate title={t('title')}>
-      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.intro, al]}>{t('intro')}</Text>
 
         <View style={[s.tipBox, { backgroundColor: today >= 30 ? '#FDE7E7' : '#EEF5F0' }]}>

@@ -1,6 +1,7 @@
 // Administration : tableau de bord et accès aux pages (signalements, utilisateurs, boutiques)
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { adminT } from '../../src/adminShared';
@@ -12,6 +13,7 @@ import { ChevronLeft, ChevronRight, FilePenLine, Flag, Handshake, Store, Users }
 import { Ic, IconText } from '../../src/components/Icon';
 
 export default function Admin() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = adminT(lang);
@@ -42,7 +44,7 @@ export default function Admin() {
 
   return (
     <AdminGate>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
         {err && <Text style={[s.msg, al]}>{t('err')}</Text>}
 
         {!data && !err ? <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} /> : (

@@ -1,6 +1,7 @@
 // Boutiques : vérifier ou retirer la vérification ; les boutiques non vérifiées sont en premier
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -10,6 +11,7 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 export default function Shops() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = adminT(lang);
@@ -39,7 +41,7 @@ export default function Shops() {
 
   return (
     <AdminGate title={t('shops')}>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
         {!shops && <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} />}
         {shops && shops.length === 0 && <Text style={[s.muted, al]}>{t('noShop')}</Text>}

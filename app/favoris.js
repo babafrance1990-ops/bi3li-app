@@ -2,6 +2,7 @@
 // Les annonces retirées par le vendeur restent visibles, marquées « Plus disponible » (copie gardée sur le téléphone)
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useAuth } from '../src/auth';
@@ -20,6 +21,8 @@ const T = {
 };
 
 export default function Favoris({ embedded = false } = {}) {
+  const safeBottom = useSafeAreaInsets().bottom;
+  const bottomInset = embedded ? 0 : safeBottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -64,7 +67,7 @@ export default function Favoris({ embedded = false } = {}) {
               <View style={s.unavail}><Text style={s.unavailTxt}>{t('unavail')}</Text></View>
             </View>
           ) : <AdCard ad={item} list={list} />}
-          contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
+          contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListHeaderComponent={(
             <View>

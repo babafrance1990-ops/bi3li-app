@@ -2,6 +2,7 @@
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api, mediaUrl } from '../../src/api';
@@ -37,6 +38,7 @@ const T = {
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
 
 export default function Vendeur() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { id } = useLocalSearchParams();
   const { user } = useAuth();
   const { lang, rtl } = useLang();
@@ -172,7 +174,7 @@ export default function Vendeur() {
         numColumns={2}
         keyExtractor={(a) => a.id}
         renderItem={({ item }) => <AdCard ad={item} list={ads} />}
-        contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
+        contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListHeaderComponent={header}
         ListEmptyComponent={ads ? <Text style={[s.muted, { textAlign: 'center', padding: 20 }]}>{t('noAds')}</Text> : <ActivityIndicator color={colors.primary} />}
         ListFooterComponent={footer}

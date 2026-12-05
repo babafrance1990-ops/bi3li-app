@@ -1,6 +1,7 @@
 // Signalements : supprimer l'annonce signalée ou ignorer le signalement
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
@@ -11,6 +12,7 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 export default function Reports() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = adminT(lang);
@@ -38,7 +40,7 @@ export default function Reports() {
 
   return (
     <AdminGate title={t('reports')}>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
         {!reports && <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} />}
         {reports && reports.length === 0 && <Text style={[s.muted, al]}>{t('noReports')}</Text>}

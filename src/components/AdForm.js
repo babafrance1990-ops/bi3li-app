@@ -7,10 +7,11 @@ import {
   ActivityIndicator, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKbHeight } from '../useKbPad';
 import { Ionicons } from './Ion';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { adCache, api, mediaUrl, priceText } from '../api';
 import { invalidateAds } from '../store';
 import { useAuth } from '../auth';
@@ -419,6 +420,11 @@ function mergeAd(orig, ad) {
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
   const [vidLoading, setVidLoading] = useState(false); // vidéo en cours de préparation
+  // Boutons Publier / Aperçu au-dessus des boutons du téléphone quand le formulaire est un écran à part
+  // (modifier une annonce, admin) ; dans l'onglet « Déposer », la barre d'onglets s'en charge.
+  const safeBottom = useSafeAreaInsets().bottom;
+  const inTab = (usePathname() || '').startsWith('/deposer');
+  const footPad = inTab ? 40 : Math.max(40, safeBottom + 12);
   // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
   // (seulement pendant qu'il est ouvert) pour pouvoir faire remonter les derniers champs au-dessus.
   const kbA = useKbHeight();
@@ -1296,7 +1302,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
           <Pressable hitSlop={12} onPress={() => Keyboard.dismiss()}><Text style={s.kbDone}>{t('kbDone')}</Text></Pressable>
         </View>
       ) : (
-      <View style={[s.foot, row]}>
+      <View style={[s.foot, row, { paddingBottom: footPad }]}>
         {!ONE_SCREEN && step > 1 && (
           <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => go(step - 1)} disabled={!!busy}>
             <Text style={s.btnLightTxt}>{t('prev')}</Text>
@@ -1330,7 +1336,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             <View style={[s.pvBtn, s.pvLight]}><Ionicons name="chatbubble-outline" size={18} color={colors.primaryDark} /><Text style={s.pvTxtD}>{lang === 'ar' ? 'رسالة' : 'Message'}</Text></View>
           </View>
         </ScrollView>
-        <View style={s.foot}>
+        <View style={[s.foot, { paddingBottom: Math.max(40, safeBottom + 12) }]}>
           <Pressable style={s.btnMain} onPress={() => setPreviewOpen(false)}><Text style={s.btnMainTxt}>{t('back')}</Text></Pressable>
         </View>
       </Modal>
@@ -1449,7 +1455,7 @@ export function CatPickScreen() {
         )}
       </ScrollView>
 
-      <View style={s.foot}>
+      <View style={[s.foot, { paddingBottom: Math.max(40, useSafeAreaInsets().bottom + 12) }]}>
         <Pressable style={[s.btnMain, !complete && { opacity: 0.5 }]} disabled={!complete} onPress={confirm}>
           <Text style={s.btnMainTxt}>{t('pickOk')}</Text>
         </Pressable>
@@ -1560,7 +1566,8 @@ const s = StyleSheet.create({
   linkDanger: { color: colors.danger, fontWeight: '700' },
   toggleTxt: { fontSize: 15, color: colors.text, flex: 1 },
   // Espace en bas : le bouton « + » de la barre d'onglets dépasse de 26 px et ne doit pas couvrir « Suivant »
-  foot: { gap: 8, paddingTop: 12, paddingHorizontal: 12, paddingBottom: 40, backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.border },
+  foot: { gap: 8, paddingTop: 12, paddingHorizontal: 12, paddingBottom: 40, // voir footPad (écrans à part)
+    backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.border },
   btnMain: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 15, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   btnMainTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
   okBtn: { width: '100%', height: 56, borderRadius: radius.m, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 10 },

@@ -1,6 +1,7 @@
 // À propos de Bi3li : présentation, conseils de sécurité et contact WhatsApp (textes repris du site)
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 import { api } from '../src/api';
 import { useLang } from '../src/i18n';
@@ -42,6 +43,7 @@ const AB = {
 };
 
 export default function About() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, rtl } = useLang();
   const a = AB[lang];
   const al = rtl ? { textAlign: 'right' } : null;
@@ -63,7 +65,7 @@ export default function About() {
   const list = (keys) => keys.map((k) => <IconText key={k} icon={CircleCheck} rtl={rtl} size={17} gap={8} style={s.p} text={a[k]} />);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
       <Stack.Screen options={{ title: a.t }} />
       <View style={s.hero}>
         <Text style={s.brand}>{lang === 'ar' ? 'بيع' : 'Bi3'}<Text style={{ color: colors.primary }}>{lang === 'ar' ? 'لي' : 'li'}</Text></Text>

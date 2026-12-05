@@ -2,6 +2,7 @@
 // Regroupement fait à partir des annonces en ligne (même logique que le site : une boutique = un vendeur).
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { mediaUrl } from '../src/api';
@@ -26,6 +27,7 @@ const T = {
 };
 
 export default function Boutiques() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, rtl } = useLang();
   const { user } = useAuth();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -102,7 +104,7 @@ export default function Boutiques() {
           keyExtractor={(x) => x.owner || x.name}
           renderItem={({ item }) => <Row x={item} />}
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-          contentContainerStyle={{ padding: 14, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 14, paddingBottom: 40 + bottomInset }}
           ListHeaderComponent={
             <View style={{ gap: 12, marginBottom: 12 }}>
               <Cta />

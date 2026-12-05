@@ -1,6 +1,7 @@
 // Publier pour un numéro : on tape le numéro du vendeur, l'annonce part dans son compte (créé si besoin)
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { api, cleanPhone } from '../../src/api';
 import { adminT } from '../../src/adminShared';
@@ -26,6 +27,7 @@ const T = {
 };
 
 export default function Publish() {
+  const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k];
   const at = adminT(lang);
@@ -88,7 +90,7 @@ export default function Publish() {
 
   return (
     <AdminGate title={t('title')}>
-      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.muted, al]}>{t('help')}</Text>
 
         <Text style={[s.label, al]}>{t('phone')}</Text>
