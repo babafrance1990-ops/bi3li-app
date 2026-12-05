@@ -5,7 +5,7 @@ import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, 
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
@@ -140,6 +140,9 @@ export default function Recherche() {
   const [imgPrev, setImgPrev] = useState(null); // photo prête à être envoyée (data URL)
   const [imgEx, setImgEx] = useState(false);
   const insets = useSafeAreaInsets();
+  // Ouvert comme écran à part (« /rechercher », sans barre d'onglets) : la barre Filtrer / Alerte / Trier
+  // doit rester au-dessus des boutons du téléphone (◀ ● ■) et de la barre d'accueil de l'iPhone
+  const pushed = (usePathname() || '').startsWith('/rechercher');
   function snapSearch() {
     if (imgBusy) return;
     Keyboard.dismiss();
@@ -346,7 +349,7 @@ export default function Recherche() {
       )}
 
       {searching && (
-        <View style={[s.bottomBar, row]}>
+        <View style={[s.bottomBar, row, pushed && { bottom: 14 + insets.bottom }]}>
           <Pressable style={s.bBtn} onPress={() => setSortOpen(true)}>
             <IconText icon={ArrowUpDown} rtl={rtl} center size={17} style={s.bTxt} text={rtl ? 'ترتيب' : 'Trier'} />
           </Pressable>
