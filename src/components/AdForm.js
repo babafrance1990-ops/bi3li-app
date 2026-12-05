@@ -4,7 +4,7 @@
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
+  ActivityIndicator, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
 } from 'react-native';
 import { useKbHeight } from '../useKbPad';
@@ -454,8 +454,20 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   const foldY = useRef({ more: 0, anim: 0, det: 0 }); // position des blocs repliables (onLayout)
   // Quand un bloc repliable s'ouvre, sa tête remonte en haut de l'écran pour voir le contenu
   function revealFold(k) { setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, foldY.current[k] - 12), animated: true }), 50); }
+  // Retour dans l'appli (après l'avoir quittée) : le clavier se rouvre tout seul sur le même champ,
+  // qui est déjà bien placé ; on ne fait rien remonter pendant 1,5 s (sinon le champ montait trop haut).
+  const resumedAt = useRef(0);
   useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', (e) => { setKbOpen(true); kbTop.current = e.endCoordinates.screenY; [0, 150, 350, 600].forEach((ms) => setTimeout(revealField, ms)); });
+    let st = AppState.currentState;
+    const sub = AppState.addEventListener('change', (n) => { if (st !== 'active' && n === 'active') resumedAt.current = Date.now(); st = n; });
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKbOpen(true); kbTop.current = e.endCoordinates.screenY;
+      if (Date.now() - resumedAt.current < 1500) return;
+      [0, 150, 350, 600].forEach((ms) => setTimeout(revealField, ms));
+    });
     const b = Keyboard.addListener('keyboardDidHide', () => setKbOpen(false));
     return () => { a.remove(); b.remove(); };
   }, []);
