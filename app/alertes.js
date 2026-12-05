@@ -2,6 +2,7 @@
 // Toucher une alerte = voir ses annonces dans « Recherche » (et le compteur repart de zéro).
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useKbHeight } from '../src/useKbPad';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { newFor, setPendingSearch, sKey } from '../src/alerts';
 import { useAuth } from '../src/auth';
@@ -41,6 +42,7 @@ const KIND_L = {
 };
 
 export default function Alertes({ embedded = false } = {}) {
+  const kbA = useKbHeight(); // Android : le clavier ne réduit pas l'écran
   const { user, saveSearches } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -160,7 +162,7 @@ export default function Alertes({ embedded = false } = {}) {
 
       {/* Renommer */}
       <Modal visible={!!renaming} transparent animationType="fade" onRequestClose={() => setRenaming(null)}>
-        <KeyboardAvoidingView style={s.renameBg} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={[s.renameBg, Platform.OS === 'android' && kbA > 0 && { paddingBottom: kbA + 24 }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setRenaming(null)} />
           <View style={s.renameBox}>
             <Text style={[s.sheetT, al]}>{t('renameT')}</Text>

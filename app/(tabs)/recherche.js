@@ -2,6 +2,7 @@
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useBottomPad } from '../../src/useKbPad';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -140,6 +141,8 @@ export default function Recherche() {
   const [imgPrev, setImgPrev] = useState(null); // photo prête à être envoyée (data URL)
   const [imgEx, setImgEx] = useState(false);
   const insets = useSafeAreaInsets();
+  // Fenêtres du bas (nom de la recherche, tri) : au-dessus des boutons du téléphone, et du clavier sur Android
+  const bottomPad = useBottomPad();
   // Ouvert comme écran à part (« /rechercher », sans barre d'onglets) : la barre Filtrer / Alerte / Trier
   // doit rester au-dessus des boutons du téléphone (◀ ● ■) et de la barre d'accueil de l'iPhone
   const pushed = (usePathname() || '').startsWith('/rechercher');
@@ -410,7 +413,7 @@ export default function Recherche() {
 
       <Modal visible={nameOpen} transparent animationType="fade" onRequestClose={() => setNameOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.dim}>
-          <View style={[s.sheet, { gap: 12 }]}>
+          <View style={[s.sheet, { gap: 12, paddingBottom: 16 + bottomPad }]}>
             <Text style={[s.sortTxt, { fontWeight: '800', textAlign: rtl ? 'right' : 'left' }]}>{rtl ? 'اسم عملية البحث' : 'Nom de la recherche'}</Text>
             <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} />
             <View style={[row, { gap: 10 }]}>
@@ -427,7 +430,7 @@ export default function Recherche() {
 
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
         <Pressable style={s.dim} onPress={() => setSortOpen(false)}>
-          <View style={s.sheet}>
+          <View style={[s.sheet, { paddingBottom: 16 + bottomPad }]}>
             {[['new', rtl ? 'الأحدث' : 'Plus récentes'], ['pa', rtl ? 'السعر تصاعدياً' : 'Prix croissant'], ['pd', rtl ? 'السعر تنازلياً' : 'Prix décroissant']].map(([k, label]) => (
               <Pressable key={k} style={s.sortRow} onPress={() => { setF({ ...f, sort: k }); setSortOpen(false); }}>
                 <Text style={[s.sortTxt, rtl && { textAlign: 'right' }, (f.sort || 'new') === k && { color: colors.primary, fontWeight: '800' }]}>{label}</Text>
