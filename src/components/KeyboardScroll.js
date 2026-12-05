@@ -11,7 +11,7 @@ import { Dimensions, Keyboard, Platform, ScrollView, TextInput } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
 
-const GAP = 24;   // espace entre le bas du champ et le haut du clavier
+const GAP = 100;  // espace entre le bas du champ et le haut du clavier : laisse voir le bouton juste en dessous
 const TOP = 110;  // en dessous : le champ est caché par l'en-tête
 
 const KeyboardScroll = forwardRef(function KeyboardScroll({ onScroll, contentContainerStyle, children, ...props }, ref) {
