@@ -1,6 +1,7 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import KbAvoid from '../../src/components/KbAvoid';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -416,7 +417,7 @@ function AnnonceView({ id, active, onInnerScroll }) {
 
       {/* Signaler l'annonce */}
       <Modal visible={!!report} transparent animationType="fade" onRequestClose={() => setReport(null)}>
-        <View style={s.overlay}>
+        <KbAvoid style={s.overlay}>
           <View style={s.sheet}>
             <IconText icon={Flag} rtl={rtl} center size={18} iconColor={colors.danger} style={s.sheetT} text={lang === 'ar' ? 'لماذا تبلغ عن هذا الإعلان؟' : 'Pourquoi signaler cette annonce ?'} />
             {REASONS.map(([k, fr, ar]) => (
@@ -435,7 +436,7 @@ function AnnonceView({ id, active, onInnerScroll }) {
               </Pressable>
             </View>
           </View>
-        </View>
+        </KbAvoid>
       </Modal>
 
       {user && ad.owner === user.id ? (

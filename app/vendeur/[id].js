@@ -2,6 +2,7 @@
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -182,7 +183,7 @@ export default function Vendeur() {
 
       {/* Écrire un avis */}
       <Modal visible={!!rating} transparent animationType="fade" onRequestClose={() => setRating(null)}>
-        <View style={s.overlay}>
+        <KbAvoid style={s.overlay}>
           <View style={s.sheet}>
             <Text style={s.sheetT}>{t('rateT', { n: name })}</Text>
             <View style={[row, { justifyContent: 'center', gap: 6 }]}>
@@ -201,7 +202,7 @@ export default function Vendeur() {
               </Pressable>
             </View>
           </View>
-        </View>
+        </KbAvoid>
       </Modal>
     </View>
   );
