@@ -50,6 +50,7 @@ export default function Annonce() {
   const start = Math.max(0, pages.findIndex((a) => a.id === id));
   const [cur, setCur] = useState(start);
   const [h, setH] = useState(0);
+  const [locked, setLocked] = useState(false); // un défilement horizontal intérieur (annonces similaires) est en cours
   if (pages.length < 2) return <AnnonceView id={id} active />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
@@ -58,6 +59,7 @@ export default function Annonce() {
           data={pages}
           horizontal
           pagingEnabled
+          scrollEnabled={!locked}
           showsHorizontalScrollIndicator={false}
           initialScrollIndex={start}
           getItemLayout={(_, i) => ({ length: W, offset: W * i, index: i })}
@@ -68,7 +70,7 @@ export default function Annonce() {
           onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / W))}
           renderItem={({ item, index }) => (
             <View style={{ width: W, height: h }}>
-              <AnnonceView id={item.id} active={index === cur} />
+              <AnnonceView id={item.id} active={index === cur} onInnerScroll={setLocked} />
             </View>
           )}
         />
@@ -77,7 +79,7 @@ export default function Annonce() {
   );
 }
 
-function AnnonceView({ id, active }) {
+function AnnonceView({ id, active, onInnerScroll }) {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const insets = useSafeAreaInsets();
@@ -358,7 +360,11 @@ function AnnonceView({ id, active }) {
           {similar.length > 0 && (
             <>
               <Text style={[s.h2, align]}>{lang === 'ar' ? 'إعلانات مشابهة' : 'Annonces similaires'}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}
+              {/* Android : pendant qu'on fait défiler cette rangée, la page des annonces (gauche/droite) est bloquée,
+                  sinon c'est elle qui prenait le geste et on passait à l'annonce suivante */}
+              <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}
+                onTouchStart={() => onInnerScroll?.(true)} onTouchEnd={() => onInnerScroll?.(false)} onTouchCancel={() => onInnerScroll?.(false)}
+                onScrollEndDrag={() => onInnerScroll?.(false)} onMomentumScrollEnd={() => onInnerScroll?.(false)}
                 contentContainerStyle={{ paddingHorizontal: 11, flexDirection: rtl ? 'row-reverse' : 'row' }}>
                 {similar.map((a) => <View key={a.id} style={{ width: 168 }}><AdCard ad={a} list={similar} /></View>)}
               </ScrollView>
