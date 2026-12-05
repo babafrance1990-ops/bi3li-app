@@ -3,6 +3,7 @@
 // La page remonte quand le clavier s'ouvre, pour que les champs restent visibles.
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { KeyRound } from 'lucide-react-native';
 import { api, cleanPhone } from '../src/api';
@@ -55,7 +56,7 @@ export default function CodeOublie() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
       <Stack.Screen options={{ title: t('title') }} />
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardScroll contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Steps />
         {step === 2 ? (
           <>
@@ -76,7 +77,7 @@ export default function CodeOublie() {
             <Pressable onPress={() => { if (router.canDismiss?.()) router.dismissAll(); router.navigate('/compte'); }}><Text style={s.later}>{t('npLater')}</Text></Pressable>
           </>
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </KeyboardAvoidingView>
   );
 }

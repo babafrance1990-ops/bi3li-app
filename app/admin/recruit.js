@@ -3,6 +3,7 @@
 // on lui écrit sur WhatsApp, puis on publie son annonce avec son accord.
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useFocusEffect } from 'expo-router';
 import { api, cleanPhone } from '../../src/api';
 import { CATEGORIES } from '../../src/categories';
@@ -398,7 +399,7 @@ export default function Recruit() {
 
   return (
     <AdminGate title={t('title')}>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Text style={[s.intro, al]}>{t('intro')}</Text>
 
         <View style={[s.tipBox, { backgroundColor: today >= 30 ? '#FDE7E7' : '#EEF5F0' }]}>
@@ -500,7 +501,7 @@ export default function Recruit() {
         {list && shown.length === 0 && <Text style={[s.muted, al]}>{t('empty')}</Text>}
         {shown.map(card)}
         {busy && <ActivityIndicator color={colors.primary} />}
-      </ScrollView>
+      </KeyboardScroll>
     </AdminGate>
   );
 }

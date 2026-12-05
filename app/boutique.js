@@ -4,6 +4,7 @@
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
 import { Image } from 'expo-image';
@@ -270,7 +271,7 @@ export default function Boutique() {
   return (
     // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-    <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+    <KeyboardScroll ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: old ? t('editT') : t('createT') }} />
 
       {!old && (
@@ -464,7 +465,7 @@ export default function Boutique() {
           <Pressable style={s.prevClose} onPress={() => setPreview(false)}><Text style={s.prevCloseTxt}>{t('previewClose')}</Text></Pressable>
         </View>
       </Modal>
-    </ScrollView>
+    </KeyboardScroll>
 
     {/* Bouton d'enregistrement en bas (clavier fermé) ; clavier ouvert : « Terminé » à la place, comme sur le dépôt d'annonce */}
     {kbOpen ? (

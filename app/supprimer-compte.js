@@ -2,6 +2,7 @@
 // On explique ce qui sera effacé, puis on confirme avec le code secret.
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { api } from '../src/api';
@@ -53,7 +54,7 @@ export default function SupprimerCompte() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardScroll contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Badge as={Trash2} size={64} color={colors.danger} />
         <Text style={s.title}>{t.title}</Text>
         <Text style={[s.txt, al]}>{t.intro}</Text>
@@ -71,7 +72,7 @@ export default function SupprimerCompte() {
           <Text style={s.link}>{t.forgot}</Text>
         </Pressable>
         <Pressable onPress={() => router.back()}><Text style={[s.link, { color: colors.muted }]}>{t.cancel}</Text></Pressable>
-      </ScrollView>
+      </KeyboardScroll>
     </KeyboardAvoidingView>
   );
 }

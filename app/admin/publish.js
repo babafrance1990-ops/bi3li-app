@@ -1,6 +1,7 @@
 // Publier pour un numéro : on tape le numéro du vendeur, l'annonce part dans son compte (créé si besoin)
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { api, cleanPhone } from '../../src/api';
 import { adminT } from '../../src/adminShared';
 import AdForm from '../../src/components/AdForm';
@@ -87,7 +88,7 @@ export default function Publish() {
 
   return (
     <AdminGate title={t('title')}>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Text style={[s.muted, al]}>{t('help')}</Text>
 
         <Text style={[s.label, al]}>{t('phone')}</Text>
@@ -134,7 +135,7 @@ export default function Publish() {
             </View>
           )
         )}
-      </ScrollView>
+      </KeyboardScroll>
     </AdminGate>
   );
 }

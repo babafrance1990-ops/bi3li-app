@@ -2,6 +2,7 @@
 // Même enregistrement que le site (PUT /api/me) : le profil est identique sur bi3li.net.
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 import { Image } from 'expo-image';
 import { router, Stack } from 'expo-router';
 import { api, mediaUrl } from '../src/api';
@@ -61,7 +62,7 @@ export default function Profil() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+    <KeyboardScroll contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t('title') }} />
       <View style={{ alignItems: 'center', gap: 10 }}>
         {shown ? <Image source={shown} style={s.avatar} contentFit="cover" /> : (
@@ -86,7 +87,7 @@ export default function Profil() {
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('save')}</Text>}
       </Pressable>
 
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 

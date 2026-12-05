@@ -1,6 +1,7 @@
 // Panneau « تدقيق / Affiner » : lieu, prix, date, options, filtres de la catégorie, tri
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from './KeyboardScroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PickSheet from './PickSheet';
 import { useLang } from '../i18n';
@@ -80,7 +81,7 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
           <Pressable onPress={() => onChange({ ...EMPTY_FILTERS, sort: f.sort })} hitSlop={10}><Text style={s.reset}>{t('reset')}</Text></Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
           <H>{t('place')}</H>
           <PickSheet value={f.city || ''} options={[{ v: '', fr: T.fr.all, ar: T.ar.all }, ...CITY_OPTS]} title={t('place')} rtl={rtl} ar={lang === 'ar'}
             onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
@@ -225,7 +226,7 @@ export default function FiltersSheet({ visible, value, cat, count, onChange, onC
           <View style={[s.chips, row]}>
             {['new', 'pa', 'pd'].map((d) => <Chip key={d} on={f.sort === d} label={t('so_' + d)} onPress={() => set({ sort: d })} />)}
           </View>
-        </ScrollView>
+        </KeyboardScroll>
 
         <View style={[s.foot, { paddingBottom: 12 + insets.bottom }]}>
           <Pressable style={s.btn} onPress={onClose}><Text style={s.btnTxt}>{t('show', { n: count })}</Text></Pressable>

@@ -1,6 +1,7 @@
 // Utilisateurs : recherche par numéro, vérification, recruteur, code à 4 chiffres, blocage
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
@@ -51,7 +52,7 @@ export default function Users() {
 
   return (
     <AdminGate title={t('users')}>
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <TextInput value={q} onChangeText={typeSearch} placeholder={t('search')} placeholderTextColor={colors.muted} keyboardType="number-pad"
           style={[s.input, al]} />
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
@@ -99,7 +100,7 @@ export default function Users() {
             )}
           </View>
         ))}
-      </ScrollView>
+      </KeyboardScroll>
     </AdminGate>
   );
 }
