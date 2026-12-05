@@ -24,6 +24,7 @@ import { useLang } from '../i18n';
 import { notify, ask } from '../notify';
 import { MAX_PHOTOS, pickPhotos, uploadPhoto } from '../photos';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
+import { AdVideo } from './AdMedia';
 import VoiceRecorder from './VoiceRecorder';
 import { CITY_OPTS, HOOD_OPTS } from '../places';
 import PickSheet from './PickSheet';
@@ -58,7 +59,7 @@ const D = {
     photos: 'Photos', photosN: '{n} / 6', titlePh: 'Facultatif : sinon, le début de la description', gallery: 'Galerie', camera: 'Appareil photo', main: 'Principale',
     photoErr: 'Échec — toucher pour réessayer', perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.',
     permAv: 'Autorisez l’accès à la caméra, aux photos ou au micro dans les réglages du téléphone.',
-    vidL: 'Vidéo (facultatif, 2 minutes max)', vidCam: 'Filmer', vidGal: 'Galerie vidéo', vidOk: 'Vidéo ajoutée', vidDel: 'Retirer la vidéo',
+    vidL: 'Vidéo (facultatif, 2 minutes max)', vidCam: 'Filmer', vidGal: 'Galerie vidéo', vidOk: 'Vidéo ajoutée', vidPrep: 'Préparation de la vidéo…', vidSee: 'Touchez pour voir la vidéo', vidDel: 'Retirer la vidéo',
     vidHelp: 'Une courte vidéo montre mieux votre article. 20 Mo maximum après allègement.', vidBig: 'Vidéo trop lourde (20 Mo maximum). Essayez une vidéo plus courte.',
     upVid: 'Envoi de la vidéo… {p} %',
     animInfo: 'Détails de l’animal', species: 'Espèce', count: 'Nombre de têtes', sex: 'Sexe', sx_m: 'Mâle', sx_f: 'Femelle', sx_mix: 'Mâles et femelles',
@@ -105,7 +106,7 @@ const D = {
     photos: 'الصور', photosN: '{n} / 6', titlePh: 'اختياري: وإلا فبداية الوصف', gallery: 'المعرض', camera: 'الكاميرا', main: 'الرئيسية',
     photoErr: 'فشل — اضغط لإعادة المحاولة', perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.',
     permAv: 'اسمح بالوصول إلى الكاميرا أو الصور أو الميكروفون من إعدادات الهاتف.',
-    vidL: 'فيديو (اختياري، دقيقتان كحد أقصى)', vidCam: 'تصوير', vidGal: 'معرض الفيديو', vidOk: 'تمت إضافة الفيديو', vidDel: 'حذف الفيديو',
+    vidL: 'فيديو (اختياري، دقيقتان كحد أقصى)', vidCam: 'تصوير', vidGal: 'معرض الفيديو', vidOk: 'تمت إضافة الفيديو', vidPrep: 'جارٍ تجهيز الفيديو…', vidSee: 'اضغط لمشاهدة الفيديو', vidDel: 'حذف الفيديو',
     vidHelp: 'فيديو قصير يُظهر سلعتك أفضل. 20 ميغابايت كحد أقصى بعد التخفيف.', vidBig: 'الفيديو كبير جداً (20 ميغابايت كحد أقصى). جرّب فيديو أقصر.',
     upVid: 'جارٍ إرسال الفيديو… {p}٪',
     animInfo: 'تفاصيل الحيوان', species: 'النوع', count: 'عدد الرؤوس', sex: 'الجنس', sx_m: 'ذكر', sx_f: 'أنثى', sx_mix: 'ذكور وإناث',
@@ -289,6 +290,28 @@ const Chip = ({ on, label, onPress, color, icon }) => (
     <Text style={[s.chipTxt, on && { color: '#fff' }]}>{label}</Text>
   </Pressable>
 );
+// Vidéo choisie : aperçu (image de la vidéo + ▶ pour la regarder), ou « préparation… » pendant la compression
+function VideoPicked({ loading, uri, rtl, row, t, onDel }) {
+  const [w, setW] = useState(0);
+  if (loading) {
+    return (
+      <View style={[s.mediaRow, row, { justifyContent: 'center' }]}>
+        <ActivityIndicator color={colors.primary} />
+        <Text style={s.mediaOk}>{t('vidPrep')}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={{ gap: 8 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && <View style={{ borderRadius: radius.m, overflow: 'hidden' }}><AdVideo url={uri} width={w} label={t('vidSee')} /></View>}
+      <View style={[s.mediaRow, row]}>
+        <IconText icon={CircleCheck} rtl={rtl} text={t('vidOk')} style={s.mediaOk} />
+        <Pressable hitSlop={8} onPress={onDel}><Text style={s.linkDanger}>{t('vidDel')}</Text></Pressable>
+      </View>
+    </View>
+  );
+}
+
 const Field = forwardRef(({ rtl, style, ...props }, ref) => <TextInput ref={ref} placeholderTextColor={colors.muted} {...props} style={[s.input, alignOf(rtl), style]} />);
 // Choix à cocher : un cadre avec la case et le libellé
 const Toggle = ({ label, icon, iconColor = colors.whatsapp, value, onChange, rtl }) => (
@@ -391,6 +414,7 @@ function mergeAd(orig, ad) {
 }
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
+  const [vidLoading, setVidLoading] = useState(false); // vidéo en cours de préparation
   // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
   // (seulement pendant qu'il est ouvert) pour pouvoir faire remonter les derniers champs au-dessus.
   const kbA = useKbHeight();
@@ -662,13 +686,15 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   }
 
   // Vidéo : caméra ou galerie → fichier gardé sur le téléphone, envoyé à la publication
+  // Pendant le choix et la préparation (compression) de la vidéo : indicateur « préparation… »
   async function addVideo(source) {
+    setVidLoading(true);
     try {
       const v = await pickVideo(source);
       if (v) update({ videoUri: v.uri, video: '' });
     } catch (e) {
       if (e.code === 'permission') notify(t('permAv'));
-    }
+    } finally { setVidLoading(false); }
   }
 
   function go(step) {
@@ -1039,19 +1065,18 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             <Err errors={errors} rtl={rtl} k="contact" />
 
             <Fold title={t('moreOpt')} rtl={rtl} open={moreOpen} onLayout={(e) => { foldY.current.more = e.nativeEvent.layout.y; }} onToggle={() => { if (!moreOpen) revealFold('more'); setMoreOpen((v) => !v); }}>
+              {vidLoading || d.videoUri || d.video ? (
+                <VideoPicked loading={vidLoading} uri={d.videoUri || mediaUrl(d.video)} rtl={rtl} row={row} t={t} onDel={() => update({ videoUri: '', video: '' })} />
+              ) : (
               <View style={[row, { gap: 8 }]}>
-                {d.videoUri || d.video ? (
-                  <View style={[s.mediaRow, row, { flex: 1 }]}>
-                    <IconText icon={Clapperboard} rtl={rtl} text={t('vidOk')} style={s.mediaOk} />
-                    <Pressable hitSlop={8} onPress={() => update({ videoUri: '', video: '' })}><Text style={s.linkDanger}>{t('vidDel')}</Text></Pressable>
-                  </View>
-                ) : (
+                {(
                   <>
                     <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><IconText icon={Video} center rtl={rtl} size={18} text={t('vidCam')} style={s.btnLightTxt} /></Pressable>
                     <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('library')}><IconText icon={Images} center rtl={rtl} size={18} text={t('vidGal')} style={s.btnLightTxt} /></Pressable>
                   </>
                 )}
               </View>
+              )}
               <VoiceRecorder t={t} rtl={rtl} uri={d.voiceUri} saved={!!d.voice} savedData={d.voice} savedId={editAd ? editAd.id : 'nouvelle'}
                 onRecorded={(uri) => update({ voiceUri: uri, voice: '' })}
                 onRemove={() => update({ voiceUri: '', voice: '' })} />
@@ -1146,11 +1171,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             {(moreOpen || d.videoUri || d.video || d.voiceUri || d.voice) ? (
               <>
               <Label rtl={rtl}>{t('vidL')}</Label>
-              {d.videoUri || d.video ? (
-                <View style={[s.mediaRow, row]}>
-                  <IconText icon={Clapperboard} rtl={rtl} text={t('vidOk')} style={s.mediaOk} />
-                  <Pressable hitSlop={8} onPress={() => update({ videoUri: '', video: '' })}><Text style={s.linkDanger}>{t('vidDel')}</Text></Pressable>
-                </View>
+              {vidLoading || d.videoUri || d.video ? (
+                <VideoPicked loading={vidLoading} uri={d.videoUri || mediaUrl(d.video)} rtl={rtl} row={row} t={t} onDel={() => update({ videoUri: '', video: '' })} />
               ) : (
                 <View style={[row, { gap: 8 }]}>
                   <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => addVideo('camera')}><IconText icon={Video} center rtl={rtl} size={18} text={t('vidCam')} style={s.btnLightTxt} /></Pressable>
