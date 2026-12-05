@@ -51,14 +51,6 @@ export default function Annonce() {
   const start = Math.max(0, pages.findIndex((a) => a.id === id));
   const [cur, setCur] = useState(start);
   const [h, setH] = useState(0);
-  // Pendant un défilement horizontal intérieur (annonces similaires), la page des annonces est bloquée.
-  // setNativeProps : appliqué tout de suite, avant que le doigt bouge (un état React arrivait trop tard au 1er geste).
-  const pager = useRef(null); const offX = useRef(0); const curRef = useRef(start);
-  const lockPager = (on) => {
-    pager.current?.getNativeScrollRef?.()?.setNativeProps?.({ scrollEnabled: !on });
-    // si la page avait commencé à bouger, on la remet sur l'annonce en cours
-    if (!on && Math.abs(offX.current - curRef.current * W) > 2) pager.current?.scrollToOffset({ offset: curRef.current * W, animated: true });
-  };
   if (pages.length < 2) return <AnnonceView id={id} active />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
@@ -67,9 +59,6 @@ export default function Annonce() {
           data={pages}
           horizontal
           pagingEnabled
-          ref={pager}
-          onScroll={(e) => { offX.current = e.nativeEvent.contentOffset.x; }}
-          scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           initialScrollIndex={start}
           getItemLayout={(_, i) => ({ length: W, offset: W * i, index: i })}
@@ -77,10 +66,10 @@ export default function Annonce() {
           maxToRenderPerBatch={2}
           windowSize={3}
           keyExtractor={(a) => a.id}
-          onMomentumScrollEnd={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / W); curRef.current = i; setCur(i); }}
+          onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / W))}
           renderItem={({ item, index }) => (
             <View style={{ width: W, height: h }}>
-              <AnnonceView id={item.id} active={index === cur} onInnerScroll={lockPager} />
+              <AnnonceView id={item.id} active={index === cur} />
             </View>
           )}
         />
@@ -89,7 +78,7 @@ export default function Annonce() {
   );
 }
 
-function AnnonceView({ id, active, onInnerScroll }) {
+function AnnonceView({ id, active }) {
   const repScroll = useRef(null); const repFocus = useRef(false); // fenêtre « Signaler »
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
@@ -101,6 +90,7 @@ function AnnonceView({ id, active, onInnerScroll }) {
   const [report, setReport] = useState(null);       // { reason, txt } pendant un signalement
   const [allDet, setAllDet] = useState(false);      // tableau des détails déplié
   const [similar, setSimilar] = useState([]);       // annonces de la même catégorie
+  const [simN, setSimN] = useState(6);              // nombre d'annonces similaires affichées (« voir plus » : toutes)
   const [ad, setAd] = useState(() => adCache.get(id));
   useEffect(() => { if (ad && active) rememberSeen(ad); }, [ad?.id, active]);
   const [missing, setMissing] = useState(false);
@@ -151,7 +141,7 @@ function AnnonceView({ id, active, onInnerScroll }) {
       const sk = SUB_KEY[ad.cat];
       const same = all.filter((a) => a.id !== ad.id && a.cat === ad.cat && a.status !== 'sold');
       const score = (a) => (sk && a[sk] && a[sk] === ad[sk] ? 2 : 0) + (a.city === ad.city ? 1 : 0);
-      setSimilar(same.sort((a, b) => score(b) - score(a) || b.t - a.t).slice(0, 10));
+      setSimilar(same.sort((a, b) => score(b) - score(a) || b.t - a.t).slice(0, 12));
     }).catch(() => {});
     return () => { on = false; };
   }, [ad?.id, active]); // vue comptée seulement à l'affichage
@@ -367,18 +357,26 @@ function AnnonceView({ id, active, onInnerScroll }) {
             </Pressable>
           )}
 
-          {/* Annonces similaires (défilement horizontal simple : pas de FlatList dans la page horizontale) */}
+          {/* Annonces similaires : grille de 2 colonnes (comme l'accueil), qui défile de haut en bas avec la page.
+              Pas de rangée horizontale : elle entrait en conflit avec le glissement d'une annonce à l'autre. */}
           {similar.length > 0 && (
             <>
               <Text style={[s.h2, align]}>{lang === 'ar' ? 'إعلانات مشابهة' : 'Annonces similaires'}</Text>
-              {/* Android : pendant qu'on fait défiler cette rangée, la page des annonces (gauche/droite) est bloquée,
-                  sinon c'est elle qui prenait le geste et on passait à l'annonce suivante */}
-              <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }}
-                onTouchStart={() => onInnerScroll?.(true)} onTouchEnd={() => onInnerScroll?.(false)} onTouchCancel={() => onInnerScroll?.(false)}
-                onScrollEndDrag={() => onInnerScroll?.(false)} onMomentumScrollEnd={() => onInnerScroll?.(false)}
-                contentContainerStyle={{ paddingHorizontal: 11, flexDirection: rtl ? 'row-reverse' : 'row' }}>
-                {similar.map((a) => <View key={a.id} style={{ width: 168 }}><AdCard ad={a} list={similar} /></View>)}
-              </ScrollView>
+              <View style={{ marginHorizontal: -11 }}>
+                {Array.from({ length: Math.ceil(Math.min(similar.length, simN) / 2) }, (_, r) => (
+                  <View key={r} style={{ flexDirection: rtl ? 'row-reverse' : 'row' }}>
+                    {[0, 1].map((c) => { const a = similar[r * 2 + c]; return a && r * 2 + c < simN
+                      ? <View key={a.id} style={{ flex: 1 }}><AdCard ad={a} list={similar} /></View>
+                      : <View key={'e' + c} style={{ flex: 1 }} />; })}
+                  </View>
+                ))}
+              </View>
+              {similar.length > simN && (
+                <Pressable onPress={() => setSimN(similar.length)} style={({ pressed }) => [s.moreBtn, rtl && { flexDirection: 'row-reverse' }, pressed && { opacity: 0.7 }]}>
+                  <Text style={s.moreTxt}>{lang === 'ar' ? 'عرض المزيد' : 'Voir plus'}</Text>
+                  <Ic as={ChevronDown} size={20} color={colors.primaryDark} />
+                </Pressable>
+              )}
             </>
           )}
 
