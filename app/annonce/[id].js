@@ -51,7 +51,14 @@ export default function Annonce() {
   const start = Math.max(0, pages.findIndex((a) => a.id === id));
   const [cur, setCur] = useState(start);
   const [h, setH] = useState(0);
-  const [locked, setLocked] = useState(false); // un défilement horizontal intérieur (annonces similaires) est en cours
+  // Pendant un défilement horizontal intérieur (annonces similaires), la page des annonces est bloquée.
+  // setNativeProps : appliqué tout de suite, avant que le doigt bouge (un état React arrivait trop tard au 1er geste).
+  const pager = useRef(null); const offX = useRef(0); const curRef = useRef(start);
+  const lockPager = (on) => {
+    pager.current?.getNativeScrollRef?.()?.setNativeProps?.({ scrollEnabled: !on });
+    // si la page avait commencé à bouger, on la remet sur l'annonce en cours
+    if (!on && Math.abs(offX.current - curRef.current * W) > 2) pager.current?.scrollToOffset({ offset: curRef.current * W, animated: true });
+  };
   if (pages.length < 2) return <AnnonceView id={id} active />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
@@ -60,7 +67,9 @@ export default function Annonce() {
           data={pages}
           horizontal
           pagingEnabled
-          scrollEnabled={!locked}
+          ref={pager}
+          onScroll={(e) => { offX.current = e.nativeEvent.contentOffset.x; }}
+          scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           initialScrollIndex={start}
           getItemLayout={(_, i) => ({ length: W, offset: W * i, index: i })}
@@ -68,10 +77,10 @@ export default function Annonce() {
           maxToRenderPerBatch={2}
           windowSize={3}
           keyExtractor={(a) => a.id}
-          onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / W))}
+          onMomentumScrollEnd={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / W); curRef.current = i; setCur(i); }}
           renderItem={({ item, index }) => (
             <View style={{ width: W, height: h }}>
-              <AnnonceView id={item.id} active={index === cur} onInnerScroll={setLocked} />
+              <AnnonceView id={item.id} active={index === cur} onInnerScroll={lockPager} />
             </View>
           )}
         />
