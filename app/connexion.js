@@ -28,13 +28,20 @@ export default function Connexion() {
   // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
   // (place pour faire défiler) et on descend pour voir le 2e champ du code et le bouton.
   const kbA = useKbHeight();
-  useEffect(() => { if (kbA > 0) toEnd(); }, [kbA]);
   // Libellés au-dessus des champs (le texte d'exemple disparaît quand on tape)
   const L = rtl
     ? { name: 'اسمك', code: 'الرمز السري (4 أرقام)', code2: 'أعد كتابة الرمز', num: 'رقم هاتفك', change: 'تغيير الرقم' }
     : { name: 'Votre nom', code: 'Code secret (4 chiffres)', code2: 'Confirmez le code', num: 'Votre numéro', change: 'Changer de numéro' };
   const { login, register, signInWith } = useAuth();
   const [step, setStep] = useState('phone'); // phone | login | create
+  useEffect(() => { if (kbA > 0) toEnd(); }, [kbA]);
+  // iPhone aussi : à l'étape du code secret, le clavier ouvert → on descend en bas de la page
+  // pour voir le bouton et « تغيير الرقم » au-dessus du clavier
+  useEffect(() => {
+    if (step === 'phone') return undefined;
+    const sub = Keyboard.addListener('keyboardDidShow', toEnd);
+    return () => sub.remove();
+  }, [step]);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
