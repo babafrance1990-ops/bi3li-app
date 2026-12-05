@@ -24,6 +24,7 @@ function Nav() {
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{
+        headerTitleAlign: 'center', // Android : titre au milieu comme sur iPhone
         headerShown: true,
         headerTransparent: false, // en-tête opaque : le contenu commence sous l'en-tête (pas sous la barre d'état)
         headerStyle: { backgroundColor: colors.white },
