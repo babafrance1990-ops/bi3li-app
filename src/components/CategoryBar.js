@@ -2,6 +2,7 @@
 // grid : deux lignes qui défilent horizontalement + bouton « Toutes les catégories » (accueil).
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CATEGORIES } from '../categories';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
@@ -10,6 +11,7 @@ import { Ic } from './Icon';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
 export default function CategoryBar({ value, onChange, grid = false, onShops }) {
+  const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
   // Position de défilement de la grille, pour la barre qui montre qu'il y a d'autres catégories
@@ -90,7 +92,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
 
       <Modal visible={all} animationType="slide" transparent onRequestClose={() => setAll(false)}>
         <Pressable style={s.backdrop} onPress={() => setAll(false)} />
-        <View style={s.sheet}>
+        <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
           <View style={s.sheetHead}>
             <Text style={s.sheetTitle}>{lang === 'ar' ? 'كل الفئات' : 'Toutes les catégories'}</Text>
             <Pressable onPress={() => setAll(false)} hitSlop={10}><Ic as={X} size={22} color={colors.muted} /></Pressable>

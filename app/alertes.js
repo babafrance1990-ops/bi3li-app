@@ -2,6 +2,7 @@
 // Toucher une alerte = voir ses annonces dans « Recherche » (et le compteur repart de zéro).
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKbHeight } from '../src/useKbPad';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { newFor, setPendingSearch, sKey } from '../src/alerts';
@@ -42,6 +43,7 @@ const KIND_L = {
 };
 
 export default function Alertes({ embedded = false } = {}) {
+  const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const kbA = useKbHeight(); // Android : le clavier ne réduit pas l'écran
   const { user, saveSearches } = useAuth();
   const { lang, rtl } = useLang();
@@ -149,7 +151,7 @@ export default function Alertes({ embedded = false } = {}) {
       {/* Menu ⋮ : modifier, renommer, supprimer (comme sur Leboncoin) */}
       <Modal visible={!!menu} transparent animationType="slide" onRequestClose={() => setMenu(null)}>
         <Pressable style={s.sheetBg} onPress={() => setMenu(null)} />
-        <View style={s.sheet}>
+        <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
           <View style={s.handle} />
           <Text style={[s.sheetT, al]}>{t('menuT')}</Text>
           {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || (catById(menu.cat)?.[lang]) || t('all')}</Text>}

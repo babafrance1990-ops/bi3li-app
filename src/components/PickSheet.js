@@ -1,6 +1,7 @@
 // Liste déroulante avec volet (comme sur le dépôt d'une annonce) : villes, quartiers…
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from './Ion';
 import { colors } from '../theme';
 
@@ -8,6 +9,7 @@ const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } 
 
 // open / onOpenChange : ouverture pilotée de l'extérieur ; hideTrigger : pas de bouton (ouvert depuis un autre élément)
 export default function PickSheet({ value, options, placeholder, title, onPick, rtl, ar, extra, open: openProp, onOpenChange, hideTrigger }) {
+  const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const [openInt, setOpenInt] = useState(false);
   const open = openProp !== undefined ? openProp : openInt;
   const setOpen = (v) => { if (onOpenChange) onOpenChange(v); if (openProp === undefined) setOpenInt(v); };
@@ -23,7 +25,7 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
       </Pressable>}
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.sheetBg} onPress={() => setOpen(false)} />
-        <View style={s.sheet}>
+        <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
           <Text style={[s.sheetTitle, al]}>{title}</Text>
           <ScrollView>
             {options.map((o) => {
