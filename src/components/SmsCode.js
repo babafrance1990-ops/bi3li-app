@@ -80,7 +80,7 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, o
       {left <= 0 && (
         <Pressable style={ch === 'sms' ? s.waBtn : null} onPress={() => send(ch === 'sms' ? 'whatsapp' : 'sms')} disabled={busy}>
           {ch === 'sms' ? (
-            <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}><Ionicons name="logo-whatsapp" size={20} color="#1E7A45" /><Text style={s.waTxt}>{t('alt')}</Text></View>
+            <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}><Ionicons name="logo-whatsapp" size={20} color="#1E7A45" /><Text style={[s.waTxt, { textAlign: 'center' }]}>{t('alt')}</Text></View>
           ) : <Text style={[s.link, { textAlign: 'center' }]}>{t('altWa')}</Text>}
         </Pressable>
       )}
