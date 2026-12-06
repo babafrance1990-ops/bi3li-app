@@ -22,7 +22,7 @@ import { api } from '../../src/api';
 import { pickPhotos, preparePhoto } from '../../src/photos';
 import { notify } from '../../src/notify';
 import { colors, radius } from '../../src/theme';
-import { ArrowUpDown, Bell, Camera, Check, Clock, Images, Lightbulb, MapPin, Save, Search, SearchX, SlidersHorizontal, X } from 'lucide-react-native';
+import { ArrowUpDown, Bell, Bookmark, BookmarkCheck, Camera, Check, ChevronsUpDown, Clock, Filter, Images, Lightbulb, MapPin, Save, Search, SearchX, SlidersHorizontal, X } from 'lucide-react-native';
 import { Badge, Ic, IconText } from '../../src/components/Icon';
 
 const T = {
@@ -353,18 +353,24 @@ export default function Recherche() {
       )}
 
       {searching && (
-        <View style={[s.bottomBar, row, pushed && { bottom: 14 + insets.bottom }]}>
-          <Pressable style={s.bBtn} onPress={() => setSortOpen(true)}>
-            <IconText icon={ArrowUpDown} rtl={rtl} center size={17} style={s.bTxt} text={rtl ? 'ترتيب' : 'Trier'} />
-          </Pressable>
-          <Pressable style={s.bBtn} onPress={saveAlert}>
-            <IconText rtl={rtl} center size={17} style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}
-              icon={origin && changed ? Save : alertSaved || origin ? Check : Bell}
-              text={origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'نبّهني' : 'Alerter')} />
-          </Pressable>
-          <Pressable style={s.bBtn} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <IconText icon={SlidersHorizontal} rtl={rtl} center size={17} style={[s.bTxt, nf > 0 && { color: '#FFD166' }]} text={(rtl ? 'تدقيق' : 'Filtrer') + (nf ? ' (' + nf + ')' : '')} />
-          </Pressable>
+        // Petite barre sombre centrée (style Leboncoin) : Filtrer | Enregistrer | Trier, séparés par un trait fin
+        <View pointerEvents="box-none" style={[s.bottomWrap, pushed && { bottom: 14 + insets.bottom }]}>
+          <View style={[s.bottomBar, row]}>
+            <Pressable style={[s.bBtn, row]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
+              <Ic as={Filter} size={19} color={nf > 0 ? '#FFD166' : '#fff'} />
+              <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>{(rtl ? 'تصفية' : 'Filtrer') + (nf ? ' (' + nf + ')' : '')}</Text>
+            </Pressable>
+            <View style={s.bSep} />
+            <Pressable style={[s.bBtn, row]} onPress={saveAlert}>
+              <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={19} color={(alertSaved || (origin && changed)) ? '#FFD166' : '#fff'} />
+              <Text style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}>{origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ' : 'Enregistrer')}</Text>
+            </Pressable>
+            <View style={s.bSep} />
+            <Pressable style={[s.bBtn, row]} onPress={() => setSortOpen(true)}>
+              <Ic as={ChevronsUpDown} size={19} color="#fff" />
+              <Text style={s.bTxt}>{rtl ? 'ترتيب' : 'Trier'}</Text>
+            </Pressable>
+          </View>
         </View>
       )}
 
@@ -472,9 +478,11 @@ const s = StyleSheet.create({
   input: { width: '100%', height: 44, fontSize: 16, paddingVertical: 0, paddingHorizontal: 0, includeFontPadding: false, textAlignVertical: 'center', color: colors.text, outlineStyle: 'none' },
   exWrap: { flex: 1, minWidth: 0, height: 44, justifyContent: 'center' },
   exText: { position: 'absolute', left: 0, right: 0, fontSize: 16, color: colors.muted, paddingVertical: 11 },
-  bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.primaryDark, borderRadius: 30, paddingVertical: 14, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
-  bBtn: { flex: 1, alignItems: 'center' },
-  bTxt: { fontSize: 15, fontWeight: '800', color: '#fff' },
+  bottomWrap: { position: 'absolute', left: 0, right: 0, bottom: 14, alignItems: 'center' },
+  bottomBar: { backgroundColor: '#1F2421', borderRadius: 28, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
+  bSep: { width: 1, height: 22, backgroundColor: 'rgba(255,255,255,0.25)' },
+  bBtn: { alignItems: 'center', gap: 7, paddingHorizontal: 14 },
+  bTxt: { fontSize: 16, fontWeight: '700', color: '#fff' },
   dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.white, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   sortRow: { paddingVertical: 14 },
