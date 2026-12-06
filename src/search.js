@@ -197,7 +197,7 @@ function yearOf(a) {
 
 export function countFilters(f) {
   return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin', 'size', 'color'].filter((k) => f[k]).length
-    + (f.pmin || f.pmax ? 1 : 0) + (f.photo ? 1 : 0) + (f.nego ? 1 : 0) + (f.deliv ? 1 : 0);
+    + (f.pmin || f.pmax ? 1 : 0);
 }
 
 // Autres catégories : nom du champ de l'annonce pour chaque critère (noms identiques au site)
@@ -229,9 +229,7 @@ export function search(ads, { q = '', cat: sel = null, f = EMPTY_FILTERS }) {
     if (lim && now - a.t > lim) return false;
     if (f.pmin && a.price < +f.pmin) return false;
     if (f.pmax && a.price > +f.pmax) return false;
-    if (f.photo && !a.photos?.length) return false;
-    if (f.nego && !a.nego) return false;
-    if (f.deliv && !(a.deliv || a.home?.delivery || a.anim?.delivery)) return false;
+    // Options « avec photo / prix à discuter / livraison » retirées des filtres (ignorées même dans les anciennes recherches)
     if (f.seller && stypeOf(a) !== f.seller) return false;
     if (cat === 'immo') {
       const e = a.estate || {};

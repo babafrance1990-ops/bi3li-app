@@ -195,7 +195,7 @@ export default function Recherche() {
     const id = ++reqId.current;
     const p = {
       q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
-      pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '', photo: f.photo ? 1 : '', nego: f.nego ? 1 : '',
+      pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '',
       date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '',
       fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '', size: f.size || '', color: f.color || '',
     };

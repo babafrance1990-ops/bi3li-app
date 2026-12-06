@@ -1,6 +1,6 @@
 // Panneau « فرز / Filtrer » (volet du bas, champs déroulants sur deux colonnes) : lieu, prix, date, options, filtres de la catégorie, tri
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GROUPS, groupById, groupOf, singleCat } from '../catGroups';
 import { CATEGORIES } from '../categories';
 import KeyboardScroll from './KeyboardScroll';
@@ -10,8 +10,8 @@ import { useLang } from '../i18n';
 import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
-import { Camera, ChevronDown, Handshake, Truck, X } from 'lucide-react-native';
-import { Ic, IconText } from './Icon';
+import { ChevronDown, X } from 'lucide-react-native';
+import { Ic } from './Icon';
 
 const T = {
   fr: {
@@ -114,12 +114,6 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
     g.h.forEach((h) => hoodOpts.push(O(h, h, HOOD_AR[h] || h)));
   });
 
-  const Opt = ({ k, label, icon }) => (
-    <View style={[s.opt, row]}>
-      <IconText icon={icon} rtl={rtl} text={label} style={[s.optTxt, al]} size={18} gap={8} />
-      <Switch value={!!f[k]} onValueChange={(v) => set({ [k]: v })} trackColor={{ false: '#B9B4A6', true: colors.primary }} thumbColor="#fff" ios_backgroundColor="#B9B4A6" />
-    </View>
-  );
   const has = (k) => (HAS[cat] || []).includes(k);
   const condOpts = cat === 'beaute' ? fromMap(VL.beau) : fromMap(VL.cond);
   const nf = countFilters(f);
@@ -181,11 +175,6 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             <Drop {...P} label={t('seller')} value={f.seller || ''} options={['', 'part', 'pro'].map((d) => O(d, ...tt('s_' + d)))} onPick={(v) => set({ seller: v })} />
             <Drop {...P} label={t('sort')} value={f.sort === 'new' ? '' : f.sort || ''} options={[O('', ...tt('so_new')), O('pa', ...tt('so_pa')), O('pd', ...tt('so_pd'))]} onPick={(v) => set({ sort: v || 'new' })} />
 
-            <View style={[s.cellFull, { marginTop: 6 }]}>
-              <Opt k="photo" icon={Camera} label={t('photo')} />
-              <Opt k="nego" icon={Handshake} label={t('nego')} />
-              <Opt k="deliv" icon={Truck} label={t('deliv')} />
-            </View>
           </KeyboardScroll>
 
           <View style={[s.foot, row, { paddingBottom: 12 + insets.bottom }]}>
