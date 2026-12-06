@@ -137,6 +137,11 @@ export const api = {
   adminDeleteProspect: (id) => request('/api/admin/prospects/' + id, { method: 'DELETE' }),
   adminVerifyProspect: (id) => request('/api/admin/prospects/' + id + '/verify', { method: 'POST' }),
   adminProspectPublish: (id, ad) => request('/api/admin/prospects/' + id + '/publish', { method: 'POST', body: { ad } }), // → { ad, prospect }
+  // Agent marketing (brouillons, jamais publiés automatiquement)
+  adminMarketing: () => request('/api/admin/marketing'), // → { stats, drafts, ads }
+  adminMarketingGenerate: (ads, note) => request('/api/admin/marketing/generate', { method: 'POST', body: { ads, note } }), // → { drafts }
+  adminMarketingUpdate: (id, body) => request('/api/admin/marketing/' + id, { method: 'PUT', body }), // { body?, status? } → { draft }
+  adminMarketingDelete: (id) => request('/api/admin/marketing/' + id, { method: 'DELETE' }),
 };
 
 // Adresse complète d'une photo (/api/media/ID → https://bi3li.net/api/media/ID)

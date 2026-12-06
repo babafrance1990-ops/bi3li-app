@@ -51,6 +51,7 @@ function Nav() {
         <Stack.Screen name="admin/users" options={{ title: '' }} />
         <Stack.Screen name="admin/shops" options={{ title: '' }} />
         <Stack.Screen name="admin/recruit" options={{ title: '' }} />
+        <Stack.Screen name="admin/marketing" options={{ title: '' }} />
         <Stack.Screen name="admin/publish" options={{ title: '' }} />
         <Stack.Screen name="vus" options={{ title: '' }} />
         <Stack.Screen name="rechercher" options={{ title: '' }} />
