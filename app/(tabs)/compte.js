@@ -82,9 +82,7 @@ export default function Compte() {
         </Block>
       )}
 
-      {user && (
-        {/* « Mon activité » retiré : favoris, recherches/alertes et « vus récemment » sont dans l'onglet المفضلة */}
-      )}
+      {/* « Mon activité » retiré : favoris, recherches/alertes et « vus récemment » sont dans l'onglet المفضلة */}
 
       {/* Le contact WhatsApp est dans « عن بيعلي » */}
       <Block title={ar ? 'المزيد' : 'Plus'}>
