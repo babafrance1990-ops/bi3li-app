@@ -4,6 +4,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from './Ion';
 import { colors } from '../theme';
+import { Ic } from './Icon';
+import { LayoutGrid } from 'lucide-react-native';
 
 const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);
 
@@ -15,6 +17,7 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
   const setOpen = (v) => { if (onOpenChange) onOpenChange(v); if (openProp === undefined) setOpenInt(v); };
   const cur = options.find((o) => o.v === value);
   const al = alignOf(rtl);
+  const hasIcons = options.some((o) => o.I);
   return (
     <>
       {!hideTrigger && <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
@@ -31,7 +34,13 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
             {options.map((o) => {
               const on = o.v === value;
               return (
-                <Pressable key={o.v} onPress={() => { onPick(o.v); setOpen(false); }} style={[s.sheetRow, on && s.sheetRowOn]}>
+                <Pressable key={o.v} onPress={() => { onPick(o.v); setOpen(false); }} style={[s.sheetRow, rtl && { flexDirection: 'row-reverse' }, on && s.sheetRowOn]}>
+                  {hasIcons && (
+                    // Icône colorée de la catégorie (comme sur l'accueil) pour reconnaître chaque choix d'un coup d'œil
+                    <View style={[s.icWrap, { backgroundColor: (o.c || colors.primary) + '1A' }]}>
+                      <Ic as={o.I || LayoutGrid} size={20} color={o.c || colors.primary} />
+                    </View>
+                  )}
                   <Text style={[s.sheetTxt, on && { color: colors.primary, fontWeight: '800' }, al]}>{ar ? o.ar : o.fr}</Text>
                   {on && <Ionicons name="checkmark" size={20} color={colors.primary} />}
                 </Pressable>
@@ -58,6 +67,7 @@ const s = StyleSheet.create({
   sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text, marginBottom: 10 },
   sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
   sheetRowOn: { backgroundColor: colors.primary + '12' },
+  icWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginHorizontal: 10 },
   sheetTxt: { fontSize: 16, color: colors.text, flex: 1 },
   sheetClose: { marginTop: 12, backgroundColor: '#EEF5F0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   sheetCloseTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },

@@ -80,7 +80,7 @@ function Box({ label, value, onChangeText, placeholder, numeric, rtl, full }) {
   );
 }
 
-const O = (v, fr, ar) => ({ v, fr, ar });
+const O = (v, fr, ar, I, c) => ({ v, fr, ar, I, c });
 
 export default function FiltersSheet({ visible, value, cat: sel, onCat, count, onChange, onClose }) {
   // Filtres détaillés selon la catégorie d'origine (grande catégorie à plusieurs : seulement « tech » garde les filtres téléphone)
@@ -101,9 +101,9 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
 
   // Catégorie et sous-catégorie
   const grp = sel ? groupById(sel) || groupOf(sel) : null;
-  const catOpts = [O('', ...tt('allCat')), ...GROUPS.map((g) => O(g.id, g.fr, g.ar))];
+  const catOpts = [O('', ...tt('allCat')), ...GROUPS.map((g) => O(g.id, g.fr, g.ar, g.I, g.c))];
   const subOpts = grp && grp.cats.length > 1
-    ? [O('', ...tt('allCat')), ...grp.cats.map((c) => { const x = CATEGORIES.find((y) => y.id === c) || {}; return O(c, x.fr || c, x.ar || c); })]
+    ? [O('', ...tt('allCat')), ...grp.cats.map((c) => { const x = CATEGORIES.find((y) => y.id === c) || {}; return O(c, x.fr || c, x.ar || c, x.I, x.c); })]
     : null;
   const subVal = grp && sel !== grp.id ? sel : '';
 
