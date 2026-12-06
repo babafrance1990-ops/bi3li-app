@@ -7,7 +7,7 @@ import { CATEGORIES } from '../categories';
 import { GROUPS, groupOf, groupById } from '../catGroups';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
-import { LayoutGrid, Store, X } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, LayoutGrid, Store, X } from 'lucide-react-native';
 import { Ic } from './Icon';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
@@ -32,8 +32,16 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
   const selG = value ? (groupById(value) || groupOf(value)) : null;
   const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', I: LayoutGrid, c: colors.primary }, ...cats];
 
-  const pick = (id) => { if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
+  const pick = (id) => { if (id === '__more') { setAll(true); return; } if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
+  // Puce « كل الفئات › » : même forme que les autres catégories, alignée dans la grille
+  const moreChip = (extra) => (
+    <Pressable key="__more" onPress={() => setAll(true)} style={[s.chip, s.moreChip, extra]}>
+      <Text style={s.moreTxt} numberOfLines={1}>{lang === 'ar' ? 'كل الفئات' : 'Toutes'}</Text>
+      <Ic as={rtl ? ChevronLeft : ChevronRight} size={17} color={colors.primary} />
+    </Pressable>
+  );
   const chip = (item, extra) => {
+    if (item.id === '__more') return moreChip(extra);
     const on = value === item.id || (!!selG && selG.id === item.id);
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
@@ -60,6 +68,9 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
   // Deux catégories par colonne : la grille défile horizontalement, ligne 1 et ligne 2
   const columns = [];
   for (let i = 0; i < items.length; i += 2) columns.push(items.slice(i, i + 2));
+  // Nombre impair : « كل الفئات » prend la place vide sous la dernière catégorie ; sinon, colonne à part de la hauteur des deux lignes
+  const moreInGrid = columns.length > 0 && columns[columns.length - 1].length === 1;
+  if (moreInGrid) columns[columns.length - 1].push({ id: '__more' });
 
   return (
     <View style={s.frame}>
@@ -80,12 +91,12 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
             {col.map((c) => chip(c, { marginVertical: 3, justifyContent: 'center' }))}
           </View>
         )}
-        ListFooterComponent={
-          <Pressable onPress={() => setAll(true)} style={s.more}>
-            <Text style={s.moreTxt}>{lang === 'ar' ? 'كل الفئات' : 'Toutes les catégories'}</Text>
-            <Text style={s.moreArrow}>›</Text>
-          </Pressable>
-        }
+        ListFooterComponentStyle={{ alignSelf: 'stretch' }}
+        ListFooterComponent={moreInGrid ? null : (
+          <View style={[s.column, { flex: 1, alignItems: 'stretch' }]}>
+            {moreChip({ flex: 1, marginVertical: 3, justifyContent: 'center' })}
+          </View>
+        )}
       />
 
       {/* Barre sous la grille : la partie claire montre ce qui est visible, le reste se trouve en glissant */}
@@ -140,11 +151,12 @@ const s = StyleSheet.create({
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
-  column: { marginHorizontal: 3, justifyContent: 'center' },
+  column: { marginHorizontal: 3, justifyContent: 'flex-start' },
   icon: { fontSize: 16 },
   label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
   more: { justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
-  moreTxt: { fontSize: 14, fontWeight: '700', color: colors.primary },
+  moreChip: { borderColor: colors.primary, justifyContent: 'center', gap: 2 },
+  moreTxt: { fontSize: 13.5, fontWeight: '700', color: colors.primary },
   moreArrow: { fontSize: 18, fontWeight: '700', color: colors.primary },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '75%' },
