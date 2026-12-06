@@ -71,7 +71,7 @@ export default function Favoris({ embedded = false } = {}) {
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
           ListHeaderComponent={(
             <View>
-              <Pressable onPress={() => router.push('/vus')} style={s.seen}><IconText icon={Eye} rtl={lang === 'ar'} center size={18} style={s.seenTxt} text={t('seen')} /></Pressable>
+              {/* « Vus récemment » : onglet شاهدتها مؤخراً de المفضلة (plus de bouton en double ici) */}
               {gone > 0 ? <Text style={s.gone}>{t('gone', { n: gone })}</Text> : null}
             </View>
           )}
