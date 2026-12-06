@@ -3,14 +3,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Favoris from '../favoris';
 import Alertes from '../alertes';
+import Vus from '../vus';
 import { useAuth } from '../../src/auth';
 import { useAlertCount } from '../../src/alerts';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 const T = {
-  fr: { ads: 'Annonces favorites', searches: 'Recherches sauvées' },
-  ar: { ads: 'الإعلانات المفضلة', searches: 'عمليات البحث المحفوظة' },
+  fr: { ads: 'Favoris', searches: 'Recherches', seen: 'Vus récemment' },
+  ar: { ads: 'المفضلة', searches: 'عمليات البحث', seen: 'شاهدتها مؤخراً' },
 };
 
 export default function MesFavoris() {
@@ -25,7 +26,7 @@ export default function MesFavoris() {
   return (
     <View style={{ flex: 1 }}>
       <View style={[s.seg, row]}>
-        {['ads', 'searches'].map((k) => (
+        {['ads', 'searches', 'seen'].map((k) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[s.segBtn, tab === k && s.segOn]}>
             <Text style={[s.segTxt, tab === k && s.segTxtOn]}>
               {t(k) + (k === 'ads' && nFavs ? ' (' + nFavs + ')' : '')}
@@ -36,7 +37,7 @@ export default function MesFavoris() {
           </Pressable>
         ))}
       </View>
-      {tab === 'ads' ? <Favoris embedded /> : <Alertes embedded />}
+      {tab === 'ads' ? <Favoris embedded /> : tab === 'seen' ? <Vus embedded /> : <Alertes embedded />}
     </View>
   );
 }
