@@ -1,4 +1,4 @@
-// Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « تدقيق », tri.
+// Recherche : mots en français ou en arabe (avec équivalents), catégorie, filtres repliés derrière « فرز » (barre du bas), tri.
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -309,11 +309,6 @@ export default function Recherche() {
             {imgBusy ? <ActivityIndicator size="small" color={colors.primary} /> : <Ic as={Camera} size={21} color={colors.primary} />}
           </Pressable>
         </View>
-        {!searching && (
-          <Pressable style={[s.refine, nf > 0 && { backgroundColor: colors.primary }]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <IconText icon={SlidersHorizontal} rtl={rtl} size={16} style={[s.refineTxt, nf > 0 && { color: '#fff' }]} text={nf ? t('refineN', { n: nf }) : t('refine')} />
-          </Pressable>
-        )}
       </View>
 
       {sugg.length > 0 && (
@@ -335,7 +330,7 @@ export default function Recherche() {
           numColumns={2}
           keyExtractor={(a) => a.id}
           renderItem={({ item }) => <AdCard ad={item} list={results} />}
-          contentContainerStyle={{ padding: 5, paddingBottom: searching ? 90 : 30 }}
+          contentContainerStyle={{ padding: 5, paddingBottom: 90 }}
           keyboardShouldPersistTaps="handled"
           onScrollBeginDrag={Keyboard.dismiss}
           ListHeaderComponent={header}
@@ -352,19 +347,22 @@ export default function Recherche() {
         />
       )}
 
-      {searching && (
+      {(
         // Petite barre sombre centrée (style Leboncoin) : Filtrer | Enregistrer | Trier, séparés par un trait fin
         <View pointerEvents="box-none" style={[s.bottomWrap, pushed && { bottom: 14 + insets.bottom }]}>
           <View style={[s.bottomBar, row]}>
             <Pressable style={[s.bBtn, row]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
               <Ic as={Filter} size={19} color={nf > 0 ? '#FFD166' : '#fff'} />
-              <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>{(rtl ? 'تصفية' : 'Filtrer') + (nf ? ' (' + nf + ')' : '')}</Text>
+              <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>{rtl ? 'فرز' : 'Filtrer'}</Text>
+              {nf > 0 && <View style={s.bBadge}><Text style={s.bBadgeTxt}>{nf}</Text></View>}
             </Pressable>
+            {searching && <>
             <View style={s.bSep} />
             <Pressable style={[s.bBtn, row]} onPress={saveAlert}>
               <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={19} color={(alertSaved || (origin && changed)) ? '#FFD166' : '#fff'} />
               <Text style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}>{origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ' : 'Enregistrer')}</Text>
             </Pressable>
+            </>}
             <View style={s.bSep} />
             <Pressable style={[s.bBtn, row]} onPress={() => setSortOpen(true)}>
               <Ic as={ChevronsUpDown} size={19} color="#fff" />
@@ -447,7 +445,7 @@ export default function Recherche() {
         </Pressable>
       </Modal>
 
-      <FiltersSheet visible={open} value={f} cat={cat} count={results.length} onChange={setF} onClose={() => setOpen(false)} />
+      <FiltersSheet visible={open} value={f} cat={cat} onCat={setCat} count={results.length} onChange={setF} onClose={() => setOpen(false)} />
     </View>
   );
 }
@@ -480,6 +478,8 @@ const s = StyleSheet.create({
   exText: { position: 'absolute', left: 0, right: 0, fontSize: 16, color: colors.muted, paddingVertical: 11 },
   bottomWrap: { position: 'absolute', left: 0, right: 0, bottom: 14, alignItems: 'center' },
   bottomBar: { backgroundColor: '#1F2421', borderRadius: 28, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 } },
+  bBadge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  bBadgeTxt: { color: '#fff', fontSize: 13, fontWeight: '800' },
   bSep: { width: 1, height: 22, backgroundColor: 'rgba(255,255,255,0.25)' },
   bBtn: { alignItems: 'center', gap: 7, paddingHorizontal: 14 },
   bTxt: { fontSize: 16, fontWeight: '700', color: '#fff' },
