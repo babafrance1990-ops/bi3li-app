@@ -1,6 +1,7 @@
 // Panneau « تدقيق / Affiner » : lieu, prix, date, options, filtres de la catégorie, tri
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { singleCat } from '../catGroups';
 import KeyboardScroll from './KeyboardScroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PickSheet from './PickSheet';
@@ -54,7 +55,9 @@ const Chip = ({ on, label, onPress }) => (
   </Pressable>
 );
 
-export default function FiltersSheet({ visible, value, cat, count, onChange, onClose }) {
+export default function FiltersSheet({ visible, value, cat: sel, count, onChange, onClose }) {
+  // Filtres détaillés selon la catégorie d'origine (grande catégorie à plusieurs : seulement « tech » garde les filtres téléphone)
+  const cat = singleCat(sel) || (sel === 'tech' ? 'phone' : null);
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const insets = useSafeAreaInsets();

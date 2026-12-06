@@ -32,6 +32,8 @@ import PickSheet from './PickSheet';
 
 import { colors, radius } from '../theme';
 import { setCatCallback, takeCatCallback } from '../catPick';
+import { suggestCat, suggestLocal } from '../catSuggest';
+import { GROUPS, groupById, groupOf } from '../catGroups';
 
 // Formulaire sur une seule page (catégorie en haut, puis photos, texte, prix et contact, un seul bouton « Publier »).
 // Mettre false pour revenir à l'ancien formulaire en 3 étapes : tout le code des étapes est gardé.
@@ -420,6 +422,9 @@ function mergeAd(orig, ad) {
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
   const [vidLoading, setVidLoading] = useState(false); // vidéo en cours de préparation
+  // Catégorie proposée d'après le titre ou la description (tant qu'aucune catégorie n'est choisie)
+  const [catSug, setCatSug] = useState(null);
+  const aiCalls = useRef(0);
   // Boutons Publier / Aperçu au-dessus des boutons du téléphone quand le formulaire est un écran à part
   // (modifier une annonce, admin) ; dans l'onglet « Déposer », la barre d'onglets s'en charge.
   const safeBottom = useSafeAreaInsets().bottom;
@@ -537,6 +542,16 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     });
   }, []);
 
+  useEffect(() => {
+    if (!d || d.cat) { setCatSug(null); return undefined; }
+    const local = suggestLocal(d.title, d.desc);
+    if (local) { setCatSug(local); return undefined; }
+    setCatSug(null);
+    // Pas de mot connu : l'IA, après une pause dans la frappe, 3 fois au plus par annonce
+    if (((d.title || '') + (d.desc || '')).trim().length < 6 || aiCalls.current >= 3) return undefined;
+    const id = setTimeout(() => { aiCalls.current += 1; suggestCat(d.title, d.desc).then((r) => setCatSug(r)); }, 1500);
+    return () => clearTimeout(id);
+  }, [d?.title, d?.desc, d?.cat]);
   if (!d) return <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />;
 
   const al = alignOf(rtl);
@@ -719,6 +734,12 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     ]);
   }
 
+  function acceptSug() {
+    const g = catSug; if (!g) return;
+    if (g.cat === 'immo' && !g.kind) { update({ cat: 'immo', sub: '', deal: g.deal || 'sale', kind: '' }); setTimeout(openCat, 50); return; }
+    update({ cat: g.cat, sub: g.sub || '', deal: g.deal || '', kind: g.kind || '', ctype: g.cat === 'covoit' ? g.sub || '' : '' });
+    setErrors((e) => ({ ...e, cat: undefined, deal: undefined, kind: undefined }));
+  }
   // Une seule page : la catégorie s'ouvre sur sa propre page ; le choix revient ici
   function openCat() {
     setCatCallback((c) => { update(c); setErrors((e) => ({ ...e, cat: undefined, deal: undefined, kind: undefined })); });
@@ -1044,6 +1065,16 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
               <Ionicons name={d.cat ? (rtl ? 'chevron-back' : 'chevron-forward') : 'add'} size={22} color={colors.primary} />
             </Pressable>
+            {!d.cat && !!catSug && (
+              <Pressable onPress={acceptSug} style={[s.sugBox, row]}>
+                <CatArt cat={catSug.cat} size={30} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.help, al]}>{lang === 'ar' ? 'اقتراح حسب ما كتبت:' : 'Proposé d’après votre texte :'}</Text>
+                  <Text style={[s.sugTxt, al]} numberOfLines={2}>{[(groupOf(catSug.cat) || {})[lang], catSug.cat === 'immo' ? (catSug.kind ? KIND_L[catSug.kind]?.[L] : '') : (subsOf(catSug.cat).find((x) => x.id === catSug.sub) || {})[lang]].filter(Boolean).join(' › ')}</Text>
+                </View>
+                <View style={s.sugBtn}><Text style={s.sugBtnTxt}>{lang === 'ar' ? 'اختيار' : 'Choisir'}</Text></View>
+              </Pressable>
+            )}
             <Err errors={errors} rtl={rtl} k="cat" />
             <Err errors={errors} rtl={rtl} k="deal" />
             <Err errors={errors} rtl={rtl} k="kind" />
@@ -1360,6 +1391,10 @@ export function CatPickScreen() {
   const scroll = useRef(null);
   const subY = useRef(0);
   const pendingSub = useRef(false);
+  // Grande catégorie ouverte (10 au lieu de 16) ; « المزيد » : toutes les sous-catégories d'une catégorie
+  const [grp, setGrp] = useState(() => (groupOf(String(params.cat || '')) || {}).id || '');
+  const [more, setMore] = useState({});
+  const SHOW = 6;
   const hasSub = (c) => c === 'immo' || subsOf(c).length > 0;
   const complete = !!v.cat && (v.cat === 'immo'
     ? !!v.deal && KINDS[v.deal].includes(v.kind)
@@ -1370,6 +1405,11 @@ export function CatPickScreen() {
     pendingSub.current = hasSub(id);
     const first = id === 'immo' ? { deal: 'sale' } : { sub: subsOf(id)[0] ? subsOf(id)[0].id : '' };
     setV({ cat: id, sub: '', deal: '', kind: '', ...first });
+  }
+  function chooseGroup(g) {
+    setGrp(g.id);
+    if (g.cats.length === 1) chooseCat(g.cats[0]);
+    else { pendingSub.current = true; if (!g.cats.includes(v.cat)) setV({ cat: '', sub: '', deal: '', kind: '' }); }
   }
   // Quand les sous-catégories apparaissent, la page descend jusqu'à elles
   const onSubLayout = (e) => {
@@ -1394,20 +1434,52 @@ export function CatPickScreen() {
         <View style={s.pickBlock}>
           <Text style={[s.pickHead, al]}>{t('pick1')}</Text>
           <View style={[s.grid, row]}>
-            {CATEGORIES.map((c) => {
-              const on = v.cat === c.id;
+            {GROUPS.map((g) => {
+              const on = grp === g.id;
               return (
-                <Pressable key={c.id} onPress={() => chooseCat(c.id)}
-                  style={[s.cat, on && { borderColor: c.c, backgroundColor: c.c + '18' }]}>
-                  <CatArt cat={c.id} size={52} />
-                  <Text style={[s.catTxt, on && { color: c.c, fontWeight: '800' }]} numberOfLines={3}>{c[lang]}</Text>
+                <Pressable key={g.id} onPress={() => chooseGroup(g)}
+                  style={[s.cat, on && { borderColor: g.c, backgroundColor: g.c + '18' }]}>
+                  <CatArt cat={g.cats[0]} size={52} />
+                  <Text style={[s.catTxt, on && { color: g.c, fontWeight: '800' }]} numberOfLines={3}>{g[lang]}</Text>
                 </Pressable>
               );
             })}
           </View>
         </View>
 
-        {!!v.cat && (
+        {(() => { const g = groupById(grp); return g && g.cats.length > 1; })() && (
+          <View key={'g' + grp} onLayout={onSubLayout} collapsable={false} style={[s.pickBlock, s.pickBlockTint]}>
+            <Text style={[s.pickHead, al]}>{t('pick2')}</Text>
+            {groupById(grp).cats.map((cid) => {
+              const all = subsOf(cid);
+              const list = more[cid] || all.length <= SHOW + 1 ? all : all.slice(0, SHOW);
+              return (
+                <View key={cid} style={{ gap: 6 }}>
+                  <Label rtl={rtl}>{(CATEGORIES.find((c) => c.id === cid) || {})[lang]}</Label>
+                  <View style={[s.frame, s.grid, row]}>
+                    {(all.length ? list : [{ id: '', fr: 'Tout', ar: 'الكل' }]).map((x) => {
+                      const on = v.cat === cid && v.sub === x.id;
+                      return (
+                        <Pressable key={cid + x.id} onPress={() => setV({ cat: cid, sub: x.id, deal: '', kind: '' })}
+                          style={[s.cat, s.subCat, on && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
+                          {x.id ? <SubArt cat={cid} sub={x.id} size={52} /> : <CatArt cat={cid} size={52} />}
+                          <Text style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  {list.length < all.length && (
+                    <Pressable onPress={() => setMore((m) => ({ ...m, [cid]: true }))} hitSlop={6}>
+                      <Text style={[s.moreLink, al]}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (all.length - list.length) + ')'}</Text>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {!!v.cat && (groupById(grp) || { cats: [] }).cats.length <= 1 && (
           <View key={v.cat} onLayout={onSubLayout} collapsable={false} style={[s.pickBlock, s.pickBlockTint]}>
             <Text style={[s.pickHead, al]}>{t('pick2')}</Text>
             {v.cat === 'immo' ? (
@@ -1438,8 +1510,9 @@ export function CatPickScreen() {
                 )}
               </>
             ) : (
+              <>
               <View style={[s.frame, s.grid, row]}>
-                {subsOf(v.cat).map((x) => {
+                {(more[v.cat] || subsOf(v.cat).length <= SHOW + 1 || subsOf(v.cat).slice(0, SHOW).some((x) => x.id === v.sub) === false && !!v.sub ? subsOf(v.cat) : subsOf(v.cat).slice(0, SHOW)).map((x) => {
                   const on = v.sub === x.id;
                   return (
                     <Pressable key={x.id} onPress={() => setV((p) => ({ ...p, sub: x.id }))}
@@ -1450,6 +1523,12 @@ export function CatPickScreen() {
                   );
                 })}
               </View>
+              {!more[v.cat] && subsOf(v.cat).length > SHOW + 1 && !(v.sub && !subsOf(v.cat).slice(0, SHOW).some((x) => x.id === v.sub)) && (
+                <Pressable onPress={() => setMore((m) => ({ ...m, [v.cat]: true }))} hitSlop={6}>
+                  <Text style={[s.moreLink, al]}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (subsOf(v.cat).length - SHOW) + ')'}</Text>
+                </Pressable>
+              )}
+              </>
             )}
           </View>
         )}
@@ -1465,6 +1544,11 @@ export function CatPickScreen() {
 }
 
 const s = StyleSheet.create({
+  moreLink: { color: colors.primary, fontWeight: '800', fontSize: 14, paddingVertical: 4 },
+  sugBox: { alignItems: 'center', gap: 10, marginTop: 8, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.primary, borderStyle: 'dashed', backgroundColor: colors.primary + '10' },
+  sugTxt: { fontSize: 15, fontWeight: '800', color: colors.text },
+  sugBtn: { backgroundColor: colors.primary, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
+  sugBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
   swBox: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   swRow: { alignItems: 'center', gap: 12, paddingVertical: 12 },
   swSep: { borderBottomWidth: 1, borderBottomColor: colors.border },

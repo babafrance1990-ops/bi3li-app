@@ -8,6 +8,7 @@ import { router, Stack, useFocusEffect } from 'expo-router';
 import { newFor, setPendingSearch, sKey } from '../src/alerts';
 import { useAuth } from '../src/auth';
 import { catById } from '../src/categories';
+import { groupById } from '../src/catGroups';
 import { useLang } from '../src/i18n';
 import { notify } from '../src/notify';
 import { cityName, NKC } from '../src/places';
@@ -122,7 +123,7 @@ export default function Alertes({ embedded = false } = {}) {
             </View>
           )}
           renderItem={({ item: { s: x, n } }) => {
-            const c = catById(x.cat);
+            const c = groupById(x.cat) || catById(x.cat); // grande catégorie ou catégorie d'origine
             const on = x.alert !== false;
             const d = details(x);
             return (
@@ -155,7 +156,7 @@ export default function Alertes({ embedded = false } = {}) {
         <View style={[s.sheet, { paddingBottom: 16 + safeBottom }]}>
           <View style={s.handle} />
           <Text style={[s.sheetT, al]}>{t('menuT')}</Text>
-          {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || (catById(menu.cat)?.[lang]) || t('all')}</Text>}
+          {!!menu && <Text style={[s.sheetSub, al]} numberOfLines={1}>{menu.name || menu.q || ((groupById(menu.cat) || catById(menu.cat))?.[lang]) || t('all')}</Text>}
           <Pressable style={[s.sheetRow, row]} onPress={() => modify(menu)}><IconText icon={Pencil} rtl={rtl} size={19} gap={12} iconColor={colors.text} text={t('edit')} style={s.sheetTxt} /></Pressable>
           <Pressable style={[s.sheetRow, row]} onPress={() => askRename(menu)}><IconText icon={Tag} rtl={rtl} size={19} gap={12} iconColor={colors.text} text={t('rename')} style={s.sheetTxt} /></Pressable>
           <Pressable style={[s.sheetRow, row]} onPress={() => askDelete(menu)}><IconText icon={Trash2} rtl={rtl} size={19} gap={12} text={t('delS')} style={[s.sheetTxt, s.danger]} /></Pressable>

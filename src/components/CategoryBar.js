@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CATEGORIES } from '../categories';
+import { GROUPS, groupOf, groupById } from '../catGroups';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 import { LayoutGrid, Store, X } from 'lucide-react-native';
@@ -24,13 +25,16 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
   const thumbLeft = rtl ? (1 - prog) * room : prog * room;
   const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', I: Store, c: colors.primary };
   // La tuile « Boutiques » se place juste avant « Animaux »
-  const iAnim = CATEGORIES.findIndex((c) => c.id === 'anim');
-  const cats = onShops && iAnim >= 0 ? [...CATEGORIES.slice(0, iAnim), shopItem, ...CATEGORIES.slice(iAnim)] : [...CATEGORIES, ...(onShops ? [shopItem] : [])];
+  // 10 grandes catégories (voir src/catGroups.js) ; la tuile « Boutiques » se place juste avant « Animaux »
+  const iAnim = GROUPS.findIndex((c) => c.id === 'anim');
+  const cats = onShops && iAnim >= 0 ? [...GROUPS.slice(0, iAnim), shopItem, ...GROUPS.slice(iAnim)] : [...GROUPS, ...(onShops ? [shopItem] : [])];
+  // Grande catégorie sélectionnée (la valeur peut être une catégorie d'origine : 'phone', 'menager'…)
+  const selG = value ? (groupById(value) || groupOf(value)) : null;
   const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', I: LayoutGrid, c: colors.primary }, ...cats];
 
   const pick = (id) => { if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
   const chip = (item, extra) => {
-    const on = value === item.id;
+    const on = value === item.id || (!!selG && selG.id === item.id);
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
         <Ic as={item.I} size={16} color={on ? '#fff' : item.c} />
@@ -90,6 +94,20 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
         )}
       </View>
 
+      {/* Grande catégorie qui en regroupe plusieurs : 2e rangée pour préciser (ex. هواتف | إلكترونيات) */}
+      {!!selG && selG.cats.length > 1 && (
+        <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingTop: 8, gap: 6 }}>
+          {[{ id: selG.id, fr: 'Tout', ar: 'الكل' }, ...selG.cats.map((id) => CATEGORIES.find((c) => c.id === id)).filter(Boolean)].map((c) => {
+            const on = value === c.id;
+            return (
+              <Pressable key={c.id} onPress={() => onChange(c.id)} style={[s.sub, on && { backgroundColor: selG.c, borderColor: selG.c }]}>
+                <Text style={[s.subTxt, on && { color: '#fff' }]}>{c[lang]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+
       <Modal visible={all} animationType="slide" transparent onRequestClose={() => setAll(false)}>
         <Pressable style={s.backdrop} onPress={() => setAll(false)} />
         <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
@@ -99,7 +117,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
           </View>
           <ScrollView contentContainerStyle={s.wrap}>
             {items.map((c) => {
-              const on = value === c.id;
+              const on = value === c.id || (!!selG && selG.id === c.id);
               return (
                 <Pressable key={String(c.id)} onPress={() => pick(c.id)} style={[s.tile, on && { backgroundColor: c.c, borderColor: c.c }]}>
                   <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />
@@ -116,6 +134,8 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
 
 const s = StyleSheet.create({
   frame: { marginHorizontal: 8, marginTop: 8, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.border, paddingBottom: 8, overflow: 'hidden' },
+  sub: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
+  subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },

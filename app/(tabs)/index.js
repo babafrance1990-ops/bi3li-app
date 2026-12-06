@@ -1,6 +1,7 @@
 // Accueil : catégories qui défilent + toutes les annonces, chargées par pages de 40
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { inCat } from '../../src/catGroups';
 import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
@@ -66,7 +67,7 @@ export default function Home() {
     setCollapsed(false);
   }), [navigation]);
 
-  const shown = useMemo(() => ads.filter((a) => (!cat || a.cat === cat) && (!city || a.city === city)), [ads, cat, city]);
+  const shown = useMemo(() => ads.filter((a) => inCat(a.cat, cat) && (!city || a.city === city)), [ads, cat, city]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

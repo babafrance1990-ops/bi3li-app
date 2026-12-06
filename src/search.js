@@ -1,3 +1,4 @@
+import { inCat, singleCat } from './catGroups';
 // Recherche dans les annonces, comme sur le site : tout se fait sur le téléphone, sur la liste complète.
 // Chaque mot tapé doit se trouver dans l'annonce, OU un mot équivalent (frigo ↔ ثلاجة ↔ tallaja, villa ↔ فيلا…).
 import { CATEGORIES } from './categories';
@@ -208,13 +209,15 @@ const OTHER = {
   equip: { brand: 'qbrand', cond: 'qcond' },
 };
 
-export function search(ads, { q = '', cat = null, f = EMPTY_FILTERS }) {
+export function search(ads, { q = '', cat: sel = null, f = EMPTY_FILTERS }) {
+  // sel : grande catégorie (ex. 'tech') ou catégorie d'origine ; les filtres détaillés suivent la catégorie d'origine
+  const cat = singleCat(sel) || (sel === 'tech' ? 'phone' : null);
   const prepared = prepareQuery(q);
   const now = Date.now();
   const lim = { today: 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5 }[f.date];
   const r = ads.filter((a) => {
     if (a.status === 'sold' || a.status === 'deleted') return false;
-    if (cat && a.cat !== cat) return false;
+    if (sel && !inCat(a.cat, sel)) return false;
     if (f.city) {
       if (f.city.startsWith('w:')) { if (wilayaOfCity(a.city) !== f.city.slice(2)) return false; }
       else if (a.city !== f.city) return false;

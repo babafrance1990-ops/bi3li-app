@@ -131,6 +131,7 @@ export const api = {
   adminAddProspect: (body) => request('/api/admin/prospects', { method: 'POST', body }), // { phone, name, src, note, item, txt, thumb, photos }
   imgSearch: (img) => request('/api/imgsearch', { method: 'POST', body: { img } }), // data:image/jpeg → { hit: { fr, ar, cat, score } | null, labels }
   aiRead: (body) => request('/api/ai/read', { method: 'POST', body }), // { img, lang, schema } → { text, items, limit }
+  aiCat: (text) => request('/api/ai/cat', { method: 'POST', body: { text } }), // titre/description → { cat, sub | deal, kind }
   aiParse: (body) => request('/api/ai/parse', { method: 'POST', body }), // { text, multi, schema } → { items, left, limit }
   adminUpdateProspect: (id, body) => request('/api/admin/prospects/' + id, { method: 'PUT', body }), // { status } ou { contacted: true } ou { nowa } ou { name, phone, item }
   adminDeleteProspect: (id) => request('/api/admin/prospects/' + id, { method: 'DELETE' }),

@@ -2,6 +2,7 @@
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { selName } from '../../src/catGroups';
 import { useBottomPad } from '../../src/useKbPad';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -207,8 +208,7 @@ export default function Recherche() {
   const alertSaved = (user?.searches || []).some((x) => sKey(x) === sKey(current));
   // Nom proposé : mots cherchés · catégorie · ville (modifiable avant d'enregistrer)
   function suggestName() {
-    const c = CATEGORIES.find((x) => x.id === cat);
-    const parts = [query.trim(), c ? c[lang] : '', f.city ? cityName(f.city, lang) : ''].filter(Boolean);
+    const parts = [query.trim(), cat ? selName(cat, lang) : '', f.city ? cityName(f.city, lang) : ''].filter(Boolean);
     return parts.join(' · ') || (rtl ? 'بحث' : 'Recherche');
   }
   // Recherche enregistrée ouverte (modification) : modifiée si un filtre ou le nom a changé
