@@ -295,7 +295,8 @@ export default function Recherche() {
           <View style={s.exWrap}>
             <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={focused ? t('ph') : ''} placeholderTextColor={colors.muted}
               onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-              returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false} />
+              returnKeyType="search" onSubmitEditing={() => { setQuery(q); remember(q); }} autoCorrect={false}
+              maxFontSizeMultiplier={1.3} multiline={false} numberOfLines={1} />
             {showEx && (
               <Animated.Text pointerEvents="none" numberOfLines={1}
                 style={[s.exText, al, { opacity: exAnim, transform: [{ translateY: exAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
@@ -466,8 +467,10 @@ const s = StyleSheet.create({
   bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
   box: { flex: 1, minHeight: 46, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   // pas de flex: 1 ici (le parent est une colonne) : sinon la hauteur du champ peut tomber à 0 pendant la saisie et la barre rétrécit
-  input: { alignSelf: 'stretch', minHeight: 44, fontSize: 16, paddingVertical: 11, color: colors.text, outlineStyle: 'none' },
-  exWrap: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },
+  // Taille fixe (largeur 100 %, hauteur 44) : sur certains Android, un champ à taille « automatique »
+  // se rétrécissait pendant la saisie (texte invisible, seul le curseur restait)
+  input: { width: '100%', height: 44, fontSize: 16, paddingVertical: 0, paddingHorizontal: 0, includeFontPadding: false, textAlignVertical: 'center', color: colors.text, outlineStyle: 'none' },
+  exWrap: { flex: 1, minWidth: 0, height: 44, justifyContent: 'center' },
   exText: { position: 'absolute', left: 0, right: 0, fontSize: 16, color: colors.muted, paddingVertical: 11 },
   bottomBar: { position: 'absolute', left: 12, right: 12, bottom: 14, backgroundColor: colors.primaryDark, borderRadius: 30, paddingVertical: 14, alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   bBtn: { flex: 1, alignItems: 'center' },
