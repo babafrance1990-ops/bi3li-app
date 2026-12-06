@@ -43,21 +43,18 @@ export default function Home() {
   // Replier l'en-tête en descendant, le rouvrir en remontant ou tout en haut
   const [collapsed, setCollapsed] = useState(false);
   const lastY = useRef(0);
-  // Anti-tremblement : quand l'en-tête change de taille, la liste bouge aussi, ce qui faisait croire
-  // à un nouveau défilement et repliait/dépliait l'en-tête en boucle. Donc :
-  //  - on attend 60 px de défilement dans le même sens avant de changer (au lieu de 10) ;
-  //  - après un changement, on ignore le défilement pendant l'animation (450 ms) ;
-  //  - en haut : on déplie sous 30 px, on ne replie qu'au-delà de 140 px.
+  // Comme Leboncoin : l'en-tête complet (logo, ville, langue) seulement tout en haut de l'accueil.
+  // Dès qu'on descend, il ne reste que la barre de recherche, et elle reste ainsi en remontant,
+  // jusqu'à revenir au tout début de la liste. Marge entre les deux seuils (30 / 140 px) et pause
+  // pendant l'animation : pas de tremblement quand la liste bouge avec l'en-tête.
   const lockUntil = useRef(0);
   const setHead = (v) => { if (v !== collapsed) { lockUntil.current = Date.now() + 450; setCollapsed(v); } };
   const onScroll = (e) => {
     const y = e.nativeEvent.contentOffset.y;
-    if (Date.now() < lockUntil.current) { lastY.current = y; return; }
-    const dy = y - lastY.current;
-    if (y < 30) { setHead(false); lastY.current = y; return; }
-    if (dy > 60 && y > 140) { setHead(true); lastY.current = y; }
-    else if (dy < -60) { setHead(false); lastY.current = y; }
-    else if ((dy > 0 && collapsed) || (dy < 0 && !collapsed)) lastY.current = y; // même sens que l'état actuel : on repart de là
+    lastY.current = y;
+    if (Date.now() < lockUntil.current) return;
+    if (y > 140) setHead(true);
+    else if (y < 30) setHead(false);
   };
 
   // Toucher « الرئيسية » quand on est déjà sur l'accueil : remonter en haut de la liste (et rouvrir l'en-tête)
