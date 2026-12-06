@@ -75,8 +75,9 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
         onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
         contentContainerStyle={{ paddingHorizontal: 8, paddingVertical: 6 }}
         renderItem={({ item: col }) => (
-          <View style={[s.column, { alignItems: rtl ? 'flex-end' : 'flex-start' }]}>
-            {col.map((c) => chip(c, { marginVertical: 3 }))}
+          // Les 2 puces d'une colonne ont la même largeur (celle de la plus longue)
+          <View style={[s.column, { alignItems: 'stretch' }]}>
+            {col.map((c) => chip(c, { marginVertical: 3, justifyContent: 'flex-start' }))}
           </View>
         )}
         ListFooterComponent={
