@@ -38,6 +38,7 @@ function Nav() {
         <Stack.Screen name="annonce/[id]" options={{ title: '' }} />
         <Stack.Screen name="conversation/[id]" options={{ title: '' }} />
         <Stack.Screen name="mes-annonces" options={{ title: '' }} />
+        <Stack.Screen name="mon-espace" options={{ title: '' }} />
         <Stack.Screen name="alertes" options={{ title: '' }} />
         <Stack.Screen name="favoris" options={{ title: '' }} />
         <Stack.Screen name="vendeur/[id]" options={{ title: '' }} />

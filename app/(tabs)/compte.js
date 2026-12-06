@@ -75,18 +75,16 @@ export default function Compte() {
       <VerifyBanner />
 
       {user && (
-        <Block title={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'}>
-          <Item Icon={Megaphone} label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
-          <Item Icon={Store} label={user.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
-          <Item Icon={Eye} label={ar ? 'صفحتي كما يراها المشترون' : 'Ma page vendeur'} onPress={() => router.push('/vendeur/' + user.id)} />
-        </Block>
+        <View style={s.blockBox}>
+          <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
+        </View>
       )}
 
       {/* « Mon activité » retiré : favoris, recherches/alertes et « vus récemment » sont dans l'onglet المفضلة */}
 
       {/* Le contact WhatsApp est dans « عن بيعلي » */}
       <Block title={ar ? 'المزيد' : 'Plus'}>
-        <Item Icon={Store} label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
+        {!user && <Item Icon={Store} label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />}
         <Item Icon={Info} label={ar ? 'عن بيعلي والتواصل معنا' : 'À propos et contact'} onPress={() => router.push('/about')} />
       </Block>
 
