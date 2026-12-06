@@ -1055,6 +1055,19 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
             <View style={s.card} onLayout={(e) => { pos.current.pres = e.nativeEvent.layout.y; }}>
             <Text style={[s.secT, al]}>{t('secPres')}</Text>
+            <Label rtl={rtl}>{t('title')}</Label>
+            <Field rtl={rtl} style={CF} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
+              value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
+            <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
+            <Label rtl={rtl}>{t('descOpt')}</Label>
+            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: Math.min(Math.max(44, descH), 200), textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
+              // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
+              onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
+              placeholder={descEx} multiline maxLength={3000} />
+            </View>
+
+            {/* Catégorie après le titre et la description : le temps de les écrire, Bi3li peut proposer la catégorie */}
+            <Label rtl={rtl}>{t('catL')}{t('reqSuffix')}</Label>
             <Pressable onPress={openCat} style={[s.catRow, row, triedPub && !d.cat && s.reqBad]}>
               {d.cat && <CatArt cat={d.cat} size={34} />}
               <View style={{ flex: 1 }}>
@@ -1082,16 +1095,6 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               <Field rtl={rtl} style={CF} value={d.surface} onChangeText={(v) => update({ surface: digits(v) })} placeholder={t('surface')} keyboardType="number-pad" />
             )}
 
-            <Label rtl={rtl}>{t('title')}</Label>
-            <Field rtl={rtl} style={CF} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
-              value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
-            <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
-            <Label rtl={rtl}>{t('descOpt')}</Label>
-            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: Math.min(Math.max(44, descH), 200), textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
-              // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
-              onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
-              placeholder={descEx} multiline maxLength={3000} />
-            </View>
 
             </View>
 
@@ -1394,7 +1397,7 @@ export function CatPickScreen() {
   // Grande catégorie ouverte (10 au lieu de 16) ; « المزيد » : toutes les sous-catégories d'une catégorie
   const [grp, setGrp] = useState(() => (groupOf(String(params.cat || '')) || {}).id || '');
   const [more, setMore] = useState({});
-  const SHOW = 6;
+  const SHOW = 7; // 7 cases + « المزيد » = 2 rangées
   const hasSub = (c) => c === 'immo' || subsOf(c).length > 0;
   const complete = !!v.cat && (v.cat === 'immo'
     ? !!v.deal && KINDS[v.deal].includes(v.kind)
@@ -1467,12 +1470,12 @@ export function CatPickScreen() {
                         </Pressable>
                       );
                     })}
+                    {/* « المزيد » : dernière case de la grille */}
+                    {list.length < all.length && (<Pressable key="__more" onPress={() => setMore((m) => ({ ...m, [cid]: true }))} style={[s.cat, s.subCat]}>
+                          <View style={s.allIcon}><Ionicons name="chevron-down" size={28} color={colors.primaryDark} /></View>
+                          <Text style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (all.length - list.length) + ')'}</Text>
+                        </Pressable>)}
                   </View>
-                  {list.length < all.length && (
-                    <Pressable onPress={() => setMore((m) => ({ ...m, [cid]: true }))} hitSlop={6}>
-                      <Text style={[s.moreLink, al]}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (all.length - list.length) + ')'}</Text>
-                    </Pressable>
-                  )}
                 </View>
               );
             })}
@@ -1522,12 +1525,11 @@ export function CatPickScreen() {
                     </Pressable>
                   );
                 })}
+                {!more[v.cat] && subsOf(v.cat).length > SHOW + 1 && !(v.sub && !subsOf(v.cat).slice(0, SHOW).some((x) => x.id === v.sub)) && (<Pressable key="__more" onPress={() => setMore((m) => ({ ...m, [v.cat]: true }))} style={[s.cat, s.subCat]}>
+                          <View style={s.allIcon}><Ionicons name="chevron-down" size={28} color={colors.primaryDark} /></View>
+                          <Text style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (subsOf(v.cat).length - SHOW) + ')'}</Text>
+                        </Pressable>)}
               </View>
-              {!more[v.cat] && subsOf(v.cat).length > SHOW + 1 && !(v.sub && !subsOf(v.cat).slice(0, SHOW).some((x) => x.id === v.sub)) && (
-                <Pressable onPress={() => setMore((m) => ({ ...m, [v.cat]: true }))} hitSlop={6}>
-                  <Text style={[s.moreLink, al]}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (subsOf(v.cat).length - SHOW) + ')'}</Text>
-                </Pressable>
-              )}
               </>
             )}
           </View>
