@@ -1,6 +1,7 @@
 // Carte d'annonce (2 par ligne sur l'accueil)
 import { setAdList } from '../adNav';
 import { useEffect, useState } from 'react';
+import { ScrollView } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -20,7 +21,8 @@ import { Ic, IconText } from './Icon';
 // Type du message vocal (ex. audio/webm) : affiché si le téléphone ne le lit pas
 const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
 
-export default function AdCard({ ad, preview, list }) {
+// swipe : sur l'accueil, on peut faire défiler les photos dans la carte sans l'ouvrir
+export default function AdCard({ ad, preview, list, swipe }) {
   const { lang, rtl, t } = useLang();
   const photo = mediaUrl(ad.photos?.[0]);
   // Sans photo : la vidéo (image prise dans la vidéo) ou le message vocal remplacent la photo
@@ -28,6 +30,10 @@ export default function AdCard({ ad, preview, list }) {
   const voiceOnly = !photo && !ad.video && !!ad.voice;
   const voiceUri = useVoiceUri(ad.id, ad.voice);
   const [poster, setPoster] = useState(null);
+  const pics = swipe && !preview ? (ad.photos || []).slice(0, 8) : [];
+  const multi = pics.length > 1;
+  const [boxW, setBoxW] = useState(0);
+  const [idx, setIdx] = useState(0);
   useEffect(() => {
     if (!videoUrl) return undefined;
     let on = true;
@@ -52,7 +58,19 @@ export default function AdCard({ ad, preview, list }) {
   return (
     <Pressable onPress={open} style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}>
       <View style={s.photoBox}>
-        {photo && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
+        {photo && !multi && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
+        {multi && (
+          // Photos qui défilent dans la carte ; seules la photo affichée et ses voisines se chargent (économie de données)
+          <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={StyleSheet.absoluteFill}
+            onLayout={(e) => setBoxW(e.nativeEvent.layout.width)} scrollEventThrottle={32}
+            onScroll={(e) => { if (boxW) { const i = Math.round(e.nativeEvent.contentOffset.x / boxW); if (i !== idx) setIdx(i); } }}>
+            {pics.map((u, i) => (
+              <Pressable key={i} onPress={open} style={{ width: boxW || 1, height: '100%' }}>
+                {Math.abs(i - idx) <= 1 && <Image source={mediaUrl(u)} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />}
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
         {!photo && videoUrl && (poster
           ? <Image source={poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
           : <View style={[StyleSheet.absoluteFill, s.plain]}><Ic as={Clapperboard} size={40} color={colors.muted} sw={1.5} /></View>)}
@@ -61,7 +79,12 @@ export default function AdCard({ ad, preview, list }) {
         {!!videoUrl && !!poster && <View style={s.playWrap} pointerEvents="none"><View style={s.play}><Ic as={Play} size={20} color="#fff" fill="#fff" /></View></View>}
         {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
         {ad.status !== 'sold' && !!cond && <Text style={s.cond}>{cond}</Text>}
-        {ad.photos?.length > 1 && <View style={[s.count, s.pill, !!ad.voice && { bottom: 44 }]}><Ic as={Camera} size={12} color="#fff" sw={2} /><Text style={s.pillTxt}>{ad.photos.length}</Text></View>}
+        {ad.photos?.length > 1 && <View pointerEvents="none" style={[s.count, s.pill, !!ad.voice && { bottom: 44 }]}><Ic as={Camera} size={12} color="#fff" sw={2} /><Text style={s.pillTxt}>{multi ? (idx + 1) + '/' + ad.photos.length : ad.photos.length}</Text></View>}
+        {multi && (
+          <View pointerEvents="none" style={[s.dots, !!ad.voice && { bottom: 50 }]}>
+            {pics.map((_, i) => <View key={i} style={[s.dot, i === idx && s.dotOn]} />)}
+          </View>
+        )}
         {/* Vidéo : pastille comme sur le site */}
         {!!photo && !!ad.video && <View style={[s.flags, !!ad.voice && { bottom: 44 }]}><View style={[s.flag, s.pill]}><Ic as={Clapperboard} size={12} color="#fff" sw={2} /></View></View>}
         {/* Message vocal : lecteur en bas de la photo (pause, 10 s, barre) */}
@@ -98,6 +121,9 @@ const s = StyleSheet.create({
   flags: { position: 'absolute', bottom: 6, left: 6, flexDirection: 'row', gap: 4 },
   flag: { backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden' },
   count: { position: 'absolute', bottom: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, borderRadius: 6, fontSize: 11 },
+  dots: { position: 'absolute', bottom: 10, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 4 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' },
+  dotOn: { backgroundColor: '#fff', width: 8, height: 8, borderRadius: 4, marginTop: -1 },
   body: { padding: 8, gap: 4 },
   sub: { fontSize: 13, color: colors.text },
   title: { fontSize: 15, lineHeight: 20, color: colors.text, fontWeight: '800' },
