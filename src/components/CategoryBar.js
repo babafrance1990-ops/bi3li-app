@@ -13,6 +13,9 @@ import { GroupArt } from './Art';
 import { PHOTO_GROUPS } from '../catPhotos';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
+// Clé de la photo : « الكل » (id null) et « المتاجر » ont aussi leur photo
+const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
+
 export default function CategoryBar({ value, onChange, grid = false, onShops }) {
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
@@ -47,7 +50,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
     const on = value === item.id || (!!selG && selG.id === item.id);
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        {PHOTO_GROUPS[item.id] ? <GroupArt group={item.id} size={26} round /> : (
+        {PHOTO_GROUPS[phKey(item.id)] ? <GroupArt group={phKey(item.id)} size={26} round /> : (
           // Même rond de 26 px que les photos : toutes les puces ont la même hauteur
           <View style={[s.icRound, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : item.c + '14' }]}><Ic as={item.I} size={16} color={on ? '#fff' : item.c} /></View>
         )}
@@ -137,7 +140,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
               const on = value === c.id || (!!selG && selG.id === c.id);
               return (
                 <Pressable key={String(c.id)} onPress={() => pick(c.id)} style={[s.tile, on && { backgroundColor: c.c, borderColor: c.c }]}>
-                  {PHOTO_GROUPS[c.id] ? <GroupArt group={c.id} size={44} /> : <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />}
+                  {PHOTO_GROUPS[phKey(c.id)] ? <GroupArt group={phKey(c.id)} size={44} /> : <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />}
                   <Text style={[s.tileTxt, on && { color: '#fff' }]} numberOfLines={2}>{c[lang]}</Text>
                 </Pressable>
               );

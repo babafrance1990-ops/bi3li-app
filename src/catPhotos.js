@@ -2,6 +2,8 @@
 // Une catégorie sans photo garde son dessin (voir Art.js).
 
 export const PHOTO_GROUPS = {
+  all: require('../assets/cats/g_all.webp'),
+  shops: require('../assets/cats/g_shops.webp'),
   alim: require('../assets/cats/g_alim.webp'),
   anim: require('../assets/cats/g_anim.webp'),
   auto: require('../assets/cats/g_auto.webp'),
