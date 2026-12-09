@@ -1,6 +1,8 @@
 // Point de départ de l'application : langue, compte, navigation
 import { useState } from 'react';
-import { View } from 'react-native';
+import { I18nManager, View } from 'react-native';
+import * as Updates from 'expo-updates';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import LaunchSplash from '../src/components/LaunchSplash';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +14,18 @@ import { AuthProvider } from '../src/auth';
 import { LangProvider, useLang } from '../src/i18n';
 import { usePushNavigation } from '../src/push';
 import { colors } from '../src/theme';
+
+// L'appli gère elle-même la droite et la gauche (rtl de src/i18n). Sur un téléphone réglé en arabe, le système
+// retournait aussi tout l'écran (double inversion : accueil à droite, annonces collées à gauche…). On l'interdit,
+// et on recharge une seule fois pour que ce soit pris en compte tout de suite.
+if (I18nManager.isRTL || I18nManager.getConstants?.().isRTL) {
+  I18nManager.allowRTL(false);
+  I18nManager.forceRTL(false);
+  // une seule fois (mémorisé dans le téléphone) : pas de rechargement en boucle si le système insiste
+  if (!__DEV__) AsyncStorage.getItem('bi3li_rtlfix').then((v) => { if (!v) AsyncStorage.setItem('bi3li_rtlfix', '1').then(() => Updates.reloadAsync()).catch(() => {}); }).catch(() => {});
+} else {
+  I18nManager.allowRTL(false);
+}
 
 // Navigation : en arabe, retour à droite (flèche vers la droite), accueil à gauche
 // Le retour en glissant est celui du système (depuis le bord gauche) : la page suit le doigt

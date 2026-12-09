@@ -71,7 +71,9 @@
       },
       "eas": {
         "projectId": "536f30df-ef1a-485d-a9e0-0f409191e78c"
-      }
+      },
+      "supportsRTL": false,
+      "forcesRTL": false
     },
     "web": {
       "output": "single",
