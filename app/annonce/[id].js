@@ -1,4 +1,5 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
+import { brandLine } from '../../src/brandLine';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import KbAvoid from '../../src/components/KbAvoid';
@@ -162,7 +163,7 @@ function AnnonceView({ id, active }) {
   // WhatsApp directement (groupes, contacts) ; sinon le partage du téléphone
   const shareWa = async () => {
     const place = [cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ');
-    const msg = [cardHead, priceText(ad, lang) + (ad.nego ? (lang === 'ar' ? ' (قابل للتفاوض)' : ' (négociable)') : ''), place, link].filter(Boolean).join('\n');
+    const msg = [cardHead, priceText(ad, lang) + (ad.nego ? (lang === 'ar' ? ' (قابل للتفاوض)' : ' (négociable)') : ''), place, link].filter(Boolean).join('\n') + '\n\n' + brandLine(lang);
     const url = 'whatsapp://send?text=' + encodeURIComponent(msg);
     try { if (await Linking.canOpenURL(url)) return Linking.openURL(url); } catch {}
     try { await Linking.openURL('https://wa.me/?text=' + encodeURIComponent(msg)); } catch { Share.share({ message: msg }).catch(() => {}); }
@@ -226,7 +227,7 @@ function AnnonceView({ id, active }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 110 + bottomInset }}>
         {/* Favori : bouton seul sur la photo (séparé de l'accueil dans l'en-tête) */}
         <FavButton adId={ad.id} size={20} style={[s.favOver, rtl ? { left: 12 } : { right: 12 }]} />
-        <Pressable onPress={() => Share.share({ message: [cardHead, priceText(ad, lang), link].filter(Boolean).join('\n') }).catch(() => {})} hitSlop={8}
+        <Pressable onPress={() => Share.share({ message: [cardHead, priceText(ad, lang), link].filter(Boolean).join('\n') + '\n\n' + brandLine(lang) }).catch(() => {})} hitSlop={8}
           accessibilityLabel="Partager l'annonce"
           style={({ pressed }) => [s.shareOver, rtl ? { left: 56 } : { right: 56 }, pressed && { opacity: 0.7 }]}>
           <SvgXml xml={SHARE_SVG} width={20} height={20} />

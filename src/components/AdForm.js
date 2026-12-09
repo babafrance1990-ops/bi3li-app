@@ -1,6 +1,7 @@
 // Formulaire d'annonce en 3 étapes (dépôt d'une nouvelle annonce ET modification d'une annonce existante), comme sur le site :
 // 1) catégorie et type ; 2) photos, titre (facultatif), description ; 3) prix, lieu, contact, aperçu, « Publier ».
 // Les photos partent au serveur dès qu'elles sont ajoutées : à « Publier », il ne reste presque que le texte à envoyer.
+import { brandLine } from '../brandLine';
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
@@ -560,7 +561,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
   // Partage après publication : WhatsApp et Facebook côte à côte, puis le menu de partage du téléphone (Messenger, SMS, TikTok…)
   const shareRow = (ad, link) => {
-    const msg = ad.title + '\n' + priceText(ad, lang) + '\n' + link;
+    const msg = ad.title + '\n' + priceText(ad, lang) + '\n' + link + '\n\n' + brandLine(lang);
     return (
       <>
         <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 10, width: '100%', marginTop: 10 }}>

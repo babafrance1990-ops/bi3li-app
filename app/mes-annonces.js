@@ -1,5 +1,6 @@
 // Mes annonces : en ligne / vendues, vues et contacts, et les actions du vendeur
 // (modifier, marquer comme vendu, remonter en tête de liste une fois par semaine, partager, supprimer).
+import { brandLine } from '../src/brandLine';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,7 +89,7 @@ export default function MesAnnonces() {
     else run();
   }
 
-  const share = (a) => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(a.title + '\n' + priceText(a, lang) + '\nhttps://bi3li.net/?annonce=' + a.id));
+  const share = (a) => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(a.title + '\n' + priceText(a, lang) + '\nhttps://bi3li.net/?annonce=' + a.id + '\n\n' + brandLine(lang)));
 
   const Btn = ({ a, kind, label, color, icon }) => (
     <Pressable style={[s.btn, color && { borderColor: color }]} disabled={!!busy} onPress={() => act(a, kind)}>
