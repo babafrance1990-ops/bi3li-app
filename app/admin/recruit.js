@@ -157,9 +157,10 @@ export default function Recruit() {
   }, []);
 
   useFocusEffect(useCallback(() => {
-    if (!user?.admin) return;
+    // administrateur ou جالب بائعين (recruteur désigné dans Admin > Utilisateurs)
+    if (!user?.admin && !user?.recruiter) return;
     load().catch(() => setMsg(t('err')));
-  }, [user?.admin, load]));
+  }, [user?.admin, user?.recruiter, load]));
 
   async function act(fn) {
     setBusy(true); setMsg('');

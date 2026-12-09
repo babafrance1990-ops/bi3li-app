@@ -3,7 +3,7 @@ import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { BadgeCheck, Eye, Info, Megaphone, ShieldCheck, Store, Trash2, UserX } from 'lucide-react-native';
+import { BadgeCheck, Eye, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -64,6 +64,13 @@ export default function Compte() {
           <Text style={s.btnTxt}>{t('login')}</Text>
         </Pressable>
         </>
+      )}
+
+      {/* Recruteur (جالب بائعين) : accès direct à sa page, comme sur le site */}
+      {user?.recruiter && !user?.admin && (
+        <Block title={ar ? 'جلب البائعين' : 'Recrutement'}>
+          <Item Icon={Users} label={ar ? 'جلب البائعين' : 'Recruter des vendeurs'} onPress={() => router.push('/admin/recruit')} />
+        </Block>
       )}
 
       {user?.admin && (
