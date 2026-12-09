@@ -159,7 +159,7 @@ const s = StyleSheet.create({
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   icRound: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, paddingVertical: 4, paddingEnd: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, paddingVertical: 4, paddingEnd: 12, borderRadius: 24, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
   column: { marginHorizontal: 3, justifyContent: 'flex-start' }, // largeur selon le nom le plus long de la colonne
   icon: { fontSize: 16 },
   label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
