@@ -23,13 +23,14 @@ const T = {
     e_wait: 'انتظر دقيقة قبل طلب رمز جديد.', e_nouser: 'لا يوجد حساب بهذا الرقم.', e_sms_send: 'تعذّر إرسال الرسالة حالياً. جرّب واتساب.', e_net: 'تعذّر الاتصال. أعد المحاولة.' },
 };
 
-export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, onSent }) {
+// startFn / checkFn / initial : pour un autre envoi de code (ex. changement de numéro) que la vérification habituelle
+export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, onSent, startFn, checkFn, initial }) {
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k] ?? T.fr[k];
-  const [nonce, setNonce] = useState('');
+  const [nonce, setNonce] = useState(initial?.nonce || '');
   const [ch, setCh] = useState('sms'); // canal du dernier envoi
   const [left, setLeft] = useState(0); // secondes avant de proposer l'autre moyen (et le renvoi)
-  const [shown, setShown] = useState(phone || '');
+  const [shown, setShown] = useState(initial?.phone || phone || '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -38,17 +39,17 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, o
 
   async function send(c = ch) {
     setBusy(true); setErr(''); setCh(c);
-    try { const r = await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang, c); setNonce(r.nonce); onSent?.(); setLeft(60); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
+    try { const r = startFn ? await startFn(lang, c) : await api.smsStart(purpose, purpose === 'verify' ? undefined : phone, lang, c); setNonce(r.nonce); onSent?.(); setLeft(60); setShown(r.phone || phone || ''); setCode(''); setTimeout(() => input.current?.focus(), 300); }
     catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   }
   async function check(v) {
     const c = String(v ?? code).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, '');
     if (c.length !== 6) { setErr(t('e_badcode')); return; }
     setBusy(true); setErr('');
-    try { const r = await api.smsCheck(nonce, c); onDone(r); }
+    try { const r = checkFn ? await checkFn(nonce, c) : await api.smsCheck(nonce, c); onDone(r); }
     catch (e) { setCode(''); setErr(msg(e)); } finally { setBusy(false); }
   }
-  useEffect(() => { if (autoStart) send('sms'); }, []);
+  useEffect(() => { if (autoStart) send('sms'); if (initial?.nonce) setLeft(60); }, []);
   useEffect(() => { if (left <= 0) return undefined; const id = setTimeout(() => setLeft((n) => n - 1), 1000); return () => clearTimeout(id); }, [left]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!nonce) {

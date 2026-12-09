@@ -15,17 +15,18 @@ import { CITY_OPTS } from '../src/places';
 import { colors, radius } from '../src/theme';
 import { Camera, ImagePlus, X } from 'lucide-react-native';
 import { IconText } from '../src/components/Icon';
+import { ltr } from '../src/ltr';
 
 const T = {
   fr: {
     title: 'Mon profil', photo: 'Changer la photo', camera: 'Prendre une photo', remove: 'Retirer la photo', name: 'Nom affiché', city: 'Ville',
     noCity: 'Choisir ma ville', save: 'Enregistrer', saved: 'Profil enregistré.', errName: 'Écrivez votre nom.', err: 'Enregistrement impossible. Vérifiez votre connexion.',
-    tip: 'Une vraie photo et un vrai nom donnent confiance aux acheteurs.', perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.',
+    phone: 'Changer de numéro de téléphone', tip: 'Une vraie photo et un vrai nom donnent confiance aux acheteurs.', perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.',
   },
   ar: {
     title: 'ملفي الشخصي', photo: 'تغيير الصورة', camera: 'التقاط صورة', remove: 'حذف الصورة', name: 'الاسم الظاهر', city: 'المدينة',
     noCity: 'اختر مدينتي', save: 'حفظ', saved: 'تم حفظ الملف الشخصي.', errName: 'اكتب اسمك.', err: 'تعذّر الحفظ. تحقق من الاتصال.',
-    tip: 'الصورة الحقيقية والاسم الحقيقي يمنحان الثقة للمشترين.', perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.',
+    phone: 'تغيير رقم الهاتف', tip: 'الصورة الحقيقية والاسم الحقيقي يمنحان الثقة للمشترين.', perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.',
   },
 };
 
@@ -87,6 +88,14 @@ export default function Profil() {
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('save')}</Text>}
       </Pressable>
 
+      {/* Changer de numéro (code secret + code reçu sur le nouveau numéro) */}
+      {!user.admin && (
+        <Pressable style={s.phoneBtn} onPress={() => router.push('/changer-numero')}>
+          <Text style={s.phoneTxt}>{t('phone')}</Text>
+          <Text style={s.phoneNum}>{ltr('+222 ' + user.phone)}</Text>
+        </Pressable>
+      )}
+
     </KeyboardScroll>
   );
 }
@@ -103,4 +112,7 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 13, fontSize: 16, backgroundColor: colors.white, color: colors.text },
   btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 15, alignItems: 'center', marginTop: 16 },
   btnTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  phoneBtn: { marginTop: 18, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, paddingVertical: 13, alignItems: 'center', backgroundColor: colors.white, gap: 2 },
+  phoneTxt: { color: colors.primaryDark, fontSize: 15, fontWeight: '800' },
+  phoneNum: { color: colors.muted, fontSize: 13 },
 });

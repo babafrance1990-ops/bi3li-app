@@ -44,6 +44,7 @@ function Nav() {
         <Stack.Screen name="vendeur/[id]" options={{ title: '' }} />
         <Stack.Screen name="profil" options={{ title: '' }} />
         <Stack.Screen name="verifier" options={{ title: '' }} />
+        <Stack.Screen name="changer-numero" options={{ title: '' }} />
         <Stack.Screen name="boutique" options={{ title: '' }} />
         <Stack.Screen name="modifier/[id]" options={{ title: '' }} />
         <Stack.Screen name="admin" options={{ title: '' }} />

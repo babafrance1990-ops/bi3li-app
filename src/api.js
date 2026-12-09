@@ -61,6 +61,9 @@ export const api = {
   waStart: (purpose, phone) => request('/api/wa/start', { method: 'POST', body: { purpose, phone: phone ? cleanPhone(phone) : undefined } }), // → { code, nonce, wa } ; erreurs wa_off, too_many, nouser, blocked
   // Code par SMS (ChinqIT) : le serveur l'envoie, puis on renvoie le code tapé → { done, user, token? }
   smsStart: (purpose, phone, lang, ch = 'sms') => request('/api/wa/otp', { method: 'POST', body: { purpose, phone: phone ? cleanPhone(phone) : undefined, lang, ch } }), // ch : 'sms' ou 'whatsapp' // → { nonce, phone, ch }
+  // Changer de numéro : code secret actuel + nouveau numéro → code envoyé au nouveau numéro
+  phoneStart: (pin, phone, lang, ch = 'sms') => request('/api/me/phone', { method: 'POST', body: { pin, phone: cleanPhone(phone), lang, ch } }),
+  phoneCheck: (nonce, code) => request('/api/me/phone/check', { method: 'POST', body: { nonce, code } }),
   smsCheck: (nonce, code) => request('/api/wa/otp/check', { method: 'POST', body: { nonce, code } }),
   waStatus: (code, nonce) => request('/api/wa/status', { method: 'POST', body: { code, nonce } }), // → { done, expired } ou { done: true, user, token? }
   setPin: (pin) => request('/api/me/pin', { method: 'POST', body: { pin } }), // nouveau code secret ; erreurs pin_format, pin_weak
