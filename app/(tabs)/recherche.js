@@ -268,9 +268,10 @@ export default function Recherche() {
         <View style={s.idle}>
           {recent.length > 0 && (
             <>
-              <View style={[row, { justifyContent: 'space-between' }]}>
+              <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>
                 <IconText icon={Clock} rtl={rtl} size={16} style={s.h} text={t('recent')} />
-                <Pressable onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT); }}><Text style={s.link}>{t('clear')}</Text></Pressable>
+                {/* même marge haute que le titre : « مسح » reste à sa hauteur */}
+                <Pressable hitSlop={8} style={{ marginTop: 6 }} onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT); }}><Text style={s.link}>{t('clear')}</Text></Pressable>
               </View>
               <View style={[s.chips, row]}>
                 {recent.map((r) => <Pressable key={r} style={s.chip} onPress={() => pick(r)}><Text style={s.chipTxt}>{r}</Text></Pressable>)}
