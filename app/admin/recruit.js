@@ -38,7 +38,7 @@ const RX = {
     saved: 'Vendeur enregistré', errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Indiquez le nom du vendeur.',
     readOk: 'Capture lue : vérifiez les informations, puis enregistrez le vendeur.', noText: 'Aucun texte trouvé dans la capture.',
     limit: 'Limite de lectures atteinte pour aujourd’hui.', err: 'Action impossible. Vérifiez la connexion.',
-    team: 'Équipe', me: 'Moi', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
+    team: 'Équipe', me: 'Moi', gone: 'Compte supprimé', noName: 'Sans nom', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
     teamHelp: 'Pour ajouter un recruteur : Administration → Utilisateurs → « Nommer recruteur ».', by: 'Recruté par {n}',
     stats: '{a} à contacter · {c} en attente · {k} d’accord · {p} publiés', search: 'Chercher un nom ou un numéro',
     empty: 'Aucun vendeur pour l’instant. Commencez par une capture d’écran.', all: 'Tous',
@@ -64,7 +64,7 @@ const RX = {
     saved: 'تم حفظ البائع', errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.',
     readOk: 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.', noText: 'لم يُعثر على نص في اللقطة.',
     limit: 'تم بلوغ حد القراءة لليوم.', err: 'تعذّر تنفيذ الإجراء. تحقق من الاتصال.',
-    team: 'الفريق', me: 'أنا', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
+    team: 'الفريق', me: 'أنا', gone: 'حساب محذوف', noName: 'بدون اسم', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
     teamHelp: 'لإضافة عضو: الإدارة ← المستخدمون ← «تعيين كجالب بائعين».', by: 'جلبه {n}',
     stats: '{a} للتواصل · {c} في الانتظار · {k} موافق · {p} منشور', search: 'ابحث عن اسم أو رقم',
     empty: 'لا يوجد بائعون بعد. ابدأ بلقطة شاشة.', all: 'الكل',
@@ -183,7 +183,8 @@ export default function Recruit() {
   if (user?.admin) {
     rows.forEach((p) => {
       const k = p.ownerId || user.id;
-      const nm = p.ownerId && p.ownerId !== user.id ? (p.ownerName || '?') : t('me');
+      // compte du recruteur supprimé : on l'écrit clairement au lieu de « ? »
+      const nm = p.ownerId && p.ownerId !== user.id ? (p.ownerGone ? t('gone') : (p.ownerName || p.ownerPhone || t('noName'))) : t('me');
       const o = team[k] || (team[k] = { n: nm, tot: 0, today: 0, ok: 0, pub: 0 });
       o.tot++;
       if (p.contacted >= startOfToday()) o.today++;
@@ -360,7 +361,7 @@ export default function Recruit() {
             <Text style={[s.muted, al]} dir="ltr">+222 {String(p.phone).replace(/(\d{2})(?=\d)/g, '$1 ')} · {RX[lang].src[p.src] || RX[lang].src.other}{p.registered ? ' · ✓ ' + t('isUser') : ''}</Text>
             {!!p.verified && <Text style={[s.tag, al]}>{t('verifiedTag')}</Text>}
             {!!p.nowa && <Text style={[s.warn, al]}>{t('noWaTag')}</Text>}
-            {!!user?.admin && !!p.ownerId && p.ownerId !== user.id && <Text style={[s.owner, al]}>{t('by', { n: p.ownerName || '?' })}</Text>}
+            {!!user?.admin && !!p.ownerId && p.ownerId !== user.id && <Text style={[s.owner, al]}>{t('by', { n: p.ownerGone ? t('gone') : (p.ownerName || p.ownerPhone || t('noName')) })}</Text>}
             {!!it.title && <Text style={[s.itemT, al]}>{it.title}{it.price ? ' · ' + Number(it.price).toLocaleString('fr-FR') + ' MRU' : ''}</Text>}
             {!!p.note && <Text style={[s.muted, al]}>{p.note}</Text>}
             {!!p.tries && <Text style={[s.muted, al]}>{t('tries', { n: p.tries, d: ago(p.contacted, R.unit, lang === 'ar') })}</Text>}
