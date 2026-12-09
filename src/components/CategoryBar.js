@@ -18,7 +18,7 @@ const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 
 // big : grandes photos (onglet Recherche, pour reconnaître les catégories d'un coup d'œil)
 export default function CategoryBar({ value, onChange, grid = false, onShops, big = false }) {
-  const PH = big ? 52 : 36;
+  const PH = big ? 52 : 44;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
