@@ -1,6 +1,6 @@
 // Point de départ de l'application : langue, compte, navigation
 import { useState } from 'react';
-import { I18nManager, View } from 'react-native';
+import { I18nManager, NativeModules, Platform, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import LaunchSplash from '../src/components/LaunchSplash';
@@ -32,9 +32,16 @@ if (I18nManager.isRTL || I18nManager.getConstants?.().isRTL) {
 // et la page précédente apparaît dessous, comme WhatsApp
 function Nav() {
   const { rtl } = useLang();
+  // Sur un iPhone réglé en arabe, la barre du haut d'iOS inverse toujours gauche et droite (même quand l'appli
+  // l'interdit ailleurs) : on échange alors les deux boutons pour qu'ils restent à leur place
+  const sysRtl = Platform.OS === 'ios' && /^(ar|he|fa|ur)/.test(String(NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] || ''));
   const headerExtra = rtl
-    ? { headerLeft: () => <HomeButton />, headerRight: () => <BackButton /> }
-    : { headerRight: () => <HomeButton /> };
+    ? (sysRtl
+      ? { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> }
+      : { headerLeft: () => <HomeButton />, headerRight: () => <BackButton /> })
+    : (sysRtl
+      ? { headerBackVisible: false, headerLeft: () => <HomeButton />, headerRight: () => <BackButton ltr /> }
+      : { headerRight: () => <HomeButton /> });
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{

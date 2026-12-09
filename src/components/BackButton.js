@@ -3,7 +3,8 @@ import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '../theme';
 
-export default function BackButton() {
+// ltr : flèche vers la gauche (appli en français)
+export default function BackButton({ ltr }) {
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
@@ -12,7 +13,7 @@ export default function BackButton() {
       accessibilityRole="button"
       accessibilityLabel="رجوع"
     >
-      <Text style={{ fontSize: 32, lineHeight: 34, color: colors.primaryDark, fontWeight: '600' }}>›</Text>
+      <Text style={{ fontSize: 32, lineHeight: 34, color: colors.primaryDark, fontWeight: '600' }}>{ltr ? '‹' : '›'}</Text>
     </Pressable>
   );
 }
