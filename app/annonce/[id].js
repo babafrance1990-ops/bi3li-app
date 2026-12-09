@@ -133,6 +133,12 @@ function AnnonceView({ id, active }) {
   }, [id]);
 
   useEffect(() => { if (ad && active) api.view(ad.id).catch(() => {}); }, [ad?.id, active]);
+  // جالب بائعين : peut modifier les annonces de ses vendeurs (le serveur le dit avec teamPost)
+  const [team, setTeam] = useState(false);
+  useEffect(() => {
+    if (!ad || !active || !user?.recruiter || user.admin || ad.owner === user.id) return;
+    api.user(ad.owner).then((r) => setTeam(!!r.user?.teamPost)).catch(() => {});
+  }, [ad?.id, active, user?.recruiter]);
   // Annonces similaires : même catégorie (même type d'abord), en vente
   useEffect(() => {
     if (!ad || !active) return undefined;
@@ -382,16 +388,18 @@ function AnnonceView({ id, active }) {
           )}
 
           {/* Administrateur : modifier ou supprimer n'importe quelle annonce (comme sur le site) */}
-          {user?.admin && ad.owner !== user.id && (
+          {(user?.admin || team) && ad.owner !== user.id && (
             <View style={s.adminBox}>
-              <Text style={[s.adminT, align]}>{lang === 'ar' ? 'إدارة' : 'Administration'}</Text>
+              <Text style={[s.adminT, align]}>{user?.admin ? (lang === 'ar' ? 'إدارة' : 'Administration') : (lang === 'ar' ? 'بائعك (جلب البائعين)' : 'Votre vendeur (recrutement)')}</Text>
               <View style={[s.adminRow, rtl && { flexDirection: 'row-reverse' }]}>
                 <Pressable style={[s.adminBtn, { backgroundColor: colors.primary }]} onPress={() => router.push('/modifier/' + ad.id)}>
                   <IconText icon={Pencil} rtl={rtl} center size={15} gap={5} style={s.actionTxt} text={lang === 'ar' ? 'تعديل' : 'Modifier'} />
                 </Pressable>
-                <Pressable style={[s.adminBtn, { backgroundColor: colors.danger }]} onPress={confirmAdminDelete}>
-                  <IconText icon={Trash2} rtl={rtl} center size={15} gap={5} style={s.actionTxt} text={lang === 'ar' ? 'حذف' : 'Supprimer'} />
-                </Pressable>
+                {user?.admin && (
+                  <Pressable style={[s.adminBtn, { backgroundColor: colors.danger }]} onPress={confirmAdminDelete}>
+                    <IconText icon={Trash2} rtl={rtl} center size={15} gap={5} style={s.actionTxt} text={lang === 'ar' ? 'حذف' : 'Supprimer'} />
+                  </Pressable>
+                )}
               </View>
             </View>
           )}

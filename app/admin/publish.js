@@ -1,8 +1,10 @@
 // Publier pour un numéro : on tape le numéro du vendeur, l'annonce part dans son compte (créé si besoin)
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
+import { useLocalSearchParams } from 'expo-router';
+
 import { api, cleanPhone } from '../../src/api';
 import { adminT } from '../../src/adminShared';
 import AdForm from '../../src/components/AdForm';
@@ -41,6 +43,16 @@ export default function Publish() {
   const [result, setResult] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  // Ouvert depuis la page d'un vendeur (bouton « إضافة إعلان له ») : numéro et nom déjà connus, on va droit au formulaire
+  const params = useLocalSearchParams();
+  useEffect(() => {
+    const ph = cleanPhone(params.phone);
+    if (/^[234]\d{7}$/.test(ph)) {
+      setPhone(ph);
+      setTarget({ kind: 'phone', phone: ph, name: String(params.name || ''), verify: false,
+        onDone: (r) => { setTarget(null); setResult(r); setFound(null); setPhone(''); setName(''); } });
+    }
+  }, [params.phone]);
 
   async function find() {
     if (!/^[234]\d{7}$/.test(cleanPhone(phone))) { setMsg(t('errPhone')); return; }
@@ -76,7 +88,7 @@ export default function Publish() {
 
   if (target) {
     return (
-      <AdminGate title={t('title')}>
+      <AdminGate allowRecruiter title={t('title')}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={[s.topBar, row]}>
             <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · +222 {target.phone}</Text>
@@ -89,7 +101,7 @@ export default function Publish() {
   }
 
   return (
-    <AdminGate title={t('title')}>
+    <AdminGate allowRecruiter title={t('title')}>
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.muted, al]}>{t('help')}</Text>
 

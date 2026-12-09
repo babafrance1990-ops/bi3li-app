@@ -133,6 +133,12 @@ export default function Vendeur() {
             <Pressable style={[s.btn, u.following ? s.btnLight : s.btnMain]} onPress={follow}>
               <Text style={[s.btnTxt, u.following && { color: colors.primaryDark }]}>{u.following ? t('following') : t('follow')}</Text>
             </Pressable>
+            {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
+            {u.teamPost && (
+              <Pressable style={[s.btn, s.btnMain]} onPress={() => router.push({ pathname: '/admin/publish', params: { phone: u.phone, name: u.name } })}>
+                <Text style={s.btnTxt}>{lang === 'ar' ? '+ إضافة إعلان له' : '+ Ajouter une annonce pour lui'}</Text>
+              </Pressable>
+            )}
             {u.canReview && (
               <Pressable style={[s.btn, s.btnLight]} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>
                 <IconText icon={Star} rtl={rtl} center size={16} style={[s.btnTxt, { color: colors.primaryDark }]} text={u.myReview ? t('myRate') : t('rate')} />
