@@ -6,7 +6,7 @@ import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, T
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useFocusEffect } from 'expo-router';
-import { api, cleanPhone } from '../../src/api';
+import { api, cleanPhone, mediaUrl } from '../../src/api';
 import { CATEGORIES } from '../../src/categories';
 import { pickPhotos, preparePhoto } from '../../src/photos';
 import { SUB_KEY, subsOf } from '../../src/subcategories';
@@ -355,7 +355,8 @@ export default function Recruit() {
     return (
       <View key={p.id} style={s.card}>
         <View style={[s.head, row]}>
-          {!!pic && <Image source={{ uri: pic }} style={s.thumb} />}
+          {/* photo du serveur : adresse /api/media/… à compléter (sinon la case reste vide) */}
+          {!!pic && <Image source={{ uri: /^(data:|https?:)/.test(pic) ? pic : mediaUrl(pic) }} style={s.thumb} />}
           <View style={{ flex: 1, gap: 3 }}>
             <View style={[s.between, row]}>
               <Text style={[s.b, { flexShrink: 1 }, al]}>{p.name}</Text>
