@@ -6,6 +6,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
+  Share,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKbHeight } from '../useKbPad';
@@ -90,7 +91,7 @@ const D = {
     restored: 'Brouillon repris', restart: 'Recommencer',
     eVerify: 'Votre numéro n’est pas vérifié : 3 annonces en ligne au maximum. Vérifiez-le en un message WhatsApp pour publier sans limite.', verifyNow: 'Vérifier mon numéro',
     eTooMany: 'Limite de 60 annonces par jour atteinte.', eNet: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
-    okT: 'Votre annonce est en ligne !', okS: 'Partagez-la dans vos groupes WhatsApp pour trouver un acheteur plus vite.',
+    okT: 'Votre annonce est en ligne !', okS: 'Partagez-la pour trouver un acheteur plus vite.', fb: 'Facebook', wa: 'WhatsApp', shareMore: 'Autre partage',
     see: 'Voir mon annonce', share: 'Partager sur WhatsApp', another: 'Déposer une autre annonce',
     open: 'Ouvrir bi3li.net',
     editTitle: 'Modifier l’annonce', jump: 'Touchez une barre pour aller directement à une étape.', save: 'Enregistrer', saving: 'Enregistrement…',
@@ -137,7 +138,7 @@ const D = {
     restored: 'تم استرجاع المسودة', restart: 'البدء من جديد',
     eVerify: 'رقمك غير موثّق: 3 إعلانات منشورة كحد أقصى. وثّقه برسالة واتساب واحدة لتنشر بلا حدود.', verifyNow: 'توثيق رقمي',
     eTooMany: 'بلغت حد 60 إعلاناً في اليوم.', eNet: 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة.',
-    okT: 'إعلانك منشور الآن!', okS: 'شاركه في مجموعات واتساب لتجد مشترياً أسرع.',
+    okT: 'إعلانك منشور الآن!', okS: 'شاركه لتجد مشترياً أسرع.', fb: 'فيسبوك', wa: 'واتساب', shareMore: 'مشاركة أخرى',
     see: 'عرض إعلاني', share: 'مشاركة على واتساب', another: 'نشر إعلان آخر',
     open: 'فتح bi3li.net',
     editTitle: 'تعديل الإعلان', jump: 'اضغط على أحد الأشرطة للانتقال مباشرة إلى خطوة.', save: 'حفظ', saving: 'جارٍ الحفظ…',
@@ -557,6 +558,29 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   const al = alignOf(rtl);
   const row = rowOf(rtl);
 
+  // Partage après publication : WhatsApp et Facebook côte à côte, puis le menu de partage du téléphone (Messenger, SMS, TikTok…)
+  const shareRow = (ad, link) => {
+    const msg = ad.title + '\n' + priceText(ad, lang) + '\n' + link;
+    return (
+      <>
+        <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 10, width: '100%', marginTop: 10 }}>
+          <Pressable style={[s.okBtn, s.okHalf, { backgroundColor: '#25D366' }]} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(msg))}>
+            <Ionicons name="logo-whatsapp" size={24} color="#fff" />
+            <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('wa')}</Text>
+          </Pressable>
+          <Pressable style={[s.okBtn, s.okHalf, { backgroundColor: '#1877F2' }]} onPress={() => Linking.openURL('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link))}>
+            <Ionicons name="logo-facebook" size={24} color="#fff" />
+            <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('fb')}</Text>
+          </Pressable>
+        </View>
+        <Pressable style={[s.okBtn, s.okOutline]} onPress={() => Share.share({ message: msg }).catch(() => {})}>
+          <Ionicons name="share-social-outline" size={20} color={colors.text} />
+          <Text style={[s.okBtnTxt, { color: colors.text, fontSize: 15, fontWeight: '700' }]}>{t('shareMore')}</Text>
+        </Pressable>
+      </>
+    );
+  };
+
   // ---------- Pas connecté ----------
   if (!user) {
     return (
@@ -576,11 +600,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       <ScrollView contentContainerStyle={s.center}>
         <Badge as={CircleCheck} size={80} />
         <Text style={s.okT}>{t('savedT')}</Text>
-        <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]}
-          onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(done.title + '\n' + priceText(done, lang) + '\n' + link))}>
-          <Ionicons name="logo-whatsapp" size={24} color="#fff" />
-          <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('share')}</Text>
-        </Pressable>
+        {shareRow(done, link)}
         <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => { adCache.set(done.id, done); router.replace('/annonce/' + done.id); }}>
           <Ionicons name="eye-outline" size={22} color="#fff" />
           <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('see')}</Text>
@@ -602,11 +622,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         <Text style={s.okT}>{t('okT')}</Text>
         <Text style={s.centerTxt}>{t('okS')}</Text>
         {/* Trois boutons de même taille, chacun d'une couleur : WhatsApp, voir, publier un autre */}
-        <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]}
-          onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(done.title + '\n' + priceText(done, lang) + '\n' + link))}>
-          <Ionicons name="logo-whatsapp" size={24} color="#fff" />
-          <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('share')}</Text>
-        </Pressable>
+        {shareRow(done, link)}
         <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => { adCache.set(done.id, done); router.push('/annonce/' + done.id); }}>
           <Ionicons name="eye-outline" size={22} color="#fff" />
           <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('see')}</Text>
@@ -1658,6 +1674,8 @@ const s = StyleSheet.create({
   btnMainTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
   okBtn: { width: '100%', height: 56, borderRadius: radius.m, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 10 },
   okBtnTxt: { fontSize: 17, fontWeight: '800' },
+  okHalf: { flex: 1, width: undefined, marginTop: 0 },
+  okOutline: { height: 48, borderWidth: 1.5, borderColor: colors.border, backgroundColor: 'transparent', marginBottom: 8 },
   pickBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.primary, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 14 },
   pickBtnOn: { borderColor: colors.primary },
   reqBad: { borderColor: '#B42318' },
