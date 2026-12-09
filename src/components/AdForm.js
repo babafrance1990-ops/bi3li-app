@@ -980,7 +980,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                   <Pressable key={c.id} onPress={() => { pendingSub.current = hasSub(c.id); update({ cat: c.id, sub: '' }); setErrors({}); }}
                     style={[s.cat, on && { borderColor: c.c, backgroundColor: c.c + '18' }]}>
                     <CatArt cat={c.id} size={52} />
-                    <Text style={[s.catTxt, on && { color: c.c, fontWeight: '800' }]} numberOfLines={3}>{c[lang]}</Text>
+                    <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: c.c, fontWeight: '800' }]} numberOfLines={3}>{c[lang]}</Text>
                   </Pressable>
                 );
               })}
@@ -1013,14 +1013,14 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                   <View style={[s.grid, row]}>
                     <Pressable onPress={() => pickSub('')} style={[s.cat, s.subCat, !d.sub && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
                       <View style={s.allIcon}><Ionicons name="grid-outline" size={30} color={colors.primaryDark} /></View>
-                      <Text style={[s.catTxt, !d.sub && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{lang === 'ar' ? 'الكل' : 'Tous'}</Text>
+                      <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, !d.sub && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{lang === 'ar' ? 'الكل' : 'Tous'}</Text>
                     </Pressable>
                     {subsOf(d.cat).map((x) => {
                       const on = d.sub === x.id;
                       return (
                         <Pressable key={x.id} onPress={() => pickSub(x.id)} style={[s.cat, s.subCat, on && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
                           <SubArt cat={d.cat} sub={x.id} size={52} />
-                          <Text style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
+                          <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
                         </Pressable>
                       );
                     })}
@@ -1461,7 +1461,7 @@ export function CatPickScreen() {
                 <Pressable key={g.id} onPress={() => chooseGroup(g)}
                   style={[s.cat, on && { borderColor: g.c, backgroundColor: g.c + '18' }]}>
                   <GroupArt group={g.id} cat={g.cats[0]} size={52} />
-                  <Text style={[s.catTxt, on && { color: g.c, fontWeight: '800' }]} numberOfLines={3}>{g[lang]}</Text>
+                  <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: g.c, fontWeight: '800' }]} numberOfLines={3}>{g[lang]}</Text>
                 </Pressable>
               );
             })}
@@ -1484,14 +1484,14 @@ export function CatPickScreen() {
                         <Pressable key={cid + x.id} onPress={() => setV({ cat: cid, sub: x.id, deal: '', kind: '' })}
                           style={[s.cat, s.subCat, on && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
                           {x.id ? <SubArt cat={cid} sub={x.id} size={52} /> : <CatArt cat={cid} size={52} />}
-                          <Text style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
+                          <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
                         </Pressable>
                       );
                     })}
                     {/* « المزيد » : dernière case de la grille */}
                     {list.length < all.length && (<Pressable key="__more" onPress={() => setMore((m) => ({ ...m, [cid]: true }))} style={[s.cat, s.subCat]}>
                           <View style={s.allIcon}><Ionicons name="chevron-down" size={28} color={colors.primaryDark} /></View>
-                          <Text style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (all.length - list.length) + ')'}</Text>
+                          <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (all.length - list.length) + ')'}</Text>
                         </Pressable>)}
                   </View>
                 </View>
@@ -1522,7 +1522,7 @@ export function CatPickScreen() {
                           <Pressable key={k} onPress={() => setV((p) => ({ ...p, kind: k }))}
                             style={[s.cat, s.subCat, on && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
                             <KindArt kind={k} size={52} />
-                            <Text style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{KIND_L[k][L]}</Text>
+                            <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{KIND_L[k][L]}</Text>
                           </Pressable>
                         );
                       })}
@@ -1539,13 +1539,13 @@ export function CatPickScreen() {
                     <Pressable key={x.id} onPress={() => setV((p) => ({ ...p, sub: x.id }))}
                       style={[s.cat, s.subCat, on && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
                       <SubArt cat={v.cat} sub={x.id} size={52} />
-                      <Text style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
+                      <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{x[lang]}</Text>
                     </Pressable>
                   );
                 })}
                 {!more[v.cat] && subsOf(v.cat).length > SHOW + 1 && !(v.sub && !subsOf(v.cat).slice(0, SHOW).some((x) => x.id === v.sub)) && (<Pressable key="__more" onPress={() => setMore((m) => ({ ...m, [v.cat]: true }))} style={[s.cat, s.subCat]}>
                           <View style={s.allIcon}><Ionicons name="chevron-down" size={28} color={colors.primaryDark} /></View>
-                          <Text style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (subsOf(v.cat).length - SHOW) + ')'}</Text>
+                          <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, { color: colors.primary, fontWeight: '800' }]} numberOfLines={2}>{(lang === 'ar' ? 'المزيد' : 'Voir plus') + ' (' + (subsOf(v.cat).length - SHOW) + ')'}</Text>
                         </Pressable>)}
               </View>
               </>
@@ -1638,9 +1638,10 @@ const s = StyleSheet.create({
   h1: { fontSize: 22, fontWeight: '800', color: colors.text },
   sub: { color: colors.muted, marginBottom: 4 },
   grid: { flexWrap: 'wrap', gap: 8 },
-  cat: { width: '31.5%', aspectRatio: 1.1, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 4 },
-  catTxt: { fontSize: 12, textAlign: 'center', color: colors.text, fontWeight: '600' },
-  subCat: { width: '23%', aspectRatio: 0.7, padding: 4 },
+  // Pas de hauteur fixe : sur Android (texte souvent plus grand), la case s'agrandit au lieu de laisser la photo déborder
+  cat: { width: '31%', minHeight: 104, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 6, paddingVertical: 8, gap: 5 },
+  catTxt: { fontSize: 12, lineHeight: 16, textAlign: 'center', color: colors.text, fontWeight: '600' },
+  subCat: { width: '22.5%', minHeight: 118, paddingHorizontal: 3 }, // 4 par rangée même sur les petits écrans
   allIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   backRow: { alignItems: 'center', gap: 6, paddingVertical: 4 },
   backTxt: { color: colors.primary, fontWeight: '700', fontSize: 15 },
