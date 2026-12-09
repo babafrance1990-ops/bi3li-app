@@ -160,7 +160,7 @@ const s = StyleSheet.create({
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   icRound: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
-  column: { width: 172, marginHorizontal: 3, justifyContent: 'flex-start' }, // même largeur pour toutes les colonnes
+  column: { marginHorizontal: 3, justifyContent: 'flex-start' }, // largeur selon le nom le plus long de la colonne
   icon: { fontSize: 16 },
   label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
   more: { justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
