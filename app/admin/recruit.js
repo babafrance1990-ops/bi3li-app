@@ -292,7 +292,7 @@ export default function Recruit() {
 
   if (target) {
     return (
-      <AdminGate title={t('title')}>
+      <AdminGate allowRecruiter title={t('title')}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={[s.topBar, row]}>
             <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · +222 {target.phone}</Text>
@@ -402,7 +402,7 @@ export default function Recruit() {
   }
 
   return (
-    <AdminGate title={t('title')}>
+    <AdminGate allowRecruiter title={t('title')}>
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.intro, al]}>{t('intro')}</Text>
 
