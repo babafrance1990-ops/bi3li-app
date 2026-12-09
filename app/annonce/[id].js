@@ -53,15 +53,11 @@ export default function Annonce() {
   const start = Math.max(0, pages.findIndex((a) => a.id === id));
   const [cur, setCur] = useState(start);
   const [h, setH] = useState(0);
-  const listRef = useRef(null);
-  // Flèches « précédente / suivante » : pour ceux qui ne savent pas qu'on peut glisser
-  const goTo = (i) => { if (i < 0 || i >= pages.length) return; listRef.current?.scrollToIndex({ index: i, animated: true }); setCur(i); };
   if (pages.length < 2) return <AnnonceView id={id} active />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
       {h > 0 && (
         <FlatList
-          ref={listRef}
           data={pages}
           horizontal
           pagingEnabled
@@ -75,8 +71,7 @@ export default function Annonce() {
           onMomentumScrollEnd={(e) => setCur(Math.round(e.nativeEvent.contentOffset.x / W))}
           renderItem={({ item, index }) => (
             <View style={{ width: W, height: h }}>
-              <AnnonceView id={item.id} active={index === cur}
-                nav={{ pos: index + 1, total: pages.length, prev: index > 0 ? () => goTo(index - 1) : null, next: index < pages.length - 1 ? () => goTo(index + 1) : null }} />
+              <AnnonceView id={item.id} active={index === cur} />
             </View>
           )}
         />
@@ -85,7 +80,7 @@ export default function Annonce() {
   );
 }
 
-function AnnonceView({ id, active, nav }) {
+function AnnonceView({ id, active }) {
   const repScroll = useRef(null); const repFocus = useRef(false); // fenêtre « Signaler »
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
@@ -275,21 +270,6 @@ function AnnonceView({ id, active, nav }) {
         )}
 
         <View style={s.box}>
-          {/* Annonce précédente / suivante de la liste (on peut aussi glisser l'écran) */}
-          {!!nav && nav.total > 1 && (
-            <View style={s.navRow}>
-              {/* icônes plutôt que « ‹ › » : en arabe, le texte retournait les flèches et « 4 / 40 » */}
-              <Pressable disabled={!nav.prev} onPress={nav.prev} hitSlop={8} style={[s.navBtn, !nav.prev && { opacity: 0.3 }]}>
-                <Ic as={ChevronLeft} size={16} color={colors.primaryDark} />
-                <Text style={s.navTxt}>{lang === 'ar' ? 'السابق' : 'Précédente'}</Text>
-              </Pressable>
-              <Text style={s.navPos}>{ltr(nav.pos + ' / ' + nav.total)}</Text>
-              <Pressable disabled={!nav.next} onPress={nav.next} hitSlop={8} style={[s.navBtn, !nav.next && { opacity: 0.3 }]}>
-                <Text style={s.navTxt}>{lang === 'ar' ? 'التالي' : 'Suivante'}</Text>
-                <Ic as={ChevronRight} size={16} color={colors.primaryDark} />
-              </Pressable>
-            </View>
-          )}
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
@@ -506,10 +486,6 @@ function AnnonceView({ id, active, nav }) {
 const SHARE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
 
 const s = StyleSheet.create({
-  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#EEF5F0' },
-  navTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
-  navPos: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   favOver: { position: 'absolute', top: 12, zIndex: 10, elevation: 10 },
   shareOver: { position: 'absolute', top: 12, zIndex: 10, elevation: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   noPhoto: { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
