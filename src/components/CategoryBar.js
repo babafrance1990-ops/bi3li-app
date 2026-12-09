@@ -9,6 +9,8 @@ import { useLang } from '../i18n';
 import { colors } from '../theme';
 import { ChevronLeft, ChevronRight, LayoutGrid, Store, X } from 'lucide-react-native';
 import { Ic } from './Icon';
+import { GroupArt } from './Art';
+import { PHOTO_GROUPS } from '../catPhotos';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
 export default function CategoryBar({ value, onChange, grid = false, onShops }) {
@@ -45,7 +47,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
     const on = value === item.id || (!!selG && selG.id === item.id);
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        <Ic as={item.I} size={16} color={on ? '#fff' : item.c} />
+        {PHOTO_GROUPS[item.id] ? <GroupArt group={item.id} size={26} round /> : <Ic as={item.I} size={16} color={on ? '#fff' : item.c} />}
         <Text style={[s.label, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
@@ -132,7 +134,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
               const on = value === c.id || (!!selG && selG.id === c.id);
               return (
                 <Pressable key={String(c.id)} onPress={() => pick(c.id)} style={[s.tile, on && { backgroundColor: c.c, borderColor: c.c }]}>
-                  <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />
+                  {PHOTO_GROUPS[c.id] ? <GroupArt group={c.id} size={44} /> : <Ic as={c.I} size={26} color={on ? '#fff' : c.c} />}
                   <Text style={[s.tileTxt, on && { color: '#fff' }]} numberOfLines={2}>{c[lang]}</Text>
                 </Pressable>
               );
@@ -150,7 +152,7 @@ const s = StyleSheet.create({
   subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
   column: { marginHorizontal: 3, justifyContent: 'flex-start' },
   icon: { fontSize: 16 },
   label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
@@ -164,6 +166,6 @@ const s = StyleSheet.create({
   sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
   close: { fontSize: 18, color: colors.muted },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingBottom: 24 },
-  tile: { width: '31%', minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 6, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  tile: { width: '31%', minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 6, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   tileTxt: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
 });

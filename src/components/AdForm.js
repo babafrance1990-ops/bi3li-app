@@ -19,7 +19,7 @@ import { invalidateAds } from '../store';
 import { useAuth } from '../auth';
 import { CATEGORIES, catById } from '../categories';
 import { SUB_KEY, subsOf } from '../subcategories';
-import { CatArt, KindArt, SubArt } from './Art';
+import { CatArt, GroupArt, KindArt, SubArt } from './Art';
 import { KIND_L } from '../kindArt';
 import AdCard from './AdCard';
 import { clearDraft, loadDraft, newDraft, saveDraft, saveLast } from '../draft';
@@ -1460,7 +1460,7 @@ export function CatPickScreen() {
               return (
                 <Pressable key={g.id} onPress={() => chooseGroup(g)}
                   style={[s.cat, on && { borderColor: g.c, backgroundColor: g.c + '18' }]}>
-                  <CatArt cat={g.cats[0]} size={52} />
+                  <GroupArt group={g.id} cat={g.cats[0]} size={52} />
                   <Text style={[s.catTxt, on && { color: g.c, fontWeight: '800' }]} numberOfLines={3}>{g[lang]}</Text>
                 </Pressable>
               );
