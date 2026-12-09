@@ -16,7 +16,9 @@ import { PHOTO_GROUPS } from '../catPhotos';
 // Clé de la photo : « الكل » (id null) et « المتاجر » ont aussi leur photo
 const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 
-export default function CategoryBar({ value, onChange, grid = false, onShops }) {
+// big : grandes photos (onglet Recherche, pour reconnaître les catégories d'un coup d'œil)
+export default function CategoryBar({ value, onChange, grid = false, onShops, big = false }) {
+  const PH = big ? 52 : 36;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
@@ -49,12 +51,12 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
     if (item.id === '__more') return moreChip(extra);
     const on = value === item.id || (!!selG && selG.id === item.id);
     return (
-      <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        {PHOTO_GROUPS[phKey(item.id)] ? <GroupArt group={phKey(item.id)} size={36} round /> : (
+      <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, big && { borderRadius: 32, gap: 9 }, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
+        {PHOTO_GROUPS[phKey(item.id)] ? <GroupArt group={phKey(item.id)} size={PH} round /> : (
           // Même rond de 36 px que les photos : toutes les puces ont la même hauteur
-          <View style={[s.icRound, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : item.c + '14' }]}><Ic as={item.I} size={20} color={on ? '#fff' : item.c} /></View>
+          <View style={[s.icRound, { width: PH, height: PH, borderRadius: PH / 2, backgroundColor: on ? 'rgba(255,255,255,0.18)' : item.c + '14' }]}><Ic as={item.I} size={20} color={on ? '#fff' : item.c} /></View>
         )}
-        <Text style={[s.label, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
+        <Text style={[s.label, big && { fontSize: 15 }, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
   };

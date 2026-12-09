@@ -246,7 +246,7 @@ export default function Recherche() {
 
   const header = (
     <View>
-      <CategoryBar grid value={cat} onChange={setCat} />
+      <CategoryBar grid big value={cat} onChange={setCat} />
       {imgHit && (
         <View style={[s.resRow, row]}>
           <IconText icon={Camera} rtl={rtl} size={15} style={s.resTxt} text={t('imgBanner') + ' : ' + (imgHit.c ? imgHit.c + ' · ' : '') + imgHit.q} />
