@@ -286,6 +286,8 @@ export default function Recruit() {
   function prep(p) {
     setTarget({
       kind: 'prospect', id: p.id, phone: p.phone, name: p.name,
+      // annonce pré-remplie (comme sur le site) ; « une autre annonce » repart de zéro
+      item: p.item || null, photos: p.item ? (p.photos || []).slice(0, 8) : [],
       onDone: () => { setTarget(null); setMsg(lang === 'ar' ? 'تم نشر الإعلان ✓' : 'Annonce publiée ✓'); load(); },
     });
   }

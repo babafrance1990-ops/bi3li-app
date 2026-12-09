@@ -531,7 +531,19 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
   useEffect(() => {
     if (editing) { const dd = adToDraft(editAd); setD(dd); setDetOpen(detailsFilled(dd)); setMoreOpen(!!(dd.title || dd.video || dd.voice)); return; }
-    if (admin) { setD({ ...newDraft(), wa: true, call: true }); return; }
+    if (admin) {
+      // جلب البائعين : l'annonce trouvée sur les réseaux (titre, prix, description, photos) pré-remplit le formulaire
+      const it = adminTarget.item;
+      if (it && (it.title || it.desc || it.price || it.cat || (adminTarget.photos || []).length)) {
+        const dd = adToDraft({ ...it, price: Number(it.price) || 0, photos: adminTarget.photos || [] });
+        if (!it.price) dd.price = '';
+        if (!it.cat) dd.cat = '';
+        dd.wa = true; dd.call = true; dd.msg = true;
+        setD(dd); setDetOpen(detailsFilled(dd)); setMoreOpen(!!dd.title);
+        return;
+      }
+      setD({ ...newDraft(), wa: true, call: true }); return;
+    }
     loadDraft().then(({ draft, restored: r }) => {
       draft.photos = draft.photos.map((p) => ({ ...p, key: p.key || 'p' + ++photoKey }));
       if (!draft.city && user?.city) draft.city = user.city; // ville du compte par défaut
