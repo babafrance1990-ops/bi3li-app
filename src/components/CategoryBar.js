@@ -47,7 +47,10 @@ export default function CategoryBar({ value, onChange, grid = false, onShops }) 
     const on = value === item.id || (!!selG && selG.id === item.id);
     return (
       <Pressable key={String(item.id)} onPress={() => pick(item.id)} style={[s.chip, extra, on && { backgroundColor: item.c, borderColor: item.c }]}>
-        {PHOTO_GROUPS[item.id] ? <GroupArt group={item.id} size={26} round /> : <Ic as={item.I} size={16} color={on ? '#fff' : item.c} />}
+        {PHOTO_GROUPS[item.id] ? <GroupArt group={item.id} size={26} round /> : (
+          // Même rond de 26 px que les photos : toutes les puces ont la même hauteur
+          <View style={[s.icRound, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : item.c + '14' }]}><Ic as={item.I} size={16} color={on ? '#fff' : item.c} /></View>
+        )}
         <Text style={[s.label, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
@@ -152,8 +155,9 @@ const s = StyleSheet.create({
   subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
+  icRound: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
-  column: { marginHorizontal: 3, justifyContent: 'flex-start' },
+  column: { width: 172, marginHorizontal: 3, justifyContent: 'flex-start' }, // même largeur pour toutes les colonnes
   icon: { fontSize: 16 },
   label: { fontSize: 13.5, fontWeight: '600', color: colors.text, flexShrink: 1 },
   more: { justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
