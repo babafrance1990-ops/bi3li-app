@@ -1453,7 +1453,8 @@ export function CatPickScreen() {
       <ScrollView ref={scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
         <View style={s.pickBlock}>
           <Text style={[s.pickHead, al]}>{t('pick1')}</Text>
-          <View style={[s.grid, row]}>
+          {/* 10 catégories sur 3 colonnes : la dernière, seule sur sa rangée, est centrée */}
+          <View style={[s.grid, row, { justifyContent: 'center' }]}>
             {GROUPS.map((g) => {
               const on = grp === g.id;
               return (
