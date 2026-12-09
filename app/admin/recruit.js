@@ -490,16 +490,18 @@ export default function Recruit() {
         )}
 
         <Text style={[s.h2, al]}>{t('stats', { a: cnt.new, c: cnt.contacted + cnt.relance, k: cnt.accepted, p: cnt.published })}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.btns, row, { marginTop: 0 }]}>
+        {/* Filtres en grille (4 par rangée) : tous visibles sans faire défiler ; nom en haut, nombre en dessous */}
+        <View style={[s.fGrid, row]}>
           {['all', ...RC_ST].map((k) => {
             const n = k === 'all' ? rows.length : cnt[k];
             return (
-              <Pressable key={k} style={[s.btn, filter === k && s.on]} onPress={() => setFilter(k)}>
-                <Text style={[s.btnTxt, filter === k && s.onTxt]}>{k === 'all' ? t('all') : RX[lang].st[k]} ({n})</Text>
+              <Pressable key={k} style={[s.fCell, filter === k && s.on]} onPress={() => setFilter(k)}>
+                <Text style={[s.fTxt, filter === k && s.onTxt]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{k === 'all' ? t('all') : RX[lang].st[k]}</Text>
+                <Text style={[s.fNum, filter === k && s.onTxt]} maxFontSizeMultiplier={1.2}>{n}</Text>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
         {rows.length > 5 && (
           <TextInput value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
         )}
@@ -535,6 +537,10 @@ const s = StyleSheet.create({
   between: { justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   bigBtn: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   btns: { flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  fGrid: { flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
+  fCell: { width: '23.5%', alignItems: 'center', paddingVertical: 7, paddingHorizontal: 2, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  fTxt: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+  fNum: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 1 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   btnTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   on: { backgroundColor: colors.primary, borderColor: colors.primary },
