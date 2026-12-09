@@ -27,6 +27,7 @@ import { adDetailRows, adKeyFacts, timeAgo } from '../../src/adDetails';
 import { HOOD_AR } from '../../src/places';
 import AdCard from '../../src/components/AdCard';
 import { adListAround } from '../../src/adNav';
+import { ltr } from '../../src/ltr';
 import { BedDouble, Calendar, Camera, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Cog, Flag, Fuel, Gauge, HardDrive, MapPin, Megaphone, Mic, Pencil, Ruler, ShieldCheck, Sparkles, Star, Tag, Trash2, User } from 'lucide-react-native';
 const FACT_IC = { year: Calendar, vyear: Calendar, km: Gauge, vkm: Gauge, fuel: Fuel, vfuel: Fuel, gear: Cog, surface: Ruler, rooms: BedDouble, baths: BedDouble, pbrand: Tag, mbrand: Tag, pstorage: HardDrive, mstorage: HardDrive, pram: HardDrive, mram: HardDrive, pcond: Sparkles, mcond: Sparkles, cond: Sparkles, vcond: Sparkles };
 import { Ic, IconText } from '../../src/components/Icon';
@@ -277,12 +278,15 @@ function AnnonceView({ id, active, nav }) {
           {/* Annonce précédente / suivante de la liste (on peut aussi glisser l'écran) */}
           {!!nav && nav.total > 1 && (
             <View style={s.navRow}>
+              {/* icônes plutôt que « ‹ › » : en arabe, le texte retournait les flèches et « 4 / 40 » */}
               <Pressable disabled={!nav.prev} onPress={nav.prev} hitSlop={8} style={[s.navBtn, !nav.prev && { opacity: 0.3 }]}>
-                <Text style={s.navTxt}>‹ {lang === 'ar' ? 'السابق' : 'Précédente'}</Text>
+                <Ic as={ChevronLeft} size={16} color={colors.primaryDark} />
+                <Text style={s.navTxt}>{lang === 'ar' ? 'السابق' : 'Précédente'}</Text>
               </Pressable>
-              <Text style={s.navPos}>{nav.pos} / {nav.total}</Text>
+              <Text style={s.navPos}>{ltr(nav.pos + ' / ' + nav.total)}</Text>
               <Pressable disabled={!nav.next} onPress={nav.next} hitSlop={8} style={[s.navBtn, !nav.next && { opacity: 0.3 }]}>
-                <Text style={s.navTxt}>{lang === 'ar' ? 'التالي' : 'Suivante'} ›</Text>
+                <Text style={s.navTxt}>{lang === 'ar' ? 'التالي' : 'Suivante'}</Text>
+                <Ic as={ChevronRight} size={16} color={colors.primaryDark} />
               </Pressable>
             </View>
           )}
@@ -503,7 +507,7 @@ const SHARE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" f
 
 const s = StyleSheet.create({
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  navBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: '#EEF5F0' },
+  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#EEF5F0' },
   navTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
   navPos: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   favOver: { position: 'absolute', top: 12, zIndex: 10, elevation: 10 },
