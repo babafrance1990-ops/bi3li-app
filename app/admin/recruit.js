@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useFocusEffect } from 'expo-router';
 import { api, cleanPhone, mediaUrl } from '../../src/api';
+import { ltr } from '../../src/ltr';
 import { CATEGORIES } from '../../src/categories';
 import { pickPhotos, preparePhoto } from '../../src/photos';
 import { SUB_KEY, subsOf } from '../../src/subcategories';
@@ -297,7 +298,7 @@ export default function Recruit() {
       <AdminGate allowRecruiter title={t('title')}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={[s.topBar, row]}>
-            <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · +222 {target.phone}</Text>
+            <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · {ltr('+222 ' + String(target.phone).replace(/(\d{2})(?=\d)/g, '$1 '))}</Text>
             <Pressable onPress={() => setTarget(null)}><Text style={s.link}>{t('cancel')}</Text></Pressable>
           </View>
           <AdForm adminTarget={target} />
@@ -362,7 +363,7 @@ export default function Recruit() {
               <Text style={[s.b, { flexShrink: 1 }, al]}>{p.name}</Text>
               <Text style={[s.badge, { color: ST_COL[st], borderColor: ST_COL[st] }]}>{RX[lang].st[st] || st}</Text>
             </View>
-            <Text style={[s.muted, al]} dir="ltr">+222 {String(p.phone).replace(/(\d{2})(?=\d)/g, '$1 ')} · {RX[lang].src[p.src] || RX[lang].src.other}{p.registered ? ' · ✓ ' + t('isUser') : ''}</Text>
+            <Text style={[s.muted, al]}>{ltr('+222 ' + String(p.phone).replace(/(\d{2})(?=\d)/g, '$1 '))} · {RX[lang].src[p.src] || RX[lang].src.other}{p.registered ? ' · ✓ ' + t('isUser') : ''}</Text>
             {!!p.verified && <Text style={[s.tag, al]}>{t('verifiedTag')}</Text>}
             {!!p.nowa && <Text style={[s.warn, al]}>{t('noWaTag')}</Text>}
             {!!user?.admin && !!p.ownerId && p.ownerId !== user.id && <Text style={[s.owner, al]}>{t('by', { n: p.ownerGone ? t('gone') : (p.ownerName || p.ownerPhone || t('noName')) })}</Text>}

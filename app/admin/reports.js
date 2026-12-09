@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
+import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
 import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
@@ -49,7 +50,7 @@ export default function Reports() {
             <Text style={[s.b, al]}>{r.title}</Text>
             <Text style={[s.red, al]}>{t('repN', { n: r.n })}</Text>
             {!!r.reasons && <Text style={[s.muted, al]}>{r.reasons}</Text>}
-            <Text style={[s.muted, al]} dir="ltr">{r.ownerName} · +222 {r.ownerPhone}</Text>
+            <Text style={[s.muted, al]}>{r.ownerName} · {ltr('+222 ' + r.ownerPhone)}</Text>
             <View style={[s.btns, row]}>
               <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDel'), '', [
                 { text: t('cancel'), style: 'cancel' },

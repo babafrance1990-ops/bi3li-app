@@ -6,6 +6,7 @@ import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useLocalSearchParams } from 'expo-router';
 
 import { api, cleanPhone } from '../../src/api';
+import { ltr } from '../../src/ltr';
 import { adminT } from '../../src/adminShared';
 import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
@@ -91,7 +92,7 @@ export default function Publish() {
       <AdminGate allowRecruiter title={t('title')}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={[s.topBar, row]}>
-            <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · +222 {target.phone}</Text>
+            <Text style={[s.b, { flex: 1 }, al]} numberOfLines={1}>{target.name} · {ltr('+222 ' + target.phone)}</Text>
             <Pressable onPress={() => setTarget(null)}><Text style={s.link}>{t('cancel')}</Text></Pressable>
           </View>
           <AdForm adminTarget={target} />
@@ -127,7 +128,7 @@ export default function Publish() {
           found.user ? (
             <View style={s.card}>
               <Text style={[s.b, al]}>{found.user.name}</Text>
-              <Text style={[s.muted, al]} dir="ltr">+222 {found.user.phone}</Text>
+              <Text style={[s.muted, al]}>{ltr('+222 ' + found.user.phone)}</Text>
               {found.user.blocked ? <Text style={[s.msg, al]}>{at('blocked')}</Text> : (
                 <View style={[s.btns, row]}>
                   {!found.user.verified && <Pressable disabled={busy} style={s.btn} onPress={verifyExisting}><Text style={s.btnTxt}>{t('verifyBtn')}</Text></Pressable>}

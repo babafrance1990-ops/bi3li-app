@@ -6,6 +6,7 @@ import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { ask } from '../../src/notify';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
+import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
 import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
@@ -64,7 +65,7 @@ export default function Users() {
           <View key={u.id} style={s.card}>
             <View style={[s.between, row]}>
               <Text style={[s.b, { flexShrink: 1 }, al]}>{u.name}{u.blocked ? '  · ' + t('blocked') : ''}</Text>
-              <Text style={s.muted} dir="ltr">+222 {u.phone}</Text>
+              <Text style={s.muted}>{ltr('+222 ' + u.phone)}</Text>
             </View>
             <Text style={[s.muted, al]}>{t('adsN', { n: u.ads || 0 })}</Text>
             <View style={[s.btns, row]}>

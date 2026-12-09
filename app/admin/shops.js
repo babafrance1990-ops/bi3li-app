@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
+import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
 import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
@@ -48,7 +49,7 @@ export default function Shops() {
         {sorted.map((x) => (
           <View key={x.id} style={s.card}>
             <Text style={[s.b, al]}>{x.shop?.name}</Text>
-            <Text style={[s.muted, al]} dir="ltr">{x.name} · +222 {x.phone} · {x.ads || 0}</Text>
+            <Text style={[s.muted, al]}>{x.name} · {ltr('+222 ' + x.phone)} · {x.ads || 0}</Text>
             <View style={[s.btns, row]}>
               <Pressable disabled={busy} style={[s.btn, !x.shop?.verified && s.on]} onPress={() => act(() => api.adminShopVerify(x.id, !x.shop?.verified))}>
                 <Text style={[s.btnTxt, !x.shop?.verified && s.onTxt]}>{x.shop?.verified ? t('shopUnverify') : t('shopVerify')}</Text>
