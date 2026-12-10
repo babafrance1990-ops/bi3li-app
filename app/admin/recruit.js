@@ -35,7 +35,7 @@ const RX = {
     todayTip: 'Pour protéger votre numéro WhatsApp, n’envoyez pas plus de 30 messages par jour, et jamais deux fois le même jour à la même personne.',
     newSeller: 'Nouveau vendeur', cancel: 'Annuler', shotBtn: 'Choisir la capture', reading: 'L’agent lit la capture…',
     orText: '… ou collez le texte de l’annonce', readText: 'Lire le texte', found: 'Annonce trouvée', editHint: 'vous pouvez corriger',
-    adTitle: 'Titre', price: 'Prix (MRU)', desc: 'Description', noPhoto: 'Aucune photo trouvée dans la capture : vous les ajouterez dans le formulaire.', photosFound: 'Photos trouvées (sans le texte) — touchez × pour en retirer une',
+    adTitle: 'Titre', price: 'Prix (MRU)', desc: 'Description', dup: 'Ce numéro est déjà dans la liste ({s}). Il est affiché plus bas.', dupOther: 'Ce vendeur est déjà suivi par un autre membre de l’équipe.', noPhoto: 'Aucune photo trouvée dans la capture : vous les ajouterez dans le formulaire.', photosFound: 'Photos trouvées (sans le texte) — touchez × pour en retirer une',
     phone: 'Numéro du vendeur (8 chiffres)', name: 'Nom du vendeur', srcLbl: 'Trouvé sur', note: 'Note (groupe, lien…)', save: 'Enregistrer le vendeur',
     saved: 'Vendeur enregistré', errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Indiquez le nom du vendeur.',
     readOk: 'Capture lue : vérifiez les informations, puis enregistrez le vendeur.', noText: 'Aucun texte trouvé dans la capture.',
@@ -61,7 +61,7 @@ const RX = {
     todayTip: 'لحماية رقم واتساب، لا ترسل أكثر من 30 رسالة في اليوم، ولا ترسل مرتين لنفس الشخص في نفس اليوم.',
     newSeller: 'بائع جديد', cancel: 'إغلاق', shotBtn: 'اختر اللقطة', reading: 'الوكيل يقرأ اللقطة…',
     orText: '… أو الصق نص الإعلان', readText: 'اقرأ النص', found: 'الإعلان الموجود', editHint: 'يمكنك التصحيح',
-    adTitle: 'العنوان', price: 'السعر (أوقية جديدة)', desc: 'الوصف', noPhoto: 'لم يتم العثور على صور في اللقطة: ستضيفها في الاستمارة.', photosFound: 'الصور الموجودة (بدون النص) — اضغط × لحذف صورة',
+    adTitle: 'العنوان', price: 'السعر (أوقية جديدة)', desc: 'الوصف', dup: 'هذا الرقم موجود في القائمة ({s}). تجده في الأسفل.', dupOther: 'هذا البائع يتابعه عضو آخر في الفريق.', noPhoto: 'لم يتم العثور على صور في اللقطة: ستضيفها في الاستمارة.', photosFound: 'الصور الموجودة (بدون النص) — اضغط × لحذف صورة',
     phone: 'رقم البائع (8 أرقام)', name: 'اسم البائع', srcLbl: 'وجدته على', note: 'ملاحظة (المجموعة، الرابط…)', save: 'حفظ البائع',
     saved: 'تم حفظ البائع', errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.',
     readOk: 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.', noText: 'لم يُعثر على نص في اللقطة.',
@@ -211,14 +211,25 @@ export default function Recruit() {
   function save() {
     if (!/^[234]\d{7}$/.test(cleanPhone(form.phone))) { setMsg(t('errPhone')); return; }
     if (!form.name.trim()) { setMsg(t('errName')); return; }
-    act(async () => {
-      await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item, thumb: form.thumb || '', photos: form.photos || [] });
-      resetForm();
-      setShowForm(false);
-      setPane(null);
-      setFilter('all');
-      setMsg(t('saved'));
-    });
+    // numéro déjà dans la liste : message clair (comme sur le site) et on affiche ce vendeur
+    (async () => {
+      setBusy(true); setMsg('');
+      try {
+        await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item, thumb: form.thumb || '', photos: form.photos || [] });
+        resetForm();
+        setShowForm(false);
+        setPane(null);
+        setFilter('all');
+        setMsg(t('saved'));
+        await load();
+      } catch (e) {
+        if (e.code === 'dup') {
+          if (e.data?.other) { setMsg(t('dupOther')); return; }
+          setMsg(t('dup').replace('{s}', RX[lang === 'ar' ? 'ar' : 'fr'].st[e.data?.status || 'new'] || ''));
+          setFilter('all'); setQ(cleanPhone(form.phone));
+        } else setMsg(t('err'));
+      } finally { setBusy(false); }
+    })();
   }
 
   // Agent : capture d'écran d'annonce → formulaire rempli, comme sur le site :
