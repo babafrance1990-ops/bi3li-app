@@ -1156,9 +1156,12 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
             </View>
 
-            <Label rtl={rtl}>{t('contactAt')} <Text style={{ color: colors.primaryDark }}>{'\u2066' + user.phone + '\u2069'}</Text></Label>
-            <ContactBox d={d} update={update} t={t} rtl={rtl} />
-            <Err errors={errors} rtl={rtl} k="contact" />
+            {/* Contacts dans un cadre blanc, comme le prix */}
+            <View style={[s.card, s.cardSoft]}>
+              <Text style={[s.secT, al]}>{t('contactN')} <Text style={s.cPhone}>{'\u2066' + user.phone + '\u2069'}</Text></Text>
+              <ContactBox d={d} update={update} t={t} rtl={rtl} />
+              <Err errors={errors} rtl={rtl} k="contact" />
+            </View>
 
             <Fold title={t('moreOpt')} rtl={rtl} open={moreOpen} onLayout={(e) => { foldY.current.more = e.nativeEvent.layout.y; }} onToggle={() => { if (!moreOpen) revealFold('more'); setMoreOpen((v) => !v); }}>
               {vidLoading || d.videoUri || d.video ? (
@@ -1611,6 +1614,8 @@ const s = StyleSheet.create({
   pillTxtOn: { color: colors.primary, fontWeight: '800' },
   priceIn: { flex: 1, borderWidth: 0, backgroundColor: 'transparent', padding: 0, fontSize: 22, fontWeight: '800', color: colors.text, writingDirection: 'ltr', textAlign: 'right' },
   priceUnit: { fontSize: 14, fontWeight: '700', color: colors.muted },
+  cardSoft: { borderColor: '#E3DDD0', gap: 10, marginTop: 4 },
+  cPhone: { color: colors.primaryDark, fontSize: 15, fontWeight: '700' },
   card: { backgroundColor: colors.white, borderWidth: 1, borderColor: '#E0A526', borderRadius: radius.l, padding: 10, gap: 6 },
   secRow: { justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   secT: { fontSize: 17, fontWeight: '800', color: colors.text },
