@@ -39,7 +39,7 @@ const RX = {
     saved: 'Vendeur enregistré', errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Indiquez le nom du vendeur.',
     readOk: 'Capture lue : vérifiez les informations, puis enregistrez le vendeur.', noText: 'Aucun texte trouvé dans la capture.',
     limit: 'Limite de lectures atteinte pour aujourd’hui.', err: 'Action impossible. Vérifiez la connexion.',
-    team: 'Équipe', me: 'Moi', gone: 'Compte supprimé', noName: 'Sans nom', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
+    closeAdd: 'Fermer', team: 'Équipe', me: 'Moi', gone: 'Compte supprimé', noName: 'Sans nom', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
     teamHelp: 'Pour ajouter un recruteur : Administration → Utilisateurs → « Nommer recruteur ».', by: 'Recruté par {n}',
     stats: '{a} à contacter · {c} en attente · {k} d’accord · {p} publiés', search: 'Chercher un nom ou un numéro',
     empty: 'Aucun vendeur pour l’instant. Commencez par une capture d’écran.', all: 'Tous',
@@ -65,7 +65,7 @@ const RX = {
     saved: 'تم حفظ البائع', errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.',
     readOk: 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.', noText: 'لم يُعثر على نص في اللقطة.',
     limit: 'تم بلوغ حد القراءة لليوم.', err: 'تعذّر تنفيذ الإجراء. تحقق من الاتصال.',
-    team: 'الفريق', me: 'أنا', gone: 'حساب محذوف', noName: 'بدون اسم', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
+    closeAdd: 'إغلاق', team: 'الفريق', me: 'أنا', gone: 'حساب محذوف', noName: 'بدون اسم', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
     teamHelp: 'لإضافة عضو: الإدارة ← المستخدمون ← «تعيين كجالب بائعين».', by: 'جلبه {n}',
     stats: '{a} للتواصل · {c} في الانتظار · {k} موافق · {p} منشور', search: 'ابحث عن اسم أو رقم',
     empty: 'لا يوجد بائعون بعد. ابدأ بلقطة شاشة.', all: 'الكل',
@@ -154,6 +154,7 @@ export default function Recruit() {
   const [verAsk, setVerAsk] = useState(null);
   const [delAsk, setDelAsk] = useState(null);
   const [ed, setEd] = useState(null); // vendeur en cours de modification
+  const [pane, setPane] = useState(null); // 'add' : nouveau vendeur · 'team' : l'équipe (sinon : seulement la liste)
   const [res, setRes] = useState(null); // annonce publiée pour un vendeur : accès à lui envoyer (comme sur le site)
 
   const load = useCallback(async () => {
@@ -213,6 +214,7 @@ export default function Recruit() {
       await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item });
       resetForm();
       setShowForm(false);
+      setPane(null);
       setFilter('all');
       setMsg(t('saved'));
     });
@@ -452,7 +454,19 @@ export default function Recruit() {
           <Text style={[s.muted, al, today >= 30 && { color: '#8A1C1C' }]}>{t('todayTip')}</Text>
         </View>
 
-        <Text style={[s.h2, al]}>{t('newSeller')}</Text>
+        {/* Deux boutons en haut : l'ajout et l'équipe s'ouvrent seulement quand on en a besoin (page plus légère) */}
+        <View style={[row, { gap: 8 }]}>
+          <Pressable style={[s.paneBtn, pane === 'add' && s.paneOn]} onPress={() => setPane(pane === 'add' ? null : 'add')}>
+            <IconText icon={pane === 'add' ? X : Camera} rtl={rtl} center size={18} style={[s.paneTxt, pane === 'add' && { color: '#fff' }]} text={pane === 'add' ? t('closeAdd') : t('newSeller')} />
+          </Pressable>
+          {showTeam && (
+            <Pressable style={[s.paneBtn, pane === 'team' && s.paneOn]} onPress={() => setPane(pane === 'team' ? null : 'team')}>
+              <Text style={[s.paneTxt, pane === 'team' && { color: '#fff' }]}>{t('team')} ({Object.keys(team).length})</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {pane === 'add' && (
         <View style={s.card}>
           <Pressable disabled={reading || busy} style={[s.bigBtn, (reading || busy) && { opacity: 0.5 }]} onPress={readShot}>
             <IconText icon={Camera} rtl={rtl} center size={18} style={s.onTxt} text={t('shotBtn')} />
@@ -503,12 +517,12 @@ export default function Recruit() {
             <IconText icon={Check} rtl={rtl} center size={18} style={s.onTxt} text={t('save')} />
           </Pressable>
         </View>
+        )}
 
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
 
-        {showTeam && (
+        {showTeam && pane === 'team' && (
           <>
-            <Text style={[s.h2, al]}>{t('team')}</Text>
             <View style={s.card}>
               {Object.keys(team).map((k) => {
                 const o = team[k];
@@ -580,6 +594,9 @@ const s = StyleSheet.create({
   resBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
   resLight: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   resBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  paneBtn: { flex: 1, borderRadius: 14, paddingVertical: 13, alignItems: 'center', backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.primary },
+  paneOn: { backgroundColor: colors.primary },
+  paneTxt: { color: colors.primaryDark, fontWeight: '800', fontSize: 15 },
   fGrid: { flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
   fCell: { width: '23.5%', alignItems: 'center', paddingVertical: 7, paddingHorizontal: 2, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   fTxt: { fontSize: 12.5, fontWeight: '700', color: colors.text },
