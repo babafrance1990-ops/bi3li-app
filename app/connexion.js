@@ -182,7 +182,7 @@ export default function Connexion() {
             <Text style={[s.termsTxt, rtl && { textAlign: 'right' }]} onPress={() => { setTerms(!terms); setErr(''); }}>
               {rtl ? 'أوافق على ' : 'J’accepte les '}
               <Text style={s.termsLink} onPress={() => Linking.openURL('https://bi3li.net/conditions.html')}>{rtl ? 'شروط الاستخدام' : 'conditions d’utilisation'}</Text>
-              {rtl ? ' الخاصة بـ«بيعلي»' : ' de Bi3li'}
+              {rtl ? ' الخاصة ببيعلي' : ' de Bi3li'}
             </Text>
           </View>
         </>
