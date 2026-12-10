@@ -137,6 +137,7 @@ export const api = {
   adminProspects: () => request('/api/admin/prospects'), // → { prospects, posted }
   adminAddProspect: (body) => request('/api/admin/prospects', { method: 'POST', body }), // { phone, name, src, note, item, txt, thumb, photos }
   imgSearch: (img) => request('/api/imgsearch', { method: 'POST', body: { img } }), // data:image/jpeg → { hit: { fr, ar, cat, score } | null, labels }
+  aiWho: (body) => request('/api/ai/who', { method: 'POST', body }), // { img } → { lines } (haut d'une capture : nom du vendeur)
   aiRead: (body) => request('/api/ai/read', { method: 'POST', body }), // { img, lang, schema } → { text, items, limit }
   aiCat: (text) => request('/api/ai/cat', { method: 'POST', body: { text } }), // titre/description → { cat, sub | deal, kind }
   aiParse: (body) => request('/api/ai/parse', { method: 'POST', body }), // { text, multi, schema } → { items, left, limit }

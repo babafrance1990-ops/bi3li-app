@@ -9,7 +9,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { api, cleanPhone, mediaUrl } from '../../src/api';
 import { ltr } from '../../src/ltr';
 import { CATEGORIES } from '../../src/categories';
-import { pickPhotos, preparePhoto } from '../../src/photos';
+import { pickPhotos } from '../../src/photos';
+import { cropPhotos, nameFromLines, prepareShot, thumbOfShot, topOfShot } from '../../src/shotCrops';
 import { SUB_KEY, subsOf } from '../../src/subcategories';
 import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
@@ -34,7 +35,7 @@ const RX = {
     todayTip: 'Pour protéger votre numéro WhatsApp, n’envoyez pas plus de 30 messages par jour, et jamais deux fois le même jour à la même personne.',
     newSeller: 'Nouveau vendeur', cancel: 'Annuler', shotBtn: 'Choisir la capture', reading: 'L’agent lit la capture…',
     orText: '… ou collez le texte de l’annonce', readText: 'Lire le texte', found: 'Annonce trouvée', editHint: 'vous pouvez corriger',
-    adTitle: 'Titre', price: 'Prix (MRU)', desc: 'Description', noPhoto: 'Aucune photo trouvée : vous les ajouterez dans le formulaire.',
+    adTitle: 'Titre', price: 'Prix (MRU)', desc: 'Description', noPhoto: 'Aucune photo trouvée dans la capture : vous les ajouterez dans le formulaire.', photosFound: 'Photos trouvées (sans le texte) — touchez × pour en retirer une',
     phone: 'Numéro du vendeur (8 chiffres)', name: 'Nom du vendeur', srcLbl: 'Trouvé sur', note: 'Note (groupe, lien…)', save: 'Enregistrer le vendeur',
     saved: 'Vendeur enregistré', errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Indiquez le nom du vendeur.',
     readOk: 'Capture lue : vérifiez les informations, puis enregistrez le vendeur.', noText: 'Aucun texte trouvé dans la capture.',
@@ -60,7 +61,7 @@ const RX = {
     todayTip: 'لحماية رقم واتساب، لا ترسل أكثر من 30 رسالة في اليوم، ولا ترسل مرتين لنفس الشخص في نفس اليوم.',
     newSeller: 'بائع جديد', cancel: 'إغلاق', shotBtn: 'اختر اللقطة', reading: 'الوكيل يقرأ اللقطة…',
     orText: '… أو الصق نص الإعلان', readText: 'اقرأ النص', found: 'الإعلان الموجود', editHint: 'يمكنك التصحيح',
-    adTitle: 'العنوان', price: 'السعر (أوقية جديدة)', desc: 'الوصف', noPhoto: 'لم يتم العثور على صور: ستضيفها في الاستمارة.',
+    adTitle: 'العنوان', price: 'السعر (أوقية جديدة)', desc: 'الوصف', noPhoto: 'لم يتم العثور على صور في اللقطة: ستضيفها في الاستمارة.', photosFound: 'الصور الموجودة (بدون النص) — اضغط × لحذف صورة',
     phone: 'رقم البائع (8 أرقام)', name: 'اسم البائع', srcLbl: 'وجدته على', note: 'ملاحظة (المجموعة، الرابط…)', save: 'حفظ البائع',
     saved: 'تم حفظ البائع', errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.',
     readOk: 'تمت قراءة اللقطة: تحقق من المعلومات ثم احفظ البائع.', noText: 'لم يُعثر على نص في اللقطة.',
@@ -142,7 +143,7 @@ export default function Recruit() {
 
   const [list, setList] = useState(null);
   const [posted, setPosted] = useState({});
-  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '' });
+  const [form, setForm] = useState({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '', photos: [] });
   const [showForm, setShowForm] = useState(false);
   const [reading, setReading] = useState(false);
   const [filter, setFilter] = useState('all');
@@ -204,14 +205,14 @@ export default function Recruit() {
   const showTeam = teamKeys.length > 1 || teamKeys.some((k) => k !== user?.id);
 
   function resetForm() {
-    setForm({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '' });
+    setForm({ phone: '', name: '', src: 'fb', note: '', txt: '', item: null, thumb: '', photos: [] });
   }
 
   function save() {
     if (!/^[234]\d{7}$/.test(cleanPhone(form.phone))) { setMsg(t('errPhone')); return; }
     if (!form.name.trim()) { setMsg(t('errName')); return; }
     act(async () => {
-      await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item });
+      await api.adminAddProspect({ phone: cleanPhone(form.phone), name: form.name.trim(), src: form.src, note: form.note.trim(), txt: form.txt, item: form.item, thumb: form.thumb || '', photos: form.photos || [] });
       resetForm();
       setShowForm(false);
       setPane(null);
@@ -220,31 +221,55 @@ export default function Recruit() {
     });
   }
 
-  // Agent : capture d'écran d'annonce → formulaire rempli
+  // Agent : capture d'écran d'annonce → formulaire rempli, comme sur le site :
+  // photos du produit découpées de la capture, nom du vendeur lu en haut de la publication,
+  // titre et description gardés tels que le vendeur les a écrits (hassaniya)
   async function readShot() {
     let p;
     try { [p] = await pickPhotos('library', 1); } catch { setMsg(t('err')); return; }
     if (!p) return;
     setReading(true); setMsg('');
     try {
-      const img = await preparePhoto(p, 1400, 0.8);
-      const r = await api.aiRead({ img, lang: lang === 'ar' ? 'ar' : 'fr', schema: SCHEMA });
+      const shot = await prepareShot(p);
+      const thumb = await thumbOfShot(shot).catch(() => '');
+      setForm((f) => ({ ...f, thumb, photos: [], item: null, txt: '', _autoName: false, _autoNote: false }));
+      // lecture du texte par l'IA (réseau) pendant qu'on découpe les photos
+      const read = api.aiRead({ img: shot.img, lang: lang === 'ar' ? 'ar' : 'fr', schema: SCHEMA });
+      const who = topOfShot(shot).then((img) => api.aiWho({ img })).then((d) => nameFromLines(d.lines)).catch(() => ({}));
+      let photos = [];
+      try { photos = await cropPhotos(shot); } catch { photos = []; }
+      setForm((f) => ({ ...f, photos }));
+      const r = await read;
       if (r.limit) { setMsg(t('limit')); return; }
       const it = (r.items || [])[0];
-      if (!it && !r.text) { setMsg(t('noText')); return; }
-      const ph = String(it?.phone || '').replace(/\D/g, '').slice(-8);
+      const tx = String(r.text || '').trim();
+      if (!it && !tx) { setMsg(t('noText')); return; }
+      const raw = rawOf(tx);
+      const item = toItem(it, raw.desc || tx);
+      if (raw.title) item.title = raw.title;
+      let ph = String(it?.phone || '').replace(/\D/g, '').slice(-8);
+      if (!/^[234]\d{7}$/.test(ph)) ph = phoneFrom(tx);
+      let sl = String(it?.seller || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      const gr = String(it?.group || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (sl && gr && sl === gr) sl = '';
+      const grp = (g) => (lang === 'ar' ? 'المجموعة: ' : 'Groupe : ') + g;
       setForm((f) => ({
-        ...f,
-        phone: /^[234]\d{7}$/.test(ph) ? ph : f.phone,
-        name: it?.seller || f.name,
-        note: it?.group || f.note,
-        src: 'fb',
-        txt: r.text || '',
-        item: it ? toItem(it, r.text) : null,
-        thumb: p.uri || '',
+        ...f, src: 'fb', txt: tx, item,
+        phone: f.phone || ph || '',
+        name: f.name.trim() ? f.name : sl, _autoName: !f.name.trim() && !!sl,
+        note: f.note.trim() ? f.note : (gr ? grp(gr) : ''), _autoNote: !f.note.trim() && !!gr,
       }));
       setShowForm(true);
       setMsg(t('readOk'));
+      // nom lu en haut de la capture : plus fiable que celui de l'IA générale
+      who.then((w) => {
+        if (!w || (!w.seller && !w.group)) return;
+        setForm((f) => ({
+          ...f,
+          ...(w.seller && (!f.name.trim() || f._autoName) ? { name: w.seller, _autoName: true } : {}),
+          ...(w.group && (!f.note.trim() || f._autoNote) ? { note: grp(w.group), _autoNote: true } : {}),
+        }));
+      });
     } catch { setMsg(t('err')); }
     finally { setReading(false); }
   }
@@ -493,12 +518,28 @@ export default function Recruit() {
               <TextInput value={form.item.desc || ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, desc: v } })} multiline maxLength={1000} style={[s.input, s.area, al]} />
             </View>
           )}
-          {!form.item && !!form.thumb && <Text style={[s.muted, al]}>{t('noPhoto')}</Text>}
+          {!!form.thumb && !reading && (
+            <View style={{ gap: 6 }}>
+              <Text style={[s.label, al]}>{(form.photos || []).length ? t('photosFound') : t('noPhoto')}</Text>
+              {!!(form.photos || []).length && (
+                <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, rtl && { flexDirection: 'row-reverse' }]}>
+                  {form.photos.map((u, i) => (
+                    <View key={i}>
+                      <Image source={{ uri: u }} style={s.crop} />
+                      <Pressable hitSlop={8} onPress={() => setForm((f) => ({ ...f, photos: f.photos.filter((_, k) => k !== i) }))} style={s.cropX} accessibilityLabel={rtl ? 'حذف الصورة' : 'Retirer la photo'}>
+                        <X size={14} color={colors.text} />
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
 
           <Text style={[s.label, al]}>{t('phone')}</Text>
           <TextInput value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} placeholder="XX XX XX XX" placeholderTextColor={colors.muted} style={[s.input, { textAlign: 'left' }]} />
           <Text style={[s.label, al]}>{t('name')}</Text>
-          <TextInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} maxLength={30} style={[s.input, al]} />
+          <TextInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v, _autoName: false })} maxLength={30} style={[s.input, al]} />
           <View style={[s.between, row, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={[s.label, al]}>{t('srcLbl')}</Text>
@@ -512,7 +553,7 @@ export default function Recruit() {
             </View>
           </View>
           <Text style={[s.label, al]}>{t('note')}</Text>
-          <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v })} maxLength={300} style={[s.input, al]} />
+          <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v, _autoNote: false })} maxLength={300} style={[s.input, al]} />
           <Pressable disabled={busy} style={[s.bigBtn, busy && { opacity: 0.5 }]} onPress={save}>
             <IconText icon={Check} rtl={rtl} center size={18} style={s.onTxt} text={t('save')} />
           </Pressable>
@@ -568,6 +609,8 @@ export default function Recruit() {
 }
 
 const s = StyleSheet.create({
+  crop: { width: 96, height: 96, borderRadius: 10, backgroundColor: '#eee' },
+  cropX: { position: 'absolute', top: -8, right: -8, width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line || '#ddd', alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.muted, fontSize: 14 },
   msg: { color: colors.primaryDark, fontWeight: '700', fontSize: 14 },
   intro: { color: colors.text, fontSize: 15, lineHeight: 22 },
