@@ -82,7 +82,7 @@ const D = {
     eqNew: '= {v} MRU (nouvelles ouguiyas)', eqOld: '= {v} MRO (anciennes ouguiyas)', nego: 'Prix à discuter', hidep: 'Masquer le prix à l’acheteur', priceS: 'Prix', negoS: 'À discuter', delivS: 'Livraison possible', hidepS: 'Sans prix',
     city: 'Ville', hood: 'Quartier (facultatif)', hoodNkc: 'Moughataa (facultatif)', near: 'Repère (facultatif)', nearPh: 'ex. près de la mosquée…',
     deliv: 'Livraison possible', delivNote: 'Précisions sur la livraison (facultatif)',
-    contactAt: 'Les acheteurs vous contacteront au', wa: 'WhatsApp', call: 'Appels',
+    contactAt: 'Les acheteurs vous contacteront au', msgS: 'Messages · toujours', wa: 'WhatsApp', call: 'Appels',
     preview: 'Aperçu de votre annonce',
     eCat: 'Choisissez une catégorie.', eDeal: 'Choisissez vente ou location.', eKind: 'Choisissez le type de bien.',
     ePhotoImmo: 'Ajoutez au moins une photo du bien.', ePrice: 'Indiquez un prix.', eUnit: 'Choisissez nouvelle ou ancienne ouguiya.',
@@ -129,7 +129,7 @@ const D = {
     eqNew: '= {v} أوقية جديدة', eqOld: '= {v} أوقية قديمة', nego: 'السعر قابل للنقاش', hidep: 'إخفاء السعر عن المشتري', priceS: 'السعر', negoS: 'قابل للنقاش', delivS: 'توصيل ممكن', hidepS: 'بدون سعر',
     city: 'المدينة', hood: 'الحي (اختياري)', hoodNkc: 'المقاطعة (اختياري)', near: 'معلم قريب (اختياري)', nearPh: 'مثلاً قرب المسجد…',
     deliv: 'التوصيل ممكن', delivNote: 'تفاصيل التوصيل (اختياري)',
-    contactAt: 'سيتصل بك المشترون على الرقم', wa: 'واتساب', call: 'اتصال',
+    contactAt: 'سيتصل بك المشترون على الرقم', msgS: 'رسائل · دائماً', wa: 'واتساب', call: 'اتصال',
     preview: 'معاينة إعلانك',
     eCat: 'اختر فئة.', eDeal: 'اختر بيع أو إيجار.', eKind: 'اختر نوع العقار.',
     ePhotoImmo: 'أضف صورة واحدة على الأقل للعقار.', ePrice: 'اكتب السعر.', eUnit: 'اختر الأوقية الجديدة أو القديمة.',
@@ -331,29 +331,15 @@ const Toggle = ({ label, icon, iconColor = colors.whatsapp, value, onChange, rtl
   </Pressable>
 );
 
-// Ligne avec interrupteur (WhatsApp, appels) : icône, libellé, interrupteur à l'autre bout
-const SwitchRow = ({ label, sub, icon, iconColor = colors.primary, value, onChange, rtl, last }) => (
-  <Pressable onPress={() => onChange(!value)} style={[s.swRow, rowOf(rtl), !last && s.swSep]}>
-    <View style={[s.swIc, { backgroundColor: iconColor + '1A' }]}><Ionicons name={icon} size={20} color={iconColor} /></View>
-    <View style={{ flex: 1 }}>
-      <Text style={[s.swTxt, alignOf(rtl)]}>{label}</Text>
-      {!!sub && <Text style={[s.swSub, alignOf(rtl)]}>{sub}</Text>}
-    </View>
-    <Switch value={!!value} onValueChange={onChange} trackColor={{ false: '#D9D4C7', true: colors.primary }} thumbColor="#fff" ios_backgroundColor="#D9D4C7" />
-  </Pressable>
-);
-// Bloc des moyens de contact : messagerie Bi3li toujours active, WhatsApp et appels au choix
+// Moyens de contact en 3 pastilles (comme le prix) : WhatsApp et appels au choix (cochés par défaut),
+// messagerie Bi3li toujours active (pastille grisée, non modifiable)
 const ContactBox = ({ d, update, t, rtl }) => (
-  <View style={s.swBox}>
-    <SwitchRow rtl={rtl} label={t('wa')} icon="logo-whatsapp" iconColor="#25D366" value={d.wa} onChange={(v) => update({ wa: v })} />
-    <SwitchRow rtl={rtl} label={t('call')} icon="call-outline" value={d.call} onChange={(v) => update({ call: v })} />
-    <View style={[s.swRow, rowOf(rtl)]}>
-      <View style={[s.swIc, { backgroundColor: colors.primary + '1A' }]}><Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.primary} /></View>
-      <View style={{ flex: 1 }}>
-        <Text style={[s.swTxt, alignOf(rtl)]}>{t('msgApp')}</Text>
-        <Text style={[s.swSub, alignOf(rtl)]}>{t('msgAlways')}</Text>
-      </View>
-      <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
+  <View style={[rowOf(rtl), { gap: 6, flexWrap: 'wrap' }]}>
+    <Pill on={d.wa} icon="logo-whatsapp" label={t('wa')} onPress={() => update({ wa: !d.wa })} />
+    <Pill on={d.call} icon="call-outline" label={t('call')} onPress={() => update({ call: !d.call })} />
+    <View style={[s.pill, s.pillFixed, rowOf(rtl), { alignItems: 'center', gap: 5 }]} accessibilityLabel={t('msgAlways')}>
+      <Ionicons name="chatbubble-ellipses-outline" size={15} color={colors.muted} />
+      <Text style={[s.pillTxt, { color: colors.muted }]} maxFontSizeMultiplier={1.2}>{t('msgS')}</Text>
     </View>
   </View>
 );
@@ -370,8 +356,9 @@ const Fold = ({ title, open, onToggle, rtl, children, onLayout }) => (
 );
 // Case à cocher en pastille (masquer le prix, négociable, livraison)
 // Petite pastille à cocher (prix : à discuter, livraison, sans prix)
-const Pill = ({ on, label, onPress }) => (
-  <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: !!on }} hitSlop={4} style={[s.pill, on && s.pillOn]}>
+const Pill = ({ on, label, onPress, icon }) => (
+  <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: !!on }} hitSlop={4} style={[s.pill, on && s.pillOn, icon && { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+    {!!icon && <Ionicons name={icon} size={15} color={on ? colors.primary : colors.muted} />}
     <Text style={[s.pillTxt, on && s.pillTxtOn]} maxFontSizeMultiplier={1.2}>{on ? '✓ ' : ''}{label}</Text>
   </Pressable>
 );
@@ -1618,6 +1605,7 @@ const s = StyleSheet.create({
   kbRow: { width: '100%', justifyContent: 'space-between', alignItems: 'center' },
   priceBox: { alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, paddingHorizontal: 12, minHeight: 48 },
   pill: { borderWidth: 1, borderColor: colors.line || '#D9D4C7', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.white },
+  pillFixed: { borderStyle: 'dashed', backgroundColor: '#F3F1EC' },
   pillOn: { borderColor: colors.primary, backgroundColor: colors.primary + '14' },
   pillTxt: { fontSize: 13.5, fontWeight: '600', color: colors.text },
   pillTxtOn: { color: colors.primary, fontWeight: '800' },
