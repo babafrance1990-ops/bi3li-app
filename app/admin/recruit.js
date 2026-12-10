@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { api, cleanPhone, mediaUrl } from '../../src/api';
 import { ltr } from '../../src/ltr';
 import { CATEGORIES } from '../../src/categories';
@@ -86,11 +86,15 @@ const MSG = {
   fr: {
     m1: 'Bonjour{n},\nJ’ai vu votre annonce « {t} » sur {s}.\nNous sommes Bi3li, un nouveau site mauritanien de petites annonces, gratuit : ' + SITE + '\nNous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\nVous êtes d’accord ?',
     m2: 'Bonjour{n}, je reviens vers vous pour votre annonce « {t} ».\nL’offre tient toujours : nous la publions gratuitement pour vous sur Bi3li.\nSi cela ne vous intéresse pas, pas de problème : dites-le-moi simplement et je ne vous dérangerai plus.',
+    m3: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nPour entrer dans votre compte :\nNuméro : {p}\nCode secret : {w}\nAvec ce code, vous pouvez modifier ou supprimer votre annonce quand vous voulez sur ' + SITE + '\nMerci !',
+    m3b: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nElle est dans votre compte :\nNuméro : {p}\nCode secret : votre code habituel\nVous pouvez la modifier ou la supprimer quand vous voulez sur ' + SITE + '\nMerci !',
     anAd: 'votre article',
   },
   ar: {
     m1: 'السلام عليكم{n}،\nشفت إعلانك «{t}» على {s}.\nنحن موقع بيعلي، موقع موريتاني جديد ومجاني للإعلانات: ' + SITE + '\nنقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\nتوافق؟',
     m2: 'السلام عليكم{n}، أعود إليك بخصوص إعلانك «{t}».\nما زال العرض قائماً: ننشره لك مجاناً في بيعلي.\nإذا لم تكن مهتماً، لا مشكلة، أخبرني فقط ولن أزعجك مرة أخرى.',
+    m3: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nلدخول حسابك:\nالرقم: {p}\nالرقم السري: {w}\nبهذا الرقم السري يمكنك تعديل إعلانك أو حذفه متى شئت على ' + SITE + '\nشكراً!',
+    m3b: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nهو في حسابك:\nالرقم: {p}\nالرقم السري: رقمك السري المعتاد\nيمكنك تعديله أو حذفه متى شئت على ' + SITE + '\nشكراً!',
     anAd: 'منتجك',
   },
 };
@@ -150,6 +154,7 @@ export default function Recruit() {
   const [verAsk, setVerAsk] = useState(null);
   const [delAsk, setDelAsk] = useState(null);
   const [ed, setEd] = useState(null); // vendeur en cours de modification
+  const [res, setRes] = useState(null); // annonce publiée pour un vendeur : accès à lui envoyer (comme sur le site)
 
   const load = useCallback(async () => {
     const r = await api.adminProspects();
@@ -289,7 +294,7 @@ export default function Recruit() {
       kind: 'prospect', id: p.id, phone: p.phone, name: p.name,
       // annonce pré-remplie (comme sur le site) ; « une autre annonce » repart de zéro
       item: p.item || null, photos: p.item ? (p.photos || []).slice(0, 8) : [],
-      onDone: () => { setTarget(null); setMsg(lang === 'ar' ? 'تم نشر الإعلان ✓' : 'Annonce publiée ✓'); load(); },
+      onDone: (r) => { setTarget(null); setRes({ ...r, p }); setMsg(''); load(); },
     });
   }
 
@@ -409,6 +414,38 @@ export default function Recruit() {
     <AdminGate allowRecruiter title={t('title')}>
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.intro, al]}>{t('intro')}</Text>
+
+        {/* Annonce publiée pour un vendeur : on lui envoie le lien et ses accès (comme sur le site) */}
+        {!!res && (() => {
+          const L = langOf[res.p.id] || (isAr(res.p.txt + ' ' + (res.p.item?.title || '')) ? 'ar' : 'fr');
+          const pp = String(res.phone || res.p.phone).replace(/\D/g, '').slice(-8);
+          const body = fmt(MSG[L][res.existed || !res.pass ? 'm3b' : 'm3'], {
+            n: res.p.name ? ' ' + res.p.name : '', t: res.ad?.title || MSG[L].anAd,
+            l: SITE + '/?annonce=' + (res.ad?.id || ''), p: pp, w: res.pass || '',
+          });
+          const nowa = !!res.p.nowa;
+          const wa = () => Linking.openURL('https://wa.me/222' + pp + '?text=' + encodeURIComponent(body)).catch(() => {});
+          const sms = () => Linking.openURL('sms:+222' + pp + '?&body=' + encodeURIComponent(body)).catch(() => {});
+          const ar = lang === 'ar';
+          return (
+            <View style={s.resBox}>
+              <Text style={[s.resT, al]}>✓ {(ar ? 'تم نشر الإعلان لـ {n}!' : 'Annonce publiée pour {n} !').replace('{n}', res.name || res.p.name || '')}</Text>
+              <Text style={[s.b, al]}>{res.existed || !res.pass
+                ? (ar ? 'أضيف إلى حسابه الموجود' : 'Ajoutée à son compte existant') + ' (' + ltr('+222 ' + pp.replace(/(\d{2})(?=\d)/g, '$1 ')) + ')'
+                : (ar ? 'تم إنشاء الحساب: ' : 'Compte créé : ') + ltr(pp.replace(/(\d{2})(?=\d)/g, '$1 ')) + (ar ? ' · الرقم السري ' : ' · code ') + res.pass}</Text>
+              <Pressable style={[s.resBtn, { backgroundColor: nowa ? colors.primary : '#25D366' }]} onPress={nowa ? sms : wa}>
+                <Text style={s.resBtnTxt}>{nowa ? (ar ? 'أرسل له بيانات الدخول برسالة قصيرة' : 'Envoyer ses accès par SMS') : (ar ? 'أرسل له بيانات الدخول على واتساب' : 'Envoyer ses accès sur WhatsApp')}</Text>
+              </Pressable>
+              <Pressable style={[s.resBtn, s.resLight]} onPress={nowa ? wa : sms}>
+                <Text style={[s.resBtnTxt, { color: colors.primaryDark }]}>{nowa ? (ar ? 'على واتساب' : 'Sur WhatsApp') : (ar ? 'برسالة قصيرة SMS' : 'Par SMS')}</Text>
+              </Pressable>
+              <View style={[row, { gap: 8 }]}>
+                {!!res.ad?.id && <Pressable style={[s.resBtn, s.resLight, { flex: 1 }]} onPress={() => router.push('/annonce/' + res.ad.id)}><Text style={[s.resBtnTxt, { color: colors.primaryDark }]}>{ar ? 'عرض الإعلان' : 'Voir l’annonce'}</Text></Pressable>}
+                <Pressable style={[s.resBtn, s.resLight, { flex: 1 }]} onPress={() => setRes(null)}><Text style={[s.resBtnTxt, { color: colors.primaryDark }]}>{ar ? 'تم' : 'C’est fait'}</Text></Pressable>
+              </View>
+            </View>
+          );
+        })()}
 
         <View style={[s.tipBox, { backgroundColor: today >= 30 ? '#FDE7E7' : '#EEF5F0' }]}>
           <Text style={[s.b, al, today >= 30 && { color: '#8A1C1C' }]}>{t('today', { n: today })}</Text>
@@ -538,6 +575,11 @@ const s = StyleSheet.create({
   between: { justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   bigBtn: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   btns: { flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  resBox: { backgroundColor: '#EEF5F0', borderRadius: 14, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.primary },
+  resT: { fontSize: 17, fontWeight: '800', color: colors.primaryDark },
+  resBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  resLight: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  resBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
   fGrid: { flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
   fCell: { width: '23.5%', alignItems: 'center', paddingVertical: 7, paddingHorizontal: 2, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   fTxt: { fontSize: 12.5, fontWeight: '700', color: colors.text },
