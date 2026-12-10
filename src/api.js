@@ -126,6 +126,8 @@ export const api = {
   adminVerify: (id, verified) => request('/api/admin/users/' + id + '/verify', { method: 'POST', body: { verified } }),
   adminShopVerify: (id, verified) => request('/api/admin/users/' + id + '/shopverify', { method: 'POST', body: { verified } }),
   adminRole: (id, role) => request('/api/admin/users/' + id + '/role', { method: 'POST', body: { role } }), // '' ou 'recruiter'
+  // l'administrateur supprime un compte (nettoyage du site)
+  adminDeleteUser: (id) => request('/api/admin/users/' + id, { method: 'DELETE' }),
   adminBlock: (id, blocked) => request('/api/admin/users/' + id + '/block', { method: 'POST', body: { blocked } }),
   adminPassword: (id, password) => request('/api/admin/users/' + id + '/password', { method: 'POST', body: { password } }), // 4 chiffres
   adminLookup: (phone) => request('/api/admin/lookup?phone=' + cleanPhone(phone)), // → { user } ou { user: null }

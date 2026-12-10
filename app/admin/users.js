@@ -88,6 +88,15 @@ export default function Users() {
                   <Text style={[s.btnTxt, !u.blocked && s.btnTxtW]}>{u.blocked ? t('unblock') : t('block')}</Text>
                 </Pressable>
               )}
+              {/* Supprimer le compte : double confirmation, jamais pour soi ni pour un autre administrateur */}
+              {u.id !== user.id && u.role !== 'admin' && (
+                <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDelUser'), t('confirmDelUser2'), [
+                  { text: t('cancel'), style: 'cancel' },
+                  { text: t('delUser'), style: 'destructive', onPress: () => act(async () => { await api.adminDeleteUser(u.id); setUsers((l) => (l || []).filter((x) => x.id !== u.id)); }) },
+                ])}>
+                  <Text style={[s.btnTxt, s.btnTxtW]}>{t('delUser')}</Text>
+                </Pressable>
+              )}
             </View>
             {pwFor === u.id && (
               <View style={[s.btns, row]}>
