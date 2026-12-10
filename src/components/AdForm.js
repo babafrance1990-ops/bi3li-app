@@ -1087,7 +1087,6 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
 
             <View style={s.card} onLayout={(e) => { pos.current.pres = e.nativeEvent.layout.y; }}>
-            <Text style={[s.secT, al]}>{t('secPres')}</Text>
             <Label rtl={rtl}>{t('title')}</Label>
             <Field rtl={rtl} style={CF} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
               value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
