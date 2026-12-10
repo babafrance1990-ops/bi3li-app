@@ -22,7 +22,7 @@ const T = {
   fr: { title: 'Publier pour un numéro', help: 'Tapez le numéro du vendeur : l’annonce sera publiée dans son compte. S’il n’a pas de compte, il sera créé.',
     phone: 'Numéro du vendeur (8 chiffres)', find: 'Chercher', noAcc: 'Aucun compte avec ce numéro. Écrivez son nom : le compte sera créé.',
     name: 'Nom du vendeur', verifyNew: 'J’ai parlé au vendeur sur ce numéro', verifyBtn: 'Valider son numéro', verified: '✓ Numéro vérifié',
-    go: 'Préparer l’annonce', cancel: 'Annuler', done: 'Annonce publiée ✓', again: 'Publier une autre annonce', sendWa: 'Envoyer ses accès sur WhatsApp',
+    go: 'Préparer l’annonce', cancel: 'Annuler', done: 'Annonce publiée ✓', again: 'Publier une autre annonce pour lui', other: 'Autre vendeur', sendWa: 'Envoyer ses accès sur WhatsApp',
     errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Écrivez le nom du vendeur.', err: 'Action impossible. Vérifiez la connexion.',
     waMsg: 'Bonjour {n}, votre annonce est en ligne sur Bi3li. Pour entrer dans votre compte : numéro {p}, code secret {w}.',
     shot: 'Ajouter une capture d’écran', shotHelp: 'Photos découpées et texte gardé tel quel (titre et description), puis le formulaire s’ouvre.', reading: 'Lecture de la capture…',
@@ -31,7 +31,7 @@ const T = {
   ar: { title: 'النشر لرقم بائع', help: 'اكتب رقم البائع: سيُنشر الإعلان في حسابه. إذا لم يكن لديه حساب، سيُنشأ.',
     phone: 'رقم البائع (8 أرقام)', find: 'بحث', noAcc: 'لا يوجد حساب بهذا الرقم. اكتب اسمه: سيُنشأ الحساب.',
     name: 'اسم البائع', verifyNew: 'تحدثت مع البائع على هذا الرقم', verifyBtn: 'توثيق رقمه', verified: '✓ رقم موثّق',
-    go: 'تجهيز الإعلان', cancel: 'إلغاء', done: 'تم نشر الإعلان ✓', again: 'نشر إعلان آخر', sendWa: 'أرسل له بيانات الدخول على واتساب',
+    go: 'تجهيز الإعلان', cancel: 'إلغاء', done: 'تم نشر الإعلان ✓', again: 'نشر إعلان آخر له', other: 'بائع آخر', sendWa: 'أرسل له بيانات الدخول على واتساب',
     errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.', err: 'تعذّر تنفيذ الإجراء. تحقق من الاتصال.',
     waMsg: 'السلام عليكم {n}، إعلانك منشور الآن في بيعلي. لدخول حسابك: الرقم {p}، الرقم السري {w}.',
     shot: 'إضافة لقطة شاشة', shotHelp: 'تُقص الصور ويُحفظ النص كما هو (العنوان والوصف)، ثم تُفتح الاستمارة.', reading: 'جارٍ قراءة اللقطة…',
@@ -56,6 +56,15 @@ export default function Publish() {
   const [busy, setBusy] = useState(false);
   const [shot, setShot] = useState(null);     // annonce lue sur une capture : { item, photos, phone, seller }
   const [reading, setReading] = useState(false);
+  const [last, setLast] = useState(null);     // dernier vendeur pour qui on a ouvert le formulaire
+  useEffect(() => { if (target) setLast({ phone: target.phone, name: target.name }); }, [target]);
+  // « نشر إعلان آخر » : nouveau formulaire vide pour le même vendeur (même numéro)
+  function againSame() {
+    if (!last) { setResult(null); return; }
+    setResult(null); setMsg('');
+    setTarget({ kind: 'phone', phone: last.phone, name: last.name, verify: false,
+      onDone: (r) => { setTarget(null); setResult(r); setFound(null); setPhone(''); setName(''); setShot(null); } });
+  }
   // Ouvert depuis la page d'un vendeur (bouton « إضافة إعلان له ») : numéro et nom déjà connus, on va droit au formulaire
   const params = useLocalSearchParams();
   const { user } = useAuth();
@@ -187,7 +196,10 @@ export default function Publish() {
           <View style={s.card}>
             <Text style={[s.b, al]}>{t('done')}</Text>
             {!!result.pass && <Pressable style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={sendCreds}><Text style={s.onTxt}>{t('sendWa')}</Text></Pressable>}
-            <Pressable style={[s.btn, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={() => setResult(null)}><Text style={s.btnTxt}>{t('again')}</Text></Pressable>
+            <View style={[s.btns, row]}>
+              <Pressable style={[s.btn, s.on]} onPress={againSame}><Text style={s.onTxt}>{t('again')}</Text></Pressable>
+              <Pressable style={s.btn} onPress={() => { setResult(null); setLast(null); }}><Text style={s.btnTxt}>{t('other')}</Text></Pressable>
+            </View>
           </View>
         )}
 
