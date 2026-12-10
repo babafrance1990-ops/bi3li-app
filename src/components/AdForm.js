@@ -910,7 +910,11 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       setRestored(false);
       setDone(r.ad);
     } catch (e) {
-      const msg = e.code === 'verify_needed' ? t('eVerify') : e.code === 'too_many' ? t('eTooMany') : t('eNet');
+      const ar = lang === 'ar';
+      const msg = e.code === 'verify_needed' ? t('eVerify') : e.code === 'too_many' ? t('eTooMany')
+        : e.code === 'team_off' ? (ar ? 'هذا البائع رفض أن يُنشر له من طرف الفريق.' : 'Ce vendeur a refusé que l’équipe publie pour lui.')
+        : e.code === 'not_yours' ? (ar ? 'لا يمكن النشر لهذا الحساب.' : 'Impossible de publier pour ce compte.')
+        : e.code === 'blocked' ? (ar ? 'هذا الحساب محظور.' : 'Ce compte est bloqué.') : t('eNet');
       notify(msg, e.code === 'verify_needed'
         ? [{ text: 'OK' }, { text: t('verifyNow'), onPress: () => router.push('/verifier') }]
         : undefined);

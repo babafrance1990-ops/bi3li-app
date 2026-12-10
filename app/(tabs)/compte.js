@@ -3,7 +3,7 @@ import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { BadgeCheck, Eye, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users } from 'lucide-react-native';
+import { BadgeCheck, Eye, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -70,6 +70,8 @@ export default function Compte() {
       {user?.recruiter && !user?.admin && (
         <Block title={ar ? 'جلب البائعين' : 'Recrutement'}>
           <Item Icon={Users} label={ar ? 'جلب البائعين' : 'Recruter des vendeurs'} onPress={() => router.push('/admin/recruit')} />
+          {/* Publier pour n'importe quel numéro (le compte du vendeur est créé s'il n'existe pas) */}
+          <Item Icon={FilePenLine} label={ar ? 'النشر لرقم بائع' : 'Publier pour un numéro'} onPress={() => router.push('/admin/publish')} />
         </Block>
       )}
 

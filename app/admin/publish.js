@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, Te
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { useLocalSearchParams } from 'expo-router';
+import { useAuth } from '../../src/auth';
 
 import { api, cleanPhone } from '../../src/api';
 import { ltr } from '../../src/ltr';
@@ -46,6 +47,8 @@ export default function Publish() {
   const [busy, setBusy] = useState(false);
   // Ouvert depuis la page d'un vendeur (bouton « إضافة إعلان له ») : numéro et nom déjà connus, on va droit au formulaire
   const params = useLocalSearchParams();
+  const { user } = useAuth();
+  const boss = !!user?.admin; // la validation du numéro reste réservée à l'administrateur
   useEffect(() => {
     const ph = cleanPhone(params.phone);
     if (/^[234]\d{7}$/.test(ph)) {
@@ -131,7 +134,7 @@ export default function Publish() {
               <Text style={[s.muted, al]}>{ltr('+222 ' + found.user.phone)}</Text>
               {found.user.blocked ? <Text style={[s.msg, al]}>{at('blocked')}</Text> : (
                 <View style={[s.btns, row]}>
-                  {!found.user.verified && <Pressable disabled={busy} style={s.btn} onPress={verifyExisting}><Text style={s.btnTxt}>{t('verifyBtn')}</Text></Pressable>}
+                  {boss && !found.user.verified && <Pressable disabled={busy} style={s.btn} onPress={verifyExisting}><Text style={s.btnTxt}>{t('verifyBtn')}</Text></Pressable>}
                   <Pressable disabled={busy} style={[s.btn, s.on]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
                 </View>
               )}
@@ -142,10 +145,12 @@ export default function Publish() {
               <Text style={[s.muted, al]}>{t('noAcc')}</Text>
               <Text style={[s.label, al]}>{t('name')}</Text>
               <TextInput value={name} onChangeText={setName} maxLength={30} style={[s.input, al]} />
-              <Pressable style={[s.checkRow, row]} onPress={() => setVerify(!verify)}>
-                {verify ? <SquareCheck size={22} color={colors.primary} strokeWidth={2.2} /> : <Square size={22} color={colors.muted} strokeWidth={2} />}
-                <Text style={[s.b, { flex: 1 }, al]}>{t('verifyNew')}</Text>
-              </Pressable>
+              {boss && (
+                <Pressable style={[s.checkRow, row]} onPress={() => setVerify(!verify)}>
+                  {verify ? <SquareCheck size={22} color={colors.primary} strokeWidth={2.2} /> : <Square size={22} color={colors.muted} strokeWidth={2} />}
+                  <Text style={[s.b, { flex: 1 }, al]}>{t('verifyNew')}</Text>
+                </Pressable>
+              )}
               <Pressable style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
             </View>
           )
