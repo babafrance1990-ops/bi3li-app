@@ -30,7 +30,8 @@ export function AuthProvider({ children }) {
   }
   const login = async (phone, code) => signIn(await api.login(phone, code));
   const signInWith = (r) => signIn(r); // connexion obtenue autrement (WhatsApp « code oublié »)
-  const register = async (phone, code, name) => signIn(await api.register(phone, code, name));
+  const register = async (phone, code, name) => signIn(await api.register(phone, code, name, true)); // case « J'accepte » cochée
+  const acceptTerms = async () => { await api.acceptTerms(); setUser((u) => (u ? { ...u, terms: true } : u)); };
 
   // Recherches enregistrées (alertes) : gardées dans le compte, comme sur le site
   async function saveSearches(list) {
@@ -58,7 +59,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, ready, login, register, signInWith, logout, saveSearches, reloadUser, toggleFav }}>
+    <AuthContext.Provider value={{ user, ready, login, register, acceptTerms, signInWith, logout, saveSearches, reloadUser, toggleFav }}>
       {children}
     </AuthContext.Provider>
   );

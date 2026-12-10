@@ -11,6 +11,7 @@ import BackButton from '../src/components/BackButton';
 import HomeButton from '../src/components/HomeButton';
 import DialogHost from '../src/components/DialogHost';
 import { AuthProvider } from '../src/auth';
+import TermsGate from '../src/components/TermsGate';
 import { LangProvider, useLang } from '../src/i18n';
 import { usePushNavigation } from '../src/push';
 import { colors } from '../src/theme';
@@ -99,6 +100,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <Nav />
           <DialogHost />
+          <TermsGate />
           {splash && <LaunchSplash onDone={() => setSplash(false)} />}
         </AuthProvider>
       </LangProvider>

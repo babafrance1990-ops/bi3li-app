@@ -53,7 +53,9 @@ export const api = {
   // Comptes : téléphone (8 chiffres) + code à 4 chiffres (champ « password » côté serveur)
   check: (phone) => request('/api/auth/check', { method: 'POST', body: { phone: cleanPhone(phone) } }),
   login: (phone, code) => request('/api/auth/login', { method: 'POST', body: { phone: cleanPhone(phone), password: code } }),
-  register: (phone, code, name) => request('/api/auth/register', { method: 'POST', body: { phone: cleanPhone(phone), password: code, name } }),
+  register: (phone, code, name, terms) => request('/api/auth/register', { method: 'POST', body: { phone: cleanPhone(phone), password: code, name, terms: !!terms } }),
+  // acceptation des conditions d'utilisation (comptes créés avant, ou par l'équipe)
+  acceptTerms: () => request('/api/me/terms', { method: 'POST', body: {} }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
   // WhatsApp : l'utilisateur envoie lui-même un code au numéro de Bi3li, le serveur le reçoit et confirme

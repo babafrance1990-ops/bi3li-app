@@ -46,6 +46,7 @@ export default function Connexion() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [code2, setCode2] = useState('');
+  const [terms, setTerms] = useState(false); // case « J'accepte les conditions d'utilisation »
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [support, setSupport] = useState('');
@@ -92,6 +93,7 @@ export default function Connexion() {
     if (!/^\d{4}$/.test(code)) throw { code: 'pin_format' };
     if (!/^\d{4}$/.test(code2)) throw { code: 'pin_format' }; // confirmation incomplète : message clair
     if (code !== code2) { setErr(t('errSame')); return; }
+    if (!terms) { setErr(rtl ? 'ضع علامة في الخانة للموافقة على شروط الاستخدام.' : 'Cochez la case pour accepter les conditions d’utilisation.'); return; }
     await register(phone, code, name.trim());
     router.replace('/verifier'); // comme le site : proposer tout de suite de vérifier le numéro
   });
@@ -172,6 +174,17 @@ export default function Connexion() {
           <PinField inputRef={confirmRef} style={[input, s.pin]} value={code2}
             onFocus={toEnd} onChangeText={(v) => { setCode2(v); if (v.length === 4) toEnd(); }} />
           {code2.length === 4 && code !== code2 && <Text style={s.err}>{t('errSame')}</Text>}
+          <View style={[s.termsRow, rtl && { flexDirection: 'row-reverse' }]}>
+            <Pressable onPress={() => { setTerms(!terms); setErr(''); }} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: terms }}
+              style={[s.box, terms && s.boxOn]}>
+              {terms && <Text style={s.boxTick}>✓</Text>}
+            </Pressable>
+            <Text style={[s.termsTxt, rtl && { textAlign: 'right' }]} onPress={() => { setTerms(!terms); setErr(''); }}>
+              {rtl ? 'أوافق على ' : 'J’accepte les '}
+              <Text style={s.termsLink} onPress={() => Linking.openURL('https://bi3li.net/conditions.html')}>{rtl ? 'شروط الاستخدام' : 'conditions d’utilisation'}</Text>
+              {rtl ? ' الخاصة بـ«بيعلي»' : ' de Bi3li'}
+            </Text>
+          </View>
         </>
       )}
 
@@ -229,6 +242,12 @@ export default function Connexion() {
 }
 
 const s = StyleSheet.create({
+  termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 14 },
+  box: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  boxOn: { backgroundColor: colors.primary },
+  boxTick: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  termsTxt: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.text },
+  termsLink: { color: colors.primary, fontWeight: '800', textDecorationLine: 'underline' },
   wrap: { flex: 1, padding: 24, gap: 12, backgroundColor: colors.white },
   top: { flexDirection: 'row', alignItems: 'center' },
   back: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
