@@ -79,7 +79,7 @@ const D = {
     title: 'Titre (facultatif)', titleHelp: 'Laissez vide : un titre sera écrit automatiquement.', desc: 'Description',
     descPh: 'État, couleur, quartier, raison de la vente…',
     price: 'Prix', unit: 'Monnaie', unitNew: 'Nouvelle ouguiya (MRU)', unitOld: 'Ancienne ouguiya',
-    eqNew: '= {v} MRU (nouvelles ouguiyas)', eqOld: '= {v} MRO (anciennes ouguiyas)', nego: 'Prix à discuter', hidep: 'Masquer le prix à l’acheteur',
+    eqNew: '= {v} MRU (nouvelles ouguiyas)', eqOld: '= {v} MRO (anciennes ouguiyas)', nego: 'Prix à discuter', hidep: 'Masquer le prix à l’acheteur', priceS: 'Prix', negoS: 'À discuter', delivS: 'Livraison possible', hidepS: 'Sans prix',
     city: 'Ville', hood: 'Quartier (facultatif)', hoodNkc: 'Moughataa (facultatif)', near: 'Repère (facultatif)', nearPh: 'ex. près de la mosquée…',
     deliv: 'Livraison possible', delivNote: 'Précisions sur la livraison (facultatif)',
     contactAt: 'Les acheteurs vous contacteront au', wa: 'WhatsApp', call: 'Appels',
@@ -126,7 +126,7 @@ const D = {
     title: 'العنوان (اختياري)', titleHelp: 'اتركه فارغاً: سنكتب عنواناً تلقائياً.', desc: 'الوصف',
     descPh: 'الحالة، اللون، الحي، سبب البيع…',
     price: 'السعر', unit: 'العملة', unitNew: 'الأوقية الجديدة', unitOld: 'الأوقية القديمة',
-    eqNew: '= {v} أوقية جديدة', eqOld: '= {v} أوقية قديمة', nego: 'السعر قابل للنقاش', hidep: 'إخفاء السعر عن المشتري',
+    eqNew: '= {v} أوقية جديدة', eqOld: '= {v} أوقية قديمة', nego: 'السعر قابل للنقاش', hidep: 'إخفاء السعر عن المشتري', priceS: 'السعر', negoS: 'قابل للنقاش', delivS: 'توصيل ممكن', hidepS: 'بدون سعر',
     city: 'المدينة', hood: 'الحي (اختياري)', hoodNkc: 'المقاطعة (اختياري)', near: 'معلم قريب (اختياري)', nearPh: 'مثلاً قرب المسجد…',
     deliv: 'التوصيل ممكن', delivNote: 'تفاصيل التوصيل (اختياري)',
     contactAt: 'سيتصل بك المشترون على الرقم', wa: 'واتساب', call: 'اتصال',
@@ -369,10 +369,10 @@ const Fold = ({ title, open, onToggle, rtl, children, onLayout }) => (
   </View>
 );
 // Case à cocher en pastille (masquer le prix, négociable, livraison)
-const Tick = ({ on, label, onPress, rtl }) => (
-  <Pressable onPress={onPress} style={[s.tick, on && s.tickOn, rowOf(rtl)]}>
-    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={20} color={on ? colors.primary : colors.muted} />
-    <Text style={s.tickTxt}>{label}</Text>
+// Petite pastille à cocher (prix : à discuter, livraison, sans prix)
+const Pill = ({ on, label, onPress }) => (
+  <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: !!on }} hitSlop={4} style={[s.pill, on && s.pillOn]}>
+    <Text style={[s.pillTxt, on && s.pillTxtOn]} maxFontSizeMultiplier={1.2}>{on ? '✓ ' : ''}{label}</Text>
   </Pressable>
 );
 
@@ -1131,20 +1131,23 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
 
             <View style={s.card} onLayout={(e) => { pos.current.price = e.nativeEvent.layout.y; }}>
-            <Text style={[s.secT, s.secGap, al]}>{t('price')}{t('reqSuffix')}</Text>
-            <View style={[s.priceBox, row, triedPub && (reqErr.price || reqErr.punit) && s.reqBad]}>
+            {/* Prix compact : « السعر » et le champ sur une ligne, puis 3 petites pastilles */}
+            <View style={[row, { alignItems: 'center', gap: 10 }]}>
+            <Text style={s.secT}>{t('priceS')}</Text>
+            <View style={[s.priceBox, row, { flex: 1 }, triedPub && (reqErr.price || reqErr.punit) && s.reqBad]}>
               <Field rtl={rtl} ref={(r) => { fref.current.price = r; }} onFocus={() => focusedOn('price')} style={s.priceIn} value={pu ? fmtN(pu).replace(/[\u2066\u2069]/g, '') : ''}
                 onChangeText={(v) => update({ price: digits(v).slice(0, 12) })} placeholder="0" keyboardType="number-pad" />
               <Text style={s.priceUnit}>{t(d.punit === 'old' ? 'sufOld' : 'sufNew')}</Text>
+            </View>
             </View>
             <Err errors={errors} rtl={rtl} k="punit" />
             <Err errors={errors} rtl={rtl} k="price" />
             {pu > 0 && d.punit === 'old' && <Text style={[s.help, al]}>{t('eqNew', { v: ltr(fmtN(pu / 10)) })}</Text>}
             {pu > 0 && d.punit === 'new' && <Text style={[s.help, al]}>{t('eqOld', { v: ltr(fmtN(pu * 10)) })}</Text>}
-            <View style={[row, { gap: 8, flexWrap: 'wrap', marginTop: 4 }]}>
-              <Tick rtl={rtl} on={d.hidep} label={t('hidep')} onPress={() => { update({ hidep: !d.hidep }); setErrors((e) => ({ ...e, price: undefined, punit: undefined })); }} />
-              <Tick rtl={rtl} on={d.nego} label={t('nego')} onPress={() => update({ nego: !d.nego })} />
-              <Tick rtl={rtl} on={d.deliv} label={t('deliv')} onPress={() => update({ deliv: !d.deliv })} />
+            <View style={[row, { gap: 6, flexWrap: 'wrap', marginTop: 2 }]}>
+              <Pill on={d.nego} label={t('negoS')} onPress={() => update({ nego: !d.nego })} />
+              <Pill on={d.deliv} label={t('delivS')} onPress={() => update({ deliv: !d.deliv })} />
+              <Pill on={d.hidep} label={t('hidepS')} onPress={() => { update({ hidep: !d.hidep }); setErrors((e) => ({ ...e, price: undefined, punit: undefined })); }} />
             </View>
             {d.deliv && <Field rtl={rtl} style={CF} value={d.delivNote} onChangeText={(v) => update({ delivNote: v })} placeholder={t('delivNote')} maxLength={80} />}
 
@@ -1613,8 +1616,12 @@ const s = StyleSheet.create({
   pvTxtD: { color: colors.primaryDark, fontWeight: '800', fontSize: 15 },
   kbNav: { color: colors.primaryDark, fontSize: 16, fontWeight: '700' },
   kbRow: { width: '100%', justifyContent: 'space-between', alignItems: 'center' },
-  priceBox: { alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, paddingHorizontal: 14, minHeight: 56 },
-  priceIn: { flex: 1, borderWidth: 0, backgroundColor: 'transparent', padding: 0, fontSize: 26, fontWeight: '800', color: colors.text, writingDirection: 'ltr', textAlign: 'right' },
+  priceBox: { alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, paddingHorizontal: 12, minHeight: 48 },
+  pill: { borderWidth: 1, borderColor: colors.line || '#D9D4C7', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.white },
+  pillOn: { borderColor: colors.primary, backgroundColor: colors.primary + '14' },
+  pillTxt: { fontSize: 13.5, fontWeight: '600', color: colors.text },
+  pillTxtOn: { color: colors.primary, fontWeight: '800' },
+  priceIn: { flex: 1, borderWidth: 0, backgroundColor: 'transparent', padding: 0, fontSize: 22, fontWeight: '800', color: colors.text, writingDirection: 'ltr', textAlign: 'right' },
   priceUnit: { fontSize: 14, fontWeight: '700', color: colors.muted },
   card: { backgroundColor: colors.white, borderWidth: 1, borderColor: '#E0A526', borderRadius: radius.l, padding: 10, gap: 6 },
   secRow: { justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
