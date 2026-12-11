@@ -45,6 +45,8 @@ export default function AdCard({ ad, preview, list, swipe }) {
   const catName = (catById(ad.cat) || {})[lang] || '';
   const sub = adSubInfo(ad, lang, t) || catName;
   const cond = adCondLabel(ad, lang);
+  // « Nouveau » pendant 48 h après la publication (comme sur le site) ; jamais sur une annonce vendue
+  const isNew = ad.status !== 'sold' && !!ad.t && Date.now() - ad.t < 48 * 3600 * 1000;
   const cardTitle = adCardTitle(ad) || sub;
   const catLine = cardTitle === sub ? (sub === catName ? '' : catName) : sub;
 
@@ -78,7 +80,8 @@ export default function AdCard({ ad, preview, list, swipe }) {
         {!photo && !videoUrl && !voiceOnly && <View style={[StyleSheet.absoluteFill, s.plain]}><Ic as={Camera} size={40} color={colors.muted} sw={1.5} /></View>}
         {!!videoUrl && !!poster && <View style={s.playWrap} pointerEvents="none"><View style={s.play}><Ic as={Play} size={20} color="#fff" fill="#fff" /></View></View>}
         {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
-        {ad.status !== 'sold' && !!cond && <Text style={s.cond}>{cond}</Text>}
+        {isNew && <Text style={s.newTag}>{t('newB')}</Text>}
+        {ad.status !== 'sold' && !!cond && <Text style={[s.cond, isNew && { top: 34 }]}>{cond}</Text>}
         {ad.photos?.length > 1 && <View pointerEvents="none" style={[s.count, s.pill, !!ad.voice && { bottom: 44 }]}><Ic as={Camera} size={12} color="#fff" sw={2} /><Text style={s.pillTxt}>{multi ? (idx + 1) + '/' + ad.photos.length : ad.photos.length}</Text></View>}
         {multi && (
           <View pointerEvents="none" style={[s.dots, !!ad.voice && { bottom: 50 }]}>
@@ -117,6 +120,7 @@ const s = StyleSheet.create({
   playWrap: { position: 'absolute', top: '50%', left: '50%', width: 52, height: 52, marginLeft: -26, marginTop: -26 },
   play: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   playTxt: { color: '#fff', fontSize: 20, marginLeft: 3 },
+  newTag: { position: 'absolute', top: 8, left: 8, backgroundColor: '#F2B705', color: '#2A1E00', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, fontWeight: '800', fontSize: 11, overflow: 'hidden' },
   sold: { position: 'absolute', top: 8, left: 8, backgroundColor: colors.danger, color: '#fff', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, fontWeight: '700', fontSize: 12 },
   flags: { position: 'absolute', bottom: 6, left: 6, flexDirection: 'row', gap: 4 },
   flag: { backgroundColor: 'rgba(0,0,0,0.55)', color: '#fff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, fontSize: 11, overflow: 'hidden' },

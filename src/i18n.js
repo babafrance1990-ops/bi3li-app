@@ -3,7 +3,7 @@ import { createContext, useContext, useState } from 'react';
 
 const T = {
   ar: {
-    home: 'الرئيسية', search: 'بحث', post: 'أضف إعلان', messages: 'الرسائل', account: 'حسابي',
+    newB: 'جديد', home: 'الرئيسية', search: 'بحث', post: 'أضف إعلان', messages: 'الرسائل', account: 'حسابي',
     all: 'الكل', latest: 'أحدث الإعلانات', loading: 'جارٍ التحميل…', retry: 'إعادة المحاولة', netErr: 'تعذّر الاتصال بالإنترنت',
     login: 'تسجيل الدخول / إنشاء حساب', phone: 'رقم الهاتف (8 أرقام)', code: 'الرقم السري (4 أرقام)', code2: 'أعد كتابة الرقم السري',
     name: 'اسمك', next: 'التالي', enter: 'دخول', create: 'إنشاء حسابي', logout: 'تسجيل الخروج', forgot: 'نسيت الرقم السري؟',
@@ -17,7 +17,7 @@ const T = {
     videoTag: 'فيديو', voiceTag: 'رسالة صوتية', playVid: 'تشغيل الفيديو', listenVoice: 'استمع إلى الرسالة',
   },
   fr: {
-    home: 'Accueil', search: 'Recherche', post: 'Déposer', messages: 'Messages', account: 'Mon compte',
+    newB: 'Nouveau', home: 'Accueil', search: 'Recherche', post: 'Déposer', messages: 'Messages', account: 'Mon compte',
     all: 'Toutes', latest: 'Dernières annonces', loading: 'Chargement…', retry: 'Réessayer', netErr: 'Pas de connexion Internet',
     login: 'Se connecter / Créer un compte', phone: 'Numéro (8 chiffres)', code: 'Code secret (4 chiffres)', code2: 'Confirmez le code',
     name: 'Votre nom', next: 'Suivant', enter: 'Entrer', create: 'Créer mon compte', logout: 'Se déconnecter', forgot: 'Code oublié ?',
