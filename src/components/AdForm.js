@@ -1073,7 +1073,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                       {i === 0 && <Text style={s.mainTag}>{t('main')}</Text>}
                       <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><X size={13} color="#fff" strokeWidth={3} /></Pressable>
                       {/* Véhicules : cacher la plaque d'immatriculation */}
-                      {d.cat === 'auto' && !!p.uri && p.status !== 'up' && (
+                      {(d.cat === 'auto' || !d.cat) && !!p.uri && p.status !== 'up' && (
                         <Pressable style={[s.plateBtn, p.plate && s.plateOn]} hitSlop={6} onPress={() => setPlateFor(p)} accessibilityLabel={rtl ? 'إخفاء اللوحة' : 'Cacher la plaque'}>
                           <Ionicons name={p.plate ? 'checkmark' : 'eye-off-outline'} size={14} color="#fff" />
                         </Pressable>
@@ -1090,7 +1090,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
             <Err errors={errors} rtl={rtl} k="photos" />
             {d.photos.some((p) => p.status === 'err') && <Text style={[s.err, al]}>{t('photoErr')}</Text>}
-            {d.cat === 'auto' && d.photos.some((p) => p.uri) && (
+            {(d.cat === 'auto' || !d.cat) && d.photos.some((p) => p.uri) && (
               <Text style={[s.plateHint, al]}>{rtl ? '🔒 لإخفاء لوحة الترقيم، اضغط على الزر الأخضر أعلى الصورة.' : '🔒 Pour cacher la plaque, touchez le bouton vert en haut de la photo.'}</Text>
             )}
             {!!plateFor && <PlateEditor photo={plateFor} rtl={rtl} onApply={applyPlate} onClose={() => setPlateFor(null)} />}
