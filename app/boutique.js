@@ -8,7 +8,7 @@ import KeyboardScroll from '../src/components/KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
 import { Image } from 'expo-image';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, mediaUrl } from '../src/api';
 import { useAuth } from '../src/auth';
@@ -55,6 +55,7 @@ const T = {
     preview: 'Aperçu de ma boutique', previewClose: 'Fermer l’aperçu', verifyAsk: 'Demander la vérification', verifyMsg: 'Bonjour, je demande la vérification de ma boutique « {n} » ({p}).',
     adsT: 'Annonces de ma boutique', myAds: 'Voir mes annonces', addAd: 'Ajouter une annonce à ma boutique',
     closedWord: 'Fermé', kbDone: 'Terminé',
+    teamT: 'Boutique de {n}', teamHelp: 'Boutique créée par l’équipe Bi3li pour le commerçant {n} ({p}).', locked: 'Ce commerçant a déjà une boutique. Seul l’administrateur peut la modifier ou la supprimer.', sendCreds: 'Envoyer ses accès sur WhatsApp', credsMsg: 'Bonjour {n}, votre boutique « {b} » est en ligne sur Bi3li : {l}\nPour entrer dans votre compte : numéro {p}, code secret {w}.', delShop: 'Supprimer la boutique', delShopQ: 'Supprimer cette boutique ? Le compte et ses annonces restent en ligne.',
     previewAddr: 'Adresse', previewHours: 'Horaires', previewWa: 'WhatsApp', previewDeliv: 'Livraison', previewMarket: 'Marché', previewCity: 'Ville',
   },
   ar: {
@@ -86,6 +87,7 @@ const T = {
     preview: 'معاينة متجري', previewClose: 'إغلاق المعاينة', verifyAsk: 'طلب التوثيق', verifyMsg: 'السلام عليكم، أطلب توثيق متجري « {n} » ({p}).',
     adsT: 'إعلانات متجري', myAds: 'عرض إعلاناتي', addAd: 'إضافة إعلان لمتجري',
     closedWord: 'مغلق', kbDone: 'تم',
+    teamT: 'متجر {n}', teamHelp: 'متجر يُنشئه فريق بيعلي للتاجر {n} ({p}).', locked: 'لهذا التاجر متجر من قبل. المدير وحده يستطيع تعديله أو حذفه.', sendCreds: 'أرسل له بيانات الدخول على واتساب', credsMsg: 'السلام عليكم {n}، متجرك «{b}» منشور الآن في بيعلي: {l}\nلدخول حسابك: الرقم {p}، الرقم السري {w}.', delShop: 'حذف المتجر', delShopQ: 'حذف هذا المتجر؟ يبقى الحساب وإعلاناته منشورة.',
     previewAddr: 'العنوان', previewHours: 'أوقات العمل', previewWa: 'واتساب', previewDeliv: 'التوصيل', previewMarket: 'السوق', previewCity: 'المدينة',
   },
 };
@@ -115,9 +117,20 @@ function hoursText(h, lang) {
 }
 
 export default function Boutique() {
-  const { user, reloadUser } = useAuth();
+  const { user: me, reloadUser } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k) => T[lang][k];
+  // Mode équipe (admin ou recruteur) : boutique d'un commerçant, ouverte par son numéro (?phone=…&nm=…)
+  const params = useLocalSearchParams();
+  const forPhone = String(params.phone || '').replace(/\D/g, '').slice(-8);
+  const team = /^[234]\d{7}$/.test(forPhone);
+  const [tgt, setTgt] = useState(null);
+  const [pass, setPass] = useState('');
+  const loadTgt = () => api.adminLookup(forPhone)
+    .then((r) => setTgt(r.user ? r.user : { id: null, phone: forPhone, name: String(params.nm || ''), shop: null, avatar: '', city: '' }))
+    .catch(() => notify(t('err')));
+  useEffect(() => { if (team) loadTgt(); }, [forPhone]);
+  const user = team ? tgt : me;
   const old = user?.shop || null;
   const [f, setF] = useState(() => ({
     name: old?.name || '', city: old?.city || user?.city || '', hood: old?.hood || '', market: old?.market || '', desc: old?.desc || '',
@@ -138,6 +151,17 @@ export default function Boutique() {
   const pos = useRef({}); // position verticale de chaque section, pour la liste de progression
   const scrollRef = useRef(null);
   useEffect(() => { api.config().then((c) => setSupport(c.support || '')).catch(() => {}); }, []);
+  // Mode équipe : on remplit le formulaire quand le commerçant est chargé
+  const tgtReady = useRef(false);
+  useEffect(() => {
+    if (!team || !tgt || tgtReady.current) return;
+    tgtReady.current = true;
+    const o = tgt.shop;
+    setF({ name: o?.name || '', city: o?.city || tgt.city || '', hood: o?.hood || '', market: o?.market || '', desc: o?.desc || '',
+      addr: o?.addr || '', maps: o?.maps || '', hours: o ? (o.hours || '') : hoursText(HM0, lang),
+      wa: o?.wa || tgt.phone || '', deliv: !!o?.deliv, delivNote: o?.delivNote || '', agency: !!o?.agency });
+    setHoursSel(!o?.hours);
+  }, [tgt]);
   // Clavier ouvert : le bouton « Terminé » remplace le bouton d'enregistrement, comme sur le dépôt d'annonce
   useEffect(() => {
     const a = Keyboard.addListener('keyboardDidShow', () => setKbOpen(true));
@@ -146,7 +170,7 @@ export default function Boutique() {
   }, []);
   // Brouillon (création seulement) : on reprend la saisie si l'écran a été quitté
   useEffect(() => {
-    if (old) return;
+    if (old || team) return;
     AsyncStorage.getItem(DRAFT_KEY).then((v) => {
       if (!v) return;
       const d = JSON.parse(v);
@@ -156,7 +180,7 @@ export default function Boutique() {
     }).catch(() => {}).finally(() => setDraftReady(true));
   }, []);
   useEffect(() => {
-    if (old || !draftReady) return;
+    if (old || team || !draftReady) return;
     const id = setTimeout(() => {
       if (!created.current) AsyncStorage.setItem(DRAFT_KEY, JSON.stringify({ f, hm, hoursSel })).catch(() => {});
     }, 400);
@@ -167,7 +191,19 @@ export default function Boutique() {
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const at = (k) => ({ onLayout: (e) => { pos.current[k] = e.nativeEvent.layout.y; } });
 
+  if (team && !tgt) return <View style={[s.wrap, { alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
   if (!user) return <View style={s.wrap}><Text>{t('login')}</Text></View>;
+  const tn = (k) => t(k).replace('{n}', user.name || '').replace('{p}', user.phone || '');
+  // une boutique existante ne se modifie que par l'administrateur
+  if (team && old && !me?.admin && !done) {
+    return (
+      <View style={[s.wrap, { padding: 20, gap: 14 }]}>
+        <Stack.Screen options={{ title: tn('teamT') }} />
+        <Text style={[{ fontSize: 16, lineHeight: 24, color: colors.text }, al]}>{t('locked')}</Text>
+        {!!user.id && <Pressable style={s.btnLight} onPress={() => router.replace('/vendeur/' + user.id)}><Text style={s.btnLightTxt}>{t('see')}</Text></Pressable>}
+      </View>
+    );
+  }
 
   const shop = user.shop;
   const renamed = old?.verified && (f.name.trim() !== old.name || f.agency !== !!old.agency);
@@ -222,8 +258,15 @@ export default function Boutique() {
     try {
       const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa), delivNote: f.deliv ? f.delivNote : '' } };
       if (photo) body.avatar = await preparePhoto(photo, 400, 0.8);
-      await api.updateMe(body);
-      await reloadUser();
+      if (team) {
+        const r = await api.adminShop({ phone: forPhone, name: user.name || String(params.nm || ''), shop: body.shop, avatar: body.avatar });
+        if (r.pass) setPass(r.pass);
+        const lk = await api.adminLookup(forPhone);
+        if (lk.user) setTgt(lk.user);
+      } else {
+        await api.updateMe(body);
+        await reloadUser();
+      }
       invalidateAds(); // le nom de boutique est recopié sur toutes mes annonces
       if (!old) { created.current = true; AsyncStorage.removeItem(DRAFT_KEY).catch(() => {}); }
       setPhoto(null);
@@ -232,9 +275,13 @@ export default function Boutique() {
   }
 
   function closeShop() {
-    notify(t('closeQ'), [{ text: t('cancel'), style: 'cancel' }, {
-      text: t('close'), style: 'destructive', onPress: async () => {
-        try { await api.updateMe({ shop: null }); await reloadUser(); invalidateAds(); notify(t('closed')); router.back(); } catch { notify(t('err')); }
+    notify(team ? t('delShopQ') : t('closeQ'), [{ text: t('cancel'), style: 'cancel' }, {
+      text: team ? t('delShop') : t('close'), style: 'destructive', onPress: async () => {
+        try {
+          if (team) await api.adminDeleteShop(user.id);
+          else { await api.updateMe({ shop: null }); await reloadUser(); }
+          invalidateAds(); notify(t('closed')); router.back();
+        } catch { notify(t('err')); }
       },
     }]);
   }
@@ -243,7 +290,14 @@ export default function Boutique() {
   if (done && shop) {
     return (
       <ScrollView contentContainerStyle={s.okCenter}>
-        <Stack.Screen options={{ title: t('editT') }} />
+        <Stack.Screen options={{ title: team ? tn('teamT') : t('editT') }} />
+        {team && !!pass && (
+          <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={() => Linking.openURL('https://wa.me/222' + digits(user.phone).slice(-8) + '?text=' + encodeURIComponent(
+            t('credsMsg').replace('{n}', user.name || '').replace('{b}', shop.name).replace('{l}', link || 'https://bi3li.net').replace('{p}', user.phone).replace('{w}', pass)))}>
+            <Ionicons name="key-outline" size={22} color="#fff" />
+            <Text style={s.okBtnTxt}>{t('sendCreds')}</Text>
+          </Pressable>
+        )}
         <Badge as={done === 'created' ? PartyPopper : CircleCheck} size={80} />
         <Text style={s.okT}>{done === 'created' ? t('created') : t('saved')}</Text>
         <IconText icon={Store} rtl={rtl} center size={20} style={s.okName} text={shop.name} />
@@ -272,7 +326,8 @@ export default function Boutique() {
     // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
     <KeyboardScroll ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: old ? t('editT') : t('createT') }} />
+      <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
+      {team && <Text style={[{ marginHorizontal: 16, marginTop: 10, color: colors.muted, fontSize: 14 }, al]}>{tn('teamHelp')}</Text>}
 
       {!old && (
         <View style={s.intro}>
@@ -300,7 +355,7 @@ export default function Boutique() {
           <WaLabel style={s.btnTxt}>{t('share')}</WaLabel>
         </Pressable>
       )}
-      {old && !old.verified && !!digits(support) && (
+      {!team && old && !old.verified && !!digits(support) && (
         <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
       )}
 
@@ -421,8 +476,8 @@ export default function Boutique() {
       {old && (
         <View style={s.adsBox}>
           <Text style={[s.label, al]}>{t('adsT')}</Text>
-          <Pressable style={s.btnLight} onPress={() => router.push('/mes-annonces')}><Text style={s.btnLightTxt}>{t('myAds')}</Text></Pressable>
-          <Pressable style={s.btn} onPress={() => router.navigate('/(tabs)/deposer')}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
+          {!team && <Pressable style={s.btnLight} onPress={() => router.push('/mes-annonces')}><Text style={s.btnLightTxt}>{t('myAds')}</Text></Pressable>}
+          <Pressable style={s.btn} onPress={() => (team ? router.push({ pathname: '/admin/publish', params: { phone: user.phone, name: user.name } }) : router.navigate('/(tabs)/deposer'))}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
         </View>
       )}
 
@@ -431,7 +486,7 @@ export default function Boutique() {
       {old && (
         <>
           <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
-          <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{t('close')}</Text></Pressable>
+          <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{team ? t('delShop') : t('close')}</Text></Pressable>
         </>
       )}
 

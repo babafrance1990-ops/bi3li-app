@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../src/auth';
 
 import { api, cleanPhone } from '../../src/api';
@@ -22,7 +22,7 @@ const T = {
   fr: { title: 'Publier pour un numéro', help: 'Tapez le numéro du vendeur : l’annonce sera publiée dans son compte. S’il n’a pas de compte, il sera créé.',
     phone: 'Numéro du vendeur (8 chiffres)', find: 'Chercher', noAcc: 'Aucun compte avec ce numéro. Écrivez son nom : le compte sera créé.',
     name: 'Nom du vendeur', verifyNew: 'J’ai parlé au vendeur sur ce numéro', verifyBtn: 'Valider son numéro', verified: '✓ Numéro vérifié',
-    go: 'Préparer l’annonce', cancel: 'Annuler', done: 'Annonce publiée ✓', again: 'Publier une autre annonce pour lui', other: 'Autre vendeur', sendWa: 'Envoyer ses accès sur WhatsApp',
+    go: 'Préparer l’annonce', shopNew: 'Créer sa boutique', shopEdit: 'Modifier sa boutique', shopHas: 'Boutique : {b}', cancel: 'Annuler', done: 'Annonce publiée ✓', again: 'Publier une autre annonce pour lui', other: 'Autre vendeur', sendWa: 'Envoyer ses accès sur WhatsApp',
     errPhone: 'Numéro invalide (8 chiffres, commence par 2, 3 ou 4).', errName: 'Écrivez le nom du vendeur.', err: 'Action impossible. Vérifiez la connexion.',
     waMsg: 'Bonjour {n}, votre annonce est en ligne sur Bi3li. Pour entrer dans votre compte : numéro {p}, code secret {w}.',
     shot: 'Ajouter une capture d’écran', shotHelp: 'Photos découpées et texte gardé tel quel (titre et description), puis le formulaire s’ouvre.', reading: 'Lecture de la capture…',
@@ -31,7 +31,7 @@ const T = {
   ar: { title: 'النشر لرقم بائع', help: 'اكتب رقم البائع: سيُنشر الإعلان في حسابه. إذا لم يكن لديه حساب، سيُنشأ.',
     phone: 'رقم البائع (8 أرقام)', find: 'بحث', noAcc: 'لا يوجد حساب بهذا الرقم. اكتب اسمه: سيُنشأ الحساب.',
     name: 'اسم البائع', verifyNew: 'تحدثت مع البائع على هذا الرقم', verifyBtn: 'توثيق رقمه', verified: '✓ رقم موثّق',
-    go: 'تجهيز الإعلان', cancel: 'إلغاء', done: 'تم نشر الإعلان ✓', again: 'نشر إعلان آخر له', other: 'بائع آخر', sendWa: 'أرسل له بيانات الدخول على واتساب',
+    go: 'تجهيز الإعلان', shopNew: 'إنشاء متجر له', shopEdit: 'تعديل متجره', shopHas: 'المتجر: {b}', cancel: 'إلغاء', done: 'تم نشر الإعلان ✓', again: 'نشر إعلان آخر له', other: 'بائع آخر', sendWa: 'أرسل له بيانات الدخول على واتساب',
     errPhone: 'رقم غير صحيح (8 أرقام، يبدأ بـ 2 أو 3 أو 4).', errName: 'اكتب اسم البائع.', err: 'تعذّر تنفيذ الإجراء. تحقق من الاتصال.',
     waMsg: 'السلام عليكم {n}، إعلانك منشور الآن في بيعلي. لدخول حسابك: الرقم {p}، الرقم السري {w}.',
     shot: 'إضافة لقطة شاشة', shotHelp: 'تُقص الصور ويُحفظ النص كما هو (العنوان والوصف)، ثم تُفتح الاستمارة.', reading: 'جارٍ قراءة اللقطة…',
@@ -137,6 +137,13 @@ export default function Publish() {
     finally { setReading(false); }
   }
 
+  // Boutique du commerçant : création par l'admin ou un recruteur ; modification réservée à l'admin
+  function openShop() {
+    const who = found?.user ? found.user.name : name.trim();
+    if (!who) { setMsg(t('errName')); return; }
+    router.push({ pathname: '/boutique', params: { phone: cleanPhone(phone), nm: who } });
+  }
+
   function sendCreds() {
     const body = t('waMsg').replace('{n}', result.name || '').replace('{p}', result.phone || '').replace('{w}', result.pass || '');
     Linking.openURL('https://wa.me/222' + cleanPhone(result.phone) + '?text=' + encodeURIComponent(body)).catch(() => {});
@@ -212,8 +219,10 @@ export default function Publish() {
                 <View style={[s.btns, row]}>
                   {boss && !found.user.verified && <Pressable disabled={busy} style={s.btn} onPress={verifyExisting}><Text style={s.btnTxt}>{t('verifyBtn')}</Text></Pressable>}
                   <Pressable disabled={busy} style={[s.btn, s.on]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
+                  {(!found.user.shop || boss) && <Pressable disabled={busy} style={s.btn} onPress={openShop}><Text style={s.btnTxt}>{found.user.shop ? t('shopEdit') : t('shopNew')}</Text></Pressable>}
                 </View>
               )}
+              {!!found.user.shop && <Text style={[s.muted, al]}>{t('shopHas').replace('{b}', found.user.shop.name || '')}</Text>}
               {found.user.verified && <Text style={[s.muted, al]}>{t('verified')}</Text>}
             </View>
           ) : (
@@ -227,7 +236,10 @@ export default function Publish() {
                   <Text style={[s.b, { flex: 1 }, al]}>{t('verifyNew')}</Text>
                 </Pressable>
               )}
-              <Pressable style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
+              <View style={[s.btns, row]}>
+                <Pressable style={[s.btn, s.on]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
+                <Pressable style={s.btn} onPress={openShop}><Text style={s.btnTxt}>{t('shopNew')}</Text></Pressable>
+              </View>
             </View>
           )
         )}

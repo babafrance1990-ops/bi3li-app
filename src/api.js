@@ -132,6 +132,9 @@ export const api = {
   adminDeleteUser: (id) => request('/api/admin/users/' + id, { method: 'DELETE' }),
   adminBlock: (id, blocked) => request('/api/admin/users/' + id + '/block', { method: 'POST', body: { blocked } }),
   adminPassword: (id, password) => request('/api/admin/users/' + id + '/password', { method: 'POST', body: { password } }), // 4 chiffres
+  // boutique d'un commerçant créée par l'équipe (compte créé si besoin) ; suppression : administrateur seulement
+  adminShop: ({ phone, name, shop, avatar }) => request('/api/admin/shop', { method: 'POST', body: { phone: cleanPhone(phone), name, shop, ...(avatar ? { avatar } : {}) } }),
+  adminDeleteShop: (id) => request('/api/admin/users/' + id + '/shop', { method: 'DELETE' }),
   adminLookup: (phone) => request('/api/admin/lookup?phone=' + cleanPhone(phone)), // → { user } ou { user: null }
   adminPublish: ({ phone, name, verify, ad }) => request('/api/admin/publish', { method: 'POST', body: { phone: cleanPhone(phone), name, verify: !!verify, ad } }), // → { ad, pass?, phone, name, verified }
   adminProspects: () => request('/api/admin/prospects'), // → { prospects, posted }

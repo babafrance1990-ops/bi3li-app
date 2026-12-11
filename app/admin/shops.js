@@ -2,7 +2,8 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { ask } from '../../src/notify';
 import { api } from '../../src/api';
 import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -53,6 +54,16 @@ export default function Shops() {
             <View style={[s.btns, row]}>
               <Pressable disabled={busy} style={[s.btn, !x.shop?.verified && s.on]} onPress={() => act(() => api.adminShopVerify(x.id, !x.shop?.verified))}>
                 <Text style={[s.btnTxt, !x.shop?.verified && s.onTxt]}>{x.shop?.verified ? t('shopUnverify') : t('shopVerify')}</Text>
+              </Pressable>
+              {/* l'administrateur seul : modifier ou supprimer la boutique d'un commerçant */}
+              <Pressable disabled={busy} style={s.btn} onPress={() => router.push({ pathname: '/boutique', params: { phone: String(x.phone).replace(/\D/g, ''), nm: x.name } })}>
+                <Text style={s.btnTxt}>{rtl ? 'تعديل المتجر' : 'Modifier'}</Text>
+              </Pressable>
+              <Pressable disabled={busy} style={[s.btn, { borderColor: colors.danger }]} onPress={() => ask(rtl ? 'حذف هذا المتجر؟' : 'Supprimer cette boutique ?', rtl ? 'يبقى الحساب وإعلاناته منشورة.' : 'Le compte et ses annonces restent en ligne.', [
+                { text: rtl ? 'إلغاء' : 'Annuler', style: 'cancel' },
+                { text: rtl ? 'حذف المتجر' : 'Supprimer', style: 'destructive', onPress: () => act(() => api.adminDeleteShop(x.id)) },
+              ])}>
+                <Text style={[s.btnTxt, { color: colors.danger }]}>{rtl ? 'حذف المتجر' : 'Supprimer'}</Text>
               </Pressable>
             </View>
           </View>
