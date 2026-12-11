@@ -808,7 +808,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       update((x) => ({ ...x, photos: x.photos.map((q) => (q.key === p.key ? item : q)) }));
       setPlateFor(null);
       setTimeout(() => startUpload(item), 0);
-    } catch { notify(rtl ? 'تعذّر إخفاء اللوحة. أعد المحاولة.' : 'Impossible de cacher la plaque. Réessayez.'); }
+    } catch (e) { throw e; } // message affiché dans la fenêtre (une alerte serait cachée derrière)
   }
   const removePhoto = (key) => update((p) => ({ ...p, photos: p.photos.filter((x) => x.key !== key) }));
   const makeMain = (key) => update((p) => {

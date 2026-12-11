@@ -8,8 +8,8 @@ import { colors, radius } from '../theme';
 import { STICKER_URI } from '../plateSticker';
 
 const TX = {
-  ar: { t: 'إخفاء لوحة الترقيم', help: 'ضع المستطيل الأخضر على اللوحة: اسحبه لتحريكه، واسحب الزاوية لتكبيره، أو ارسم مستطيلاً جديداً.', ok: 'تطبيق', cancel: 'إلغاء', busy: 'جارٍ التطبيق…' },
-  fr: { t: 'Cacher la plaque', help: 'Posez le rectangle vert sur la plaque : glissez-le pour le déplacer, tirez le coin pour l’agrandir, ou dessinez-en un nouveau.', ok: 'Appliquer', cancel: 'Annuler', busy: 'Application…' },
+  ar: { t: 'إخفاء لوحة الترقيم', help: 'ضع المستطيل الأخضر على اللوحة: اسحبه لتحريكه، واسحب الزاوية لتكبيره، أو ارسم مستطيلاً جديداً.', ok: 'تطبيق', cancel: 'إلغاء', busy: 'جارٍ التطبيق…', err: 'تعذّر إخفاء اللوحة. أعد المحاولة.' },
+  fr: { t: 'Cacher la plaque', help: 'Posez le rectangle vert sur la plaque : glissez-le pour le déplacer, tirez le coin pour l’agrandir, ou dessinez-en un nouveau.', ok: 'Appliquer', cancel: 'Annuler', busy: 'Application…', err: 'Impossible de cacher la plaque. Réessayez.' },
 };
 const HANDLE = 34;
 
@@ -18,6 +18,7 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
   const insets = useSafeAreaInsets();
   const win = useWindowDimensions();
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   // taille de l'image affichée (contenue dans l'écran)
   const pw = photo.width || 4, ph = photo.height || 3;
   const maxW = win.width - 24, maxH = win.height - insets.top - insets.bottom - 230;
@@ -54,8 +55,11 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
   })).current;
 
   async function apply() {
-    setBusy(true);
+    setBusy(true); setErr('');
+    // laisse l'écran afficher « جارٍ التطبيق… » avant le calcul (quelques secondes)
+    await new Promise((r) => setTimeout(r, 60));
     try { await onApply({ x: rc.x / W, y: rc.y / H, w: rc.w / W, h: rc.h / H }); }
+    catch { setErr(L.err); }
     finally { setBusy(false); }
   }
 
@@ -71,9 +75,10 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
             <View style={s.handle} />
           </View>
         </View>
+        {!!err && <Text style={s.err}>{err}</Text>}
         <View style={[s.btns, rtl && { flexDirection: 'row-reverse' }]}>
           <Pressable disabled={busy} style={[s.btn, s.on, busy && { opacity: 0.7 }]} onPress={apply}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.onTxt}>{L.ok}</Text>}
+            {busy ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><ActivityIndicator color="#fff" /><Text style={s.onTxt}>{L.busy}</Text></View> : <Text style={s.onTxt}>{L.ok}</Text>}
           </Pressable>
           <Pressable disabled={busy} style={s.btn} onPress={onClose}><Text style={s.btnTxt}>{L.cancel}</Text></Pressable>
         </View>
@@ -88,6 +93,7 @@ const s = StyleSheet.create({
   help: { color: '#ddd', fontSize: 14, lineHeight: 21 },
   box: { position: 'absolute', backgroundColor: '#0B6B3A', borderWidth: 2, borderColor: '#fff', borderRadius: 4, overflow: 'visible' },
   handle: { position: 'absolute', right: -9, bottom: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', borderWidth: 2, borderColor: '#0B6B3A' },
+  err: { color: '#FCA5A5', fontSize: 15, textAlign: 'center' },
   btns: { flexDirection: 'row', gap: 10, marginTop: 'auto' },
   btn: { flex: 1, height: 50, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   on: { backgroundColor: colors.primary },

@@ -4,7 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import jpeg from 'jpeg-js';
 import { STICKER_B64 } from './plateSticker';
 
-const MAX_SIDE = 1600;
+const MAX_SIDE = 1280; // même taille que les autres photos d'annonce
 const GREEN = [11, 107, 58];
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -66,7 +66,12 @@ export async function hidePlate(p, r) {
   const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.85, base64: true });
   const dec = jpeg.decode(b64bytes(out.base64), { useTArray: true, formatAsRGBA: true, maxMemoryUsageInMB: 256 });
   paintSticker(dec.data, dec.width, dec.height, r.x * dec.width, r.y * dec.height, r.w * dec.width, r.h * dec.height);
-  const enc = jpeg.encode({ data: dec.data, width: dec.width, height: dec.height }, 80);
+  // jpeg-js termine par Buffer.from(…), absent sur le téléphone (Hermes) : petit remplaçant le temps de l'encodage
+  const hadBuffer = typeof global.Buffer !== 'undefined';
+  if (!hadBuffer) global.Buffer = { from: (a) => Uint8Array.from(a) };
+  let enc;
+  try { enc = jpeg.encode({ data: dec.data, width: dec.width, height: dec.height }, 80); }
+  finally { if (!hadBuffer) delete global.Buffer; }
   const uri = 'data:image/jpeg;base64,' + bytesB64(enc.data);
   return { uri, data: uri, width: dec.width, height: dec.height };
 }
