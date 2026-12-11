@@ -475,6 +475,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   }, []);
   const [busy, setBusy] = useState('');     // texte du bouton pendant la publication
   const [done, setDone] = useState(null);   // annonce publiée
+  const [plateFor, setPlateFor] = useState(null); // véhicules : photo dont on cache la plaque (hook avant tout « return »)
   const pending = useRef({});               // envois de photos en cours (clé → promesse)
   const urls = useRef({});                  // adresses des photos déjà envoyées (clé → /api/media/ID)
   const scroll = useRef(null);
@@ -799,7 +800,6 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     }
   }
   // Véhicules : cacher la plaque d'une photo (autocollant Bi3li), puis renvoyer la nouvelle photo
-  const [plateFor, setPlateFor] = useState(null);
   async function applyPlate(r) {
     const p = plateFor;
     try {
