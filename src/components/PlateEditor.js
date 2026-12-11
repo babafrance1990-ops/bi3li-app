@@ -8,10 +8,10 @@ import { colors, radius } from '../theme';
 import { STICKER_URI } from '../plateSticker';
 
 const TX = {
-  ar: { t: 'إخفاء لوحة الترقيم', help: 'ضع المستطيل الأخضر على اللوحة: اسحبه لتحريكه، واسحب الزاوية لتكبيره، أو ارسم مستطيلاً جديداً.', ok: 'تطبيق', cancel: 'إلغاء', busy: 'جارٍ التطبيق…', err: 'تعذّر إخفاء اللوحة. أعد المحاولة.' },
-  fr: { t: 'Cacher la plaque', help: 'Posez le rectangle vert sur la plaque : glissez-le pour le déplacer, tirez le coin pour l’agrandir, ou dessinez-en un nouveau.', ok: 'Appliquer', cancel: 'Annuler', busy: 'Application…', err: 'Impossible de cacher la plaque. Réessayez.' },
+  ar: { t: 'إخفاء لوحة الترقيم', help: 'اسحب بإصبعك في أي مكان من الصورة لتحريك الشريط الأخضر فوق اللوحة، واستعمل − و + لتغيير حجمه.', ok: 'تطبيق', cancel: 'إلغاء', busy: 'جارٍ التطبيق…', err: 'تعذّر إخفاء اللوحة. أعد المحاولة.' },
+  fr: { t: 'Cacher la plaque', help: 'Glissez le doigt n’importe où sur la photo pour déplacer la bande verte sur la plaque, et utilisez − et + pour changer sa taille.', ok: 'Appliquer', cancel: 'Annuler', busy: 'Application…', err: 'Impossible de cacher la plaque. Réessayez.' },
 };
-const HANDLE = 34;
+const HANDLE = 48; // zone du coin (agrandir) : large pour le doigt
 
 export default function PlateEditor({ photo, rtl, onApply, onClose }) {
   const L = rtl ? TX.ar : TX.fr;
@@ -21,7 +21,7 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
   const [err, setErr] = useState('');
   // taille de l'image affichée (contenue dans l'écran)
   const pw = photo.width || 4, ph = photo.height || 3;
-  const maxW = win.width - 24, maxH = win.height - insets.top - insets.bottom - 230;
+  const maxW = win.width - 24, maxH = win.height - insets.top - insets.bottom - 290;
   const k = Math.min(maxW / pw, maxH / ph);
   const W = Math.round(pw * k), H = Math.round(ph * k);
   // rectangle de départ : au milieu, vers le bas (là où est souvent la plaque)
@@ -41,18 +41,22 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
       const { locationX: x, locationY: y } = e.nativeEvent, r = rcRef.current;
       const inCorner = Math.abs(x - (r.x + r.w)) < HANDLE && Math.abs(y - (r.y + r.h)) < HANDLE;
       const inside = x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-      g.current = { mode: inCorner ? 'size' : inside ? 'move' : 'draw', sx: x, sy: y, start: r };
+      // n'importe où = déplacer la bande (plus besoin de viser dedans) ; près du coin = agrandir
+      g.current = { mode: inCorner ? 'size' : 'move', sx: x, sy: y, start: r };
+      void inside;
     },
     onPanResponderMove: (e, gs) => {
       const s = g.current, r0 = s.start;
       if (s.mode === 'move') setRc(clamp({ ...r0, x: r0.x + gs.dx, y: r0.y + gs.dy }));
       else if (s.mode === 'size') setRc(clamp({ ...r0, w: r0.w + gs.dx, h: r0.h + gs.dy }));
-      else {
-        const x2 = s.sx + gs.dx, y2 = s.sy + gs.dy;
-        if (Math.abs(gs.dx) > 8 || Math.abs(gs.dy) > 8) setRc(clamp({ x: Math.min(s.sx, x2), y: Math.min(s.sy, y2), w: Math.abs(gs.dx), h: Math.abs(gs.dy) }));
-      }
     },
   })).current;
+
+  // − / + : taille de la bande, en gardant son centre et ses proportions
+  const zoom = (f) => setRc((r) => {
+    const w = Math.max(24, Math.min(W, r.w * f)), h = Math.max(16, Math.min(H, r.h * f));
+    return clamp({ x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h });
+  });
 
   async function apply() {
     setBusy(true); setErr('');
@@ -75,6 +79,10 @@ export default function PlateEditor({ photo, rtl, onApply, onClose }) {
             <View style={s.handle} />
           </View>
         </View>
+        <View style={s.zoomRow}>
+          <Pressable style={s.zoomBtn} hitSlop={6} onPress={() => zoom(0.85)} accessibilityLabel="−"><Text style={s.zoomTxt}>−</Text></Pressable>
+          <Pressable style={s.zoomBtn} hitSlop={6} onPress={() => zoom(1.18)} accessibilityLabel="+"><Text style={s.zoomTxt}>+</Text></Pressable>
+        </View>
         {!!err && <Text style={s.err}>{err}</Text>}
         <View style={[s.btns, rtl && { flexDirection: 'row-reverse' }]}>
           <Pressable disabled={busy} style={[s.btn, s.on, busy && { opacity: 0.7 }]} onPress={apply}>
@@ -92,7 +100,10 @@ const s = StyleSheet.create({
   title: { color: '#fff', fontSize: 19, fontWeight: '800', textAlign: 'center' },
   help: { color: '#ddd', fontSize: 14, lineHeight: 21 },
   box: { position: 'absolute', backgroundColor: '#0B6B3A', borderWidth: 2, borderColor: '#fff', borderRadius: 4, overflow: 'visible' },
-  handle: { position: 'absolute', right: -9, bottom: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', borderWidth: 2, borderColor: '#0B6B3A' },
+  handle: { position: 'absolute', right: -12, bottom: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: '#0B6B3A' },
+  zoomRow: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
+  zoomBtn: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  zoomTxt: { fontSize: 30, fontWeight: '800', color: '#0B6B3A', lineHeight: 34 },
   err: { color: '#FCA5A5', fontSize: 15, textAlign: 'center' },
   btns: { flexDirection: 'row', gap: 10, marginTop: 'auto' },
   btn: { flex: 1, height: 50, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
