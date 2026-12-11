@@ -1,6 +1,6 @@
 // Publier pour un numéro : on tape le numéro du vendeur, l'annonce part dans son compte (créé si besoin)
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -13,9 +13,8 @@ import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { Camera, Square, SquareCheck, X } from 'lucide-react-native';
+import { Camera, Square, SquareCheck } from 'lucide-react-native';
 import { pickPhotos } from '../../src/photos';
-import { mediaUrl } from '../../src/api';
 import { readAdShot } from '../../src/shotRead';
 
 const T = {
@@ -27,6 +26,7 @@ const T = {
     waMsg: 'Bonjour {n}, votre annonce est en ligne sur Bi3li. Pour entrer dans votre compte : numéro {p}, code secret {w}.',
     shot: 'Ajouter une capture d’écran', shotHelp: 'Photos découpées et texte gardé tel quel (titre et description), puis le formulaire s’ouvre.', reading: 'Lecture de la capture…',
     shotOk: 'Capture lue ✓', shotPh: '{n} photo(s)', shotNoPh: 'Aucune photo trouvée : vous les ajouterez dans le formulaire.', shotNeedPhone: 'Numéro non trouvé dans la capture : tapez-le puis « Chercher ».',
+    shotNeedSeller: 'Tapez le numéro du vendeur et cherchez-le : ensuite vous ajoutez ses captures.',
     limit: 'Limite IA du jour atteinte. Réessayez demain ou remplissez à la main.', empty: 'Rien trouvé dans cette capture.', shotDel: 'Retirer la capture' },
   ar: { title: 'النشر لرقم بائع', help: 'اكتب رقم البائع: سيُنشر الإعلان في حسابه. إذا لم يكن لديه حساب، سيُنشأ.',
     phone: 'رقم البائع (8 أرقام)', find: 'بحث', noAcc: 'لا يوجد حساب بهذا الرقم. اكتب اسمه: سيُنشأ الحساب.',
@@ -36,6 +36,7 @@ const T = {
     waMsg: 'السلام عليكم {n}، إعلانك منشور الآن في بيعلي. لدخول حسابك: الرقم {p}، الرقم السري {w}.',
     shot: 'إضافة لقطة شاشة', shotHelp: 'تُقص الصور ويُحفظ النص كما هو (العنوان والوصف)، ثم تُفتح الاستمارة.', reading: 'جارٍ قراءة اللقطة…',
     shotOk: 'تمت قراءة اللقطة ✓', shotPh: '{n} صورة', shotNoPh: 'لم يتم العثور على صور: ستضيفها في الاستمارة.', shotNeedPhone: 'لم يُعثر على الرقم في اللقطة: اكتبه ثم اضغط «بحث».',
+    shotNeedSeller: 'اكتب رقم البائع واضغط «بحث»، ثم أضف لقطاته.',
     limit: 'تم بلوغ حد الذكاء الاصطناعي اليوم. أعد المحاولة غداً أو املأ يدوياً.', empty: 'لم يُعثر على شيء في هذه اللقطة.', shotDel: 'حذف اللقطة' },
 };
 
@@ -54,16 +55,16 @@ export default function Publish() {
   const [result, setResult] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const [shot, setShot] = useState(null);     // annonce lue sur une capture : { item, photos, phone, seller }
   const [reading, setReading] = useState(false);
   const [last, setLast] = useState(null);     // dernier vendeur pour qui on a ouvert le formulaire
   useEffect(() => { if (target) setLast({ phone: target.phone, name: target.name }); }, [target]);
+  // Après publication : le vendeur reste choisi, pour enchaîner ses annonces et ses captures
+  const finish = (r) => { setTarget(null); setResult(r); setMsg(''); };
   // « نشر إعلان آخر » : nouveau formulaire vide pour le même vendeur (même numéro)
   function againSame() {
     if (!last) { setResult(null); return; }
     setResult(null); setMsg('');
-    setTarget({ kind: 'phone', phone: last.phone, name: last.name, verify: false,
-      onDone: (r) => { setTarget(null); setResult(r); setFound(null); setPhone(''); setName(''); setShot(null); } });
+    setTarget({ kind: 'phone', phone: last.phone, name: last.name, verify: false, onDone: finish });
   }
   // Ouvert depuis la page d'un vendeur (bouton « إضافة إعلان له ») : numéro et nom déjà connus, on va droit au formulaire
   const params = useLocalSearchParams();
@@ -73,8 +74,7 @@ export default function Publish() {
     const ph = cleanPhone(params.phone);
     if (/^[234]\d{7}$/.test(ph)) {
       setPhone(ph);
-      setTarget({ kind: 'phone', phone: ph, name: String(params.name || ''), verify: false,
-        onDone: (r) => { setTarget(null); setResult(r); setFound(null); setPhone(''); setName(''); } });
+      setTarget({ kind: 'phone', phone: ph, name: String(params.name || ''), verify: false, onDone: finish });
     }
   }, [params.phone]);
 
@@ -101,14 +101,15 @@ export default function Publish() {
     if (!who) { setMsg(t('errName')); return; }
     setMsg('');
     setTarget({
-      kind: 'phone', phone: cleanPhone(phone), name: who, verify: !found?.user && verify,
-      ...(shot ? { item: shot.item, photos: shot.photos } : {}), // formulaire déjà rempli depuis la capture
-      onDone: (r) => { setTarget(null); setResult(r); setFound(null); setPhone(''); setName(''); setVerify(false); setShot(null); },
+      kind: 'phone', phone: cleanPhone(phone), name: who, verify: !found?.user && verify, onDone: finish,
     });
   }
 
-  // Capture d'écran d'une annonce → photos découpées + titre/description du vendeur → formulaire
+  // Capture d'écran d'une annonce DU VENDEUR CHOISI (son numéro est déjà cherché) → photos découpées + texte → formulaire
   async function readShot() {
+    const ph = cleanPhone(phone);
+    if (!found || !/^[234]\d{7}$/.test(ph)) { setMsg(t('shotNeedSeller')); return; }
+    if (found.user?.blocked) return;
     let p;
     try { [p] = await pickPhotos('library', 1); } catch { setMsg(t('err')); return; }
     if (!p) return;
@@ -117,22 +118,11 @@ export default function Publish() {
       const r = await readAdShot(p, lang);
       if (r.limit) { setMsg(t('limit')); return; }
       if (r.empty) { setMsg(t('empty')); return; }
-      setShot(r);
-      if (!name.trim() && r.seller) setName(r.seller);
-      const ph = cleanPhone(phone) || r.phone;
-      if (/^[234]\d{7}$/.test(ph)) {
-        setPhone(ph);
-        // compte existant → le formulaire s'ouvre tout de suite ; sinon on demande le nom
-        setBusy(true);
-        try {
-          const f = await api.adminLookup(ph);
-          setFound(f); setVerify(false);
-          if (f.user && !f.user.blocked) {
-            setTarget({ kind: 'phone', phone: ph, name: f.user.name, verify: false, item: r.item, photos: r.photos,
-              onDone: (x) => { setTarget(null); setResult(x); setFound(null); setPhone(''); setName(''); setShot(null); } });
-          }
-        } catch { setMsg(t('err')); } finally { setBusy(false); }
-      } else setMsg(t('shotNeedPhone'));
+      const who = found.user ? found.user.name : (name.trim() || r.seller || '');
+      if (!who) { setMsg(t('errName')); return; }
+      if (!found.user) setName(who);
+      setMsg('');
+      setTarget({ kind: 'phone', phone: ph, name: who, verify: !found.user && verify, item: r.item, photos: r.photos, onDone: finish });
     } catch { setMsg(t('err')); }
     finally { setReading(false); }
   }
@@ -148,6 +138,17 @@ export default function Publish() {
     const body = t('waMsg').replace('{n}', result.name || '').replace('{p}', result.phone || '').replace('{w}', result.pass || '');
     Linking.openURL('https://wa.me/222' + cleanPhone(result.phone) + '?text=' + encodeURIComponent(body)).catch(() => {});
   }
+
+  // Bouton « capture » : n'apparaît qu'une fois le vendeur cherché (dans sa carte)
+  const shotBtnEl = (
+    <>
+      <Pressable disabled={busy || reading} onPress={readShot} style={[s.shotBtn, row, (busy || reading) && { opacity: 0.6 }]}>
+        {reading ? <ActivityIndicator color="#fff" /> : <Camera size={20} color="#fff" />}
+        <Text style={s.onTxt}>{reading ? t('reading') : t('shot')}</Text>
+      </Pressable>
+      <Text style={[s.muted, al, { fontSize: 13 }]}>{t('shotHelp')}</Text>
+    </>
+  );
 
   if (target) {
     return (
@@ -168,33 +169,13 @@ export default function Publish() {
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <Text style={[s.muted, al]}>{t('help')}</Text>
 
-        {/* Capture d'écran : comme « جلب البائعين » */}
-        <Pressable disabled={reading || busy} onPress={readShot} style={[s.shotBtn, row, (reading || busy) && { opacity: 0.6 }]}>
-          {reading ? <ActivityIndicator color="#fff" /> : <Camera size={20} color="#fff" />}
-          <Text style={s.onTxt}>{reading ? t('reading') : t('shot')}</Text>
-        </Pressable>
-        {!shot && !reading && <Text style={[s.muted, al, { fontSize: 13 }]}>{t('shotHelp')}</Text>}
-        {!!shot && (
-          <View style={s.card}>
-            <View style={[row, { alignItems: 'center', gap: 8 }]}>
-              <Text style={[s.b, { flex: 1 }, al]}>{t('shotOk')} · {shot.photos.length ? t('shotPh').replace('{n}', shot.photos.length) : t('shotNoPh')}</Text>
-              <Pressable hitSlop={8} onPress={() => setShot(null)} accessibilityLabel={t('shotDel')}><X size={18} color={colors.muted} /></Pressable>
-            </View>
-            {!!shot.item.title && <Text style={[s.b, al]} numberOfLines={2}>{shot.item.title}</Text>}
-            {!!shot.photos.length && (
-              <View style={[row, { gap: 6, flexWrap: 'wrap' }]}>
-                {shot.photos.map((u, i) => <Image key={i} source={{ uri: mediaUrl(u) }} style={s.ph} />)}
-              </View>
-            )}
-          </View>
-        )}
-
         <Text style={[s.label, al]}>{t('phone')}</Text>
         <View style={[row, { gap: 8 }]}>
           <TextInput value={phone} onChangeText={(v) => { setPhone(v.replace(/\D/g, '').slice(0, 8)); setFound(null); setResult(null); }}
             keyboardType="number-pad" maxLength={8} placeholder="XX XX XX XX" placeholderTextColor={colors.muted} style={[s.input, { flex: 1 }]} />
           <Pressable disabled={busy} style={[s.btn, s.on]} onPress={() => find()}><Text style={s.onTxt}>{t('find')}</Text></Pressable>
         </View>
+        {!found && <Text style={[s.muted, al, { fontSize: 13 }]}>{t('shotNeedSeller')}</Text>}
 
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
         {busy && <ActivityIndicator color={colors.primary} />}
@@ -205,7 +186,7 @@ export default function Publish() {
             {!!result.pass && <Pressable style={[s.btn, s.on, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={sendCreds}><Text style={s.onTxt}>{t('sendWa')}</Text></Pressable>}
             <View style={[s.btns, row]}>
               <Pressable style={[s.btn, s.on]} onPress={againSame}><Text style={s.onTxt}>{t('again')}</Text></Pressable>
-              <Pressable style={s.btn} onPress={() => { setResult(null); setLast(null); }}><Text style={s.btnTxt}>{t('other')}</Text></Pressable>
+              <Pressable style={s.btn} onPress={() => { setResult(null); setLast(null); setPhone(''); setFound(null); setName(''); setVerify(false); }}><Text style={s.btnTxt}>{t('other')}</Text></Pressable>
             </View>
           </View>
         )}
@@ -222,6 +203,7 @@ export default function Publish() {
                   {(!found.user.shop || boss) && <Pressable disabled={busy} style={s.btn} onPress={openShop}><Text style={s.btnTxt}>{found.user.shop ? t('shopEdit') : t('shopNew')}</Text></Pressable>}
                 </View>
               )}
+              {!found.user.blocked && shotBtnEl}
               {!!found.user.shop && <Text style={[s.muted, al]}>{t('shopHas').replace('{b}', found.user.shop.name || '')}</Text>}
               {found.user.verified && <Text style={[s.muted, al]}>{t('verified')}</Text>}
             </View>
@@ -236,6 +218,7 @@ export default function Publish() {
                   <Text style={[s.b, { flex: 1 }, al]}>{t('verifyNew')}</Text>
                 </Pressable>
               )}
+              {shotBtnEl}
               <View style={[s.btns, row]}>
                 <Pressable style={[s.btn, s.on]} onPress={start}><Text style={s.onTxt}>{t('go')}</Text></Pressable>
                 <Pressable style={s.btn} onPress={openShop}><Text style={s.btnTxt}>{t('shopNew')}</Text></Pressable>
@@ -250,7 +233,6 @@ export default function Publish() {
 
 const s = StyleSheet.create({
   shotBtn: { alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: radius.m, minHeight: 50, paddingHorizontal: 16 },
-  ph: { width: 64, height: 64, borderRadius: 8, backgroundColor: '#eee' },
   muted: { color: colors.muted, fontSize: 14 },
   msg: { color: colors.danger, fontWeight: '700', fontSize: 14 },
   label: { fontSize: 14, fontWeight: '700', color: colors.text },
