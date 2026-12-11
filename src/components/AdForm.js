@@ -967,12 +967,17 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       <View style={s.head}>
         <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>
           <Text style={[s.stepOf, s.stepCenter, ONE_SCREEN && (reqMissing.length ? s.stepMissing : s.stepDone)]}>{editing ? t('editTitle') + (ONE_SCREEN ? '' : ' · ') : ''}{ONE_SCREEN ? reqLine : t('stepOf', { n: step })}</Text>
-          {restored && !editing && (
-            <Pressable onPress={() => { clearDraft(); setD(newDraft({ city: d.city, hood: d.hood })); setRestored(false); setErrors({}); }}>
-              <Text style={s.restart}>{t('restored')} · {t('restart')}</Text>
-            </Pressable>
-          )}
         </View>
+        {/* Brouillon repris : ligne à part, sous le compteur (avant, les deux textes se chevauchaient) */}
+        {restored && !editing && (
+          <View style={[row, s.restartRow]}>
+            <Text style={s.restartInfo}>{t('restored')}</Text>
+            <Pressable hitSlop={8} style={[s.restartBtn, row]} onPress={() => { clearDraft(); setD(newDraft({ city: d.city, hood: d.hood })); setRestored(false); setErrors({}); }}>
+              <RotateCw size={14} color={colors.primary} strokeWidth={2.4} />
+              <Text style={s.restart}>{t('restart')}</Text>
+            </Pressable>
+          </View>
+        )}
         {editing && !ONE_SCREEN && <Text style={[s.help, al]}>{t('jump')}</Text>}
         {!ONE_SCREEN && <View style={[s.bar, row]}>
           {[1, 2, 3].map((n) => (editing
@@ -1670,7 +1675,10 @@ const s = StyleSheet.create({
   stepCenter: { flex: 1, textAlign: 'center' },
   stepMissing: { color: '#B42318' },
   stepDone: { color: colors.primaryDark },
-  restart: { color: colors.primaryDark, fontSize: 12, fontWeight: '600' },
+  restart: { color: colors.primary, fontSize: 13.5, fontWeight: '800' },
+  restartRow: { justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 8 },
+  restartInfo: { color: colors.muted, fontSize: 13 },
+  restartBtn: { alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.primary, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, backgroundColor: '#fff' },
   bar: { gap: 6 },
   barPart: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
   body: { padding: 16, paddingBottom: 40, gap: 10 },
