@@ -35,6 +35,7 @@ export async function preparePhoto(p, maxSide = MAX_SIDE, quality = 0.7) {
 
 // Photo d'annonce : allégée puis envoyée → renvoie l'adresse /api/media/ID
 export async function uploadPhoto(p) {
-  const r = await api.uploadMedia(await preparePhoto(p));
+  // photo déjà préparée sur le téléphone (ex. plaque cachée) : envoyée telle quelle
+  const r = await api.uploadMedia(p.data || await preparePhoto(p));
   return r.url;
 }

@@ -29,6 +29,8 @@ import { MAX_PHOTOS, pickPhotos, uploadPhoto } from '../photos';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
 import { AdVideo } from './AdMedia';
 import VoiceRecorder from './VoiceRecorder';
+import PlateEditor from './PlateEditor';
+import { hidePlate } from '../plate';
 import { CITY_OPTS, HOOD_OPTS } from '../places';
 import PickSheet from './PickSheet';
 
@@ -796,6 +798,18 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       if (e.message === 'permission') notify(t('perm'));
     }
   }
+  // Véhicules : cacher la plaque d'une photo (autocollant Bi3li), puis renvoyer la nouvelle photo
+  const [plateFor, setPlateFor] = useState(null);
+  async function applyPlate(r) {
+    const p = plateFor;
+    try {
+      const np = await hidePlate(p, r);
+      const item = { ...np, key: 'p' + ++photoKey, status: 'up', url: null, plate: true };
+      update((x) => ({ ...x, photos: x.photos.map((q) => (q.key === p.key ? item : q)) }));
+      setPlateFor(null);
+      setTimeout(() => startUpload(item), 0);
+    } catch { notify(rtl ? 'تعذّر إخفاء اللوحة. أعد المحاولة.' : 'Impossible de cacher la plaque. Réessayez.'); }
+  }
   const removePhoto = (key) => update((p) => ({ ...p, photos: p.photos.filter((x) => x.key !== key) }));
   const makeMain = (key) => update((p) => {
     const i = p.photos.findIndex((x) => x.key === key);
@@ -1058,6 +1072,12 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                       {(p.status === 'err' || (p.status === 'todo' && !p.uri)) && <View style={[s.thumbOver, { backgroundColor: 'rgba(220,38,38,0.7)' }]}><View style={{ flexDirection: 'row', gap: 4 }}><TriangleAlert size={16} color="#fff" strokeWidth={2.2} /><RotateCw size={16} color="#fff" strokeWidth={2.2} /></View></View>}
                       {i === 0 && <Text style={s.mainTag}>{t('main')}</Text>}
                       <Pressable style={s.del} hitSlop={8} onPress={() => removePhoto(p.key)}><X size={13} color="#fff" strokeWidth={3} /></Pressable>
+                      {/* Véhicules : cacher la plaque d'immatriculation */}
+                      {d.cat === 'auto' && !!p.uri && p.status !== 'up' && (
+                        <Pressable style={[s.plateBtn, p.plate && s.plateOn]} hitSlop={6} onPress={() => setPlateFor(p)} accessibilityLabel={rtl ? 'إخفاء اللوحة' : 'Cacher la plaque'}>
+                          <Ionicons name={p.plate ? 'checkmark' : 'eye-off-outline'} size={14} color="#fff" />
+                        </Pressable>
+                      )}
                     </Pressable>
                   ))}
                   {d.photos.length < MAX_PHOTOS && (
@@ -1070,6 +1090,10 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
             <Err errors={errors} rtl={rtl} k="photos" />
             {d.photos.some((p) => p.status === 'err') && <Text style={[s.err, al]}>{t('photoErr')}</Text>}
+            {d.cat === 'auto' && d.photos.some((p) => p.uri) && (
+              <Text style={[s.plateHint, al]}>{rtl ? '🔒 لإخفاء لوحة الترقيم، اضغط على الزر الأخضر أعلى الصورة.' : '🔒 Pour cacher la plaque, touchez le bouton vert en haut de la photo.'}</Text>
+            )}
+            {!!plateFor && <PlateEditor photo={plateFor} rtl={rtl} onApply={applyPlate} onClose={() => setPlateFor(null)} />}
 
             </View>
 
@@ -1675,6 +1699,9 @@ const s = StyleSheet.create({
   thumbImg: { width: '100%', height: '100%' },
   thumbOver: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   thumbErr: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  plateBtn: { position: 'absolute', top: 4, left: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(11,107,58,0.92)', alignItems: 'center', justifyContent: 'center' },
+  plateOn: { backgroundColor: colors.primary },
+  plateHint: { fontSize: 13, color: colors.primaryDark || colors.primary, marginTop: 6, fontWeight: '600' },
   mainTag: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(22,163,74,0.9)', color: '#fff', textAlign: 'center', fontSize: 11, fontWeight: '700', paddingVertical: 2 },
   del: { position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
   delTxt: { color: '#fff', fontSize: 12, fontWeight: '800' },
