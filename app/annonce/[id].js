@@ -96,7 +96,6 @@ function AnnonceView({ id, active }) {
   const [report, setReport] = useState(null);       // { reason, txt } pendant un signalement
   const [allDet, setAllDet] = useState(false);      // tableau des détails déplié
   const [similar, setSimilar] = useState([]);       // annonces de la même catégorie
-  const [simN, setSimN] = useState(6);              // nombre d'annonces similaires affichées (« voir plus » : toutes)
   const [ad, setAd] = useState(() => adCache.get(id));
   useEffect(() => { if (ad && active) rememberSeen(ad); }, [ad?.id, active]);
   const [missing, setMissing] = useState(false);
@@ -369,26 +368,17 @@ function AnnonceView({ id, active }) {
             </Pressable>
           )}
 
-          {/* Annonces similaires : grille de 2 colonnes (comme l'accueil), qui défile de haut en bas avec la page.
-              Pas de rangée horizontale : elle entrait en conflit avec le glissement d'une annonce à l'autre. */}
+          {/* Annonces similaires : rangée horizontale (glisser à gauche / à droite), comme demandé.
+              ScrollView simple, comme la page des photos. */}
           {similar.length > 0 && (
             <>
               <Text style={[s.h2, align]}>{lang === 'ar' ? 'إعلانات مشابهة' : 'Annonces similaires'}</Text>
-              <View style={{ marginHorizontal: -11 }}>
-                {Array.from({ length: Math.ceil(Math.min(similar.length, simN) / 2) }, (_, r) => (
-                  <View key={r} style={{ flexDirection: rtl ? 'row-reverse' : 'row' }}>
-                    {[0, 1].map((c) => { const a = similar[r * 2 + c]; return a && r * 2 + c < simN
-                      ? <View key={a.id} style={{ flex: 1 }}><AdCard ad={a} list={similar} /></View>
-                      : <View key={'e' + c} style={{ flex: 1 }} />; })}
-                  </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled
+                contentContainerStyle={{ gap: 10, paddingHorizontal: 11, flexDirection: rtl ? 'row-reverse' : 'row' }}>
+                {similar.map((a) => (
+                  <View key={a.id} style={{ width: 165 }}><AdCard ad={a} list={similar} /></View>
                 ))}
-              </View>
-              {similar.length > simN && (
-                <Pressable onPress={() => setSimN(similar.length)} style={({ pressed }) => [s.moreBtn, rtl && { flexDirection: 'row-reverse' }, pressed && { opacity: 0.7 }]}>
-                  <Text style={s.moreTxt}>{lang === 'ar' ? 'عرض المزيد' : 'Voir plus'}</Text>
-                  <Ic as={ChevronDown} size={20} color={colors.primaryDark} />
-                </Pressable>
-              )}
+              </ScrollView>
             </>
           )}
 
