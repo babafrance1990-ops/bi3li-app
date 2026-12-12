@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ask } from '../../src/notify';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -52,6 +52,10 @@ export default function Reports() {
             {!!r.reasons && <Text style={[s.muted, al]}>{r.reasons}</Text>}
             <Text style={[s.muted, al]}>{r.ownerName} · {ltr('+222 ' + r.ownerPhone)}</Text>
             <View style={[s.btns, row]}>
+              {/* Ouvre l'annonce signalée (même fiche que pour les acheteurs, avec les actions de l'administrateur) */}
+              <Pressable style={s.btn} onPress={() => router.push('/annonce/' + r.adId)}>
+                <Text style={s.btnTxt}>{t('viewAd')}</Text>
+              </Pressable>
               <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDel'), '', [
                 { text: t('cancel'), style: 'cancel' },
                 { text: 'OK', style: 'destructive', onPress: () => act(() => api.deleteAd(r.adId)) },
