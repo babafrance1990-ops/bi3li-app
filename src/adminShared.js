@@ -5,7 +5,7 @@ export const ADMIN_T = {
   fr: {
     title: 'Administration', total: 'Inscrits', new24: 'Nouveaux (24 h)', online: 'En ligne', ads24: 'Annonces (24 h)', msgs24: 'Messages (24 h)',
     reportsBtn: 'Signalements', usersBtn: 'Utilisateurs', shopsBtn: 'Boutiques', open: 'Ouvrir', recruitBtn: 'Recruter des vendeurs', publishBtn: 'Publier pour un numéro',
-    reports: 'Signalements', viewAd: 'Voir l’annonce', noReports: 'Aucun signalement.', repN: '{n} signalement(s)', delAd: 'Supprimer l’annonce', ignore: 'Ignorer',
+    reports: 'Signalements', viewAd: 'Voir l’annonce', stOn: 'En ligne', stSold: 'Vendue', seeSeller: 'Voir le vendeur', noReports: 'Aucun signalement.', repN: '{n} signalement(s)', delAd: 'Supprimer l’annonce', ignore: 'Ignorer',
     confirmDel: 'Supprimer cette annonce ?', users: 'Utilisateurs', delUser: 'Supprimer le compte', confirmDelUser: 'Supprimer définitivement ce compte ?', confirmDelUser2: 'Ses annonces, messages, photos et avis seront effacés. Impossible de revenir en arrière.', confirmBlock: 'Bloquer cet utilisateur ?', cancel: 'Annuler', block: 'Bloquer', unblock: 'Débloquer',
     search: 'Rechercher par numéro', verified: 'Vérifié', verify: 'Vérifier', unverify: 'Retirer la vérification', blocked: 'Bloqué',
     recruiterOn: '✓ Recruteur (retirer)', recruiterSet: 'Mettre recruteur', pw: 'Nouveau code', pwSave: 'Enregistrer le code',
@@ -16,7 +16,7 @@ export const ADMIN_T = {
   ar: {
     title: 'الإدارة', total: 'المسجّلون', new24: 'جدد (24 ساعة)', online: 'متصلون', ads24: 'إعلانات (24 ساعة)', msgs24: 'رسائل (24 ساعة)',
     reportsBtn: 'البلاغات', usersBtn: 'المستخدمون', shopsBtn: 'المتاجر', open: 'فتح', recruitBtn: 'جلب البائعين', publishBtn: 'النشر لرقم بائع',
-    reports: 'البلاغات', viewAd: 'عرض الإعلان', noReports: 'لا توجد بلاغات.', repN: 'بلاغات: {n}', delAd: 'حذف الإعلان', ignore: 'تجاهل',
+    reports: 'البلاغات', viewAd: 'عرض الإعلان', stOn: 'منشورة', stSold: 'مباعة', seeSeller: 'عرض البائع', noReports: 'لا توجد بلاغات.', repN: 'بلاغات: {n}', delAd: 'حذف الإعلان', ignore: 'تجاهل',
     confirmDel: 'حذف هذا الإعلان؟', users: 'المستخدمون', delUser: 'حذف الحساب', confirmDelUser: 'حذف هذا الحساب نهائياً؟', confirmDelUser2: 'ستُحذف إعلاناته ورسائله وصوره وتقييماته. لا يمكن التراجع.', confirmBlock: 'حظر هذا المستخدم؟', cancel: 'إلغاء', block: 'حظر', unblock: 'إلغاء الحظر',
     search: 'ابحث بالرقم', verified: 'موثّق', verify: 'توثيق', unverify: 'إلغاء التوثيق', blocked: 'محظور',
     recruiterOn: '✓ مندوب (إزالة)', recruiterSet: 'تعيين مندوب', pw: 'رمز جديد', pwSave: 'حفظ الرمز',

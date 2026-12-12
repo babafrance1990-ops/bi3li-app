@@ -4,13 +4,20 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ask } from '../../src/notify';
 import { router, useFocusEffect } from 'expo-router';
-import { api } from '../../src/api';
+import { api, mediaUrl } from '../../src/api';
+import { Image } from 'expo-image';
 import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
 import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
+
+// Date du dernier signalement : jj/mm hh:mm
+const when = (ts) => {
+  const d = new Date(ts); const p = (x) => String(x).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+};
 
 export default function Reports() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
@@ -47,8 +54,16 @@ export default function Reports() {
         {reports && reports.length === 0 && <Text style={[s.muted, al]}>{t('noReports')}</Text>}
         {(reports || []).map((r) => (
           <View key={r.adId} style={s.card}>
-            <Text style={[s.b, al]}>{r.title}</Text>
-            <Text style={[s.red, al]}>{t('repN', { n: r.n })}</Text>
+            <View style={[s.top, row]}>
+              {r.photo
+                ? <Image source={{ uri: mediaUrl(r.photo) }} style={s.thumb} contentFit="cover" />
+                : <View style={[s.thumb, s.noPh]} />}
+              <View style={s.grow}>
+                <Text style={[s.b, al]} numberOfLines={2}>{r.title}</Text>
+                <Text style={[s.red, al]}>{t('repN', { n: r.n })} · {when(r.last)}</Text>
+                <Text style={[s.muted, al, s.small]}>{r.status === 'sold' ? t('stSold') : t('stOn')}</Text>
+              </View>
+            </View>
             {!!r.reasons && <Text style={[s.muted, al]}>{r.reasons}</Text>}
             <Text style={[s.muted, al]}>{r.ownerName} · {ltr('+222 ' + r.ownerPhone)}</Text>
             <View style={[s.btns, row]}>
@@ -56,7 +71,12 @@ export default function Reports() {
               <Pressable style={s.btn} onPress={() => router.push('/annonce/' + r.adId)}>
                 <Text style={s.btnTxt}>{t('viewAd')}</Text>
               </Pressable>
-              <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDel'), '', [
+              {!!r.ownerId && (
+                <Pressable style={s.btn} onPress={() => router.push('/vendeur/' + r.ownerId)}>
+                  <Text style={s.btnTxt}>{t('seeSeller')}</Text>
+                </Pressable>
+              )}
+              <Pressable disabled={busy} style={[s.btn, s.danger]} onPress={() => ask(t('confirmDel'), r.title, [
                 { text: t('cancel'), style: 'cancel' },
                 { text: 'OK', style: 'destructive', onPress: () => act(() => api.deleteAd(r.adId)) },
               ])}>
@@ -80,6 +100,11 @@ const s = StyleSheet.create({
   red: { color: colors.danger, fontWeight: '700', fontSize: 14 },
   card: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6 },
   btns: { flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  top: { gap: 10, alignItems: 'center' },
+  thumb: { width: 64, height: 64, borderRadius: 8, backgroundColor: '#eee' },
+  noPh: { backgroundColor: colors.border },
+  grow: { flex: 1, gap: 4 },
+  small: { fontSize: 12 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   btnTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   btnTxtW: { fontSize: 13, fontWeight: '700', color: '#fff' },
