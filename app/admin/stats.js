@@ -16,11 +16,23 @@ const L = {
   fr: { title: 'Statistiques', users: 'Inscrits', online: 'Annonces en ligne', sold: 'Annonces vendues', shops: 'Boutiques',
     sellers7: 'Vendeurs actifs (7 j)', talkers7: 'Personnes qui écrivent (7 j)', reported: 'Annonces signalées',
     contacts: 'Contacts (7 j)', call: 'Appels', wa: 'WhatsApp', msg: 'Messages', days: 'Les 14 derniers jours',
-    legAds: 'Annonces', legUsers: 'Inscrits', legMsgs: 'Messages', cats: 'Catégories (en ligne)', cities: 'Villes des inscrits', none: 'Pas encore de données.' },
+    legAds: 'Annonces', legUsers: 'Inscrits', legMsgs: 'Messages', cats: 'Catégories (en ligne)', cities: 'Villes des inscrits', none: 'Pas encore de données.',
+    funnel: 'Entonnoir', fReg: 'Inscrits', fPost: 'Ont publié', fCont: 'Ont reçu un contact', fSold: 'Ont vendu',
+    convRate: 'Taux de contact', convSub: 'contacts ÷ vues (annonces en ligne)', topRate: 'Annonces qui convertissent le mieux (10 vues min.)', views: 'vues', contactsL: 'contacts',
+    searches: 'Recherches sans résultat (30 j)', noSearch: 'Aucune recherche sans résultat.',
+    sales: 'Ventes', sPub: 'Annonces publiées', sSold: 'Annonces vendues', sRate: 'Taux de vente', sDays: 'Délai moyen avant la vente',
+    ret: 'Rétention à 7 jours', retSub: 'inscrits de plus de 7 j revenus depuis', resp: 'Première réponse du vendeur', respSub: 'conversations (30 j)',
+    min: 'min', h: 'h', jours: 'j', pct: (a, b) => (b ? Math.round((a / b) * 100) + ' %' : '—') },
   ar: { title: 'الإحصائيات', users: 'المسجّلون', online: 'إعلانات منشورة', sold: 'إعلانات مباعة', shops: 'المتاجر',
     sellers7: 'بائعون نشطون (7 أيام)', talkers7: 'أشخاص يتراسلون (7 أيام)', reported: 'إعلانات مبلّغ عنها',
     contacts: 'التواصل (7 أيام)', call: 'اتصال', wa: 'واتساب', msg: 'رسائل', days: 'آخر 14 يوماً',
-    legAds: 'إعلانات', legUsers: 'مسجلون', legMsgs: 'رسائل', cats: 'الفئات (المنشورة)', cities: 'مدن المسجلين', none: 'لا توجد بيانات بعد.' },
+    legAds: 'إعلانات', legUsers: 'مسجلون', legMsgs: 'رسائل', cats: 'الفئات (المنشورة)', cities: 'مدن المسجلين', none: 'لا توجد بيانات بعد.',
+    funnel: 'مسار المستخدم', fReg: 'المسجّلون', fPost: 'نشروا إعلاناً', fCont: 'تلقّوا تواصلاً', fSold: 'باعوا', 
+    convRate: 'نسبة التواصل', convSub: 'التواصل ÷ المشاهدات (الإعلانات المنشورة)', topRate: 'أفضل الإعلانات تحويلاً (10 مشاهدات على الأقل)', views: 'مشاهدة', contactsL: 'تواصل',
+    searches: 'بحث بدون نتائج (30 يوماً)', noSearch: 'لا توجد عمليات بحث بدون نتائج.',
+    sales: 'المبيعات', sPub: 'إعلانات منشورة', sSold: 'إعلانات مباعة', sRate: 'نسبة البيع', sDays: 'متوسط المدة قبل البيع',
+    ret: 'الاحتفاظ بالمستخدمين (7 أيام)', retSub: 'مسجّلون منذ أكثر من 7 أيام عادوا', resp: 'أول ردّ من البائع', respSub: 'محادثات (30 يوماً)',
+    min: 'د', h: 'س', jours: 'يوم', pct: (a, b) => (b ? Math.round((a / b) * 100) + ' %' : '—') },
 };
 
 const fmt = (n) => (n || 0).toLocaleString('fr-FR');
@@ -43,6 +55,12 @@ export default function Stats() {
   }, [user?.admin]));
 
   const tot = data?.totals || {};
+  const f = data?.funnel || {};
+  const cv = data?.conv || {};
+  const sl = data?.sales || {};
+  const rt = data?.retention || {};
+  const rp = data?.response || {};
+  const respText = rp.ms != null ? (rp.ms < 3600000 ? Math.round(rp.ms / 60000) + ' ' + k.min : (Math.round((rp.ms / 3600000) * 10) / 10) + ' ' + k.h) : '—';
   const totals = [[tot.users, k.users], [tot.online, k.online], [tot.sold, k.sold], [tot.shops, k.shops],
     [tot.sellers7, k.sellers7], [tot.talkers7, k.talkers7], [tot.reported, k.reported]];
   // échelle commune pour les barres des 14 jours
@@ -65,6 +83,62 @@ export default function Stats() {
                   <Text style={[s.small, al]}>{l}</Text>
                 </View>
               ))}
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.funnel}</Text>
+              {[[f.registered, k.fReg], [f.posted, k.fPost], [f.contacted, k.fCont], [f.sold, k.fSold]].map(([n, l]) => (
+                <View key={l} style={[s.catRow, row]}>
+                  <Text style={[s.catName, al]} numberOfLines={1}>{l}</Text>
+                  <View style={s.catBarBox}><View style={[s.catBar, { width: k.pct(n, f.registered) === '—' ? '0%' : Math.max(2, (n / (f.registered || 1)) * 100) + '%' }]} /></View>
+                  <Text style={s.dayN}>{fmt(n)} · {k.pct(n, f.registered)}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.convRate}</Text>
+              <Text style={[s.big, al]}>{k.pct(cv.contacts, cv.views)}</Text>
+              <Text style={[s.small, al]}>{k.convSub} · {fmt(cv.views)} {k.views} · {fmt(cv.contacts)} {k.contactsL}</Text>
+              {(data.topRate || []).length > 0 && <Text style={[s.small, al, { marginTop: 4, fontWeight: '700' }]}>{k.topRate}</Text>}
+              {(data.topRate || []).map((a, i) => (
+                <View key={i} style={[s.catRow, row]}>
+                  <Text style={[s.catName, al, { width: undefined, flex: 1 }]} numberOfLines={1}>{a.title || '—'}</Text>
+                  <Text style={s.dayN}>{k.pct(a.contacts, a.views)} · {a.contacts}/{a.views}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.searches}</Text>
+              {(data.searches || []).length === 0 && <Text style={[s.small, al]}>{k.noSearch}</Text>}
+              {(data.searches || []).map((x, i) => (
+                <View key={i} style={[s.catRow, row]}>
+                  <Text style={[s.catName, al, { width: undefined, flex: 1 }]} numberOfLines={1}>{x.q}</Text>
+                  <Text style={s.dayN}>{fmt(x.n)}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.sales}</Text>
+              <View style={[s.contacts, row]}>
+                <View style={s.cChip}><Text style={s.cN}>{fmt(sl.published)}</Text><Text style={s.small}>{k.sPub}</Text></View>
+                <View style={s.cChip}><Text style={s.cN}>{fmt(sl.sold)}</Text><Text style={s.small}>{k.sSold}</Text></View>
+              </View>
+              <Text style={[s.small, al]}>{k.sRate}: {k.pct(sl.sold, sl.published)} · {k.sDays}: {sl.avgDays != null ? (Math.round(sl.avgDays * 10) / 10) + ' ' + k.jours : '—'}</Text>
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.ret}</Text>
+              <Text style={[s.big, al]}>{k.pct(rt.back, rt.base)}</Text>
+              <Text style={[s.small, al]}>{fmt(rt.back)} / {fmt(rt.base)} {k.retSub}</Text>
+            </View>
+
+            <View style={s.panel}>
+              <Text style={[s.h, al]}>{k.resp}</Text>
+              <Text style={[s.big, al]}>{respText}</Text>
+              <Text style={[s.small, al]}>{fmt(rp.n)} {k.respSub}</Text>
             </View>
 
             <View style={s.panel}>
