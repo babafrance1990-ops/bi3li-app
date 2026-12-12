@@ -81,7 +81,7 @@ export default function Home() {
       data={shown}
       numColumns={2}
       keyExtractor={(a) => a.id}
-      renderItem={({ item }) => <AdCard ad={item} list={shown} swipe />}
+      renderItem={({ item }) => <AdCard ad={item} list={shown} />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
       ListHeaderComponent={<CategoryBar grid value={cat} onChange={setCat} onShops={() => router.push('/boutiques')} />}
       onScroll={onScroll}
