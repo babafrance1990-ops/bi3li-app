@@ -58,6 +58,7 @@ function openFrom(response) {
   const d = response?.notification?.request?.content?.data || {};
   if (d.type === 'msg' && d.conv) router.push('/conversation/' + d.conv);
   else if (d.type === 'ad' && d.ad) router.push('/annonce/' + d.ad);
+  else if (d.type === 'report') router.push('/admin/reports');
 }
 
 export function usePushNavigation() {
