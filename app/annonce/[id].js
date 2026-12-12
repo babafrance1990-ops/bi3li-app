@@ -278,16 +278,16 @@ function AnnonceView({ id, active }) {
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
-          {/* Négociable + équivalent en anciennes ouguiyas */}
-          {(ad.nego || (ad.price > 0 && !ad.hidep && ad.punit !== 'old')) && (
-            <View style={[s.priceRow, rtl && { flexDirection: 'row-reverse' }]}>
-              {!!ad.nego && !ad.hidep && <Text style={s.nego}>{lang === 'ar' ? 'قابل للتفاوض' : 'Négociable'}</Text>}
-              {ad.price > 0 && !ad.hidep && ad.punit !== 'old' && <Text style={[s.old, align]}>{(lang === 'ar' ? 'أي ' : 'soit ') + oldAmount(ad.price * 10, lang) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM')}</Text>}
-            </View>
-          )}
+          {/* Équivalent en anciennes ouguiyas, juste sous le prix */}
+          {ad.price > 0 && !ad.hidep && ad.punit !== 'old' && <Text style={[s.old, align]}>{(lang === 'ar' ? 'أي ' : 'soit ') + oldAmount(ad.price * 10, lang) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM')}</Text>}
           <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ') + '  ·  ' + timeAgo(ad.t, lang)} />
           {/* Catégorie › sous-catégorie (le titre est déjà la sous-catégorie pour les annonces « auto-titre ») */}
-          {!!(cat || adSubInfo(ad, lang, t)) && <Text style={[s.crumb, align]}>{[cat ? cat[lang] : '', ad.tauto ? '' : adSubInfo(ad, lang, t)].filter(Boolean).join(' › ')}</Text>}
+          {(!!(cat || adSubInfo(ad, lang, t)) || (!!ad.nego && !ad.hidep)) && (
+            <View style={[s.crumbRow, rtl && { flexDirection: 'row-reverse' }]}>
+              {!!(cat || adSubInfo(ad, lang, t)) && <Text style={[s.crumb, align]}>{[cat ? cat[lang] : '', ad.tauto ? '' : adSubInfo(ad, lang, t)].filter(Boolean).join(' › ')}</Text>}
+              {!!ad.nego && !ad.hidep && <Text style={s.nego}>{lang === 'ar' ? 'قابل للتفاوض' : 'Négociable'}</Text>}
+            </View>
+          )}
 
           {/* Détails de l'annonce (comme sur le site) : critères clés en cases, puis le tableau (5 lignes, puis « tout voir ») */}
           {(() => {
@@ -493,6 +493,7 @@ const s = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: colors.text },
   price: { fontSize: 17, fontWeight: '700', color: colors.primary },
   crumb: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  crumbRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   muted: { color: colors.muted, fontSize: 13 },
   h2: { fontSize: 16, fontWeight: '700', marginTop: 16, color: colors.text },
   desc: { fontSize: 15, lineHeight: 23, color: colors.text },
