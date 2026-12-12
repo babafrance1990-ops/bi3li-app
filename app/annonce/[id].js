@@ -276,8 +276,6 @@ function AnnonceView({ id, active }) {
 
         <View style={s.box}>
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
-          {/* Catégorie › sous-catégorie (le titre est déjà la sous-catégorie pour les annonces « auto-titre ») */}
-          {!!(cat || adSubInfo(ad, lang, t)) && <Text style={[s.crumb, align]}>{[cat ? cat[lang] : '', ad.tauto ? '' : adSubInfo(ad, lang, t)].filter(Boolean).join(' › ')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
           {/* Négociable + équivalent en anciennes ouguiyas */}
@@ -288,6 +286,8 @@ function AnnonceView({ id, active }) {
             </View>
           )}
           <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ') + '  ·  ' + timeAgo(ad.t, lang)} />
+          {/* Catégorie › sous-catégorie (le titre est déjà la sous-catégorie pour les annonces « auto-titre ») */}
+          {!!(cat || adSubInfo(ad, lang, t)) && <Text style={[s.crumb, align]}>{[cat ? cat[lang] : '', ad.tauto ? '' : adSubInfo(ad, lang, t)].filter(Boolean).join(' › ')}</Text>}
 
           {/* Détails de l'annonce (comme sur le site) : critères clés en cases, puis le tableau (5 lignes, puis « tout voir ») */}
           {(() => {
