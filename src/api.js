@@ -168,7 +168,7 @@ export function oldAmount(x, lang) {
   if (!(x >= 1000)) return '\u2066' + Math.round(x) + '\u2069';
   const k = x / 1000;
   const txt = Number.isInteger(Math.round(k * 10) / 10) && Math.round(k * 10) % 10 === 0 ? String(Math.round(k)) : k.toFixed(1).replace('.', ',');
-  return '\u2066' + txt + ' ' + (lang === 'ar' ? 'ألف' : 'mil') + '\u2069';
+  return '\u2066' + txt + '\u2069 ' + (lang === 'ar' ? 'ألف' : 'mil');
 }
 
 // Prix comme sur le site : nouvelles ouguiyas (MRU) ou anciennes ouguiyas
