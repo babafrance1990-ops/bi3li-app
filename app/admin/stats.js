@@ -47,12 +47,16 @@ export default function Stats() {
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const [data, setData] = useState(null);
+  const [ov, setOv] = useState(null); // compteurs du jour (anciens chiffres de l'accueil admin)
   const [msg, setMsg] = useState('');
 
   useFocusEffect(useCallback(() => {
     if (!user?.admin) return;
     api.adminStats().then(setData).catch(() => setMsg(t('err')));
+    api.adminOverview().then((o) => setOv(o.counts || {})).catch(() => {});
   }, [user?.admin]));
+
+  const today = [[ov?.users, t('total')], [ov?.users24, t('new24')], [ov?.online, t('online')], [ov?.ads24, t('ads24')], [ov?.msgs24, t('msgs24')]];
 
   const tot = data?.totals || {};
   const f = data?.funnel || {};
@@ -76,6 +80,15 @@ export default function Stats() {
 
         {data && (
           <>
+            <View style={s.grid}>
+              {today.map(([n, l]) => (
+                <View key={l} style={s.card}>
+                  <Text style={s.big}>{fmt(n)}</Text>
+                  <Text style={[s.small, al]}>{l}</Text>
+                </View>
+              ))}
+            </View>
+
             <View style={s.grid}>
               {totals.map(([n, l]) => (
                 <View key={l} style={s.card}>

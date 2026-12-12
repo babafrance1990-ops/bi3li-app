@@ -1,6 +1,6 @@
 // Administration : tableau de bord et accès aux pages (signalements, utilisateurs, boutiques)
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
@@ -30,8 +30,6 @@ export default function Admin() {
     return () => { on = false; };
   }, [user?.admin]));
 
-  const c = data?.counts || {};
-  const stats = [[c.users, t('total')], [c.users24, t('new24')], [c.online, t('online')], [c.ads24, t('ads24')], [c.msgs24, t('msgs24')]];
   const nRep = data?.reports?.length || 0;
 
   const nav = [
@@ -49,17 +47,6 @@ export default function Admin() {
       <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
         {err && <Text style={[s.msg, al]}>{t('err')}</Text>}
 
-        {!data && !err ? <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} /> : (
-          <View style={s.statGrid}>
-            {stats.map(([n, l]) => (
-              <View key={l} style={s.stat}>
-                <Text style={s.statN}>{(n || 0).toLocaleString('fr-FR')}</Text>
-                <Text style={[s.statL, al]}>{l}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
         {nav.map((b) => (
           <Pressable key={b.path} style={[s.navBtn, row]} onPress={() => router.push(b.path)}>
             <IconText icon={b.icon} rtl={rtl} size={21} gap={12} style={s.navTxt} text={b.label} />
@@ -73,10 +60,6 @@ export default function Admin() {
 
 const s = StyleSheet.create({
   msg: { color: colors.danger, fontWeight: '700', fontSize: 14 },
-  statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  stat: { flexBasis: '31%', flexGrow: 1, backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 10, alignItems: 'center' },
-  statN: { fontSize: 20, fontWeight: '800', color: colors.primary },
-  statL: { fontSize: 12, color: colors.muted, textAlign: 'center' },
   navBtn: { alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18 },
   navTxt: { fontSize: 17, fontWeight: '700', color: colors.text },
   navArrow: { fontSize: 24, color: colors.muted },

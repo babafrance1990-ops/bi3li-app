@@ -282,7 +282,7 @@ export default function Conversation() {
           {iBlocked && <Pressable onPress={() => setBlock(false)} hitSlop={8}><Text style={s.unblock}>{t('unblock', { n: '' }).trim()}</Text></Pressable>}
         </View>
       ) : (
-      <View style={[s.inputBar, row, { paddingBottom: 8 + bottomPad }]}>
+      <View style={[s.inputBar, { flexDirection: 'row', paddingBottom: 8 + bottomPad }]}>
         {rs.rec ? (
           <View style={[s.recBar, row]}>
             <View style={s.recDot} />
