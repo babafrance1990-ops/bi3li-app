@@ -1,5 +1,5 @@
 // Vidéo et message vocal sur la fiche d'une annonce (comme sur le site)
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -7,12 +7,13 @@ import { videoPoster } from '../videoPoster';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
 import { colors, radius } from '../theme';
-import { Clapperboard, Play } from 'lucide-react-native';
+import { Clapperboard, Maximize, Play } from 'lucide-react-native';
 
 // Vidéo : on affiche une image de la vidéo ; la lecture ne démarre qu'à l'appui (économie de données)
 export function AdVideo({ url, width, label }) {
   const [poster, setPoster] = useState(null);
   const [started, setStarted] = useState(false);
+  const viewRef = useRef(null); // pour ouvrir le plein écran avec le bouton ⛶
   const player = useVideoPlayer(started ? url : null, (p) => { p.loop = false; });
 
   useEffect(() => {
@@ -26,7 +27,13 @@ export function AdVideo({ url, width, label }) {
   return (
     <View style={[styles.video, { width, height: width * 0.75 }]}>
       {started ? (
-        <VideoView player={player} style={StyleSheet.absoluteFill} nativeControls contentFit="contain" />
+        <>
+          <VideoView ref={viewRef} player={player} style={StyleSheet.absoluteFill} nativeControls contentFit="contain" fullscreenOptions={{ enable: true }} />
+          {/* Plein écran : bouton explicite (le menu natif ne l'affiche pas toujours) */}
+          <Pressable hitSlop={10} onPress={() => viewRef.current?.enterFullscreen()} accessibilityLabel="Plein écran" style={styles.full}>
+            <Maximize size={18} color="#fff" strokeWidth={2} />
+          </Pressable>
+        </>
       ) : (
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setStarted(true)}>
           {poster && <Image source={poster} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
@@ -53,6 +60,7 @@ const styles = StyleSheet.create({
   playWrap: { position: 'absolute', top: '50%', left: '50%', width: 64, height: 64, marginLeft: -32, marginTop: -32 },
   play: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   playTxt: { color: '#fff', fontSize: 26, marginLeft: 4 },
+  full: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 8, padding: 6 },
   tag: { position: 'absolute', bottom: 10, left: 10, color: '#fff', backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden', fontWeight: '700' },
   voice: { backgroundColor: '#EEF5F0', borderRadius: radius.m, padding: 12, marginTop: 10 },
   voiceTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },
