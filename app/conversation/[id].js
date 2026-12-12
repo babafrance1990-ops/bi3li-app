@@ -34,7 +34,7 @@ const T = {
     r1: 'Oui, c’est toujours disponible. Vous pouvez passer le voir.', r2: 'Mon dernier prix est {p}. On peut en discuter sur place.',
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
     first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
-    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', voiceRec: 'Maintenez pour enregistrer un message vocal', voiceSlide: '‹ Glissez pour annuler', voiceCancel: 'Relâchez pour annuler', voiceShort: 'Message trop court', delVoice: 'Supprimer ce message vocal ?', delOk: 'Supprimer', delNo: 'Annuler', delFail: 'Suppression impossible. Réessayez.', voiceErr: 'Impossible d’enregistrer le message. Réessayez.', recDenied: 'Autorisez le micro dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
+    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', voiceRec: 'Maintenez pour enregistrer un message vocal', voiceSlide: '‹ Glissez pour annuler', voiceCancel: 'Relâchez pour annuler', voiceShort: 'Message trop court', delMsg: 'Supprimer ce message ?', delOk: 'Supprimer', delNo: 'Annuler', delFail: 'Suppression impossible. Réessayez.', voiceErr: 'Impossible d’enregistrer le message. Réessayez.', recDenied: 'Autorisez le micro dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
     menu: 'Options', block: 'Bloquer {n}', unblock: 'Débloquer {n}', report: 'Signaler {n}', cancel: 'Annuler',
     blockQ: 'Bloquer {n} ? Vous ne pourrez plus vous écrire. Vous pourrez le débloquer dans Mon compte.', blockYes: 'Bloquer',
     blocked: 'Vous avez bloqué cette personne.', cant: 'Vous ne pouvez pas écrire à cette personne.',
@@ -47,7 +47,7 @@ const T = {
     r1: 'نعم، ما زال متاحاً. يمكنك المرور لرؤيته.', r2: 'آخر سعر هو {p}. يمكننا التفاهم عند اللقاء.',
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
     first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
-    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', voiceRec: 'اضغط مطولاً لتسجيل رسالة صوتية', voiceSlide: 'اسحب للإلغاء ‹', voiceCancel: 'ارفع الإصبع للإلغاء', voiceShort: 'الرسالة قصيرة جداً', delVoice: 'حذف هذه الرسالة الصوتية؟', delOk: 'حذف', delNo: 'إلغاء', delFail: 'تعذّر الحذف. أعد المحاولة.', voiceErr: 'تعذّر تسجيل الرسالة. أعد المحاولة.', recDenied: 'اسمح بالميكروفون من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
+    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', voiceRec: 'اضغط مطولاً لتسجيل رسالة صوتية', voiceSlide: 'اسحب للإلغاء ‹', voiceCancel: 'ارفع الإصبع للإلغاء', voiceShort: 'الرسالة قصيرة جداً', delMsg: 'حذف هذه الرسالة؟', delOk: 'حذف', delNo: 'إلغاء', delFail: 'تعذّر الحذف. أعد المحاولة.', voiceErr: 'تعذّر تسجيل الرسالة. أعد المحاولة.', recDenied: 'اسمح بالميكروفون من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
     menu: 'خيارات', block: 'حظر {n}', unblock: 'إلغاء حظر {n}', report: 'الإبلاغ عن {n}', cancel: 'إلغاء',
     blockQ: 'حظر {n}؟ لن تتمكنا من المراسلة. يمكنك إلغاء الحظر من «حسابي».', blockYes: 'حظر',
     blocked: 'لقد حظرت هذا الشخص.', cant: 'لا يمكنك مراسلة هذا الشخص.',
@@ -112,7 +112,7 @@ export default function Conversation() {
       const img = photo ? await preparePhoto(photo) : undefined;
       const r = await api.sendMsg(id, body, img);
       setPending((p) => p.filter((m) => m.key !== local.key));
-      if (conv) addLocalMessage(id, { me: true, txt: body, t: r.t, img: r.img || '' });
+      if (conv) addLocalMessage(id, { id: r.id, me: true, txt: body, t: r.t, img: r.img || '' });
       refreshConvs().catch(() => {});
     } catch (e) {
       if (e.code === 'blocked_user') { setPending((p) => p.filter((m) => m.key !== local.key)); setCant(true); return; }
@@ -157,9 +157,9 @@ export default function Conversation() {
     }
   }
 
-  // Suppression d'un vocal déjà envoyé (il disparaît aussi chez l'autre personne)
-  function askDeleteVoice(m) {
-    Alert.alert(t('delVoice'), undefined, [
+  // Suppression d'un message déjà envoyé (texte, photo ou vocal) : il disparaît aussi chez l'autre personne
+  function askDeleteMsg(m) {
+    Alert.alert(t('delMsg'), undefined, [
       { text: t('delNo'), style: 'cancel' },
       { text: t('delOk'), style: 'destructive', onPress: async () => {
         try {
@@ -243,7 +243,7 @@ export default function Conversation() {
             const img = m.localImg || (m.img ? mediaUrl(m.img) : null);
             const hasVoice = !!m.voiceLocal || !!m.voice;
             return (
-              <Pressable onPress={() => m.status === 'failed' && retry(m)} onLongPress={() => mine && hasVoice && m.id && !m.status && askDeleteVoice(m)} delayLongPress={350} style={{ alignSelf: side, maxWidth: '80%' }}>
+              <Pressable onPress={() => m.status === 'failed' && retry(m)} onLongPress={() => mine && m.id && !m.status && askDeleteMsg(m)} delayLongPress={350} style={{ alignSelf: side, maxWidth: '80%' }}>
                 <View style={[s.bubble, mine ? s.mine : s.theirs, m.status === 'failed' && { opacity: 0.6 }]}>
                   {img && <Image source={img} style={s.msgImg} contentFit="cover" />}
                   {hasVoice && <MsgVoice src={m.voice} uri={m.voiceLocal} mine={mine} />}
