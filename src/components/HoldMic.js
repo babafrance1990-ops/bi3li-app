@@ -1,7 +1,8 @@
 // Bouton micro façon WhatsApp : on maintient le doigt pour enregistrer, on relâche pour envoyer,
-// on glisse vers le côté pour annuler. Utilise expo-audio (déjà dans l'appli) : aucun module natif en plus.
+// on glisse vers le côté pour annuler. Le bouton vert grossit dès que le doigt se pose.
+// Utilise expo-audio (déjà dans l'appli) : aucun module natif en plus.
 import { useEffect, useRef, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, PanResponder, StyleSheet } from 'react-native';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { Mic } from 'lucide-react-native';
 import { notify } from '../notify';
@@ -10,6 +11,7 @@ import { colors } from '../theme';
 const MAX_SEC = 60;       // 1 minute au plus
 const CANCEL_PX = 80;     // glisser de plus de 80 px pour annuler
 const MIN_SEC = 1;        // moins d'une seconde : pas envoyé
+const SIZE = 52;
 
 export default function HoldMic({ onSend, onState, t, rtl }) {
   const recorder = useAudioRecorder(RecordingPresets.LOW_QUALITY);
@@ -21,6 +23,12 @@ export default function HoldMic({ onSend, onState, t, rtl }) {
   const started = useRef(false);   // enregistrement réellement lancé
   const pressing = useRef(false);  // doigt posé
   const cancelRef = useRef(false); // glissé pour annuler
+  const grow = useRef(new Animated.Value(1)).current;
+
+  // Réaction immédiate au toucher : le bouton grossit, il revient à la taille normale au relâchement
+  function press(on) {
+    Animated.spring(grow, { toValue: on ? 1.3 : 1, friction: 5, tension: 180, useNativeDriver: true }).start();
+  }
 
   // Remonte l'état à l'écran (barre d'enregistrement)
   useEffect(() => { if (onState) onState({ rec, sec, cancelling }); }, [rec, sec, cancelling]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -29,6 +37,7 @@ export default function HoldMic({ onSend, onState, t, rtl }) {
     pressing.current = true;
     cancelRef.current = false;
     setCancelling(false);
+    press(true);
     try {
       const perm = await requestRecordingPermissionsAsync();
       if (!perm.granted) { notify(t('recDenied')); return; }
@@ -52,6 +61,7 @@ export default function HoldMic({ onSend, onState, t, rtl }) {
 
   async function finish() {
     pressing.current = false;
+    press(false);
     if (!started.current) return;
     started.current = false;
     clearInterval(timer.current);
@@ -88,13 +98,17 @@ export default function HoldMic({ onSend, onState, t, rtl }) {
   useEffect(() => () => clearInterval(timer.current), []);
 
   return (
-    <View {...pan.panHandlers} style={[s.btn, rec && s.btnOn]} accessibilityLabel={t('voiceRec')}>
-      <Mic size={24} color={rec ? '#fff' : colors.primary} strokeWidth={1.9} />
-    </View>
+    <Animated.View
+      {...pan.panHandlers}
+      style={[s.btn, { transform: [{ scale: grow }] }, rec && s.btnRec]}
+      accessibilityLabel={t('voiceRec')}
+    >
+      <Mic size={24} color="#fff" strokeWidth={2} />
+    </Animated.View>
   );
 }
 
 const s = StyleSheet.create({
-  btn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
-  btnOn: { backgroundColor: colors.danger },
+  btn: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  btnRec: { backgroundColor: colors.primaryDark },
 });

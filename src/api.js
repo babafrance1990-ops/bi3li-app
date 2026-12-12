@@ -114,6 +114,7 @@ export const api = {
   convs: () => request('/api/convs'), // → { convs: [{ id, adId, title, seller (= l'autre personne), otherId, otherAvatar, otherRead, buyer, updated, msgs: [{ me, txt, t, img }], unread }] }
   openConv: (adId) => request('/api/convs', { method: 'POST', body: { adId } }), // → { id } ; erreur own_ad
   sendMsg: (id, txt, img, voice) => request('/api/convs/' + id + '/messages', { method: 'POST', body: { txt, img, voice } }), // → { ok, t, img, voice }
+  deleteMsg: (convId, msgId) => request('/api/convs/' + convId + '/messages/' + msgId, { method: 'DELETE' }),
   reportConv: (id, reason) => request('/api/convs/' + id + '/report', { method: 'POST', body: { reason } }),
   blocks: () => request('/api/blocks'), // → { blocks: [{ id, name, avatar, t }] }
   block: (id, blocked = true) => request('/api/blocks', { method: 'POST', body: { id, blocked } }),

@@ -30,6 +30,16 @@ export function addLocalMessage(convId, msg) {
   emit();
 }
 
+// Retire un message supprimé (affichage immédiat)
+export function removeLocalMessage(convId, msgId) {
+  if (!convs) return;
+  const c = convs.find((x) => x.id === convId);
+  if (!c) return;
+  c.msgs = c.msgs.filter((m) => m.id !== msgId);
+  convs = [...convs];
+  emit();
+}
+
 export function markReadLocal(convId) {
   const c = convs?.find((x) => x.id === convId);
   if (c && c.unread) { c.unread = 0; convs = [...convs]; emit(); }

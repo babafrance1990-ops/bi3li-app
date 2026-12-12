@@ -4,13 +4,13 @@
 // - Photo dans un message, « ✓✓ vu » quand l'autre a lu, rafraîchissement toutes les 4 secondes.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adCache, api, mediaUrl, priceText } from '../../src/api';
-import { addLocalMessage, markReadLocal, refreshConvs, shortTime, useConvs } from '../../src/chat';
+import { addLocalMessage, markReadLocal, removeLocalMessage, refreshConvs, shortTime, useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
 import { notify } from '../../src/notify';
 import { pickPhotos, preparePhoto } from '../../src/photos';
@@ -34,7 +34,7 @@ const T = {
     r1: 'Oui, c’est toujours disponible. Vous pouvez passer le voir.', r2: 'Mon dernier prix est {p}. On peut en discuter sur place.',
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
     first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
-    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', voiceRec: 'Maintenez pour enregistrer un message vocal', voiceSlide: '‹ Glissez pour annuler', voiceCancel: 'Relâchez pour annuler', voiceShort: 'Message trop court', voiceErr: 'Impossible d’enregistrer le message. Réessayez.', recDenied: 'Autorisez le micro dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
+    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', voiceRec: 'Maintenez pour enregistrer un message vocal', voiceSlide: '‹ Glissez pour annuler', voiceCancel: 'Relâchez pour annuler', voiceShort: 'Message trop court', delVoice: 'Supprimer ce message vocal ?', delOk: 'Supprimer', delNo: 'Annuler', delFail: 'Suppression impossible. Réessayez.', voiceErr: 'Impossible d’enregistrer le message. Réessayez.', recDenied: 'Autorisez le micro dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
     menu: 'Options', block: 'Bloquer {n}', unblock: 'Débloquer {n}', report: 'Signaler {n}', cancel: 'Annuler',
     blockQ: 'Bloquer {n} ? Vous ne pourrez plus vous écrire. Vous pourrez le débloquer dans Mon compte.', blockYes: 'Bloquer',
     blocked: 'Vous avez bloqué cette personne.', cant: 'Vous ne pouvez pas écrire à cette personne.',
@@ -47,7 +47,7 @@ const T = {
     r1: 'نعم، ما زال متاحاً. يمكنك المرور لرؤيته.', r2: 'آخر سعر هو {p}. يمكننا التفاهم عند اللقاء.',
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
     first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
-    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', voiceRec: 'اضغط مطولاً لتسجيل رسالة صوتية', voiceSlide: 'اسحب للإلغاء ‹', voiceCancel: 'ارفع الإصبع للإلغاء', voiceShort: 'الرسالة قصيرة جداً', voiceErr: 'تعذّر تسجيل الرسالة. أعد المحاولة.', recDenied: 'اسمح بالميكروفون من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
+    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', voiceRec: 'اضغط مطولاً لتسجيل رسالة صوتية', voiceSlide: 'اسحب للإلغاء ‹', voiceCancel: 'ارفع الإصبع للإلغاء', voiceShort: 'الرسالة قصيرة جداً', delVoice: 'حذف هذه الرسالة الصوتية؟', delOk: 'حذف', delNo: 'إلغاء', delFail: 'تعذّر الحذف. أعد المحاولة.', voiceErr: 'تعذّر تسجيل الرسالة. أعد المحاولة.', recDenied: 'اسمح بالميكروفون من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
     menu: 'خيارات', block: 'حظر {n}', unblock: 'إلغاء حظر {n}', report: 'الإبلاغ عن {n}', cancel: 'إلغاء',
     blockQ: 'حظر {n}؟ لن تتمكنا من المراسلة. يمكنك إلغاء الحظر من «حسابي».', blockYes: 'حظر',
     blocked: 'لقد حظرت هذا الشخص.', cant: 'لا يمكنك مراسلة هذا الشخص.',
@@ -149,12 +149,28 @@ export default function Conversation() {
       const voice = await voiceDataUrl(uri);
       const r = await api.sendMsg(id, '', undefined, voice);
       setPending((p) => p.filter((m) => m.key !== local.key));
-      if (conv) addLocalMessage(id, { me: true, txt: '', t: r.t, img: '', voice: r.voice || '' });
+      if (conv) addLocalMessage(id, { id: r.id, me: true, txt: '', t: r.t, img: '', voice: r.voice || '' });
       refreshConvs().catch(() => {});
     } catch (e) {
       if (e.code === 'blocked_user') { setPending((p) => p.filter((m) => m.key !== local.key)); setCant(true); return; }
       setPending((p) => p.map((m) => (m.key === local.key ? { ...m, status: 'failed' } : m)));
     }
+  }
+
+  // Suppression d'un vocal déjà envoyé (il disparaît aussi chez l'autre personne)
+  function askDeleteVoice(m) {
+    Alert.alert(t('delVoice'), undefined, [
+      { text: t('delNo'), style: 'cancel' },
+      { text: t('delOk'), style: 'destructive', onPress: async () => {
+        try {
+          await api.deleteMsg(id, m.id);
+          removeLocalMessage(id, m.id);
+          refreshConvs().catch(() => {});
+        } catch {
+          notify(t('delFail'));
+        }
+      } },
+    ]);
   }
 
   async function addPhoto(source = 'library') {
@@ -227,7 +243,7 @@ export default function Conversation() {
             const img = m.localImg || (m.img ? mediaUrl(m.img) : null);
             const hasVoice = !!m.voiceLocal || !!m.voice;
             return (
-              <Pressable onPress={() => m.status === 'failed' && retry(m)} style={{ alignSelf: side, maxWidth: '80%' }}>
+              <Pressable onPress={() => m.status === 'failed' && retry(m)} onLongPress={() => mine && hasVoice && m.id && !m.status && askDeleteVoice(m)} delayLongPress={350} style={{ alignSelf: side, maxWidth: '80%' }}>
                 <View style={[s.bubble, mine ? s.mine : s.theirs, m.status === 'failed' && { opacity: 0.6 }]}>
                   {img && <Image source={img} style={s.msgImg} contentFit="cover" />}
                   {hasVoice && <MsgVoice src={m.voice} uri={m.voiceLocal} mine={mine} />}
@@ -267,7 +283,6 @@ export default function Conversation() {
         </View>
       ) : (
       <View style={[s.inputBar, row, { paddingBottom: 8 + bottomPad }]}>
-        <Pressable onPress={choosePhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
         {rs.rec ? (
           <View style={[s.recBar, row]}>
             <View style={s.recDot} />
@@ -277,6 +292,9 @@ export default function Conversation() {
         ) : (
           <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
             multiline maxLength={500} />
+        )}
+        {!txt.trim() && !rs.rec && (
+          <Pressable onPress={choosePhoto} hitSlop={8} style={s.camBtn} accessibilityLabel={t('photoFrom')}><Camera size={24} color={colors.primaryDark} strokeWidth={1.9} /></Pressable>
         )}
         {txt.trim() && !rs.rec ? (
           <Pressable onPress={() => send(txt)} style={s.sendBtn}>
@@ -312,6 +330,7 @@ const s = StyleSheet.create({
   quickTxt: { color: colors.primaryDark, fontWeight: '600', fontSize: 13 },
   inputBar: { alignItems: 'flex-end', gap: 8, paddingHorizontal: 10, paddingTop: 8, backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.border },
   iconBtn: { paddingBottom: 8 },
+  camBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, maxHeight: 110, minHeight: 42, backgroundColor: colors.bg, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, fontSize: 16, color: colors.text },
   sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   blockBar: { alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderColor: colors.border },
