@@ -20,7 +20,11 @@ import { colors, radius } from '../../src/theme';
 import BackButton from '../../src/components/BackButton';
 import { useBottomPad } from '../../src/useKbPad';
 import HomeButton from '../../src/components/HomeButton';
-import { Ban, Camera, Check, CheckCheck, Lock, MoreVertical, SendHorizontal, TriangleAlert } from 'lucide-react-native';
+import { Ban, Camera, Check, CheckCheck, Lock, Mic, MoreVertical, SendHorizontal, TriangleAlert } from 'lucide-react-native';
+import VoiceRecorder from '../../src/components/VoiceRecorder';
+import VoicePlayer from '../../src/components/VoicePlayer';
+import { useVoiceUri } from '../../src/voiceHooks';
+import { voiceDataUrl } from '../../src/media';
 import { IconText } from '../../src/components/Icon';
 
 const T = {
@@ -30,7 +34,7 @@ const T = {
     r1: 'Oui, c’est toujours disponible. Vous pouvez passer le voir.', r2: 'Mon dernier prix est {p}. On peut en discuter sur place.',
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
     first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
-    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', err: 'Message non envoyé. Vérifiez votre connexion.',
+    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', voiceRec: 'Enregistrer un message vocal', voiceStop: 'Arrêter', voiceHelp: 'Appuyez pour enregistrer (1 minute max).', voiceOk: 'Message vocal prêt', voiceDel: 'Annuler', voiceErr: 'Impossible d’enregistrer le message. Réessayez.', recDenied: 'Autorisez le micro dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
     menu: 'Options', block: 'Bloquer {n}', unblock: 'Débloquer {n}', report: 'Signaler {n}', cancel: 'Annuler',
     blockQ: 'Bloquer {n} ? Vous ne pourrez plus vous écrire. Vous pourrez le débloquer dans Mon compte.', blockYes: 'Bloquer',
     blocked: 'Vous avez bloqué cette personne.', cant: 'Vous ne pouvez pas écrire à cette personne.',
@@ -43,7 +47,7 @@ const T = {
     r1: 'نعم، ما زال متاحاً. يمكنك المرور لرؤيته.', r2: 'آخر سعر هو {p}. يمكننا التفاهم عند اللقاء.',
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
     first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
-    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
+    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', voiceRec: 'سجّل رسالة صوتية', voiceStop: 'إيقاف', voiceHelp: 'اضغط للتسجيل (دقيقة كحد أقصى).', voiceOk: 'الرسالة الصوتية جاهزة', voiceDel: 'إلغاء', voiceErr: 'تعذّر تسجيل الرسالة. أعد المحاولة.', recDenied: 'اسمح بالميكروفون من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
     menu: 'خيارات', block: 'حظر {n}', unblock: 'إلغاء حظر {n}', report: 'الإبلاغ عن {n}', cancel: 'إلغاء',
     blockQ: 'حظر {n}؟ لن تتمكنا من المراسلة. يمكنك إلغاء الحظر من «حسابي».', blockYes: 'حظر',
     blocked: 'لقد حظرت هذا الشخص.', cant: 'لا يمكنك مراسلة هذا الشخص.',
@@ -51,6 +55,12 @@ const T = {
     alsoBlock: 'إبلاغ وحظر',
   },
 };
+
+// Message vocal : lecteur comme sur les annonces ; le fichier reçu est téléchargé puis gardé en cache
+function MsgVoice({ src, uri, mine }) {
+  const cached = useVoiceUri(null, uri ? null : (src || null));
+  return <View style={{ minWidth: 200 }}><VoicePlayer uri={uri || cached} compact dark={!!mine} /></View>;
+}
 
 export default function Conversation() {
   const { id, adId: adIdParam } = useLocalSearchParams();
@@ -125,7 +135,25 @@ export default function Conversation() {
     if (Platform.OS === 'web') { notify(b.text + ' ?', [{ text: b.text, onPress: b.onPress }]); return; }
     notify(t('menu'), [r, b, { text: t('cancel'), style: 'cancel' }]);
   }
-  const retry = (m) => { setPending((p) => p.filter((x) => x.key !== m.key)); send(m.txt, m.photo); };
+  const retry = (m) => { setPending((p) => p.filter((x) => x.key !== m.key)); if (m.voiceLocal) sendVoice(m.voiceLocal); else send(m.txt, m.photo); };
+
+  // Message vocal : l'enregistrement part tout de suite dans la conversation
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  async function sendVoice(uri) {
+    setVoiceOpen(false);
+    const local = { key: 'l' + Date.now() + Math.random(), me: true, txt: '', t: Date.now(), voiceLocal: uri, status: 'sending' };
+    setPending((p) => [...p, local]);
+    try {
+      const voice = await voiceDataUrl(uri);
+      const r = await api.sendMsg(id, '', undefined, voice);
+      setPending((p) => p.filter((m) => m.key !== local.key));
+      if (conv) addLocalMessage(id, { me: true, txt: '', t: r.t, img: '', voice: r.voice || '' });
+      refreshConvs().catch(() => {});
+    } catch (e) {
+      if (e.code === 'blocked_user') { setPending((p) => p.filter((m) => m.key !== local.key)); setCant(true); return; }
+      setPending((p) => p.map((m) => (m.key === local.key ? { ...m, status: 'failed' } : m)));
+    }
+  }
 
   async function addPhoto(source = 'library') {
     try {
@@ -195,10 +223,12 @@ export default function Conversation() {
             const mine = m.me;
             const side = mine === !rtl ? 'flex-end' : 'flex-start';
             const img = m.localImg || (m.img ? mediaUrl(m.img) : null);
+            const hasVoice = !!m.voiceLocal || !!m.voice;
             return (
               <Pressable onPress={() => m.status === 'failed' && retry(m)} style={{ alignSelf: side, maxWidth: '80%' }}>
                 <View style={[s.bubble, mine ? s.mine : s.theirs, m.status === 'failed' && { opacity: 0.6 }]}>
                   {img && <Image source={img} style={s.msgImg} contentFit="cover" />}
+                  {hasVoice && <MsgVoice src={m.voice} uri={m.voiceLocal} mine={mine} />}
                   {!!m.txt && <Text style={[s.msgTxt, mine && { color: '#fff' }]}>{m.txt}</Text>}
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end' }}>
                     <Text style={[s.msgTime, mine && { color: '#EEF5F0' }]}>{m.status === 'sending' ? t('sending') : shortTime(m.t, lang)}</Text>
@@ -234,14 +264,23 @@ export default function Conversation() {
           {iBlocked && <Pressable onPress={() => setBlock(false)} hitSlop={8}><Text style={s.unblock}>{t('unblock', { n: '' }).trim()}</Text></Pressable>}
         </View>
       ) : (
+      <>
+      {voiceOpen && (
+        <View style={{ paddingHorizontal: 12, paddingTop: 8, backgroundColor: colors.white }}>
+          <VoiceRecorder t={t} rtl={rtl} uri={null} saved={false} savedData={null} savedId="message"
+            onRecorded={(u) => sendVoice(u)} onRemove={() => setVoiceOpen(false)} />
+        </View>
+      )}
       <View style={[s.inputBar, row, { paddingBottom: 8 + bottomPad }]}>
         <Pressable onPress={choosePhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
+        <Pressable onPress={() => setVoiceOpen((v) => !v)} hitSlop={8} style={s.iconBtn}><Mic size={24} color={voiceOpen ? colors.danger : colors.primary} strokeWidth={1.9} /></Pressable>
         <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
           multiline maxLength={500} />
         <Pressable onPress={() => send(txt)} disabled={!txt.trim()} style={[s.sendBtn, !txt.trim() && { opacity: 0.4 }]}>
           <SendHorizontal size={20} color="#fff" strokeWidth={2.2} style={rtl ? { transform: [{ scaleX: -1 }] } : null} />
         </Pressable>
       </View>
+      </>
       )}
     </KeyboardAvoidingView>
   );
