@@ -20,7 +20,7 @@ const T = {
     d_7d: '7 jours', d_30d: '30 jours', opts: 'Options', photo: 'Avec photo', nego: 'Prix à discuter', deliv: 'Livraison possible',
     seller: 'Vendeur', s_: 'Tous', s_part: 'Particuliers', s_pro: 'Commerçants', sort: 'Trier', so_new: 'Plus récentes',
     so_pa: 'Prix croissant', so_pd: 'Prix décroissant', deal: 'Vente ou location', sale: 'Vente', rent: 'Location', kind: 'Type de bien',
-    brand: 'Marque (ex. Toyota)', yearMin: 'Année minimum', fuel: 'Carburant', gear: 'Boîte de vitesses',
+    brand: 'Marque', yearMin: 'Année minimum', fuel: 'Carburant', gear: 'Boîte de vitesses',
     size: 'Taille', color: 'Couleur', minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
@@ -29,7 +29,7 @@ const T = {
     d_7d: '7 أيام', d_30d: '30 يوماً', opts: 'خيارات', photo: 'مع صور', nego: 'السعر قابل للنقاش', deliv: 'التوصيل ممكن',
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
     so_pa: 'السعر تصاعدياً', so_pd: 'السعر تنازلياً', deal: 'بيع أم إيجار', sale: 'بيع', rent: 'إيجار', kind: 'نوع العقار',
-    brand: 'الماركة (مثلاً تويوتا)', yearMin: 'أقل سنة', fuel: 'الوقود', gear: 'ناقل الحركة',
+    brand: 'الماركة', yearMin: 'أقل سنة', fuel: 'الوقود', gear: 'ناقل الحركة',
     size: 'المقاس', color: 'اللون', minCap: 'أقل سعر', maxCap: 'أعلى سعر', kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
   },
 };
@@ -48,6 +48,8 @@ const VL = {
 };
 const HAS = { mode: ['brand', 'size', 'color', 'cond'], maison: ['cond'], menager: ['cond'], fam: ['size', 'cond'], beaute: ['brand', 'cond'], equip: ['brand', 'cond'] };
 const STORAGE_OPTS = ['32', '64', '128', '256', '512'];
+// Marques de voitures : les plus utilisées en Mauritanie d'abord, puis quelques autres
+const BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Peugeot', 'Renault', 'Nissan', 'BMW', 'Kia', 'Honda', 'Suzuki', 'Mitsubishi', 'Volkswagen'];
 const digits = (v) => String(v || '').replace(/\D/g, '');
 
 // Champ déroulant : titre au-dessus, valeur + flèche, trait vert quand un choix est fait
@@ -154,7 +156,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             )}
             {cat === 'auto' && (
               <>
-                <Box {...P} label={t('brand')} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} />
+                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...BRANDS.map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
                 <Box {...P} label={t('yearMin')} value={f.yearMin} onChangeText={(v) => set({ yearMin: digits(v).slice(0, 4) })} placeholder={t('yearMin')} numeric />
                 <Drop {...P} label={t('fuel')} value={f.fuel || ''} options={fromMap(VL.fuel)} onPick={(v) => set({ fuel: v })} />
                 <Drop {...P} label={t('gear')} value={f.gear || ''} options={fromMap(VL.gear)} onPick={(v) => set({ gear: v })} />
