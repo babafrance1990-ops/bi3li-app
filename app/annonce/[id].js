@@ -34,6 +34,8 @@ import { Ic, IconText } from '../../src/components/Icon';
 
 const W = Dimensions.get('window').width;
 const H = Dimensions.get('window').height;
+// Annonces similaires : 2 et demie visibles à l'écran (la demie annonce montre qu'il faut défiler)
+const SIM_W = Math.round((W - 22 - 20) / 2.5);
 // Raisons de signalement (le texte français est envoyé à l'équipe, comme sur le site)
 const REASONS = [
   ['scam', 'Arnaque ou fausse annonce', 'احتيال أو إعلان مزيف'],
@@ -376,7 +378,7 @@ function AnnonceView({ id, active }) {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled
                 contentContainerStyle={{ gap: 10, paddingHorizontal: 11, flexDirection: rtl ? 'row-reverse' : 'row' }}>
                 {similar.map((a) => (
-                  <View key={a.id} style={{ width: 165 }}><AdCard ad={a} list={similar} /></View>
+                  <View key={a.id} style={{ width: SIM_W }}><AdCard ad={a} list={similar} /></View>
                 ))}
               </ScrollView>
             </>
