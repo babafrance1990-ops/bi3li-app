@@ -30,7 +30,7 @@ const T = {
     r1: 'Oui, c’est toujours disponible. Vous pouvez passer le voir.', r2: 'Mon dernier prix est {p}. On peut en discuter sur place.',
     r3: 'On peut se voir près de : {l}. Appelez-moi avant de venir.',
     first: 'Le vendeur verra la conversation dès votre premier message.', safety: 'Ne payez jamais avant d’avoir vu l’article.',
-    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', err: 'Message non envoyé. Vérifiez votre connexion.',
+    perm: 'Autorisez l’accès aux photos dans les réglages du téléphone.', photoFrom: 'Ajouter une photo', photoCam: 'Prendre une photo', photoGal: 'Galerie', photoCancel: 'Annuler', err: 'Message non envoyé. Vérifiez votre connexion.',
     menu: 'Options', block: 'Bloquer {n}', unblock: 'Débloquer {n}', report: 'Signaler {n}', cancel: 'Annuler',
     blockQ: 'Bloquer {n} ? Vous ne pourrez plus vous écrire. Vous pourrez le débloquer dans Mon compte.', blockYes: 'Bloquer',
     blocked: 'Vous avez bloqué cette personne.', cant: 'Vous ne pouvez pas écrire à cette personne.',
@@ -43,7 +43,7 @@ const T = {
     r1: 'نعم، ما زال متاحاً. يمكنك المرور لرؤيته.', r2: 'آخر سعر هو {p}. يمكننا التفاهم عند اللقاء.',
     r3: 'يمكن أن نلتقي قرب: {l}. اتصل بي قبل المجيء.',
     first: 'سيرى البائع المحادثة بعد رسالتك الأولى.', safety: 'لا تدفع أبداً قبل رؤية السلعة.',
-    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
+    perm: 'اسمح بالوصول إلى الصور من إعدادات الهاتف.', photoFrom: 'إضافة صورة', photoCam: 'التقاط صورة', photoGal: 'المعرض', photoCancel: 'إلغاء', err: 'لم تُرسل الرسالة. تحقق من الاتصال.',
     menu: 'خيارات', block: 'حظر {n}', unblock: 'إلغاء حظر {n}', report: 'الإبلاغ عن {n}', cancel: 'إلغاء',
     blockQ: 'حظر {n}؟ لن تتمكنا من المراسلة. يمكنك إلغاء الحظر من «حسابي».', blockYes: 'حظر',
     blocked: 'لقد حظرت هذا الشخص.', cant: 'لا يمكنك مراسلة هذا الشخص.',
@@ -127,11 +127,19 @@ export default function Conversation() {
   }
   const retry = (m) => { setPending((p) => p.filter((x) => x.key !== m.key)); send(m.txt, m.photo); };
 
-  async function addPhoto() {
+  async function addPhoto(source = 'library') {
     try {
-      const [p] = await pickPhotos('library', 1);
+      const [p] = await pickPhotos(source, 1);
       if (p) send(txt, p).then(() => setTxt(''));
     } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+  }
+  // Icône appareil photo : choix entre prendre une photo tout de suite et la galerie
+  function choosePhoto() {
+    notify(t('photoFrom'), [
+      { text: t('photoCam'), onPress: () => addPhoto('camera') },
+      { text: t('photoGal'), onPress: () => addPhoto('library') },
+      { text: t('photoCancel'), style: 'cancel' },
+    ]);
   }
 
   // Phrases rapides
@@ -227,7 +235,7 @@ export default function Conversation() {
         </View>
       ) : (
       <View style={[s.inputBar, row, { paddingBottom: 8 + bottomPad }]}>
-        <Pressable onPress={addPhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
+        <Pressable onPress={choosePhoto} hitSlop={8} style={s.iconBtn}><Camera size={24} color={colors.primary} strokeWidth={1.9} /></Pressable>
         <TextInput style={[s.input, al]} value={txt} onChangeText={setTxt} placeholder={t('ph')} placeholderTextColor={colors.muted}
           multiline maxLength={500} />
         <Pressable onPress={() => send(txt)} disabled={!txt.trim()} style={[s.sendBtn, !txt.trim() && { opacity: 0.4 }]}>
