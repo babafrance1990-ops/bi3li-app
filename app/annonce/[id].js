@@ -47,13 +47,17 @@ const REASONS = [
 // Fiche d'annonce. Comme sur Leboncoin : on glisse l'écran de droite à gauche pour passer à l'annonce
 // suivante de la liste d'où l'on vient (accueil, recherche, favoris…), et de gauche à droite pour la précédente.
 // Chaque annonce est une page d'un défilement horizontal ; la galerie photo garde son propre glissement.
+// Glissement de gauche à droite pour passer à l'annonce suivante / précédente : désactivé (conflit avec le défilement des photos).
+// Remettre à true pour le réactiver.
+const SWIPE_BETWEEN_ADS = false;
+
 export default function Annonce() {
   const { id } = useLocalSearchParams();
   const pages = useMemo(() => adListAround(id), [id]);
   const start = Math.max(0, pages.findIndex((a) => a.id === id));
   const [cur, setCur] = useState(start);
   const [h, setH] = useState(0);
-  if (pages.length < 2) return <AnnonceView id={id} active />;
+  if (!SWIPE_BETWEEN_ADS || pages.length < 2) return <AnnonceView id={id} active />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
       {h > 0 && (
