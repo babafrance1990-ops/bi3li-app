@@ -9,7 +9,7 @@ import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { ChevronLeft, ChevronRight, FilePenLine, Flag, Handshake, Megaphone, Store, Users } from 'lucide-react-native';
+import { ChartColumn, ChevronLeft, ChevronRight, FilePenLine, Flag, Handshake, Megaphone, Store, Users } from 'lucide-react-native';
 import { Ic, IconText } from '../../src/components/Icon';
 
 export default function Admin() {
@@ -36,6 +36,7 @@ export default function Admin() {
 
   const nav = [
     { label: t('reportsBtn') + (nRep ? ' (' + nRep + ')' : ''), path: '/admin/reports', icon: Flag },
+    { label: t('statsBtn'), path: '/admin/stats', icon: ChartColumn },
     { label: t('usersBtn'), path: '/admin/users', icon: Users },
     { label: t('shopsBtn'), path: '/admin/shops', icon: Store },
     { label: t('recruitBtn'), path: '/admin/recruit', icon: Handshake },
