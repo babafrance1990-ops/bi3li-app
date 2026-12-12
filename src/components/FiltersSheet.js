@@ -24,7 +24,7 @@ const T = {
     size: 'Taille', color: 'Couleur', minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
-    title: 'فرز', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض الإعلانات ({n})', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
+    title: 'فرز', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض {n} إعلان', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
     allW: 'كل {w}', price: 'السعر (أوقية جديدة)', min: 'من', max: 'إلى', date: 'التاريخ', d_: 'الكل', d_today: 'اليوم',
     d_7d: '7 أيام', d_30d: '30 يوماً', opts: 'خيارات', photo: 'مع صور', nego: 'السعر قابل للنقاش', deliv: 'التوصيل ممكن',
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
@@ -133,7 +133,10 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             {onCat && <Drop {...P} label={t('catL')} value={grp ? grp.id : ''} options={catOpts} onPick={(v) => onCat(v || null)} />}
             {onCat && subOpts && <Drop {...P} label={t('subL')} value={subVal} options={subOpts} onPick={(v) => onCat(v || grp.id)} />}
 
-            <Text style={[s.lbl, s.cellFull, al]}>{t('price2')}</Text>
+            <Drop {...P} label={t('sort')} value={f.sort === 'new' ? '' : f.sort || ''} options={[O('', ...tt('so_new')), O('pa', ...tt('so_pa')), O('pd', ...tt('so_pd'))]} onPick={(v) => set({ sort: v || 'new' })} />
+
+            {/* Prix : l'unité est indiquée dans le titre */}
+            <Text style={[s.lbl, s.cellFull, al]}>{t('price')}</Text>
             <Box {...P} value={f.pmin} onChangeText={(v) => set({ pmin: digits(v) })} placeholder={t('minCap')} numeric />
             <Box {...P} value={f.pmax} onChangeText={(v) => set({ pmax: digits(v) })} placeholder={t('maxCap')} numeric />
 
@@ -173,13 +176,12 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
 
             <Drop {...P} label={t('date')} value={f.date || ''} options={['', 'today', '7d', '30d'].map((d) => O(d, ...tt('d_' + d)))} onPick={(v) => set({ date: v })} />
             <Drop {...P} label={t('seller')} value={f.seller || ''} options={['', 'part', 'pro'].map((d) => O(d, ...tt('s_' + d)))} onPick={(v) => set({ seller: v })} />
-            <Drop {...P} label={t('sort')} value={f.sort === 'new' ? '' : f.sort || ''} options={[O('', ...tt('so_new')), O('pa', ...tt('so_pa')), O('pd', ...tt('so_pd'))]} onPick={(v) => set({ sort: v || 'new' })} />
 
           </KeyboardScroll>
 
           <View style={[s.foot, row, { paddingBottom: 12 + insets.bottom }]}>
             <Pressable style={s.resetBtn} onPress={() => { onChange({ ...EMPTY_FILTERS, sort: f.sort }); }}><Text style={s.resetTxt}>{t('reset')}</Text></Pressable>
-            <Pressable style={s.btn} onPress={onClose}><Text style={s.btnTxt}>{t('ok')}{typeof count === 'number' ? ' (' + count + ')' : ''}</Text></Pressable>
+            <Pressable style={s.btn} onPress={onClose}><Text style={s.btnTxt}>{typeof count === 'number' ? t('show', { n: count }) : t('ok')}</Text></Pressable>
           </View>
         </View>
       </View>
@@ -201,7 +203,7 @@ const s = StyleSheet.create({
   drop: { alignItems: 'center', gap: 6, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: colors.border },
   dropOn: { borderBottomWidth: 2.5, borderColor: colors.primary },
   dropTxt: { flex: 1, fontSize: 15 },
-  box: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, height: 50, fontSize: 16, color: colors.text, includeFontPadding: false },
+  box: { borderBottomWidth: 1.5, borderColor: colors.border, paddingVertical: 10, fontSize: 15, color: colors.text, includeFontPadding: false },
   opt: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   optTxt: { fontSize: 15, color: colors.text, flex: 1 },
   foot: { gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },
