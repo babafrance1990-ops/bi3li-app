@@ -6,7 +6,7 @@ import KbAvoid from '../../src/components/KbAvoid';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { adCache, api, mediaUrl, priceText } from '../../src/api';
+import { adCache, api, mediaUrl, oldAmount, priceText } from '../../src/api';
 import { catById } from '../../src/categories';
 import { notify, ask } from '../../src/notify';
 import { rememberSeen } from '../../src/seen';
@@ -276,13 +276,15 @@ function AnnonceView({ id, active }) {
 
         <View style={s.box}>
           {ad.status === 'sold' && <Text style={s.sold}>{t('sold')}</Text>}
+          {/* Catégorie › sous-catégorie (le titre est déjà la sous-catégorie pour les annonces « auto-titre ») */}
+          {!!(cat || adSubInfo(ad, lang, t)) && <Text style={[s.crumb, align]}>{[cat ? cat[lang] : '', ad.tauto ? '' : adSubInfo(ad, lang, t)].filter(Boolean).join(' › ')}</Text>}
           {ad.tauto ? <Text style={[s.title, align]}>{adSubInfo(ad, lang, t) || ad.title}</Text> : <Text style={[s.title, align]}>{ad.title}</Text>}
           <Text style={[s.price, align]}>{priceText(ad, lang)}</Text>
           {/* Négociable + équivalent en anciennes ouguiyas */}
           {(ad.nego || (ad.price > 0 && !ad.hidep && ad.punit !== 'old')) && (
             <View style={[s.priceRow, rtl && { flexDirection: 'row-reverse' }]}>
               {!!ad.nego && !ad.hidep && <Text style={s.nego}>{lang === 'ar' ? 'قابل للتفاوض' : 'Négociable'}</Text>}
-              {ad.price > 0 && !ad.hidep && ad.punit !== 'old' && <Text style={[s.old, align]}>{(lang === 'ar' ? 'أي ' : 'soit ') + '\u2066' + Math.round(ad.price * 10).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + '\u2069' + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM')}</Text>}
+              {ad.price > 0 && !ad.hidep && ad.punit !== 'old' && <Text style={[s.old, align]}>{(lang === 'ar' ? 'أي ' : 'soit ') + oldAmount(ad.price * 10, lang) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM')}</Text>}
             </View>
           )}
           <IconText icon={MapPin} rtl={rtl} size={15} gap={4} iconColor={colors.muted} style={s.muted} text={[cityName(ad.city, lang), ad.hood ? (lang === 'ar' ? HOOD_AR[ad.hood] || ad.hood : ad.hood) : ''].filter(Boolean).join(' · ') + '  ·  ' + timeAgo(ad.t, lang)} />
@@ -489,7 +491,8 @@ const s = StyleSheet.create({
   box: { padding: 16, gap: 6 },
   sold: { alignSelf: 'flex-start', backgroundColor: colors.danger, color: '#fff', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 6, fontWeight: '700' },
   title: { fontSize: 20, fontWeight: '700', color: colors.text },
-  price: { fontSize: 22, fontWeight: '800', color: colors.primaryDark },
+  price: { fontSize: 17, fontWeight: '700', color: colors.primary },
+  crumb: { fontSize: 13, fontWeight: '600', color: colors.muted },
   muted: { color: colors.muted, fontSize: 13 },
   h2: { fontSize: 16, fontWeight: '700', marginTop: 16, color: colors.text },
   desc: { fontSize: 15, lineHeight: 23, color: colors.text },

@@ -163,13 +163,21 @@ export function mediaUrl(u) {
   return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : API_URL + (u.startsWith('/') ? u : '/' + u); // http(s), file:, content:, data: tels quels
 }
 
+// Anciennes ouguiyas en milliers, plus facile à lire : 60 000 → « 60 mil » (ألف)
+export function oldAmount(x, lang) {
+  if (!(x >= 1000)) return '\u2066' + Math.round(x) + '\u2069';
+  const k = x / 1000;
+  const txt = Number.isInteger(Math.round(k * 10) / 10) && Math.round(k * 10) % 10 === 0 ? String(Math.round(k)) : k.toFixed(1).replace('.', ',');
+  return '\u2066' + txt + ' ' + (lang === 'ar' ? 'ألف' : 'mil') + '\u2069';
+}
+
 // Prix comme sur le site : nouvelles ouguiyas (MRU) ou anciennes ouguiyas
 export function priceText(a, lang) {
   if (a.hidep) return lang === 'ar' ? 'راسل البائع لمعرفة السعر' : 'Contactez le vendeur pour le prix';
   if (!(a.price > 0)) return lang === 'ar' ? 'السعر عند الاتصال' : 'Prix sur demande';
   // \u2066…\u2069 : le nombre garde son ordre dans une phrase arabe (sinon « 150 000 » devient « 000 150 »)
   const n = (x) => '\u2066' + Math.round(x).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + '\u2069';
-  if (a.punit === 'old') return n(a.priceOld || a.price * 10) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM');
+  if (a.punit === 'old') return oldAmount(a.priceOld || a.price * 10, lang) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM');
   return n(a.price) + (lang === 'ar' ? ' أوقية جديدة' : ' MRU');
 }
 
