@@ -411,7 +411,7 @@ export default function Recherche() {
         />
       )}
 
-      {(
+      {searching && (
         // Petite barre sombre centrée (style Leboncoin) : Filtrer | Enregistrer | Trier, séparés par un trait fin
         <View pointerEvents="box-none" style={[s.bottomWrap, pushed && { bottom: 14 + insets.bottom }]}>
           <View style={[s.bottomBar, row]}>
