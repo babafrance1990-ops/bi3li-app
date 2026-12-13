@@ -157,11 +157,11 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
   const has = (k) => (HAS[cat] || []).includes(k);
   const condOpts = cat === 'beaute' ? fromMap(VL.beau) : fromMap(VL.cond);
   const nf = countFilters(f);
-  // Critères moins utilisés : repliés (ouverts si l'un d'eux est déjà choisi)
+  // Critères moins utilisés : toujours repliés par défaut (le bouton affiche combien sont choisis)
   const [moreOpen, setMoreOpen] = useState(false);
   const ADV = ['deal', 'kind', 'roomsMin', 'surfaceMin', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'size', 'color', 'date', 'seller'];
   const advN = ADV.filter((k) => f[k]).length;
-  const advOpen = moreOpen || advN > 0;
+  const advOpen = moreOpen;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
