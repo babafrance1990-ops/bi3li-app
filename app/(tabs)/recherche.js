@@ -16,6 +16,7 @@ import { PHOTO_GROUPS } from '../../src/catPhotos';
 import { ChevronLeft, ChevronRight, KeyRound, Tag } from 'lucide-react-native';
 import FiltersSheet from '../../src/components/FiltersSheet';
 import PickSheet from '../../src/components/PickSheet';
+import CategoryBar from '../../src/components/CategoryBar';
 import { useLang } from '../../src/i18n';
 import { CITY_OPTS, cityName } from '../../src/places';
 import { CATEGORIES } from '../../src/categories';
@@ -279,18 +280,9 @@ export default function Recherche() {
 
   const header = (
     <View>
-      {/* 1. Toutes les catégories (en grille, sous la barre de recherche) */}
+      {/* 1. Catégories en deux rangées qui défilent (comme sur l'accueil) : laisse la place aux idées */}
       {!searching && !pathStep && (
-        <View style={[s.gridWrap, row]}>
-          {GROUPS.map((g) => (
-            <Pressable key={g.id} style={s.pcat} onPress={() => { pickCat(g.id); }}>
-              {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={68} /> : (
-                <View style={[s.pIc, { backgroundColor: g.c + '14' }]}><Ic as={g.I} size={30} color={g.c} /></View>
-              )}
-              <Text style={[s.pcatTxt, al]} numberOfLines={2}>{g[lang]}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <CategoryBar grid value={cat} onChange={(id) => pickCat(id || null)} />
       )}
       {/* 2. Étapes du parcours : groupe → catégorie → sous-catégorie (grilles avec images) → résultats */}
       {pathStep && (
