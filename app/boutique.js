@@ -23,6 +23,7 @@ import WaLabel from '../src/components/WaLabel';
 import { BadgeCheck, Car, Clock, Eye, Gift, Handshake, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck, User } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
 import { SHOP_TYPES, TYPE_PHOTO, typeInfo, typeOf } from '../src/shopTypes';
+import { ltr } from '../src/ltr';
 
 // v2 : les anciens brouillons (horaires d'avant) ne sont plus repris
 const DRAFT_KEY = 'bi3li.shopDraft2';
@@ -106,16 +107,17 @@ const digits = (v) => String(v || '').replace(/\D/g, '');
 const mapsOk = (u) => /^https:\/\/\S*(google\.[a-z.]+|goo\.gl)\S*$/i.test(String(u || '').trim());
 
 // Jours et heures choisis dans des listes ; le texte enregistré est écrit à partir de ces choix
+// La semaine commence le lundi (Mauritanie)
 const DAYS = [
-  { id: 'sa', fr: 'Sam', full: 'Samedi', ar: 'السبت' }, { id: 'di', fr: 'Dim', full: 'Dimanche', ar: 'الأحد' }, { id: 'lu', fr: 'Lun', full: 'Lundi', ar: 'الاثنين' },
-  { id: 'ma', fr: 'Mar', full: 'Mardi', ar: 'الثلاثاء' }, { id: 'me', fr: 'Mer', full: 'Mercredi', ar: 'الأربعاء' }, { id: 'je', fr: 'Jeu', full: 'Jeudi', ar: 'الخميس' },
-  { id: 've', fr: 'Ven', full: 'Vendredi', ar: 'الجمعة' },
+  { id: 'lu', fr: 'Lun', full: 'Lundi', ar: 'الاثنين' }, { id: 'ma', fr: 'Mar', full: 'Mardi', ar: 'الثلاثاء' }, { id: 'me', fr: 'Mer', full: 'Mercredi', ar: 'الأربعاء' },
+  { id: 'je', fr: 'Jeu', full: 'Jeudi', ar: 'الخميس' }, { id: 've', fr: 'Ven', full: 'Vendredi', ar: 'الجمعة' }, { id: 'sa', fr: 'Sam', full: 'Samedi', ar: 'السبت' },
+  { id: 'di', fr: 'Dim', full: 'Dimanche', ar: 'الأحد' },
 ];
 const DAY_OPTS = DAYS.map((d) => ({ v: d.id, fr: d.full, ar: d.ar }));
 // 6 h à 23 h ; \u2066…\u2069 : l'heure reste lisible (« 6 h »), même dans une liste en arabe
 const hourLbl = (h) => '\u2066' + h + ' h\u2069';
 const HOUR_OPTS = Array.from({ length: 18 }, (_, i) => ({ v: String(i + 6), fr: hourLbl(i + 6), ar: hourLbl(i + 6) }));
-const HM0 = { d1: 'sa', d2: 'je', from: 9, to: 21 };
+const HM0 = { d1: 'lu', d2: 'sa', from: 9, to: 21 }; // par défaut : lundi à samedi, de 9 h à 21 h
 const dayName = (d, lang) => (lang === 'ar' ? d.ar : d.full);
 const dayIdx = (id) => DAYS.findIndex((d) => d.id === id);
 // Texte enregistré : « Samedi – Jeudi · 9 h – 21 h »
@@ -347,6 +349,9 @@ export default function Boutique() {
   // Création : assistant en 4 écrans, sans défilement, avec le minimum de champs à chaque étape
   if (cr) {
     const typeName = (v) => (lang === 'ar' ? typeInfo(v).ar : typeInfo(v).fr);
+    const dA = DAYS.find((d) => d.id === hm.d1);
+    const dB = DAYS.find((d) => d.id === hm.d2);
+    const hrs = (dA && dB ? (dA.id === dB.id ? dayName(dA, lang) : dayName(dA, lang) + ' – ' + dayName(dB, lang)) : '') + ' · ' + ltr(hm.from + ' h – ' + hm.to + ' h');
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
         <Stack.Screen options={{ title: t('createT') }} />
@@ -434,8 +439,8 @@ export default function Boutique() {
                 <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
                 <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang) || '—'}</Text>
                 {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
-                <Text style={[s.p, al]}>{t('previewHours')} : {f.hours || '—'}</Text>
-                <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
+                <Text style={[s.p, al]}>{t('previewHours')} : {hrs}</Text>
+                <Text style={[s.p, al]}>{t('previewWa')} : {ltr('+222 ' + waNum)}</Text>
                 {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
                 {!!f.desc && <Text style={[s.p, al]} numberOfLines={3}>{f.desc}</Text>}
               </View>
