@@ -108,7 +108,7 @@ export default function Alertes({ embedded = false } = {}) {
           keyExtractor={(x) => sKey(x.s)}
           contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 + bottomInset }}
           ListHeaderComponent={(
-            <Pressable style={s.create} onPress={() => router.push({ pathname: '/rechercher', params: { focus: '1' } })}>
+            <Pressable style={s.create} onPress={() => router.push('/rechercher')}>
               <Text style={s.createTxt}>＋ {t('create')}</Text>
             </Pressable>
           )}
@@ -119,7 +119,6 @@ export default function Alertes({ embedded = false } = {}) {
               <Badge as={Bell} />
               <Text style={s.emptyT}>{t('empty')}</Text>
               <Text style={s.muted}>{t('emptyTip')}</Text>
-              <Pressable style={s.main} onPress={() => router.push({ pathname: '/rechercher', params: { focus: '1' } })}><IconText icon={Search} center rtl={rtl} text={t('go')} style={s.mainTxt} /></Pressable>
             </View>
           )}
           renderItem={({ item: { s: x, n } }) => {
