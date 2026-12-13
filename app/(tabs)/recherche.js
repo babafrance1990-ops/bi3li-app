@@ -223,6 +223,10 @@ export default function Recherche() {
   const looseN = split.loose;
   const sugg = useMemo(() => suggest(ads, q), [ads, q]);
   const nf = countFilters(f);
+  // Critères détaillés (marque, année…) et critères larges (lieu, prix, date, vendeur) : pour les boutons d'aide sans résultat
+  const DETAIL_KEYS = ['brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin', 'size', 'color'];
+  const detailN = DETAIL_KEYS.filter((k) => f[k]).length;
+  const broadN = ['city', 'hood', 'pmin', 'pmax', 'seller', 'date'].filter((k) => f[k]).length;
   const current = toSaved({ q: query, cat, f });
   const alertSaved = (user?.searches || []).some((x) => sKey(x) === sKey(current));
   // Nom proposé : mots cherchés · catégorie · ville (modifiable avant d'enregistrer)
@@ -515,6 +519,22 @@ export default function Recherche() {
               <Badge as={SearchX} />
               <Text style={s.emptyT}>{t('none')}</Text>
               <Text style={s.muted}>{t('noneTip')}</Text>
+              {/* Boutons d'aide : élargir la recherche ou être prévenu */}
+              <View style={s.emptyBtns}>
+                {detailN > 0 && (
+                  <Pressable style={s.emptyBtn} onPress={() => setF({ ...f, ...Object.fromEntries(DETAIL_KEYS.map((k) => [k, ''])) })}>
+                    <Text style={s.emptyBtnTxt}>{rtl ? 'إزالة المعايير الإضافية (' + detailN + ')' : 'Retirer les critères détaillés (' + detailN + ')'}</Text>
+                  </Pressable>
+                )}
+                {broadN > 0 && (
+                  <Pressable style={s.emptyBtn} onPress={() => setF({ ...f, city: '', hood: '', pmin: '', pmax: '', seller: '', date: '' })}>
+                    <Text style={s.emptyBtnTxt}>{rtl ? 'توسيع البحث (إزالة المكان والسعر)' : 'Élargir (retirer lieu, prix, date)'}</Text>
+                  </Pressable>
+                )}
+                <Pressable style={[s.emptyBtn, s.emptyBtnOn]} onPress={saveAlert}>
+                  <Text style={[s.emptyBtnTxt, { color: '#fff' }]}>{rtl ? 'نبّهني عند نشر إعلان مطابق' : 'Me prévenir quand une annonce apparaît'}</Text>
+                </Pressable>
+              </View>
             </View>
           ) : null}
         />
@@ -651,6 +671,10 @@ const s = StyleSheet.create({
   resRow: { justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10, paddingBottom: 6 },
   resTxt: { color: colors.muted, fontWeight: '600', flexShrink: 1 },
   link: { color: colors.primaryDark, fontWeight: '700' },
+  emptyBtns: { alignSelf: 'stretch', gap: 8, marginTop: 8, paddingHorizontal: 20 },
+  emptyBtn: { height: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  emptyBtnOn: { backgroundColor: colors.primary },
+  emptyBtnTxt: { color: colors.primary, fontWeight: '800', fontSize: 15 },
   idle: { paddingHorizontal: 10, gap: 10 },
   h: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 6 },
   chips: { flexWrap: 'wrap', gap: 8 },
