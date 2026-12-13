@@ -350,7 +350,7 @@ export default function Boutique() {
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
         <Stack.Screen options={{ title: t('createT') }} />
-        <View style={[s.wiz, { paddingBottom: insets.bottom + 12 }]}>
+        <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={s.wiz} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
               {[1, 2, 3, 4].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
@@ -441,8 +441,14 @@ export default function Boutique() {
               </View>
             )}
           </View>
+        </KeyboardScroll>
 
-          <View style={s.wizFoot}>
+        {kbOpen ? (
+          <View style={s.kbBar}>
+            <Pressable hitSlop={12} onPress={() => Keyboard.dismiss()}><Text style={s.kbDone}>{t('kbDone')}</Text></Pressable>
+          </View>
+        ) : (
+          <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
             {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
             <View style={[s.stepRow, row]}>
               {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
@@ -455,7 +461,7 @@ export default function Boutique() {
               )}
             </View>
           </View>
-        </View>
+        )}
       </KeyboardAvoidingView>
     );
   }
