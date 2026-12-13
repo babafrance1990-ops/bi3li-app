@@ -200,18 +200,18 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
                 <Drop {...P} label={t('deal')} value={f.deal || ''} options={[all, O('sale', ...tt('sale')), O('rent', ...tt('rent'))]} onPick={(v) => set({ deal: v })} />
                 <Drop {...P} label={t('kind')} value={f.kind || ''} options={[all, ...KINDS.map((k) => O(k, KIND_L[k][0], KIND_L[k][1]))]} onPick={(v) => set({ kind: v })} />
                 <Drop {...P} label={t('roomsMin')} value={f.roomsMin || ''} options={[all, ...['1', '2', '3', '4', '5'].map((n) => O(n, n + '+', n + '+'))]} onPick={(v) => set({ roomsMin: v })} />
-                <Drop {...P} label={t('surfaceMin')} value={f.surfaceMin || ''} options={[all, ...SURF.map((n) => O(String(n), n + ' m²', n + ' m²'))]} onPick={(v) => set({ surfaceMin: v })} />
+                <Box {...P} label={t('surfaceMin')} value={f.surfaceMin} onChangeText={(v) => set({ surfaceMin: digits(v) })} placeholder={t('min')} numeric />
               </>
             )}
             {cat === 'auto' && (
               <>
                 <Text style={[s.lbl, s.cellFull, al]}>{t('brand')}</Text>
                 <View style={s.cellFull}><BrandTiles value={f.brand} onPick={(v) => set({ brand: v })} lang={lang} rtl={rtl} /></View>
-                <Drop {...P} label={t('yearMin')} value={f.yearMin || ''} options={[all, ...YEARS.map((n) => O(String(n), n + '+', n + '+'))]} onPick={(v) => set({ yearMin: v })} />
+                <Box {...P} label={t('yearMin')} value={f.yearMin} onChangeText={(v) => set({ yearMin: digits(v).slice(0, 4) })} placeholder={t('yearMin')} numeric />
                 <Drop {...P} label={t('fuel')} value={f.fuel || ''} options={fromMap(VL.fuel)} onPick={(v) => set({ fuel: v })} />
                 <Drop {...P} label={t('gear')} value={f.gear || ''} options={fromMap(VL.gear)} onPick={(v) => set({ gear: v })} />
                 <Drop {...P} label={t('cond')} value={f.cond || ''} options={fromMap(VL.cond)} onPick={(v) => set({ cond: v })} />
-                <Drop {...P} label={t('kmMax')} value={f.kmMax || ''} options={[all, ...KM.map((n) => O(String(n), nfmt(n) + ' km', nfmt(n) + ' km'))]} onPick={(v) => set({ kmMax: v })} />
+                <Box {...P} label={t('kmMax')} value={f.kmMax} onChangeText={(v) => set({ kmMax: digits(v) })} placeholder={t('max')} numeric />
               </>
             )}
             {has('brand') && <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...({ mode: MODE_BRANDS, beaute: BEAUTY_BRANDS, equip: EQUIP_BRANDS }[cat] || []).map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />}
