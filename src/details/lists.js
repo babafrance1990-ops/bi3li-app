@@ -15,7 +15,9 @@ const MODE_BY_SUB = {
 };
 export const modeBrands = (sb) => MODE_BY_SUB[sb] || MODE_BRANDS;
 // Parfums : marques connues, y compris les parfums orientaux très demandés
-export const PERFUME_BRANDS = ['Lattafa', 'Rasasi', 'Al Haramain', 'Armaf', 'Ajmal', 'Dior', 'Chanel', 'Versace', 'Gucci', 'Autre'];
+// Parfums : marques françaises d'abord, puis européennes connues. Les autres marques s'écrivent via « Autre ».
+export const PERFUME_BRANDS = ['Dior', 'Chanel', 'Guerlain', 'Yves Saint Laurent', 'Lancôme', 'Hermès', 'Givenchy', 'Jean Paul Gaultier',
+  'Versace', 'Gucci', 'Armani', 'Dolce & Gabbana', 'Prada', 'Hugo Boss', 'Burberry', 'Davidoff', 'Montblanc', 'Paco Rabanne', 'Autre'];
 export const beautyBrands = (sb) => (sb === 'parfum' ? PERFUME_BRANDS : BEAUTY_BRANDS);
 export const EQUIP_BRANDS = ['Bosch', 'Makita', 'DeWalt', 'Stanley', 'Total', 'Autre'];
 

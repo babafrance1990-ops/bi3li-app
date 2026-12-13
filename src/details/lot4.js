@@ -58,7 +58,6 @@ function beautyFields(d) {
   return [
     { k: 'bbrand', label: lab('brand'), type: 'chips', opts: listOpts(beautyBrands(d.sub)) },
     { k: 'bcond', label: lab('cond'), type: 'chips', opts: [{ v: 'new', fr: T('newM'), ar: T('newM', true) }, { v: 'used', fr: T('usedM'), ar: T('usedM', true) }] },
-    { k: 'btynote', label: lab('btyRule'), type: 'note' },
   ];
 }
 
