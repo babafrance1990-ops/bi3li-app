@@ -259,6 +259,8 @@ export default function Recherche() {
   const pickCat = (id) => { setAllOfGroup(false); setCat(id); setF((x) => (x.sub || x.deal || x.kind ? { ...x, sub: '', deal: '', kind: '' } : x)); };
   // Retour d'un niveau à la fois
   const goBack = () => {
+    // « Tout » : retour à l'étape qui le proposait (sous-catégories, types de bien, catégories)
+    if (allOfGroup) return setAllOfGroup(false);
     if (f.sub) return setF({ ...f, sub: '' });
     if (f.kind) return setF({ ...f, kind: '' });
     if (f.deal) return setF({ ...f, deal: '' });
