@@ -1,3 +1,4 @@
+import { COLORS, listOpts } from './lists';
 // Détails des téléphones et de l'électronique au dépôt, comme sur le site.
 // Téléphone (smartphone, simple, tablette) → champ « dev » ; électronique et accessoires → champ « mm ».
 // Noms des champs identiques au site ; libellés (fr / ar) repris du site.
@@ -126,13 +127,36 @@ export const ELEC_ERR = {
   errDtype: ['Choisissez le type d’appareil.', 'اختر نوع الجهاز.'],
 };
 
+// Modèles proposés selon la marque (liste déroulante) ; « Autre modèle » reste disponible
+const PHONE_MODELS = {
+  Samsung: ['Galaxy A05', 'Galaxy A15', 'Galaxy A25', 'Galaxy A35', 'Galaxy A55', 'Galaxy S21', 'Galaxy S22', 'Galaxy S23', 'Galaxy S24', 'Galaxy S25'],
+  Apple: ['iPhone 11', 'iPhone 12', 'iPhone 13', 'iPhone 14', 'iPhone 15', 'iPhone 16', 'iPhone SE'],
+  Tecno: ['Spark 10', 'Spark 20', 'Camon 20', 'Pova 6', 'Pop 8'],
+  Infinix: ['Hot 40', 'Hot 50', 'Smart 8', 'Note 30', 'Note 40'],
+  Itel: ['A60', 'A70', 'P55', 'S23'],
+  Xiaomi: ['Redmi A3', 'Redmi 13', 'Redmi Note 13', 'Redmi Note 14', 'Poco X6'],
+  Huawei: ['Nova 11', 'Nova 12', 'Y9a', 'P30', 'Mate 60'],
+  Oppo: ['A17', 'A58', 'A78', 'Reno 10', 'Reno 11'],
+};
+const LAPTOP_MODELS = {
+  HP: ['Pavilion 15', 'Envy 13', 'Victus 15', 'ProBook 450', 'EliteBook 840'],
+  Dell: ['Inspiron 15', 'XPS 13', 'Latitude 5440', 'Vostro 15', 'G15 Gaming'],
+  Lenovo: ['IdeaPad 3', 'IdeaPad Slim 5', 'ThinkPad E14', 'Legion 5', 'Yoga Slim 7'],
+  Apple: ['MacBook Air 13 (M1)', 'MacBook Air 13 (M2)', 'MacBook Air 13 (M3)', 'MacBook Pro 14', 'MacBook Pro 16'],
+  Asus: ['Vivobook 15', 'Zenbook 14', 'TUF Gaming F15', 'ROG Strix G16'],
+  Acer: ['Aspire 5', 'Aspire 3', 'Nitro 5', 'Swift 3', 'Predator Helios'],
+};
+const CPUS = ['Intel Core i3', 'Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Intel Celeron', 'Intel Pentium', 'AMD Ryzen 3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'Apple M1', 'Apple M2', 'Apple M3', 'Apple M4', 'Autre'];
+const modelField = (k, bk, models, req) => ({ k, label: LBL.model, type: 'model', bk, models, req, err: 'errModel' });
+const modelFieldPhone = (sub) => modelField('pmodel', 'pbrand', (d) => (sub === 'smart' ? PHONE_MODELS[d.pbrand] : null) || [], true);
+
 const phoneFields = (sub) => [
   { k: 'pbrand', label: LBL.brand, type: 'chips', opts: pl(PHONE_BRANDS), req: true, err: 'errBrand' },
-  { k: 'pmodel', label: LBL.model, type: 'text', req: true, err: 'errModel' },
+  modelFieldPhone(sub),
   { k: 'pstorage', label: LBL.storage, type: 'chips', opts: STORAGES.map(gbOpt), req: needStorage(sub), err: 'errStorage' },
   { k: 'pram', label: LBL.ram, type: 'chips', opts: RAMS.map((r) => ({ v: String(r), fr: r + ' Go', ar: r + ' جيغا' })) },
   { k: 'pcond', label: LBL.pcond, type: 'chips', opts: PHONE_CONDS.map((c) => ({ v: c, fr: LBL['pc_' + c][0], ar: LBL['pc_' + c][1] })), req: true, err: 'errCond' },
-  { k: 'pcolor', label: LBL.color, type: 'text' },
+  { k: 'pcolor', label: LBL.color, type: 'chips', opts: listOpts(COLORS) },
   ...(sub === 'smart' || sub === 'tab' ? [{ k: 'pbatt', label: LBL.battery, type: 'num', len: 3 }] : []),
   ...(sub !== 'tab' ? [
     { k: 'pdual', label: LBL.dual, type: 'chips', opts: yn() },
@@ -147,7 +171,7 @@ const multiFields = (sub) => {
   const brand = { k: 'mbrand', label: LBL.brand, type: 'chips', opts: bopts, req: ['tv', 'console', 'laptop', 'desktop'].includes(sub), err: 'errBrand' };
   const cond = { k: 'mcond', label: LBL.pcond, type: 'chips', opts: PHONE_CONDS.map((c) => ({ v: c, fr: LBL['pc_' + c][0], ar: LBL['pc_' + c][1] })), req: true, err: 'errCond' };
   const incl = { k: 'pincl', label: LBL.incl, type: 'checks', opts: INCL.map((q) => ({ v: q, fr: LBL['i_' + q][0], ar: LBL['i_' + q][1] })) };
-  const model = (req) => ({ k: 'mmodel', label: LBL.model, type: 'text', req, err: 'errModel' });
+  const model = (req) => modelField('mmodel', 'mbrand', (d) => (sub === 'laptop' ? LAPTOP_MODELS[d.mbrand] : null) || [], req);
   if (sub === 'tv') return [brand,
     { k: 'msize', label: LBL.tvSize, type: 'chips', opts: ['24', '32', '40', '43', '50', '55', '65', '75'].map((s) => ({ v: s, fr: s + (s === '75' ? '+' : '') + ' ' + LBL.inch[0], ar: s + (s === '75' ? '+' : '') + ' ' + LBL.inch[1] })) },
     { k: 'mres', label: LBL.res, type: 'chips', opts: [{ v: 'hd', fr: 'HD', ar: 'HD' }, { v: 'fhd', fr: 'Full HD', ar: 'Full HD' }, { v: '4k', fr: '4K', ar: '4K' }] },
@@ -157,7 +181,7 @@ const multiFields = (sub) => {
     { k: 'mpads', label: LBL.pads, type: 'chips', opts: pl(['0', '1', '2', '3', '4']) },
     { k: 'mgames', label: LBL.games, type: 'num' }, cond, incl];
   if (sub === 'laptop' || sub === 'desktop') return [brand, model(false),
-    { k: 'mcpu', label: LBL.cpu, type: 'text' },
+    { k: 'mcpu', label: LBL.cpu, type: 'chips', opts: pl(CPUS) },
     { k: 'mram', label: LBL.ram, type: 'chips', opts: [4, 8, 16, 32, 64].map((r) => ({ v: String(r), fr: r + ' Go', ar: r + ' جيغا' })) },
     { k: 'mstorage', label: LBL.storage, type: 'chips', opts: [128, 256, 512, 1024, 2048].map(gbOpt) },
     { k: 'mstype', label: LBL.stype, type: 'chips', opts: [{ v: 'ssd', fr: 'SSD', ar: 'SSD' }, { v: 'hdd', fr: LBL.st_hdd[0], ar: LBL.st_hdd[1] }] },

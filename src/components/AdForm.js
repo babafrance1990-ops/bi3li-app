@@ -191,21 +191,24 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
   }
   if (f.type === 'check') return <Toggle rtl={rtl} label={label} value={!!d[f.k]} onChange={(v) => update({ [f.k]: v })} />;
   if (f.type === 'model') {
-    // Modèles de la marque choisie (liste déroulante), ou saisie libre (« Autre modèle », ou marque sans liste)
-    const list = MODELS[d.brand] || [];
-    const other = !!d.modelOther || (!!d.model && !list.includes(d.model));
+    // Modèles selon la marque choisie (liste déroulante), ou saisie libre (« Autre modèle », ou marque sans liste)
+    const bk = f.bk || 'brand';                      // champ de la marque
+    const mk = f.k;                                  // champ du modèle
+    const ok = modelOtherKey(mk);                    // indicateur « modèle saisi à la main »
+    const list = (f.models ? f.models(d) : MODELS[d[bk]]) || [];
+    const other = !!d[ok] || (!!d[mk] && !list.includes(d[mk]));
     const opts = [...list.map((m) => ({ v: m, fr: m, ar: m })), { v: '__other', fr: 'Autre modèle (je l’écris)', ar: 'موديل آخر (أكتبه)' }];
     return (
       <>
         <Label rtl={rtl}>{label}</Label>
-        {!d.brand ? (
+        {!d[bk] ? (
           <Text style={[s.help, al]}>{ar ? 'اختر الماركة أولاً' : 'Choisissez d’abord la marque'}</Text>
         ) : list.length ? (
-          <PickSheet value={other ? '__other' : d.model} options={opts} placeholder={ar ? 'اختر…' : 'Choisir…'} title={label} rtl={rtl} ar={ar}
-            onPick={(v) => update(v === '__other' ? { model: '', modelOther: true } : { model: v, modelOther: false })} />
+          <PickSheet value={other ? '__other' : d[mk]} options={opts} placeholder={ar ? 'اختر…' : 'Choisir…'} title={label} rtl={rtl} ar={ar}
+            onPick={(v) => update(v === '__other' ? { [mk]: '', [ok]: true } : { [mk]: v, [ok]: false })} />
         ) : null}
-        {(other || (!!d.brand && !list.length)) && (
-          <Field rtl={rtl} value={d.model} maxLength={30} placeholder={ar ? 'مثال: هايلكس' : 'Ex. : Hilux'} onChangeText={(v) => update({ model: v })} style={{ marginTop: 8 }} />
+        {(other || (!!d[bk] && !list.length)) && (
+          <Field rtl={rtl} value={d[mk]} maxLength={30} placeholder={ar ? 'مثال: هايلكس' : 'Ex. : Hilux'} onChangeText={(v) => update({ [mk]: v })} style={{ marginTop: 8 }} />
         )}
         {err}
       </>
@@ -217,7 +220,7 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
       <>
         <Label rtl={rtl}>{label}</Label>
         <BrandGrid rtl={rtl} value={d[f.k]} items={f.opts.map((o) => ({ id: o.v, label: ar ? o.ar : o.fr }))}
-          onPick={(v) => { const on = d[f.k] === v; update({ [f.k]: on ? '' : v, ...(f.k === 'brand' ? { model: '', modelOther: false } : {}) }); }} />
+          onPick={(v) => { const on = d[f.k] === v; const mk = f.k.replace(/brand$/, '') + 'model'; update({ [f.k]: on ? '' : v, [mk]: '', [modelOtherKey(mk)]: false }); }} />
         {err}
       </>
     );
@@ -422,6 +425,9 @@ function mergeAd(orig, ad) {
   out._d = { ...(orig._d || {}), ...ad._d, stype: orig._d?.stype || ad._d.stype, pub: orig._d?.pub || ad._d.pub, eq: orig._d?.eq || ad._d.eq };
   return out;
 }
+
+// Indicateur « modèle saisi à la main » : modelOther pour la voiture, pmodelOther / mmodelOther pour l'électronique
+const modelOtherKey = (mk) => (mk === 'model' ? 'modelOther' : mk + 'Other');
 
 export default function AdForm({ editAd = null, adminTarget = null }) {
   const [vidLoading, setVidLoading] = useState(false); // vidéo en cours de préparation
