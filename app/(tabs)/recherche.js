@@ -371,41 +371,44 @@ export default function Recherche() {
           </Pressable>
         </View>
       )}
-      {searching && cat && (
-        <View style={[s.crumbRow, row]}>
-          <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
-            <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
-            <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
-          </Pressable>
-          <Text style={[s.crumbTxt, al]} numberOfLines={1}>{pathLabel}</Text>
-          <Pressable hitSlop={8} onPress={() => pickCat(null)}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
-        </View>
-      )}
       {searching && (
-        // Une seule ligne bien visible : Filtres, filtres rapides, puis Enregistrer (défilable)
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.chips, row, { paddingHorizontal: 12, paddingTop: 10, flexWrap: 'nowrap', gap: 8 }]} style={{ flexGrow: 0 }}>
-          <Pressable style={[s.filtBtn, row, nf > 0 && s.filtBtnOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
-            <Ic as={SlidersHorizontal} size={18} color={nf > 0 ? colors.primary : colors.text} />
-            <Text style={[s.filtTxt, nf > 0 && { color: colors.primary }]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
-          </Pressable>
-          <Pressable style={[s.filtBtn, row, (alertSaved || (origin && changed)) && s.filtBtnOn]} onPress={saveAlert}>
-            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={18} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
-            <Text style={[s.filtTxt, (alertSaved || (origin && changed)) && { color: colors.primary }]}>
-              {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer')}
-            </Text>
-          </Pressable>
-        </ScrollView>
-      )}
-      {searching ? (
-        <View style={[s.resRow, row]}>
-          <View style={[row, { alignItems: 'center', gap: 4, flexShrink: 1 }]}><Text style={s.resTxt}>{t('results', { n: results.length })}</Text>{!!summary && <><Text style={s.resTxt}>  ·  </Text><IconText icon={MapPin} rtl={rtl} size={14} gap={3} style={s.resTxt} numberOfLines={1} text={summary} /></>}</View>
-          {(nf > 0 || cat || query) && (
-            <Pressable onPress={() => { setF(EMPTY_FILTERS); setCat(null); setQ(''); setQuery(''); }}>
-              <Text style={s.link}>{t('resetAll')}</Text>
-            </Pressable>
+        <View style={s.zone}>
+          {!!cat && (
+            <View style={[s.zoneTop, row]}>
+              <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
+                <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
+                <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
+              </Pressable>
+              <Text style={s.zoneTitle} numberOfLines={1}>{pathLabel}</Text>
+              <Pressable hitSlop={10} onPress={() => pickCat(null)} accessibilityLabel={rtl ? 'إزالة' : 'Retirer'} style={s.xBtn}>
+                <Ic as={X} size={18} color={colors.muted} />
+              </Pressable>
+            </View>
           )}
+          <View style={[s.zoneBtns, row]}>
+            <Pressable style={[s.zoneBtn, row, nf > 0 && s.zoneBtnOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
+              <Ic as={SlidersHorizontal} size={18} color={nf > 0 ? colors.primary : colors.text} />
+              <Text style={[s.zoneBtnTxt, nf > 0 && { color: colors.primary }]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
+            </Pressable>
+            <Pressable style={[s.zoneBtn, row, (alertSaved || (origin && changed)) && s.zoneBtnOn]} onPress={saveAlert}>
+              <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={18} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
+              <Text style={[s.zoneBtnTxt, (alertSaved || (origin && changed)) && { color: colors.primary }]}>
+                {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer')}
+              </Text>
+            </Pressable>
+          </View>
+          <View style={[s.zoneFoot, row]}>
+            <Text style={s.zoneCount}>{t('results', { n: results.length })}{!!summary && '  ·  ' + summary}</Text>
+            {(nf > 0 || cat || query) && (
+              <Pressable hitSlop={8} onPress={() => { setF(EMPTY_FILTERS); setCat(null); setQ(''); setQuery(''); }}>
+                <Text style={s.link}>{t('resetAll')}</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
-      ) : pathStep ? null : (
+      )}
+      {!searching && !pathStep && (
+
         <View style={s.idle}>
           {recent.length > 0 && (
             <>
@@ -624,6 +627,16 @@ const s = StyleSheet.create({
   h: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 6 },
   chips: { flexWrap: 'wrap', gap: 8 },
   crumbRow: { alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 12 },
+  zone: { backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 12, gap: 10 },
+  zoneTop: { alignItems: 'center', gap: 8 },
+  zoneTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  xBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  zoneBtns: { gap: 8 },
+  zoneBtn: { flex: 1, height: 46, borderRadius: radius.m, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
+  zoneBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  zoneBtnTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
+  zoneFoot: { alignItems: 'center', justifyContent: 'space-between' },
+  zoneCount: { fontSize: 14, fontWeight: '700', color: colors.muted },
   backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
   backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
   crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
