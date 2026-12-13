@@ -659,6 +659,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       else if ((d.cat === 'mode' || d.cat === 'beaute' || d.cat === 'maison') && !d.sub) e.cat = T3('errHsub', lang === 'ar');
       else if (d.cat === 'menager' && !d.sub) e.cat = T3('errHitem', lang === 'ar');
       else if ((d.cat === 'fam' || d.cat === 'alim' || d.cat === 'equip') && !d.sub) e.cat = T3('errHsub', lang === 'ar');
+      // Sous-catégorie obligatoire partout où il y a une liste (« Autre » existe dans la liste ou est ajouté)
+      else if (d.cat !== 'immo' && subsOf(d.cat).length > 0 && !d.sub) e.cat = lang === 'ar' ? 'اختر الفئة الفرعية (أو «أخرى»).' : 'Choisissez un type (ou « Autre »).';
       if (d.cat === 'immo') {
         if (!d.deal) e.deal = t('eDeal');
         else if (!d.kind || !KINDS[d.deal].includes(d.kind)) e.kind = t('eKind');
@@ -1034,11 +1036,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                     )}
                   </>
                 ) : (
+                  <>
+                  <Text style={[s.help, al]}>{lang === 'ar' ? 'اختر النوع: بهذا يجدك المشترون بسهولة.' : 'Choisissez le type : c’est ce qui aide les acheteurs à vous trouver.'}</Text>
                   <View style={[s.grid, row]}>
-                    <Pressable onPress={() => pickSub('')} style={[s.cat, s.subCat, !d.sub && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
-                      <View style={s.allIcon}><Ionicons name="grid-outline" size={30} color={colors.primaryDark} /></View>
-                      <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, !d.sub && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{lang === 'ar' ? 'الكل' : 'Tous'}</Text>
-                    </Pressable>
                     {subsOf(d.cat).map((x) => {
                       const on = d.sub === x.id;
                       return (
@@ -1048,7 +1048,14 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                         </Pressable>
                       );
                     })}
+                    {!subsOf(d.cat).some((x) => /other|autre/i.test(x.id)) && (
+                      <Pressable onPress={() => pickSub('autre')} style={[s.cat, s.subCat, d.sub === 'autre' && { borderColor: colors.primary, backgroundColor: colors.primary + '18' }]}>
+                        <View style={s.allIcon}><Ionicons name="ellipsis-horizontal-outline" size={30} color={colors.primaryDark} /></View>
+                        <Text maxFontSizeMultiplier={1.2} style={[s.catTxt, d.sub === 'autre' && { color: colors.primary, fontWeight: '800' }]} numberOfLines={3}>{lang === 'ar' ? 'أخرى' : 'Autre'}</Text>
+                      </Pressable>
+                    )}
                   </View>
+                  </>
                 )}
               </View>
             )}
