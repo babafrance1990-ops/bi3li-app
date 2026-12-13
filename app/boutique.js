@@ -20,11 +20,13 @@ import PickSheet from '../src/components/PickSheet';
 import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
-import { BadgeCheck, Clock, Eye, Gift, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck } from 'lucide-react-native';
+import { BadgeCheck, Car, Clock, Eye, Gift, Handshake, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck, User } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
 import { SHOP_TYPES, typeOf } from '../src/shopTypes';
 
-const DRAFT_KEY = 'bi3li.shopDraft';
+// v2 : les anciens brouillons (horaires d'avant) ne sont plus repris
+const DRAFT_KEY = 'bi3li.shopDraft2';
+const TYPE_ICON = { bourse: Car, agency: House, shop: Store, trader: Handshake, particulier: User };
 
 const T = {
   fr: {
@@ -46,6 +48,8 @@ const T = {
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
     stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
+    stepDesc1: 'Choisissez le type de votre boutique et le nom qui s’affiche sur vos annonces.', stepDesc2: 'Comment et quand les acheteurs peuvent vous joindre.',
+    stepDesc3: 'Ce que les acheteurs voient sur votre page. Tout est facultatif, sauf le logo conseillé.', stepDesc4: 'Vérifiez votre boutique avant de la publier.',
     next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Écrivez le numéro WhatsApp de la boutique.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
     rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
@@ -80,6 +84,8 @@ const T = {
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
     stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
+    stepDesc1: 'اختر نوع متجرك والاسم الذي يظهر على إعلاناتك.', stepDesc2: 'كيف ومتى يمكن للزبائن التواصل معك.',
+    stepDesc3: 'ما يراه الزبائن في صفحة متجرك. كل شيء اختياري، والشعار مستحسن.', stepDesc4: 'راجع متجرك قبل نشره.',
     next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اكتب رقم واتساب للمتجر.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
     rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
@@ -345,7 +351,16 @@ export default function Boutique() {
       <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
       {team && <Text style={[{ marginHorizontal: 16, marginTop: 10, color: colors.muted, fontSize: 14 }, al]}>{tn('teamHelp')}</Text>}
 
-      {cr && <Text style={[s.sec, al]}>{t('stepOf').replace('{n}', step) + ' · ' + t('stepT' + step)}</Text>}
+      {cr && (
+        <View style={s.stepHead}>
+          <View style={[s.segRow, row]}>
+            {[1, 2, 3, 4].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
+          </View>
+          <Text style={[s.stepLbl, al]}>{t('stepOf').replace('{n}', step)}</Text>
+          <Text style={[s.stepTitle, al]}>{t('stepT' + step)}</Text>
+          <Text style={[s.stepSub, al]}>{t('stepDesc' + step)}</Text>
+        </View>
+      )}
       {!old && on(1) && (
         <View style={s.intro}>
           <IconText icon={Store} rtl={rtl} size={18} style={s.p} text={t('intro')} />
@@ -380,12 +395,16 @@ export default function Boutique() {
 
       {on(1) && (<>
       <Text style={[s.label, al]}>{t('typeT')}</Text>
-      <View style={[s.typeWrap, rtl && { flexDirection: 'row-reverse' }]}>
+      <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
         {SHOP_TYPES.map((x) => {
           const sel = f.type === x.v;
+          const Ico = TYPE_ICON[x.v] || Store;
           return (
-            <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeChip, sel && s.typeChipOn]}>
-              <Text style={[s.typeTxt, sel && s.typeTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+            <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeCard, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
+              <View style={[s.typeIco, sel && s.typeIcoOn]}>
+                <Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} />
+              </View>
+              <Text style={[s.typeCardTxt, sel && s.typeCardTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
             </Pressable>
           );
         })}
@@ -612,11 +631,20 @@ const s = StyleSheet.create({
   logo: { width: 76, height: 76, borderRadius: 14 },
   logoEmpty: { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
-  typeWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  typeChip: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
-  typeChipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
-  typeTxt: { fontWeight: '700', color: colors.text },
-  typeTxtOn: { color: colors.primaryDark },
+  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
+  typeCard: { width: '48%', flexGrow: 1, alignItems: 'center', gap: 10, paddingVertical: 16, paddingHorizontal: 8, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.white },
+  typeCardOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  typeIco: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
+  typeIcoOn: { backgroundColor: colors.primary },
+  typeCardTxt: { fontSize: 15, fontWeight: '700', color: colors.text, textAlign: 'center' },
+  typeCardTxtOn: { color: colors.primaryDark },
+  stepHead: { gap: 4, marginTop: 4, marginBottom: 6 },
+  segRow: { gap: 6 },
+  seg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  segOn: { backgroundColor: colors.primary },
+  stepLbl: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 8 },
+  stepTitle: { fontSize: 22, fontWeight: '800', color: colors.text },
+  stepSub: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   stepRow: { flexDirection: 'row', gap: 10 },
   stepBtn: { flex: 1, marginTop: 0 },
   chipTxt: { fontWeight: '700', color: colors.text },

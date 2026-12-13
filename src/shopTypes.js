@@ -1,10 +1,11 @@
 // Types de boutique (Bi3li). Même liste que sur le site et sur le serveur (SHOP_TYPES dans Souki).
 // badge : texte du badge après vérification facultative ; null = pas de badge (particulier).
+// Ordre d'affichage : بورصة, وكالة عقارية, محل تجاري, puis les autres
 export const SHOP_TYPES = [
+  { v: 'bourse', fr: 'Concessionnaire auto', ar: 'بورصة', badge: { fr: 'Concession vérifiée', ar: 'بورصة موثّقة' } },
+  { v: 'agency', fr: 'Agence immobilière', ar: 'وكالة عقارية', badge: { fr: 'Agence vérifiée', ar: 'وكالة موثّقة' } },
   { v: 'shop', fr: 'Magasin', ar: 'محل تجاري', badge: { fr: 'Magasin vérifié', ar: 'محل موثّق' } },
   { v: 'trader', fr: 'Commerçant', ar: 'تاجر', badge: { fr: 'Commerçant vérifié', ar: 'تاجر موثّق' } },
-  { v: 'agency', fr: 'Agence immobilière', ar: 'وكالة عقارية', badge: { fr: 'Agence vérifiée', ar: 'وكالة موثّقة' } },
-  { v: 'bourse', fr: 'Concessionnaire auto', ar: 'بورصة', badge: { fr: 'Concession vérifiée', ar: 'بورصة موثّقة' } },
   { v: 'particulier', fr: 'Particulier', ar: 'فرد', badge: null },
 ];
 
