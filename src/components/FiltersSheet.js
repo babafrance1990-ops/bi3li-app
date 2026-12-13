@@ -56,6 +56,7 @@ const PRICE_MAX = [50000, 100000, 200000, 500000, 1000000];
 const YEARS = [2000, 2005, 2010, 2015, 2020, 2024];
 const KM = [50000, 100000, 150000, 200000];
 const SURF = [50, 100, 150, 200, 300];
+const CSIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'unique'];
 const PHONE_BRANDS_F = ['Samsung', 'Apple', 'Tecno', 'Infinix', 'Itel', 'Xiaomi', 'Huawei', 'Oppo'];
 const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' };
 const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -208,9 +209,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
                 <Drop {...P} label={t('kmMax')} value={f.kmMax || ''} options={[all, ...KM.map((n) => O(String(n), nfmt(n) + ' km', nfmt(n) + ' km'))]} onPick={(v) => set({ kmMax: v })} />
               </>
             )}
-            {has('brand') && <Box {...P} label={t('brand')} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} />}
-            {has('size') && <Box {...P} label={t('size')} value={f.size} onChangeText={(v) => set({ size: v.slice(0, 10) })} placeholder={t('size')} />}
-            {has('color') && <Box {...P} label={t('color')} value={f.color} onChangeText={(v) => set({ color: v.slice(0, 20) })} placeholder={t('color')} />}
+            {has('size') && <Drop {...P} label={t('size')} value={f.size || ''} options={[all, ...CSIZES.map((z) => O(z, z === 'unique' ? 'Taille unique' : z, z === 'unique' ? 'مقاس واحد' : z))]} onPick={(v) => set({ size: v })} />}
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
             {(cat === 'phone' || cat === 'multi') && (
               <>
