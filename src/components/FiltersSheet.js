@@ -12,8 +12,7 @@ import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
 import { MBRANDS } from '../details/electronics';
 import { Car, ChevronDown, LayoutGrid, Monitor, Smartphone, X } from 'lucide-react-native';
-import { SvgXml } from 'react-native-svg';
-import { BRAND_LOGO } from '../brandLogos';
+import BrandGrid from './BrandGrid';
 import { BEAUTY_BRANDS, COLORS, EQUIP_BRANDS, MODE_BRANDS } from '../details/lists';
 import { Ic } from './Icon';
 
@@ -64,31 +63,11 @@ const CSIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'unique'];
 const PHONE_BRANDS_F = ['Samsung', 'Apple', 'Tecno', 'Infinix', 'Itel', 'Xiaomi', 'Huawei', 'Oppo'];
 // Marques de l'électronique selon la sous-catégorie choisie (PC portable, PC fixe, jeux vidéo, TV…) ; sans choix : toutes
 const elecBrands = (sub) => (sub && MBRANDS[sub] ? MBRANDS[sub] : [...new Set(Object.values(MBRANDS).flat())].filter((b) => b !== 'Autre'));
-const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' , Samsung: '#1428A0', Apple: '#000000', Xiaomi: '#FF6900', Huawei: '#FF0000', Oppo: '#2D683D', HP: '#0096D6', Dell: '#007DB8', Lenovo: '#E2231A', Asus: '#000000', Acer: '#83B81A', MSI: '#FF0000', Sony: '#000000', Valve: '#F74843', Toshiba: '#FF0000'};
 const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 // Grille des marques : une pastille par marque (initiales + couleur), une seule sélection
 function BrandTiles({ value, onPick, lang, rtl, list = BRANDS, Fallback = Car }) {
-  const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
-  const items = [{ id: '', label: lang === 'ar' ? 'الكل' : 'Toutes' }, ...list.map((b) => ({ id: b, label: b }))];
-  return (
-    <View style={[s.brandGrid, row]}>
-      {items.map((it) => {
-        const on = (value || '') === it.id;
-        const c = BRAND_COLORS[it.id] || colors.muted;
-        return (
-          <Pressable key={it.id || 'all'} onPress={() => onPick(it.id)} style={[s.brandTile, on && s.brandTileOn]}>
-            <View style={s.brandDot}>
-              {!it.id ? <LayoutGrid size={20} color={colors.primary} />
-                : BRAND_LOGO[it.id] ? <SvgXml width={26} height={26} xml={'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="' + c + '" d="' + BRAND_LOGO[it.id] + '"/></svg>'} />
-                : <Fallback size={20} color={colors.muted} />}
-            </View>
-            <Text style={[s.brandName, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+  return <BrandGrid value={value} onPick={onPick} rtl={rtl} Fallback={Fallback} allLabel={lang === 'ar' ? 'الكل' : 'Toutes'} items={list.map((b) => ({ id: b, label: b }))} />;
 }
 
 const digits = (v) => String(v || '').replace(/\D/g, '');
@@ -263,12 +242,6 @@ const s = StyleSheet.create({
   box: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, height: 50, fontSize: 16, color: colors.text, backgroundColor: colors.white, includeFontPadding: false },
   opt: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   optTxt: { fontSize: 15, color: colors.text, flex: 1 },
-  brandGrid: { flexWrap: 'wrap', gap: 8 },
-  brandTile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
-  brandTileOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
-  brandDot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border },
-  brandDotTxt: { color: '#fff', fontWeight: '900', fontSize: 13 },
-  brandName: { fontSize: 11.5, color: colors.text, fontWeight: '600' },
   moreBtn: { alignItems: 'center', justifyContent: 'space-between', width: '100%', height: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   moreTxt: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.primary },
   foot: { gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },

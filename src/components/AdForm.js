@@ -33,6 +33,7 @@ import PlateEditor from './PlateEditor';
 import { hidePlate } from '../plate';
 import { CITY_OPTS, HOOD_OPTS } from '../places';
 import PickSheet from './PickSheet';
+import BrandGrid from './BrandGrid';
 
 import { colors, radius } from '../theme';
 import { setCatCallback, takeCatCallback } from '../catPick';
@@ -206,6 +207,17 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
         {(other || (!!d.brand && !list.length)) && (
           <Field rtl={rtl} value={d.model} maxLength={30} placeholder={ar ? 'مثال: هايلكس' : 'Ex. : Hilux'} onChangeText={(v) => update({ model: v })} style={{ marginTop: 8 }} />
         )}
+        {err}
+      </>
+    );
+  }
+  // Marques (tous les champs « …brand ») : grille logo + nom, comme dans les filtres
+  if (f.type === 'chips' && /brand$/.test(f.k)) {
+    return (
+      <>
+        <Label rtl={rtl}>{label}</Label>
+        <BrandGrid rtl={rtl} value={d[f.k]} items={f.opts.map((o) => ({ id: o.v, label: ar ? o.ar : o.fr }))}
+          onPick={(v) => { const on = d[f.k] === v; update({ [f.k]: on ? '' : v, ...(f.k === 'brand' ? { model: '', modelOther: false } : {}) }); }} />
         {err}
       </>
     );

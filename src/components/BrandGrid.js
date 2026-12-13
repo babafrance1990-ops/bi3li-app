@@ -1,0 +1,38 @@
+// Grille de marques : logo et nom dans chaque case (filtres et dépôt d'annonce)
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { LayoutGrid, Tag } from 'lucide-react-native';
+import { BRAND_HEX, BRAND_LOGO } from '../brandLogos';
+import { colors } from '../theme';
+
+// items : [{ id, label }] ; allLabel : ajoute une case « Toutes » (filtres) ; Fallback : icône si pas de logo
+export default function BrandGrid({ value, onPick, items, allLabel, rtl, Fallback = Tag }) {
+  const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
+  const list = allLabel ? [{ id: '', label: allLabel }, ...items] : items;
+  return (
+    <View style={[s.grid, row]}>
+      {list.map((it) => {
+        const on = (value || '') === it.id;
+        const c = BRAND_HEX[it.id] || colors.muted;
+        return (
+          <Pressable key={it.id || 'all'} onPress={() => onPick(it.id)} style={[s.tile, on && s.tileOn]}>
+            <View style={s.dot}>
+              {!it.id ? <LayoutGrid size={20} color={colors.primary} />
+                : BRAND_LOGO[it.id] ? <SvgXml width={26} height={26} xml={'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="' + c + '" d="' + BRAND_LOGO[it.id] + '"/></svg>'} />
+                : <Fallback size={20} color={colors.muted} />}
+            </View>
+            <Text style={[s.name, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  grid: { flexWrap: 'wrap', gap: 8 },
+  tile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
+  tileOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  dot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border },
+  name: { fontSize: 11.5, color: colors.text, fontWeight: '600' },
+});
