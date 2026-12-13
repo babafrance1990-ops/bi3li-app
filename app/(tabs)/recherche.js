@@ -411,7 +411,8 @@ export default function Recherche() {
   return (
     <View style={{ flex: 1 }}>
       {/* Barre de recherche + bouton « Affiner » */}
-      <View style={[s.bar, row]}>
+      {/* Onglet : la barre passe sous l'heure et les icônes du téléphone */}
+      <View style={[s.bar, row, !pushed && { paddingTop: insets.top + 10 }]}>
         <View style={[s.box, row]}>
           <Ic as={Search} size={19} color={colors.muted} />
           <View style={s.exWrap}>
