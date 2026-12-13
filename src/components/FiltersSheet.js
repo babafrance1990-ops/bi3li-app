@@ -182,8 +182,8 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
 
             {/* Prix : l'unité est indiquée dans le titre */}
             <Text style={[s.lbl, s.cellFull, al]}>{t('price')}</Text>
-            <Drop {...P} label={t('minCap')} value={f.pmin || ''} options={[all, ...PRICE_MIN.map((n) => O(String(n), nfmt(n), nfmt(n)))]} onPick={(v) => set({ pmin: v })} />
-            <Drop {...P} label={t('maxCap')} value={f.pmax || ''} options={[all, ...PRICE_MAX.map((n) => O(String(n), nfmt(n), nfmt(n)))]} onPick={(v) => set({ pmax: v })} />
+            <Box {...P} value={f.pmin} onChangeText={(v) => set({ pmin: digits(v) })} placeholder={t('minCap')} numeric />
+            <Box {...P} value={f.pmax} onChangeText={(v) => set({ pmax: digits(v) })} placeholder={t('maxCap')} numeric />
 
             <Drop {...P} label={t('place')} value={f.city || ''} options={[O('', T.fr.all, T.ar.all), ...CITY_OPTS]}
               onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
