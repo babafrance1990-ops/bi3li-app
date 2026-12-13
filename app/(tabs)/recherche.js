@@ -79,6 +79,8 @@ export default function Recherche() {
   const [sortOpen, setSortOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
+  // Message après l'enregistrement : indique où retrouver ses recherches
+  const [savedNote, setSavedNote] = useState(false);
   const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
   // Exemples qui défilent dans la barre quand elle est vide et non sélectionnée :
@@ -238,6 +240,7 @@ export default function Recherche() {
       saveSearches([saved, ...list.filter((x) => sKey(x) !== k)].slice(0, 50));
     }
     setNameOpen(false);
+    setSavedNote(true);
   }
   // Grande catégorie choisie sans sous-catégorie : on affiche d'abord la liste des sous-catégories
   const grpNow = cat ? groupById(cat) || groupOf(cat) : null;
@@ -410,6 +413,18 @@ export default function Recherche() {
               </Text>
             </Pressable>
           </View>
+          {savedNote && (
+            <View style={[s.savedNote, row]}>
+              <Check size={18} color={colors.primary} />
+              <View style={s.savedTxtWrap}>
+                <Text style={[s.savedTitle, al]}>{rtl ? 'تم حفظ بحثك' : 'Recherche enregistrée'}</Text>
+                <Text style={[s.savedSub, al]}>{rtl ? 'تجده في حسابي ← عمليات البحث والتنبيهات' : 'Retrouvez-le dans Mon compte › Mes recherches et alertes'}</Text>
+              </View>
+              <Pressable hitSlop={10} onPress={() => setSavedNote(false)} accessibilityLabel={rtl ? 'إغلاق' : 'Fermer'}>
+                <X size={18} color={colors.muted} />
+              </Pressable>
+            </View>
+          )}
           <View style={[s.zoneFoot, row]}>
             <Text style={s.zoneCount}>{t('results', { n: results.length })}{!!summary && '  ·  ' + summary}</Text>
             {(nf > 0 || cat || query) && (
@@ -629,6 +644,10 @@ const s = StyleSheet.create({
   zoneBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   zoneBtnTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   zoneFoot: { alignItems: 'center', justifyContent: 'space-between' },
+  savedNote: { alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  savedTxtWrap: { flex: 1, gap: 2 },
+  savedTitle: { fontSize: 14, fontWeight: '800', color: colors.primaryDark },
+  savedSub: { fontSize: 12.5, color: colors.text },
   zoneCount: { fontSize: 14, fontWeight: '700', color: colors.muted },
   ask: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, gap: 4, alignItems: 'center' },
   askTxt: { fontSize: 20, fontWeight: '800', color: colors.text },
