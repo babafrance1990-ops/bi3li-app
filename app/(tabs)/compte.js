@@ -11,6 +11,7 @@ import { api, mediaUrl } from '../../src/api';
 import { cityName } from '../../src/places';
 import VerifyBanner from '../../src/components/VerifyBanner';
 import { useAuth } from '../../src/auth';
+import { useAlertCount } from '../../src/alerts';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
@@ -22,14 +23,16 @@ export default function Compte() {
   const align = rtl ? { textAlign: 'right' } : null;
   const rowS = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const ar = lang === 'ar';
+  const fresh = useAlertCount(); // nouvelles annonces de mes alertes (même pastille que sur l'onglet « Mon compte »)
   // Numéro WhatsApp de l'équipe Bi3li (réglage du serveur, comme sur le site)
 
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
-  const Item = ({ Icon, label, onPress, color }) => (
+  const Item = ({ Icon, label, onPress, color, count }) => (
     <Pressable style={s.item} onPress={onPress}>
       <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
         <Icon size={22} color={color || colors.primary} strokeWidth={1.8} />
         <Text style={[s.itemTxt, rtl && { textAlign: 'right' }, color && { color }]}>{label}</Text>
+        {count > 0 && <View style={s.count}><Text style={s.countTxt}>{count > 50 ? '50+' : count}</Text></View>}
       </View>
       <Text style={s.chev}>{rtl ? '‹' : '›'}</Text>
     </Pressable>
@@ -87,7 +90,7 @@ export default function Compte() {
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
-          <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} onPress={() => router.push('/alertes')} />
+          <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
         </View>
       )}
 
@@ -133,5 +136,7 @@ const s = StyleSheet.create({
   itemRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   itemTxt: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
   chev: { fontSize: 22, color: colors.muted, marginStart: 8 },
+  count: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  countTxt: { color: '#fff', fontWeight: '800', fontSize: 13 },
   logout: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, borderBottomWidth: 1, marginTop: 4 },
 });
