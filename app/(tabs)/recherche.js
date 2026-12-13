@@ -290,8 +290,8 @@ export default function Recherche() {
         </View>
       )}
       {searching && (
-        // Filtres rapides, comme sur Vinted : un appui ouvre directement le choix
-        <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 10 }]}>
+        // Une seule ligne bien visible : Filtres, filtres rapides, puis Enregistrer (défilable)
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.chips, row, { paddingHorizontal: 12, paddingTop: 10, flexWrap: 'nowrap', gap: 8 }]} style={{ flexGrow: 0 }}>
           <Pressable style={[s.chip, nf > 0 && s.chipOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
             <Text style={[s.chipTxt, nf > 0 && s.chipTxtOn]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
           </Pressable>
@@ -304,17 +304,13 @@ export default function Recherche() {
           <Pressable style={[s.chip, f.sort && f.sort !== 'new' && s.chipOn]} onPress={() => setSortOpen(true)}>
             <Text style={[s.chipTxt, f.sort && f.sort !== 'new' && s.chipTxtOn]}>{rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
-        </View>
-      )}
-      {searching && (
-        <View style={[row, { paddingHorizontal: 12, paddingTop: 8 }]}>
-          <Pressable style={[s.saveBtn, row, (alertSaved || (origin && changed)) && s.saveBtnOn]} onPress={saveAlert}>
-            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={17} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
-            <Text style={[s.saveTxt, (alertSaved || (origin && changed)) && { color: colors.primary }]}>
-              {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer ma recherche')}
+          <Pressable style={[s.chip, (alertSaved || (origin && changed)) && s.chipOn, row, { alignItems: 'center', gap: 5 }]} onPress={saveAlert}>
+            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={15} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
+            <Text style={[s.chipTxt, (alertSaved || (origin && changed)) && s.chipTxtOn]}>
+              {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer')}
             </Text>
           </Pressable>
-        </View>
+        </ScrollView>
       )}
       {searching && cat && (
         <View style={[s.resRow, row]}>
@@ -563,9 +559,6 @@ const s = StyleSheet.create({
   subRow: { alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border },
   subTxt: { flex: 1, fontSize: 16, color: colors.text },
   chipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
-  saveBtn: { alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
-  saveBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
-  saveTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
   chipTxtOn: { color: colors.primary, fontWeight: '800' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   chipTxt: { fontSize: 14, color: colors.text, fontWeight: '600' },
