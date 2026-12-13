@@ -282,11 +282,11 @@ export default function Recherche() {
       {!searching && !pathStep && (
         <View style={s.gridWrap}>
           {GROUPS.map((g) => (
-            <Pressable key={g.id} style={[s.gTile, { flexDirection: rtl ? 'row-reverse' : 'row' }]} onPress={() => { pickCat(g.id); }}>
-              {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={54} round /> : (
-                <View style={[s.gIc, { backgroundColor: g.c + '14' }]}><Ic as={g.I} size={24} color={g.c} /></View>
+            <Pressable key={g.id} style={s.pcat} onPress={() => { pickCat(g.id); }}>
+              {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={52} /> : (
+                <View style={[s.pIc, { backgroundColor: g.c + '14' }]}><Ic as={g.I} size={24} color={g.c} /></View>
               )}
-              <Text style={[s.gLbl, al]} numberOfLines={2}>{g[lang]}</Text>
+              <Text style={[s.pcatTxt, al]} numberOfLines={2}>{g[lang]}</Text>
             </Pressable>
           ))}
         </View>
@@ -301,16 +301,16 @@ export default function Recherche() {
           <View style={s.gridWrap}>
             {groupStep && (
               <>
-                <Pressable style={[s.gTile, row]} onPress={() => setAllOfGroup(true)}>
-                  <GroupArt group={grpNow.id} size={54} round />
-                  <Text style={[s.gLbl, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
+                <Pressable style={s.pcat} onPress={() => setAllOfGroup(true)}>
+                  <GroupArt group={grpNow.id} size={52} />
+                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
                 </Pressable>
                 {grpNow.cats.map((id) => {
                   const x = CATEGORIES.find((y) => y.id === id) || {};
                   return (
-                    <Pressable key={id} style={[s.gTile, row]} onPress={() => pickCat(id)}>
-                      <CatArt cat={id} size={54} />
-                      <Text style={[s.gLbl, al]} numberOfLines={2}>{x[lang] || x.fr || id}</Text>
+                    <Pressable key={id} style={s.pcat} onPress={() => pickCat(id)}>
+                      <CatArt cat={id} size={52} />
+                      <Text style={[s.pcatTxt, al]} numberOfLines={2}>{x[lang] || x.fr || id}</Text>
                     </Pressable>
                   );
                 })}
@@ -318,42 +318,42 @@ export default function Recherche() {
             )}
             {immoDeal && (
               <>
-                <Pressable style={[s.gTile, row]} onPress={() => setAllOfGroup(true)}>
-                  <GroupArt group="immo" size={54} round />
-                  <Text style={[s.gLbl, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
+                <Pressable style={s.pcat} onPress={() => setAllOfGroup(true)}>
+                  <GroupArt group="immo" size={52} />
+                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
                 </Pressable>
                 {['sale', 'rent'].map((d) => (
-                  <Pressable key={d} style={[s.gTile, row]} onPress={() => setF({ ...f, deal: d })}>
-                    <View style={[s.gIc, { backgroundColor: colors.primary + '14' }]}><Ic as={d === 'sale' ? Tag : KeyRound} size={24} color={colors.primary} /></View>
-                    <Text style={[s.gLbl, al]} numberOfLines={2}>{dealL(d)}</Text>
+                  <Pressable key={d} style={s.pcat} onPress={() => setF({ ...f, deal: d })}>
+                    <View style={s.pIc}><Ic as={d === 'sale' ? Tag : KeyRound} size={24} color={colors.primary} /></View>
+                    <Text style={[s.pcatTxt, al]} numberOfLines={2}>{dealL(d)}</Text>
                   </Pressable>
                 ))}
               </>
             )}
             {immoKind && (
               <>
-                <Pressable style={[s.gTile, row]} onPress={() => setAllOfGroup(true)}>
-                  <GroupArt group="immo" size={54} round />
-                  <Text style={[s.gLbl, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{dealL(f.deal)}</Text>
+                <Pressable style={s.psub} onPress={() => setAllOfGroup(true)}>
+                  <GroupArt group="immo" size={52} />
+                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{dealL(f.deal)}</Text>
                 </Pressable>
                 {KINDS.map((k) => (
-                  <Pressable key={k} style={[s.gTile, row]} onPress={() => setF({ ...f, kind: k })}>
-                    <KindArt kind={k} size={54} />
-                    <Text style={[s.gLbl, al]} numberOfLines={2}>{KIND_L[k][lang === 'ar' ? 1 : 0]}</Text>
+                  <Pressable key={k} style={s.psub} onPress={() => setF({ ...f, kind: k })}>
+                    <KindArt kind={k} size={52} />
+                    <Text style={[s.pcatTxt, al]} numberOfLines={2}>{KIND_L[k][lang === 'ar' ? 1 : 0]}</Text>
                   </Pressable>
                 ))}
               </>
             )}
             {subStep && (
               <>
-                <Pressable style={[s.gTile, row]} onPress={() => setAllOfGroup(true)}>
-                  <CatArt cat={oc} size={54} />
-                  <Text style={[s.gLbl, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
+                <Pressable style={s.psub} onPress={() => setAllOfGroup(true)}>
+                  <CatArt cat={oc} size={52} />
+                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
                 </Pressable>
                 {ocSubs.map((x) => (
-                  <Pressable key={x.id} style={[s.gTile, row]} onPress={() => setF({ ...f, sub: x.id })}>
-                    <SubArt cat={oc} sub={x.id} size={54} />
-                    <Text style={[s.gLbl, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
+                  <Pressable key={x.id} style={s.psub} onPress={() => setF({ ...f, sub: x.id })}>
+                    <SubArt cat={oc} sub={x.id} size={52} />
+                    <Text style={[s.pcatTxt, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
                   </Pressable>
                 ))}
               </>
@@ -638,10 +638,12 @@ const s = StyleSheet.create({
   filtBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   filtTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   backRow: { alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingTop: 12 },
-  gridWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12, rowGap: 10 },
-  gTile: { width: '48.5%', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
-  gIc: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
-  gLbl: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  // Mêmes cases que lors du dépôt d'une annonce : image en haut, texte centré dessous
+  gridWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 12 },
+  pcat: { width: '31%', minHeight: 104, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 6, paddingVertical: 8, gap: 5 },
+  psub: { width: '22.5%', minHeight: 118, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 3, paddingVertical: 8, gap: 5 },
+  pIc: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  pcatTxt: { fontSize: 12, lineHeight: 16, textAlign: 'center', color: colors.text, fontWeight: '600' },
   subWrap: { paddingHorizontal: 12, paddingTop: 8 },
   subRow: { alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border },
   subTxt: { flex: 1, fontSize: 16, color: colors.text },
