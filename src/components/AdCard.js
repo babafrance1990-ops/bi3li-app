@@ -22,7 +22,7 @@ import { Ic, IconText } from './Icon';
 const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
 
 // swipe : sur l'accueil, on peut faire défiler les photos dans la carte sans l'ouvrir
-export default function AdCard({ ad, preview, list, swipe }) {
+export default function AdCard({ ad, preview, list, swipe, compact }) {
   const { lang, rtl, t } = useLang();
   const photo = mediaUrl(ad.photos?.[0]);
   // Sans photo : la vidéo (image prise dans la vidéo) ou le message vocal remplacent la photo
@@ -59,7 +59,7 @@ export default function AdCard({ ad, preview, list, swipe }) {
 
   return (
     <Pressable onPress={open} style={({ pressed }) => [s.card, pressed && { opacity: 0.8 }]}>
-      <View style={s.photoBox}>
+      <View style={[s.photoBox, compact && { aspectRatio: 4 / 3 }]}>
         {photo && !multi && <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
         {multi && (
           // Photos qui défilent dans la carte ; seules la photo affichée et ses voisines se chargent (économie de données)
