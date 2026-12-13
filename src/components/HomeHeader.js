@@ -19,8 +19,8 @@ export default function HomeHeader({ city, onCity }) {
     <View style={[s.head, { paddingTop: insets.top + 4 }]}>
       <View style={[s.row, dir]}>
         <Image source={require('../../assets/site-icon.png')} style={s.logo} accessibilityLabel="Bi3li" />
-        {/* Zone de recherche : ouvre l'onglet Recherche */}
-        <Pressable onPress={() => router.navigate({ pathname: '/rechercher', params: { focus: '1' } })} style={[s.search, dir]}>
+        {/* Zone de recherche : ouvre la recherche rapide (clavier ouvert, idées, catégories) */}
+        <Pressable onPress={() => router.navigate('/recherche-accueil')} style={[s.search, dir]}>
           <Ionicons name="search-outline" size={18} color={colors.muted} />
           <TextInput
             style={[s.input, rtl && { textAlign: 'right' }]}

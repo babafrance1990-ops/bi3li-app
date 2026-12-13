@@ -57,6 +57,7 @@ function Nav() {
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="connexion" options={{ headerShown: false }} />
+        <Stack.Screen name="recherche-accueil" options={{ headerShown: false }} />
         <Stack.Screen name="annonce/[id]" options={{ title: '' }} />
         <Stack.Screen name="conversation/[id]" options={{ title: '' }} />
         <Stack.Screen name="mes-annonces" options={{ title: '' }} />
