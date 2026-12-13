@@ -96,11 +96,11 @@ const INCL = ['box', 'charger', 'earphones', 'invoice', 'warranty'];
 const STORAGES = [16, 32, 64, 128, 256, 512, 1024];
 const RAMS = [1, 2, 3, 4, 6, 8, 12];
 const gbOpt = (n) => ({ v: String(n), fr: n >= 1024 ? n / 1024 + ' To' : n + ' Go', ar: n >= 1024 ? n / 1024 + ' تيرا' : n + ' جيغا' });
-const MBRANDS = {
+export const MBRANDS = {
   tv: ['Samsung', 'LG', 'Sony', 'Hisense', 'TCL', 'Philips', 'Autre'],
-  console: ['Sony', 'Microsoft', 'Nintendo', 'Autre'],
-  laptop: ['HP', 'Dell', 'Lenovo', 'Apple', 'Asus', 'Acer', 'Toshiba', 'Microsoft', 'Autre'],
-  desktop: ['HP', 'Dell', 'Lenovo', 'Apple', 'Asus', 'Acer', 'Autre'],
+  console: ['Sony', 'Microsoft', 'Nintendo', 'Valve', 'Autre'],
+  laptop: ['HP', 'Dell', 'Lenovo', 'Apple', 'Asus', 'Acer', 'MSI', 'Microsoft', 'Toshiba', 'Autre'],
+  desktop: ['HP', 'Dell', 'Lenovo', 'Acer', 'Asus', 'MSI', 'Apple', 'Autre'],
   acctel: ['Samsung', 'Apple', 'Oraimo', 'Anker', 'Xiaomi', 'Tecno', 'Autre'],
   accpc: ['HP', 'Logitech', 'Dell', 'Lenovo', 'Canon', 'Epson', 'SanDisk', 'Autre'],
   solar: ['Jinko', 'Longi', 'Canadian Solar', 'JA Solar', 'Felicity', 'Must', 'Autre'],

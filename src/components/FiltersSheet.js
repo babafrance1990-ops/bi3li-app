@@ -10,6 +10,7 @@ import { useLang } from '../i18n';
 import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
+import { MBRANDS } from '../details/electronics';
 import { Car, ChevronDown, LayoutGrid, X } from 'lucide-react-native';
 import { SvgXml } from 'react-native-svg';
 import { BRAND_LOGO } from '../brandLogos';
@@ -61,6 +62,8 @@ const KM = [50000, 100000, 150000, 200000];
 const SURF = [50, 100, 150, 200, 300];
 const CSIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'unique'];
 const PHONE_BRANDS_F = ['Samsung', 'Apple', 'Tecno', 'Infinix', 'Itel', 'Xiaomi', 'Huawei', 'Oppo'];
+// Marques de l'électronique selon la sous-catégorie choisie (PC portable, PC fixe, jeux vidéo, TV…) ; sans choix : toutes
+const elecBrands = (sub) => (sub && MBRANDS[sub] ? MBRANDS[sub] : [...new Set(Object.values(MBRANDS).flat())].filter((b) => b !== 'Autre'));
 const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' };
 const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -220,7 +223,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
             {(cat === 'phone' || cat === 'multi') && (
               <>
-                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...PHONE_BRANDS_F.map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
+                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...(cat === 'phone' ? PHONE_BRANDS_F : elecBrands(f.sub)).map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
                 <Drop {...P} label={t('storageMin')} value={f.storageMin || ''} options={[all, ...STORAGE_OPTS.map((n) => O(n, n + ' Go', n + ' GB'))]} onPick={(v) => set({ storageMin: v })} />
                 <Drop {...P} label={t('dcond')} value={f.dcond || ''} options={fromMap(VL.pcond)} onPick={(v) => set({ dcond: v })} />
               </>
