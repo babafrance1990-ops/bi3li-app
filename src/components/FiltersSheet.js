@@ -33,8 +33,8 @@ const T = {
     size: 'المقاس', color: 'اللون', minCap: 'أقل سعر', maxCap: 'أعلى سعر', kmMax: 'أقصى عدد كيلومترات', cond: 'الحالة', storageMin: 'أقل سعة تخزين', dcond: 'الحالة', surfaceMin: 'أقل مساحة (م²)', roomsMin: 'أقل عدد غرف', anyP: 'لا يهم',
   },
 };
-const KINDS = ['apt', 'house', 'villa', 'duplex', 'land', 'room', 'shop', 'office', 'warehouse', 'building', 'farm'];
-const KIND_L = {
+export const KINDS = ['apt', 'house', 'villa', 'duplex', 'land', 'room', 'shop', 'office', 'warehouse', 'building', 'farm'];
+export const KIND_L = {
   apt: ['Appartement', 'شقة'], house: ['Maison', 'منزل'], villa: ['Villa', 'فيلا'], duplex: ['Duplex', 'دوبلكس'],
   room: ['Chambre', 'غرفة'], shop: ['Boutique', 'محل'], office: ['Bureau', 'مكتب'], warehouse: ['Entrepôt', 'مستودع'],
   land: ['Terrain', 'قطعة أرضية'], building: ['Immeuble', 'عمارة'], farm: ['Ferme', 'مزرعة'],
