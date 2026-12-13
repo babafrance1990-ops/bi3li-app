@@ -197,7 +197,7 @@ export default function Recherche() {
     const p = {
       q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
       pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '',
-      date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '',
+      date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '', sub: f.sub || '',
       fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '', size: f.size || '', color: f.color || '',
     };
     searchServer(p).then((list) => { if (id === reqId.current) setServerRes(list); });
@@ -385,15 +385,6 @@ export default function Recherche() {
           <Pressable style={[s.filtBtn, row, nf > 0 && s.filtBtnOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
             <Ic as={SlidersHorizontal} size={18} color={nf > 0 ? colors.primary : colors.text} />
             <Text style={[s.filtTxt, nf > 0 && { color: colors.primary }]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
-          </Pressable>
-          <Pressable style={[s.chip, !!f.city && s.chipOn]} onPress={() => { Keyboard.dismiss(); setCityOpen(true); }}>
-            <Text style={[s.chipTxt, !!f.city && s.chipTxtOn]}>{f.city ? cityName(f.city, lang) : (rtl ? 'المكان' : 'Lieu')}</Text>
-          </Pressable>
-          <Pressable style={[s.chip, !!(f.pmin || f.pmax) && s.chipOn]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
-            <Text style={[s.chipTxt, !!(f.pmin || f.pmax) && s.chipTxtOn]}>{rtl ? 'السعر' : 'Prix'}</Text>
-          </Pressable>
-          <Pressable style={[s.chip, f.sort && f.sort !== 'new' && s.chipOn]} onPress={() => setSortOpen(true)}>
-            <Text style={[s.chipTxt, f.sort && f.sort !== 'new' && s.chipTxtOn]}>{rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
           <Pressable style={[s.filtBtn, row, (alertSaved || (origin && changed)) && s.filtBtnOn]} onPress={saveAlert}>
             <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={18} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
