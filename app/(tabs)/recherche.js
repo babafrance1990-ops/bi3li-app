@@ -413,7 +413,7 @@ export default function Recherche() {
       {/* Barre de recherche + bouton « Affiner » */}
       {/* Onglet : la barre passe sous l'heure et les icônes du téléphone */}
       <View style={[s.bar, row, !pushed && { paddingTop: insets.top + 10 }]}>
-        <View style={[s.box, row]}>
+        <Pressable style={[s.box, row]} onPress={() => inputRef.current?.focus()}>
           <Ic as={Search} size={19} color={colors.muted} />
           <View style={s.exWrap}>
             <TextInput ref={inputRef} style={[s.input, al]} value={q} onChangeText={type} placeholder={focused ? t('ph') : ''} placeholderTextColor={colors.muted}
@@ -431,7 +431,7 @@ export default function Recherche() {
           <Pressable hitSlop={10} accessibilityLabel={t('imgBtn')} onPress={snapSearch} disabled={imgBusy}>
             {imgBusy ? <ActivityIndicator size="small" color={colors.primary} /> : <Ic as={Camera} size={21} color={colors.primary} />}
           </Pressable>
-        </View>
+        </Pressable>
       </View>
 
       {sugg.length > 0 && (
