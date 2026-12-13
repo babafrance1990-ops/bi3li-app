@@ -4,6 +4,7 @@
 // Matériaux et équipements : la rubrique est choisie à l'étape 1 ; la marque et l'état sont facultatifs.
 import { L6 } from './labels6';
 import { L3 } from './labels3';
+import { EQUIP_BRANDS, listOpts } from './lists';
 
 const T = (k, ar) => { const x = L6[k] || L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
@@ -55,7 +56,7 @@ function alimFields(d) {
 
 function equipFields() {
   return [
-    { k: 'qbrand', label: lab('brand'), type: 'text', len: 40 },
+    { k: 'qbrand', label: lab('brand'), type: 'chips', opts: listOpts(EQUIP_BRANDS) },
     { k: 'qcond', label: lab('cond'), type: 'chips', opts: [{ v: 'new', fr: T('newM'), ar: T('newM', true) }, { v: 'used', fr: T('usedM'), ar: T('usedM', true) }] },
   ];
 }

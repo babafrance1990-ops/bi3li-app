@@ -2,6 +2,7 @@
 // Maison : la rubrique est choisie à l'étape 1 ; l'article, l'état et les dimensions sont ici.
 // Électroménager : l'article est choisi à l'étape 1 ; la marque, l'état et le reste sont ici.
 import { L3 } from './labels3';
+import { COLORS, listOpts } from './lists';
 
 const T = (k, ar) => { const x = L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
@@ -34,7 +35,7 @@ function maisonFields(d) {
   }
   if (['salon', 'tapis', 'table', 'ameub'].includes(sb)) f.push({ k: 'hdims', label: lab('hdims'), type: 'text', len: 40, ph: T('hdimsPh') });
   if (sb === 'ameub' || sb === 'table') f.push({ k: 'hmat', label: lab('mat'), type: 'chips', opts: MATS.map((x) => ({ v: x, fr: T('mt2_' + x), ar: T('mt2_' + x, true) })) });
-  if (['salon', 'tapis', 'deco', 'ameub'].includes(sb)) f.push({ k: 'hcolor', label: lab('hcolor'), type: 'text', len: 30, ph: T('hcolorPh') });
+  if (['salon', 'tapis', 'deco', 'ameub'].includes(sb)) f.push({ k: 'hcolor', label: lab('hcolor'), type: 'chips', opts: listOpts(COLORS) });
   f.push({ k: 'hdeliv', label: lab('delivery'), type: 'check' });
   return f;
 }

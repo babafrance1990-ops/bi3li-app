@@ -2,6 +2,7 @@
 // Mode : la rubrique (sous-catégorie) est choisie à l'étape 1, l'article et l'état sont ici.
 // Beauté : la rubrique est choisie à l'étape 1 ; marque et état sont facultatifs.
 import { L3 } from './labels3';
+import { BEAUTY_BRANDS, COLORS, listOpts, MODE_BRANDS } from './lists';
 
 const T = (k, ar) => { const x = L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
@@ -42,8 +43,8 @@ function modeFields(d) {
     f.push({ k: 'mometal', label: lab('metal'), type: 'chips', opts: opts(METALS, 'me_') });
     f.push({ k: 'moweight', label: lab('weight'), type: 'num', len: 6, ph: '10' });
   }
-  if (BRAND_SUBS.includes(sb)) f.push({ k: 'mobrand', label: lab('brand'), type: 'text', len: 40, ph: T('mbrandPh') });
-  f.push({ k: 'mocolor', label: lab('color'), type: 'text', len: 30, ph: T('phColorPh') });
+  if (BRAND_SUBS.includes(sb)) f.push({ k: 'mobrand', label: lab('brand'), type: 'chips', opts: listOpts(MODE_BRANDS) });
+  f.push({ k: 'mocolor', label: lab('color'), type: 'chips', opts: listOpts(COLORS) });
   f.push({ k: 'mocond', label: lab('cond'), type: 'chips', opts: opts(CONDS, 'c_'), req: true });
   if (HAND_SUBS.includes(sb)) f.push({ k: 'mohand', label: lab('handmade'), type: 'check' });
   return f;
@@ -52,7 +53,7 @@ function modeFields(d) {
 function beautyFields(d) {
   if (!d.sub) return [];
   return [
-    { k: 'bbrand', label: lab('brand'), type: 'text', len: 40 },
+    { k: 'bbrand', label: lab('brand'), type: 'chips', opts: listOpts(BEAUTY_BRANDS) },
     { k: 'bcond', label: lab('cond'), type: 'chips', opts: [{ v: 'new', fr: T('newM'), ar: T('newM', true) }, { v: 'used', fr: T('usedM'), ar: T('usedM', true) }] },
     { k: 'btynote', label: lab('btyRule'), type: 'note' },
   ];

@@ -13,6 +13,7 @@ import { colors, radius } from '../theme';
 import { Car, ChevronDown, LayoutGrid, X } from 'lucide-react-native';
 import { SvgXml } from 'react-native-svg';
 import { BRAND_LOGO } from '../brandLogos';
+import { BEAUTY_BRANDS, COLORS, EQUIP_BRANDS, MODE_BRANDS } from '../details/lists';
 import { Ic } from './Icon';
 
 const T = {
@@ -213,6 +214,8 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
                 <Drop {...P} label={t('kmMax')} value={f.kmMax || ''} options={[all, ...KM.map((n) => O(String(n), nfmt(n) + ' km', nfmt(n) + ' km'))]} onPick={(v) => set({ kmMax: v })} />
               </>
             )}
+            {has('brand') && <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...({ mode: MODE_BRANDS, beaute: BEAUTY_BRANDS, equip: EQUIP_BRANDS }[cat] || []).map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />}
+            {has('color') && <Drop {...P} label={t('color')} value={f.color || ''} options={[all, ...COLORS.map((c) => O(c, c, c))]} onPick={(v) => set({ color: v })} />}
             {has('size') && <Drop {...P} label={t('size')} value={f.size || ''} options={[all, ...CSIZES.map((z) => O(z, z === 'unique' ? 'Taille unique' : z, z === 'unique' ? 'مقاس واحد' : z))]} onPick={(v) => set({ size: v })} />}
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
             {(cat === 'phone' || cat === 'multi') && (
