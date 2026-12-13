@@ -127,17 +127,9 @@ export default function Recherche() {
     AsyncStorage.getItem(RECENT).then((v) => setRecent(JSON.parse(v || '[]'))).catch(() => {});
   }, []);
 
-  // Ouverte depuis la barre de l'accueil : le clavier s'ouvre tout de suite (pas quand on touche l'onglet)
-  const { focus } = useLocalSearchParams();
+  // Le clavier ne s'ouvre plus tout seul : les catégories restent visibles, on touche la barre pour écrire
   const inputRef = useRef(null);
   const [alertFlow, setAlertFlow] = useState(false); // création d'alerte en cours : filtres puis nom
-  // Plusieurs essais : sur Android, l'onglet n'est pas encore affiché au premier essai et le clavier ne s'ouvre pas
-  useFocusEffect(useCallback(() => {
-    if (!focus) return;
-    const ids = [300, 700, 1200].map((ms) => setTimeout(() => inputRef.current?.focus(), ms));
-    const clr = setTimeout(() => router.setParams({ focus: undefined }), 1500);
-    return () => { ids.forEach(clearTimeout); clearTimeout(clr); };
-  }, [focus]));
 
   function type(v) {
     setQ(v); setImgHit(null);
