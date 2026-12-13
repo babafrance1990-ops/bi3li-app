@@ -10,7 +10,7 @@ export const VBRANDS = {
 
 // Modèles de voiture par marque, comme sur le site
 export const MODELS = {
-  "Toyota": ["Hilux", "Land Cruiser", "Land Cruiser VX", "Land Cruiser TX", "Prado", "Prado TX", "Prado VX", "Corolla", "Corolla LE", "Corolla S", "Corolla SE", "Camry", "Yaris", "RAV4", "Fortuner", "Avensis", "Highlander", "4Runner", "Hiace", "Rush"],
+  "Toyota": ["RAV4 (2026)", "RAV4 Hybrid", "RAV4 Plug-in", "Corolla Cross", "Corolla Cross Hybrid", "Corolla Cross GR Sport", "Land Cruiser 300", "Land Cruiser FJ", "Land Cruiser VX", "Land Cruiser TX", "Hilux", "Hilux GR Sport", "Highlander", "4Runner", "Prado", "Prado TX", "Prado VX", "Camry", "Corolla", "Corolla LE", "Corolla S", "Corolla SE", "Yaris", "Fortuner", "Avensis", "Hiace", "Rush", "Land Cruiser"],
   "Hyundai": ["Accent", "Elantra", "Tucson", "Santa Fe", "i10", "i20", "Creta", "Sonata", "H-1"],
   "Mercedes": ["Classe C", "Classe E", "Classe S", "Classe A", "190", "ML / GLE", "GLK / GLC", "Sprinter", "Vito"],
   "Nissan": ["Navara", "Patrol", "X-Trail", "Sunny", "Qashqai", "Pathfinder", "Hardbody", "Urvan"],

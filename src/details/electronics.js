@@ -108,7 +108,7 @@ export const MBRANDS = {
   gen: ['Honda', 'Yamaha', 'Perkins', 'Elemax', 'Firman', 'Autre'],
   other: ['Autre'],
 };
-const CONSOLES = ['PS5', 'PS4', 'PS3', 'Xbox Series X', 'Xbox Series S', 'Xbox One', 'Nintendo Switch', 'Autre'];
+const CONSOLES = ['Nintendo Switch 2', 'PS5 Pro', 'PS5', 'Xbox Series X', 'Xbox Series S', 'Steam Deck OLED', 'Nintendo Switch', 'PS4', 'Xbox One', 'PS3', 'Autre'];
 const ACCS = {
   acctel: ['charger', 'cable', 'earphones', 'case', 'screen', 'powerbank', 'holder', 'other_a'],
   accpc: ['keyboard', 'mouse', 'monitor', 'printer', 'storage', 'cable', 'bag', 'other_a'],
@@ -129,22 +129,22 @@ export const ELEC_ERR = {
 
 // Modèles proposés selon la marque (liste déroulante) ; « Autre modèle » reste disponible
 const PHONE_MODELS = {
-  Samsung: ['Galaxy A05', 'Galaxy A15', 'Galaxy A25', 'Galaxy A35', 'Galaxy A55', 'Galaxy S21', 'Galaxy S22', 'Galaxy S23', 'Galaxy S24', 'Galaxy S25'],
-  Apple: ['iPhone 11', 'iPhone 12', 'iPhone 13', 'iPhone 14', 'iPhone 15', 'iPhone 16', 'iPhone SE'],
-  Tecno: ['Spark 10', 'Spark 20', 'Camon 20', 'Pova 6', 'Pop 8'],
-  Infinix: ['Hot 40', 'Hot 50', 'Smart 8', 'Note 30', 'Note 40'],
-  Itel: ['A60', 'A70', 'P55', 'S23'],
-  Xiaomi: ['Redmi A3', 'Redmi 13', 'Redmi Note 13', 'Redmi Note 14', 'Poco X6'],
-  Huawei: ['Nova 11', 'Nova 12', 'Y9a', 'P30', 'Mate 60'],
-  Oppo: ['A17', 'A58', 'A78', 'Reno 10', 'Reno 11'],
+  Samsung: ['Galaxy S26 Ultra', 'Galaxy S26+', 'Galaxy S26', 'Galaxy Z Fold8', 'Galaxy Z Flip8', 'Galaxy Z Fold8 Ultra', 'Galaxy A57', 'Galaxy A37', 'Galaxy A17', 'Galaxy A16', 'Galaxy M56', 'Galaxy S25', 'Galaxy A55', 'Galaxy A35'],
+  Apple: ['iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone Duo', 'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone Air', 'iPhone 17', 'iPhone 17e', 'iPhone 16'],
+  Tecno: ['Pova 8', 'Camon 50 Pro', 'Camon 50', 'Spark Go 3', 'Spark 20'],
+  Infinix: ['Hot 70', 'Hot 50', 'Note 60', 'Note 50 Pro', 'Smart 20', 'GT 50 Pro'],
+  Itel: ['A100 Pro', 'A100C', 'A70', 'A60'],
+  Xiaomi: ['Xiaomi 17 Max', 'Redmi Note 15 Pro+', 'Redmi Note 15', 'Redmi 15', 'Redmi A7', 'Poco M8s', 'Poco C81'],
+  Huawei: ['nova 16s Pro', 'nova 16s', 'nova 14 Pro', 'nova Y74', 'Mate 60'],
+  Oppo: ['Reno 16 Pro', 'Reno 15 Pro', 'Reno 15', 'Find X9s', 'Reno 15 Pro Mini'],
 };
 const LAPTOP_MODELS = {
-  HP: ['Pavilion 15', 'Envy 13', 'Victus 15', 'ProBook 450', 'EliteBook 840'],
-  Dell: ['Inspiron 15', 'XPS 13', 'Latitude 5440', 'Vostro 15', 'G15 Gaming'],
-  Lenovo: ['IdeaPad 3', 'IdeaPad Slim 5', 'ThinkPad E14', 'Legion 5', 'Yoga Slim 7'],
-  Apple: ['MacBook Air 13 (M1)', 'MacBook Air 13 (M2)', 'MacBook Air 13 (M3)', 'MacBook Pro 14', 'MacBook Pro 16'],
-  Asus: ['Vivobook 15', 'Zenbook 14', 'TUF Gaming F15', 'ROG Strix G16'],
-  Acer: ['Aspire 5', 'Aspire 3', 'Nitro 5', 'Swift 3', 'Predator Helios'],
+  HP: ['OmniBook Ultra 14', 'OmniBook 7 Aero', 'OmniBook 3', 'Omen Max 16', 'Omen 16', 'EliteBook X G2', 'Pavilion 15', 'ProBook 450'],
+  Dell: ['XPS 14 (2026)', 'XPS 16', 'XPS 13', 'Inspiron 15', 'Latitude 7450', 'Vostro 15', 'G15 Gaming'],
+  Lenovo: ['Legion 9i', 'Legion 5', 'IdeaPad Slim 5x', 'IdeaPad Vibe', 'ThinkPad E16', 'ThinkPad E14', 'ThinkPad X1 Carbon Gen 13'],
+  Apple: ['MacBook Neo', 'MacBook Air M5 13"', 'MacBook Air M5 15"', 'MacBook Pro M5 Pro', 'MacBook Pro M5 Max', 'MacBook Air M3'],
+  Asus: ['ROG Zephyrus G16 (2026)', 'Zenbook A16', 'Zenbook DUO', 'TUF Gaming A14', 'Vivobook 15'],
+  Acer: ['Swift 16 AI', 'Swift Air 14 (2026)', 'Predator Helios Neo 16S AI', 'Aspire 5'],
 };
 const COMPAT_PHONE = ['Universel', 'Samsung', 'iPhone', 'Xiaomi', 'Tecno', 'Infinix', 'Itel', 'Huawei', 'Oppo'];
 const COMPAT_PC = ['Universel', 'PC portable', 'PC fixe', 'HP', 'Dell', 'Lenovo', 'Apple'];
