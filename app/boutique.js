@@ -22,7 +22,7 @@ import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
 import { BadgeCheck, Car, Clock, Eye, Gift, Handshake, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck, User } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
-import { SHOP_TYPES, typeOf } from '../src/shopTypes';
+import { SHOP_TYPES, TYPE_PHOTO, typeInfo, typeOf } from '../src/shopTypes';
 
 // v2 : les anciens brouillons (horaires d'avant) ne sont plus repris
 const DRAFT_KEY = 'bi3li.shopDraft2';
@@ -48,9 +48,9 @@ const T = {
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
     stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
-    stepDesc1: 'Choisissez le type de votre boutique et le nom qui s’affiche sur vos annonces.', stepDesc2: 'Comment et quand les acheteurs peuvent vous joindre.',
-    stepDesc3: 'Ce que les acheteurs voient sur votre page. Tout est facultatif, sauf le logo conseillé.', stepDesc4: 'Vérifiez votre boutique avant de la publier.',
-    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Écrivez le numéro WhatsApp de la boutique.',
+    stepDesc1: 'Choisissez le type de votre boutique et son nom.', stepDesc2: 'Où vous trouver, comment vous joindre et quand.',
+    stepDesc3: 'Logo, description et livraison : tout est facultatif.', stepDesc4: 'Vérifiez votre boutique avant de la publier.',
+    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Choisissez la ville et écrivez le numéro WhatsApp.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
     rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
@@ -84,9 +84,9 @@ const T = {
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
     stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
-    stepDesc1: 'اختر نوع متجرك والاسم الذي يظهر على إعلاناتك.', stepDesc2: 'كيف ومتى يمكن للزبائن التواصل معك.',
-    stepDesc3: 'ما يراه الزبائن في صفحة متجرك. كل شيء اختياري، والشعار مستحسن.', stepDesc4: 'راجع متجرك قبل نشره.',
-    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اكتب رقم واتساب للمتجر.',
+    stepDesc1: 'اختر نوع متجرك واسمه.', stepDesc2: 'أين تجدك، وكيف تتواصل معك، ومتى.',
+    stepDesc3: 'الشعار والوصف والتوصيل: كل شيء اختياري.', stepDesc4: 'راجع متجرك قبل نشره.',
+    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اختر المدينة واكتب رقم واتساب.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
     rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
@@ -222,7 +222,7 @@ export default function Boutique() {
   // Création seulement : assistant en 4 étapes. Modification : une seule page, comme avant.
   const cr = !old && !team;
   const on = (n) => !cr || step === n;
-  const stepOk = (n) => (n === 1 ? !!f.name.trim() && !!f.city : n === 2 ? digits(f.wa).length === 8 : true);
+  const stepOk = (n) => (n === 1 ? !!f.name.trim() : n === 2 ? !!f.city && digits(f.wa).length === 8 : true);
   function go(n) {
     if (n > step && !stepOk(step)) { setWarn(true); return; }
     setWarn(false); setStep(n);
@@ -344,6 +344,122 @@ export default function Boutique() {
   const hourBad = hm.to <= hm.from;
   const dayBad = dayIdx(hm.d2) < dayIdx(hm.d1);
 
+  // Création : assistant en 4 écrans, sans défilement, avec le minimum de champs à chaque étape
+  if (cr) {
+    const typeName = (v) => (lang === 'ar' ? typeInfo(v).ar : typeInfo(v).fr);
+    return (
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+        <Stack.Screen options={{ title: t('createT') }} />
+        <View style={[s.wiz, { paddingBottom: insets.bottom + 12 }]}>
+          <View style={s.stepHead}>
+            <View style={[s.segRow, row]}>
+              {[1, 2, 3, 4].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
+            </View>
+            <Text style={[s.stepLbl, al]}>{t('stepOf').replace('{n}', step)}</Text>
+            <Text style={[s.stepTitle, al]}>{t('stepT' + step)}</Text>
+            <Text style={[s.stepSub, al]}>{t('stepDesc' + step)}</Text>
+          </View>
+
+          <View style={s.wizBody}>
+            {step === 1 && (
+              <>
+                <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
+                  {SHOP_TYPES.map((x) => {
+                    const sel = f.type === x.v;
+                    const Ico = TYPE_ICON[x.v] || Store;
+                    return (
+                      <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeCard, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
+                        {TYPE_PHOTO[x.v] ? <Image source={TYPE_PHOTO[x.v]} style={s.typePhoto} contentFit="cover" /> : (
+                          <View style={[s.typeIco, sel && s.typeIcoOn]}><Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} /></View>
+                        )}
+                        <Text style={[s.typeCardTxt, sel && s.typeCardTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={[s.label, al]}>{t('name')}</Text>
+                <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} autoFocus />
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <Text style={[s.label, al]}>{t('city')} *</Text>
+                <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'} onPick={(c) => set({ city: c })} />
+                <Text style={[s.label, al]}>{t('wa')} *</Text>
+                <View style={[s.waRow, row]}>
+                  <View style={s.waPrefix}><Text style={s.waPrefixTxt}>+222</Text></View>
+                  <TextInput style={[s.input, al, { flex: 1 }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
+                </View>
+                <Text style={[s.label, al]}>{t('addr')}</Text>
+                <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
+                <Text style={[s.label, al]}>{t('hours')}</Text>
+                <View style={[s.pair, row]}>
+                  <View style={s.half}><PickSheet value={hm.d1} options={DAY_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursFrom')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ d1: v })} /></View>
+                  <View style={s.half}><PickSheet value={hm.d2} options={DAY_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursTo')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ d2: v })} /></View>
+                </View>
+                <View style={[s.pair, row]}>
+                  <View style={s.half}><PickSheet value={String(hm.from)} options={HOUR_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursFrom')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ from: +v })} /></View>
+                  <View style={s.half}><PickSheet value={String(hm.to)} options={HOUR_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursTo')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ to: +v })} /></View>
+                </View>
+                {dayBad && <Text style={[s.warn, al]}>{t('hoursDayWarn')}</Text>}
+                {hourBad && <Text style={[s.warn, al]}>{t('hoursWarn')}</Text>}
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <View style={[row, { alignItems: 'center', gap: 14 }]}>
+                  {logo ? <Image source={logo} style={s.logo} contentFit="cover" /> : <View style={[s.logo, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
+                  <View style={{ flex: 1, gap: 8 }}>
+                    <Text style={[s.label, al]}>{t('logo')}</Text>
+                    <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
+                  </View>
+                </View>
+                <Text style={[s.label, al]}>{t('desc')}</Text>
+                <TextInput style={[s.input, al, { minHeight: 110, textAlignVertical: 'top' }]} value={f.desc} onChangeText={(v) => set({ desc: v })} placeholder={t('descPh')} placeholderTextColor={colors.muted} multiline maxLength={400} />
+                <View style={[s.toggle, row]}>
+                  <IconText icon={Truck} rtl={rtl} size={18} gap={8} style={s.toggleTxt} text={t('deliv')} />
+                  <Switch value={f.deliv} onValueChange={(v) => set({ deliv: v })} trackColor={{ true: colors.primary }} />
+                </View>
+                {f.deliv && (
+                  <TextInput style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
+                )}
+              </>
+            )}
+
+            {step === 4 && (
+              <View style={s.wizCard}>
+                <Text style={[s.h, al]}>{f.name || '—'}</Text>
+                <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
+                <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang) || '—'}</Text>
+                {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
+                <Text style={[s.p, al]}>{t('previewHours')} : {f.hours || '—'}</Text>
+                <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
+                {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
+                {!!f.desc && <Text style={[s.p, al]} numberOfLines={3}>{f.desc}</Text>}
+              </View>
+            )}
+          </View>
+
+          <View style={s.wizFoot}>
+            {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
+            <View style={[s.stepRow, row]}>
+              {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
+              {step < 4 ? (
+                <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn]} onPress={() => go(step + 1)}><Text style={s.btnTxt}>{t('next')}</Text></Pressable>
+              ) : (
+                <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+                  {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Store} rtl={rtl} center size={18} style={s.btnTxt} text={t('create')} />}
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    );
+  }
+
   return (
     // Le clavier ne doit pas cacher les champs (nom, lieu…) : la page remonte quand un champ est sélectionné
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
@@ -401,9 +517,11 @@ export default function Boutique() {
           const Ico = TYPE_ICON[x.v] || Store;
           return (
             <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeCard, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
-              <View style={[s.typeIco, sel && s.typeIcoOn]}>
-                <Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} />
-              </View>
+              {TYPE_PHOTO[x.v] ? <Image source={TYPE_PHOTO[x.v]} style={s.typePhoto} contentFit="cover" /> : (
+                <View style={[s.typeIco, sel && s.typeIcoOn]}>
+                  <Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} />
+                </View>
+              )}
               <Text style={[s.typeCardTxt, sel && s.typeCardTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
             </Pressable>
           );
@@ -632,7 +750,12 @@ const s = StyleSheet.create({
   logoEmpty: { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
-  typeCard: { width: '48%', flexGrow: 1, alignItems: 'center', gap: 10, paddingVertical: 16, paddingHorizontal: 8, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.white },
+  typeCard: { width: '31%', flexGrow: 1, alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 6, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.white },
+  typePhoto: { width: 64, height: 64, borderRadius: 32 },
+  wiz: { flex: 1, padding: 16, gap: 14 },
+  wizBody: { flex: 1, gap: 10 },
+  wizCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
+  wizFoot: { gap: 8 },
   typeCardOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   typeIco: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   typeIcoOn: { backgroundColor: colors.primary },

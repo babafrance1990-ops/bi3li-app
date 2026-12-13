@@ -13,3 +13,12 @@ export const SHOP_TYPES = [
 export const typeOf = (shop) => (shop && (shop.type || (shop.agency ? 'agency' : 'shop'))) || 'shop';
 
 export const typeInfo = (v) => SHOP_TYPES.find((x) => x.v === v) || SHOP_TYPES[0];
+
+// Photos des types (planche Gemini, 256 px WebP). Si une photo manque, on affiche l'icône.
+export const TYPE_PHOTO = {
+  bourse: require('../assets/types/bourse.webp'),
+  agency: require('../assets/types/agency.webp'),
+  shop: require('../assets/types/shop.webp'),
+  trader: require('../assets/types/trader.webp'),
+  particulier: require('../assets/types/particulier.webp'),
+};
