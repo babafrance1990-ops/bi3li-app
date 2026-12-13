@@ -45,6 +45,8 @@ const T = {
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
+    stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
+    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Écrivez le numéro WhatsApp de la boutique.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
     rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
@@ -77,6 +79,8 @@ const T = {
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
+    stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
+    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اكتب رقم واتساب للمتجر.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
     rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
@@ -142,6 +146,8 @@ export default function Boutique() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // 'created' | 'saved'
   const [preview, setPreview] = useState(false);
+  const [step, setStep] = useState(1); // création : étape de l'assistant (1 à 4)
+  const [warn, setWarn] = useState(false);
   const insets = useSafeAreaInsets();
   const [support, setSupport] = useState('');
   const [hoursSel, setHoursSel] = useState(!old?.hours);
@@ -207,6 +213,15 @@ export default function Boutique() {
   }
 
   const shop = user.shop;
+  // Création seulement : assistant en 4 étapes. Modification : une seule page, comme avant.
+  const cr = !old && !team;
+  const on = (n) => !cr || step === n;
+  const stepOk = (n) => (n === 1 ? !!f.name.trim() && !!f.city : n === 2 ? digits(f.wa).length === 8 : true);
+  function go(n) {
+    if (n > step && !stepOk(step)) { setWarn(true); return; }
+    setWarn(false); setStep(n);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
   const renamed = old?.verified && (f.name.trim() !== old.name || f.type !== typeOf(old));
   const link = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
   const logo = photo?.uri || (user.avatar ? mediaUrl(user.avatar) : null);
@@ -330,7 +345,8 @@ export default function Boutique() {
       <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
       {team && <Text style={[{ marginHorizontal: 16, marginTop: 10, color: colors.muted, fontSize: 14 }, al]}>{tn('teamHelp')}</Text>}
 
-      {!old && (
+      {cr && <Text style={[s.sec, al]}>{t('stepOf').replace('{n}', step) + ' · ' + t('stepT' + step)}</Text>}
+      {!old && on(1) && (
         <View style={s.intro}>
           <IconText icon={Store} rtl={rtl} size={18} style={s.p} text={t('intro')} />
           <IconText icon={Gift} rtl={rtl} size={17} style={s.free} text={t('free')} />
@@ -340,6 +356,7 @@ export default function Boutique() {
         ? <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />
         : <IconText icon={Clock} rtl={rtl} size={15} box={s.badge} style={s.badge} text={t('pending')} />)}
 
+      {on(4) && (
       <View style={s.progress}>
         <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
         <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
@@ -350,6 +367,7 @@ export default function Boutique() {
           </Pressable>
         ))}
       </View>
+      )}
 
       {old && link && (
         <Pressable style={[s.btn, { backgroundColor: colors.whatsapp, marginTop: 4 }]} onPress={shareWa}>
@@ -360,6 +378,22 @@ export default function Boutique() {
         <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
       )}
 
+      {on(1) && (<>
+      <Text style={[s.label, al]}>{t('typeT')}</Text>
+      <View style={[s.typeWrap, rtl && { flexDirection: 'row-reverse' }]}>
+        {SHOP_TYPES.map((x) => {
+          const sel = f.type === x.v;
+          return (
+            <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeChip, sel && s.typeChipOn]}>
+              <Text style={[s.typeTxt, sel && s.typeTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[s.help, al]}>{t('typeHelp')}</Text>
+      </>)}
+
+      {on(3) && (<>
       <View {...at('logo')}>
         <Text style={[s.label, al]}>{t('logo')}</Text>
         <View style={[row, { alignItems: 'center', gap: 14, marginTop: 6 }]}>
@@ -367,12 +401,16 @@ export default function Boutique() {
           <Pressable style={s.chip} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
         </View>
       </View>
+      </>)}
 
+      {on(1) && (<>
       <Text style={[s.label, al]}>{t('name')}</Text>
       <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
       <Text style={[s.help, al]}>{t('nameHelp')}</Text>
       {renamed && <IconText icon={TriangleAlert} rtl={rtl} size={16} style={s.warn} text={t('rename')} />}
+      </>)}
 
+      {on(1) && (<>
       <View {...at('city')}>
       <Text style={[s.label, al]}>{t('city')} *</Text>
       <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
@@ -390,6 +428,9 @@ export default function Boutique() {
       )}
 
       </View>
+      </>)}
+
+      {on(3) && (<>
       <Text style={[s.label, al]}>{t('market')}</Text>
       <TextInput style={[s.input, al]} value={f.market} onChangeText={(v) => set({ market: v })} placeholder={t('marketPh')} placeholderTextColor={colors.muted} maxLength={100} />
 
@@ -398,7 +439,9 @@ export default function Boutique() {
         <TextInput style={[s.input, al, { minHeight: 90, textAlignVertical: 'top' }]} value={f.desc} onChangeText={(v) => set({ desc: v })} placeholder={t('descPh')} placeholderTextColor={colors.muted} multiline maxLength={400} />
         <Text style={[s.help, { textAlign: rtl ? 'left' : 'right' }]}>{f.desc.length}/400</Text>
       </View>
+      </>)}
 
+      {on(2) && (<>
       <View {...at('addr')}>
         <Text style={[s.label, al]}>{t('addr')}</Text>
         <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
@@ -457,7 +500,9 @@ export default function Boutique() {
         </View>
         <Text style={[s.help, al]}>{t('waHelp')}</Text>
       </View>
+      </>)}
 
+      {on(3) && (<>
       <Text style={[s.sec, al]}>{t('secOptions')}</Text>
       <View style={[s.toggle, row]}>
         <IconText icon={Truck} rtl={rtl} size={18} gap={8} style={s.toggleTxt} text={t('deliv')} />
@@ -467,19 +512,7 @@ export default function Boutique() {
       {f.deliv && (
         <TextInput style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
       )}
-
-      <Text style={[s.label, al]}>{t('typeT')}</Text>
-      <View style={[s.typeWrap, rtl && { flexDirection: 'row-reverse' }]}>
-        {SHOP_TYPES.map((x) => {
-          const on = f.type === x.v;
-          return (
-            <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeChip, on && s.typeChipOn]}>
-              <Text style={[s.typeTxt, on && s.typeTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={[s.help, al]}>{t('typeHelp')}</Text>
+      </>)}
 
       {old && (
         <View style={s.adsBox}>
@@ -489,7 +522,7 @@ export default function Boutique() {
         </View>
       )}
 
-      <Pressable style={s.btnOutline} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>
+      {on(4) && <Pressable style={s.btnOutline} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>}
 
       {old && (
         <>
@@ -537,9 +570,18 @@ export default function Boutique() {
       </View>
     ) : (
       <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <Pressable style={[s.btn, { marginTop: 0 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
-          {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={old ? null : Store} rtl={rtl} center size={18} style={s.btnTxt} text={old ? t('save') : t('create')} />}
-        </Pressable>
+        {cr && warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
+        {cr && (
+          <View style={[s.stepRow, row]}>
+            {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
+            {step < 4 && <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn]} onPress={() => go(step + 1)}><Text style={s.btnTxt}>{t('next')}</Text></Pressable>}
+          </View>
+        )}
+        {(!cr || step === 4) && (
+          <Pressable style={[s.btn, { marginTop: 0 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+            {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={old ? null : Store} rtl={rtl} center size={18} style={s.btnTxt} text={old ? t('save') : t('create')} />}
+          </Pressable>
+        )}
       </View>
     )}
     </KeyboardAvoidingView>
@@ -575,6 +617,8 @@ const s = StyleSheet.create({
   typeChipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   typeTxt: { fontWeight: '700', color: colors.text },
   typeTxtOn: { color: colors.primaryDark },
+  stepRow: { flexDirection: 'row', gap: 10 },
+  stepBtn: { flex: 1, marginTop: 0 },
   chipTxt: { fontWeight: '700', color: colors.text },
   toggle: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginTop: 6 },
   toggleTxt: { fontSize: 15, color: colors.text, flex: 1, fontWeight: '600' },
