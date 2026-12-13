@@ -24,7 +24,7 @@ const T = {
     size: 'Taille', color: 'Couleur', minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
-    title: 'فرز', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض {n} إعلان', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
+    title: 'فلاتر', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض {n} إعلان', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
     allW: 'كل {w}', price: 'السعر (أوقية جديدة)', min: 'من', max: 'إلى', date: 'التاريخ', d_: 'الكل', d_today: 'اليوم',
     d_7d: '7 أيام', d_30d: '30 يوماً', opts: 'خيارات', photo: 'مع صور', nego: 'السعر قابل للنقاش', deliv: 'التوصيل ممكن',
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',

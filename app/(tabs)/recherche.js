@@ -219,9 +219,8 @@ export default function Recherche() {
     if (!user) { router.push('/connexion'); return; }
     if (origin && !changed) { router.push('/alertes'); return; }
     if (!origin && alertSaved) { router.push('/alertes'); return; }
-    // Nouvelle alerte : on règle d'abord les filtres, puis on nomme l'alerte à la fermeture du panneau
-    if (!origin) { setAlertFlow(true); setOpen(true); return; }
-    setNameTxt(origin.name || suggestName());
+    // Les résultats sont déjà filtrés : on nomme la recherche tout de suite
+    setNameTxt(origin ? origin.name || suggestName() : suggestName());
     setNameOpen(true);
   }
   function confirmSave() {
