@@ -378,7 +378,7 @@ export default function Boutique() {
                   })}
                 </View>
                 <Text style={[s.label, al]}>{t('name')}</Text>
-                <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} autoFocus />
+                <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
               </>
             )}
 
@@ -751,7 +751,7 @@ const s = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
   typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   typeCard: { width: '31%', flexGrow: 1, alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 6, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.white },
-  typePhoto: { width: 64, height: 64, borderRadius: 32 },
+  typePhoto: { width: 52, height: 52, borderRadius: 26 },
   wiz: { flex: 1, padding: 16, gap: 14 },
   wizBody: { flex: 1, gap: 10 },
   wizCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
