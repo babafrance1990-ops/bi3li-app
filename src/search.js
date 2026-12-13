@@ -2,6 +2,7 @@ import { inCat, singleCat } from './catGroups';
 // Recherche dans les annonces, comme sur le site : tout se fait sur le téléphone, sur la liste complète.
 // Chaque mot tapé doit se trouver dans l'annonce, OU un mot équivalent (frigo ↔ ثلاجة ↔ tallaja, villa ↔ فيلا…).
 import { CATEGORIES } from './categories';
+import { SUB_KEY } from './subcategories';
 import { cityName, NKC, WILAYAS } from './places';
 import { SYN_GROUPS } from './synonyms';
 
@@ -218,6 +219,8 @@ export function search(ads, { q = '', cat: sel = null, f = EMPTY_FILTERS }) {
   const r = ads.filter((a) => {
     if (a.status === 'sold' || a.status === 'deleted') return false;
     if (sel && !inCat(a.cat, sel)) return false;
+    // Sous-catégorie choisie dans le parcours (ex. Moto pour Véhicules) : même champ que sur le site
+    if (f.sub && cat && a.cat === cat && SUB_KEY[cat] && a[SUB_KEY[cat]] !== f.sub) return false;
     if (f.city) {
       if (f.city.startsWith('w:')) { if (wilayaOfCity(a.city) !== f.city.slice(2)) return false; }
       else if (a.city !== f.city) return false;

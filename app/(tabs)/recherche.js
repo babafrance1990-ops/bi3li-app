@@ -11,7 +11,7 @@ import { router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
-import { GroupArt } from '../../src/components/Art';
+import { CatArt, GroupArt, SubArt } from '../../src/components/Art';
 import { PHOTO_GROUPS } from '../../src/catPhotos';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import FiltersSheet from '../../src/components/FiltersSheet';
@@ -19,6 +19,7 @@ import PickSheet from '../../src/components/PickSheet';
 import { useLang } from '../../src/i18n';
 import { CITY_OPTS, cityName } from '../../src/places';
 import { CATEGORIES } from '../../src/categories';
+import { subsOf } from '../../src/subcategories';
 import { countFilters, EMPTY_FILTERS, norm, search, suggest } from '../../src/search';
 import { getAllAds, searchServer } from '../../src/store';
 import { api } from '../../src/api';
@@ -240,7 +241,11 @@ export default function Recherche() {
   }
   // Grande catégorie choisie sans sous-catégorie : on affiche d'abord la liste des sous-catégories
   const grpNow = cat ? groupById(cat) || groupOf(cat) : null;
-  const subStep = !!grpNow && grpNow.cats.length > 1 && cat === grpNow.id && !allOfGroup && !query.trim() && !nf;
+  const subList = grpNow && grpNow.cats.length === 1 ? subsOf(grpNow.cats[0]) : [];
+  const subStep = !!grpNow && cat === grpNow.id && !allOfGroup && !query.trim() && !nf && !f.sub && (grpNow.cats.length > 1 || subList.length > 0);
+  // Changer de catégorie efface la sous-catégorie choisie
+  const pickCat = (id) => { pickCat(id); setF((x) => (x.sub ? { ...x, sub: '' } : x)); };
+  const subName = cat && f.sub ? (subsOf(cat).find((x) => x.id === f.sub)?.[lang] || '') : '';
   const searching = !!(query.trim() || nf || (cat && !subStep));
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
@@ -254,7 +259,7 @@ export default function Recherche() {
       {!searching && !subStep && (
         <View style={s.gridWrap}>
           {GROUPS.map((g) => (
-            <Pressable key={g.id} style={[s.gTile, { flexDirection: rtl ? 'row-reverse' : 'row' }]} onPress={() => { setAllOfGroup(false); setCat(g.id); }}>
+            <Pressable key={g.id} style={[s.gTile, { flexDirection: rtl ? 'row-reverse' : 'row' }]} onPress={() => { pickCat(g.id); }}>
               {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={54} round /> : (
                 <View style={[s.gIc, { backgroundColor: g.c + '14' }]}><Ic as={g.I} size={24} color={g.c} /></View>
               )}
@@ -263,28 +268,33 @@ export default function Recherche() {
           ))}
         </View>
       )}
-      {/* 2. Sous-catégories de la grande catégorie choisie */}
+      {/* 2. Étape par étape : sous-catégories en grille avec images (ou catégories d'origine pour un groupe) */}
       {subStep && (
-        <View style={s.subWrap}>
-          <Pressable style={[s.subRow, row]} onPress={() => { setAllOfGroup(true); }}>
-            <Text style={[s.subTxt, al, { color: colors.primary, fontWeight: '800' }]}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
+        <View style={s.gridWrap}>
+          <Pressable style={[s.gTile, row]} onPress={() => setAllOfGroup(true)}>
+            <GroupArt group={grpNow.id} size={54} round />
+            <Text style={[s.gLbl, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
           </Pressable>
-          {grpNow.cats.map((id) => {
+          {grpNow.cats.length > 1 ? grpNow.cats.map((id) => {
             const x = CATEGORIES.find((y) => y.id === id) || {};
             return (
-              <Pressable key={id} style={[s.subRow, row]} onPress={() => { setAllOfGroup(false); setCat(id); }}>
-                {x.I ? <Ic as={x.I} size={20} color={x.c || colors.primary} /> : null}
-                <Text style={[s.subTxt, al]} numberOfLines={1}>{x[lang] || x.fr || id}</Text>
-                <Ic as={rtl ? ChevronLeft : ChevronRight} size={18} color={colors.muted} />
+              <Pressable key={id} style={[s.gTile, row]} onPress={() => pickCat(id)}>
+                <CatArt cat={id} size={54} />
+                <Text style={[s.gLbl, al]} numberOfLines={2}>{x[lang] || x.fr || id}</Text>
               </Pressable>
             );
-          })}
+          }) : subList.map((x) => (
+            <Pressable key={x.id} style={[s.gTile, row]} onPress={() => setF({ ...f, sub: x.id })}>
+              <SubArt cat={grpNow.cats[0]} sub={x.id} size={54} />
+              <Text style={[s.gLbl, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
+            </Pressable>
+          ))}
         </View>
       )}
       {imgHit && (
         <View style={[s.resRow, row]}>
           <IconText icon={Camera} rtl={rtl} size={15} style={s.resTxt} text={t('imgBanner') + ' : ' + (imgHit.c ? imgHit.c + ' · ' : '') + imgHit.q} />
-          <Pressable onPress={() => { setImgHit(null); setQ(''); setQuery(''); setCat(null); }}>
+          <Pressable onPress={() => { setImgHit(null); setQ(''); setQuery(''); pickCat(null); }}>
             <Text style={s.link}>{t('imgClear')}</Text>
           </Pressable>
         </View>
@@ -314,14 +324,14 @@ export default function Recherche() {
       )}
       {searching && cat && (
         <View style={[s.resRow, row]}>
-          {grpNow && cat !== grpNow.id && (
-            <Pressable onPress={() => { setAllOfGroup(false); setCat(grpNow.id); }} style={[row, { alignItems: 'center', gap: 4 }]}>
+          {grpNow && (cat !== grpNow.id || !!f.sub) && (
+            <Pressable onPress={() => (f.sub ? setF({ ...f, sub: '' }) : pickCat(grpNow.id))} style={[row, { alignItems: 'center', gap: 4 }]}>
               <Ic as={rtl ? ChevronRight : ChevronLeft} size={16} color={colors.primary} />
               <Text style={s.link}>{grpNow[lang]}</Text>
             </Pressable>
           )}
-          <Text style={[s.resTxt, { flexShrink: 1 }]} numberOfLines={1}>{selName(cat, lang)}</Text>
-          <Pressable hitSlop={8} onPress={() => { setAllOfGroup(false); setCat(null); }}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
+          <Text style={[s.resTxt, { flexShrink: 1 }]} numberOfLines={1}>{subName || selName(cat, lang)}</Text>
+          <Pressable hitSlop={8} onPress={() => { pickCat(null); }}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
         </View>
       )}
       {searching ? (
@@ -493,7 +503,7 @@ export default function Recherche() {
       <PickSheet hideTrigger open={cityOpen} onOpenChange={setCityOpen} value={f.city || ''} title={rtl ? 'المكان' : 'Lieu'} rtl={rtl} ar={rtl}
         options={[{ v: '', fr: 'Toute la Mauritanie', ar: 'كل موريتانيا' }, ...CITY_OPTS]}
         onPick={(c) => setF({ ...f, city: c, hood: c === f.city ? f.hood : '' })} />
-      <FiltersSheet visible={open} value={f} cat={cat} onCat={(c) => { setAllOfGroup(false); setCat(c); }} count={results.length} onChange={setF} onClose={() => {
+      <FiltersSheet visible={open} value={f} cat={cat} onCat={(c) => { pickCat(c); }} count={results.length} onChange={setF} onClose={() => {
         setOpen(false);
         if (alertFlow) { setAlertFlow(false); setNameTxt(suggestName()); setNameOpen(true); }
       }} />
