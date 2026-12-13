@@ -1,0 +1,14 @@
+// Types de boutique (Bi3li). Même liste que sur le site et sur le serveur (SHOP_TYPES dans Souki).
+// badge : texte du badge après vérification facultative ; null = pas de badge (particulier).
+export const SHOP_TYPES = [
+  { v: 'shop', fr: 'Magasin', ar: 'محل تجاري', badge: { fr: 'Magasin vérifié', ar: 'محل موثّق' } },
+  { v: 'trader', fr: 'Commerçant', ar: 'تاجر', badge: { fr: 'Commerçant vérifié', ar: 'تاجر موثّق' } },
+  { v: 'agency', fr: 'Agence immobilière', ar: 'وكالة عقارية', badge: { fr: 'Agence vérifiée', ar: 'وكالة موثّقة' } },
+  { v: 'bourse', fr: 'Concessionnaire auto', ar: 'بورصة', badge: { fr: 'Concession vérifiée', ar: 'بورصة موثّقة' } },
+  { v: 'particulier', fr: 'Particulier', ar: 'فرد', badge: null },
+];
+
+// Type d'une boutique, y compris les anciennes boutiques qui ont seulement le drapeau « agence »
+export const typeOf = (shop) => (shop && (shop.type || (shop.agency ? 'agency' : 'shop'))) || 'shop';
+
+export const typeInfo = (v) => SHOP_TYPES.find((x) => x.v === v) || SHOP_TYPES[0];

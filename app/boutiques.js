@@ -12,6 +12,7 @@ import { cityName } from '../src/places';
 import { norm } from '../src/search';
 import { getAllAds } from '../src/store';
 import { colors, radius } from '../src/theme';
+import { SHOP_TYPES, typeInfo, typeOf } from '../src/shopTypes';
 
 const T = {
   fr: {
@@ -35,6 +36,7 @@ export default function Boutiques() {
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const [all, setAll] = useState(null);
   const [q, setQ] = useState('');
+  const [kind, setKind] = useState('all'); // filtre par type de boutique ; 'all' = tous
 
   const load = useCallback(() => { getAllAds().then(setAll).catch(() => setAll([])); }, []);
   useFocusEffect(load);
@@ -44,7 +46,7 @@ export default function Boutiques() {
     (all || []).forEach((a) => {
       if (!a.shop?.name || a.status === 'sold' || a.status === 'deleted') return;
       const k = a.owner || a.shop.name;
-      const x = m[k] || (m[k] = { owner: a.owner || '', name: a.shop.name, market: a.shop.market || '', verified: !!a.shop.verified, agency: !!a.shop.agency, city: a.city, ads: [], t: 0 });
+      const x = m[k] || (m[k] = { owner: a.owner || '', name: a.shop.name, market: a.shop.market || '', verified: !!a.shop.verified, type: typeOf(a.shop), city: a.city, ads: [], t: 0 });
       x.ads.push(a);
       if (a.t > x.t) x.t = a.t;
     });
@@ -52,7 +54,8 @@ export default function Boutiques() {
   }, [all]);
 
   const nq = norm(q);
-  const list = shops.filter((x) => !nq || norm(x.name + ' ' + x.market + ' ' + (x.city || '')).indexOf(nq) > -1);
+  const list = shops.filter((x) => (kind === 'all' || x.type === kind) && (!nq || norm(x.name + ' ' + x.market + ' ' + (x.city || '')).indexOf(nq) > -1));
+  const typeName = (v) => (lang === 'ar' ? typeInfo(v).ar : typeInfo(v).fr);
   const mine = user?.shop ? user : null;
 
   const Cta = () => (
@@ -83,7 +86,7 @@ export default function Boutiques() {
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[s.name, al]} numberOfLines={1}>{x.name}</Text>
-          {(x.verified || x.agency) && <Text style={[s.badge, al]}>{x.agency ? t('agency') + ' · ' : ''}{x.verified ? t('verified') : ''}</Text>}
+          <Text style={[s.badge, al]}>{typeName(x.type)}{x.verified && typeInfo(x.type).badge ? ' · ' + (lang === 'ar' ? typeInfo(x.type).badge.ar : typeInfo(x.type).badge.fr) + ' ✓' : ''}</Text>
           <Text style={[s.meta, al]} numberOfLines={1}>
             {x.ads.length === 1 ? t('n1') : t('n', { n: x.ads.length })}
             {x.market ? ' · ' + x.market : ''}{x.city ? ' · ' + cityName(x.city, lang) : ''}
@@ -111,6 +114,16 @@ export default function Boutiques() {
               {shops.length > 3 && (
                 <TextInput value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
               )}
+              <View style={[s.kinds, rtl && { flexDirection: 'row-reverse' }]}>
+                {[{ v: 'all', fr: 'Tous', ar: 'الكل' }, ...SHOP_TYPES].map((x) => {
+                  const on = kind === x.v;
+                  return (
+                    <Pressable key={x.v} onPress={() => setKind(x.v)} style={[s.kind, on && s.kindOn]}>
+                      <Text style={[s.kindTxt, on && s.kindTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
           }
           ListEmptyComponent={<Text style={[s.empty]}>{t('none')}</Text>}
@@ -128,6 +141,11 @@ const s = StyleSheet.create({
   btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 12, alignItems: 'center' },
   btnTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
   input: { backgroundColor: colors.white, borderRadius: 24, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 11, fontSize: 15, color: colors.text },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  kind: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: colors.white },
+  kindOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  kindTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
+  kindTxtOn: { color: colors.primaryDark },
   row: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 12, alignItems: 'center' },
   thumb: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   thumbTxt: { color: '#fff', fontSize: 22, fontWeight: '800' },

@@ -22,6 +22,7 @@ import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
 import { BadgeCheck, Clock, Eye, Gift, House, ImagePlus, Map, PartyPopper, CircleCheck, Store, TriangleAlert, Truck } from 'lucide-react-native';
 import { Badge, IconText } from '../src/components/Icon';
+import { SHOP_TYPES, typeOf } from '../src/shopTypes';
 
 const DRAFT_KEY = 'bi3li.shopDraft';
 
@@ -43,9 +44,9 @@ const T = {
     wa: 'Numéro WhatsApp de la boutique', waHelp: 'Le numéro par lequel les acheteurs vous contactent.', contactWa: 'Contacter sur WhatsApp',
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
-    agency: 'Je suis une agence immobilière', agencyHelp: 'Le badge « Agence vérifiée » apparaîtra après vérification par notre équipe.',
+    typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
-    rename: 'Changer le nom (ou le type agence) retire le badge « vérifiée » jusqu’à une nouvelle vérification.',
+    rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
     see: 'Voir ma boutique', share: 'Partager ma boutique sur WhatsApp', close: 'Fermer ma boutique', cancel: 'Annuler',
     closeQ: 'Fermer votre boutique ? Vos annonces restent en ligne, à votre nom.', closed: 'Boutique fermée.',
@@ -75,9 +76,9 @@ const T = {
     wa: 'رقم واتساب المتجر', waHelp: 'الرقم الذي يتواصل معك عبره الزبائن.', contactWa: 'راسل المتجر على واتساب',
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
-    agency: 'أنا وكالة عقارية', agencyHelp: 'ستظهر شارة «وكالة موثّقة» بعد تحقق فريقنا.',
+    typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
-    rename: 'تغيير الاسم (أو نوع الوكالة) يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
+    rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
     see: 'عرض متجري', share: 'مشاركة متجري على واتساب', close: 'إغلاق متجري', cancel: 'إلغاء',
     closeQ: 'هل تريد إغلاق متجرك؟ تبقى إعلاناتك منشورة باسمك.', closed: 'تم إغلاق المتجر.',
@@ -135,7 +136,7 @@ export default function Boutique() {
   const [f, setF] = useState(() => ({
     name: old?.name || '', city: old?.city || user?.city || '', hood: old?.hood || '', market: old?.market || '', desc: old?.desc || '',
     addr: old?.addr || '', maps: old?.maps || '', hours: old ? (old.hours || '') : hoursText(HM0, lang),
-    wa: old?.wa || '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', agency: !!old?.agency,
+    wa: old?.wa || '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', type: typeOf(old),
   }));
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -159,7 +160,7 @@ export default function Boutique() {
     const o = tgt.shop;
     setF({ name: o?.name || '', city: o?.city || tgt.city || '', hood: o?.hood || '', market: o?.market || '', desc: o?.desc || '',
       addr: o?.addr || '', maps: o?.maps || '', hours: o ? (o.hours || '') : hoursText(HM0, lang),
-      wa: o?.wa || tgt.phone || '', deliv: !!o?.deliv, delivNote: o?.delivNote || '', agency: !!o?.agency });
+      wa: o?.wa || tgt.phone || '', deliv: !!o?.deliv, delivNote: o?.delivNote || '', type: typeOf(o) });
     setHoursSel(!o?.hours);
   }, [tgt]);
   // Clavier ouvert : le bouton « Terminé » remplace le bouton d'enregistrement, comme sur le dépôt d'annonce
@@ -206,7 +207,7 @@ export default function Boutique() {
   }
 
   const shop = user.shop;
-  const renamed = old?.verified && (f.name.trim() !== old.name || f.agency !== !!old.agency);
+  const renamed = old?.verified && (f.name.trim() !== old.name || f.type !== typeOf(old));
   const link = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
   const logo = photo?.uri || (user.avatar ? mediaUrl(user.avatar) : null);
   const waNum = digits(f.wa) || digits(user.phone);
@@ -467,11 +468,18 @@ export default function Boutique() {
         <TextInput style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
       )}
 
-      <View style={[s.toggle, row]}>
-        <IconText icon={House} rtl={rtl} size={18} gap={8} style={s.toggleTxt} text={t('agency')} />
-        <Switch value={f.agency} onValueChange={(v) => set({ agency: v })} trackColor={{ true: colors.primary }} />
+      <Text style={[s.label, al]}>{t('typeT')}</Text>
+      <View style={[s.typeWrap, rtl && { flexDirection: 'row-reverse' }]}>
+        {SHOP_TYPES.map((x) => {
+          const on = f.type === x.v;
+          return (
+            <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeChip, on && s.typeChipOn]}>
+              <Text style={[s.typeTxt, on && s.typeTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-      <Text style={[s.help, al]}>{t('agencyHelp')}</Text>
+      <Text style={[s.help, al]}>{t('typeHelp')}</Text>
 
       {old && (
         <View style={s.adsBox}>
@@ -562,6 +570,11 @@ const s = StyleSheet.create({
   logo: { width: 76, height: 76, borderRadius: 14 },
   logoEmpty: { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
+  typeWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  typeChip: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.white },
+  typeChipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  typeTxt: { fontWeight: '700', color: colors.text },
+  typeTxtOn: { color: colors.primaryDark },
   chipTxt: { fontWeight: '700', color: colors.text },
   toggle: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginTop: 6 },
   toggleTxt: { fontSize: 15, color: colors.text, flex: 1, fontWeight: '600' },

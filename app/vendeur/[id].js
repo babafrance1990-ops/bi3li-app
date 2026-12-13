@@ -12,6 +12,7 @@ import AdCard from '../../src/components/AdCard';
 import { useLang } from '../../src/i18n';
 import { notify } from '../../src/notify';
 import { cityName } from '../../src/places';
+import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
@@ -99,7 +100,7 @@ export default function Vendeur() {
         </View>
         <View style={[s.badges, row]}>
           {shop?.verified && <Text style={[s.badge, s.badgeOk]}>{t('shopOk')}</Text>}
-          {shop?.agency && <View style={[s.badge, s.badgeRow]}><House size={13} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('agency')}</Text></View>}
+          {shop && <View style={[s.badge, s.badgeRow]}><House size={13} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{typeInfo(typeOf(shop))[lang === 'ar' ? 'ar' : 'fr']}</Text></View>}
           {u.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
           {u.reactive && <View style={[s.badge, s.badgeRow]}><Zap size={13} color="#B7791F" fill="#F2B632" strokeWidth={2} /><Text style={s.badgeTxt}>{t('reactive')}</Text></View>}
           <View style={[s.badge, s.badgeRow]}><Users size={13} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('followers', { n: u.followers })}</Text></View>
