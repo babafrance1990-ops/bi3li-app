@@ -196,6 +196,27 @@ function yearOf(a) {
   return m ? +m[1] : 0;
 }
 
+// Critères détaillés (marque, année, état…) : valeur renseignée dans l'annonce, ou vide
+const DETAIL_FIELD = {
+  brand: (a) => (a.car || a.veh || a.dev || a.mm || {}).brand || a.mobrand || a.bbrand || a.qbrand,
+  yearMin: (a) => yearOf(a),
+  fuel: (a) => (a.car || a.veh || {}).fuel,
+  gear: (a) => (a.car || a.veh || {}).gear,
+  kmMax: (a) => (a.car || a.veh || {}).km,
+  cond: (a) => (a.car || a.veh || {}).cond || a.mocond || a.hcond || a.fcond || a.bcond || a.qcond,
+  storageMin: (a) => (a.dev || a.mm || {}).storage,
+  dcond: (a) => (a.dev || a.mm || {}).cond,
+  surfaceMin: (a) => (a.estate || {}).surface,
+  roomsMin: (a) => (a.estate || {}).rooms,
+  size: (a) => a.mosize || a.fsize,
+  color: (a) => a.mocolor,
+};
+// Vrai si l'annonce ne renseigne aucun des critères détaillés choisis (ex. annonce sans marque quand on filtre par marque)
+export function lacksDetail(a, f) {
+  const active = Object.keys(DETAIL_FIELD).filter((k) => f[k]);
+  return active.length > 0 && active.every((k) => !DETAIL_FIELD[k](a));
+}
+
 export function countFilters(f) {
   return ['city', 'date', 'seller', 'deal', 'kind', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'surfaceMin', 'roomsMin', 'size', 'color'].filter((k) => f[k]).length
     + (f.pmin || f.pmax ? 1 : 0);

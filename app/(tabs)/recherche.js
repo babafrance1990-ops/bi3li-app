@@ -21,7 +21,7 @@ import { CITY_OPTS, cityName } from '../../src/places';
 import { CATEGORIES } from '../../src/categories';
 import { subsOf } from '../../src/subcategories';
 import { KIND_L, KINDS } from '../../src/components/FiltersSheet';
-import { countFilters, EMPTY_FILTERS, norm, search, suggest } from '../../src/search';
+import { countFilters, EMPTY_FILTERS, lacksDetail, norm, search, suggest } from '../../src/search';
 import { getAllAds, searchServer } from '../../src/store';
 import { api } from '../../src/api';
 import { pickPhotos, preparePhoto } from '../../src/photos';
@@ -197,8 +197,8 @@ export default function Recherche() {
   const srvParams = useMemo(() => ({
     q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
     pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '',
-    date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '', sub: f.sub || '',
-    fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '', size: f.size || '', color: f.color || '',
+    date: f.date || '', sort: f.sort || '', deal: f.deal || '', kind: f.kind || '', sub: f.sub || '',
+    // Les critères détaillés (marque, année…) sont appliqués ici, pas par le serveur : les annonces sans ces infos restent visibles à part
   }), [query, cat, f]);
   const srvKey = JSON.stringify(srvParams);
   const [serverRes, setServerRes] = useState(null); // { key, list }
@@ -209,7 +209,18 @@ export default function Recherche() {
   }, [srvKey]);
   const srvMatch = !!serverRes && serverRes.key === srvKey;
   const loadingRes = !srvMatch;
-  const results = srvMatch ? (serverRes.list ?? localResults) : [];
+  // Résultats qui répondent aux critères, puis les annonces qui ne renseignent pas ces critères (listées après)
+  const split = useMemo(() => {
+    if (!srvMatch) return { list: [], loose: 0 };
+    const list = serverRes.list;
+    if (list == null) return { list: localResults, loose: 0 };
+    const ok = search(list, { q: '', cat, f });
+    const okIds = new Set(ok.map((a) => a.id));
+    const rest = list.filter((a) => !okIds.has(a.id) && lacksDetail(a, f));
+    return { list: rest.length ? [...ok, ...rest] : ok, loose: rest.length };
+  }, [serverRes, srvMatch, cat, f, localResults]);
+  const results = split.list;
+  const looseN = split.loose;
   const sugg = useMemo(() => suggest(ads, q), [ads, q]);
   const nf = countFilters(f);
   const current = toSaved({ q: query, cat, f });
@@ -431,7 +442,7 @@ export default function Recherche() {
             </View>
           )}
           <View style={[s.zoneFoot, row]}>
-            <Text style={s.zoneCount}>{t('results', { n: results.length })}{!!summary && '  ·  ' + summary}</Text>
+            <Text style={s.zoneCount}>{t('results', { n: results.length })}{looseN > 0 && '  ·  ' + (rtl ? looseN + ' بدون تفاصيل' : looseN + ' sans détail')}{!!summary && '  ·  ' + summary}</Text>
             {(nf > 0 || cat || query) && (
               <Pressable hitSlop={8} onPress={() => { setF(EMPTY_FILTERS); setCat(null); setQ(''); setQuery(''); }}>
                 <Text style={s.link}>{t('resetAll')}</Text>

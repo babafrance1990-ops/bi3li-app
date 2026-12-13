@@ -15,7 +15,7 @@ import { Ic } from './Icon';
 
 const T = {
   fr: {
-    title: 'Filtrer', reset: 'Effacer', ok: 'Valider', catL: 'Catégorie', subL: 'Sous-catégorie', allCat: 'Toutes', hood: 'Quartier', price2: 'Prix', show: 'Voir {n} annonce(s)', place: 'Lieu', all: 'Toute la Mauritanie', allNkc: 'Tout Nouakchott',
+    moreOn: 'Voir d’autres critères', moreOff: 'Masquer les autres critères', title: 'Filtrer', reset: 'Effacer', ok: 'Valider', catL: 'Catégorie', subL: 'Sous-catégorie', allCat: 'Toutes', hood: 'Quartier', price2: 'Prix', show: 'Voir {n} annonce(s)', place: 'Lieu', all: 'Toute la Mauritanie', allNkc: 'Tout Nouakchott',
     allW: 'Tout {w}', price: 'Prix (MRU)', min: 'Minimum', max: 'Maximum', date: 'Date', d_: 'Toutes', d_today: 'Aujourd’hui',
     d_7d: '7 jours', d_30d: '30 jours', opts: 'Options', photo: 'Avec photo', nego: 'Prix à discuter', deliv: 'Livraison possible',
     seller: 'Vendeur', s_: 'Tous', s_part: 'Particuliers', s_pro: 'Commerçants', sort: 'Trier', so_new: 'Plus récentes',
@@ -24,7 +24,7 @@ const T = {
     size: 'Taille', color: 'Couleur', minCap: 'Prix minimum', maxCap: 'Prix maximum', kmMax: 'Kilométrage maximum (km)', cond: 'État', storageMin: 'Stockage minimum', dcond: 'État', surfaceMin: 'Surface minimum (m²)', roomsMin: 'Pièces minimum', anyP: 'Peu importe',
   },
   ar: {
-    title: 'فلاتر', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض {n} إعلان', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
+    moreOn: 'عرض معايير أخرى', moreOff: 'إخفاء المعايير الأخرى', title: 'فلاتر', reset: 'مسح', ok: 'تأكيد', catL: 'الفئة', subL: 'الفئة الفرعية', allCat: 'الكل', hood: 'الحي', price2: 'السعر', show: 'عرض {n} إعلان', place: 'المكان', all: 'كل موريتانيا', allNkc: 'كل نواكشوط',
     allW: 'كل {w}', price: 'السعر (أوقية جديدة)', min: 'من', max: 'إلى', date: 'التاريخ', d_: 'الكل', d_today: 'اليوم',
     d_7d: '7 أيام', d_30d: '30 يوماً', opts: 'خيارات', photo: 'مع صور', nego: 'السعر قابل للنقاش', deliv: 'التوصيل ممكن',
     seller: 'البائع', s_: 'الكل', s_part: 'الأفراد', s_pro: 'التجار', sort: 'الترتيب', so_new: 'الأحدث',
@@ -119,6 +119,11 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
   const has = (k) => (HAS[cat] || []).includes(k);
   const condOpts = cat === 'beaute' ? fromMap(VL.beau) : fromMap(VL.cond);
   const nf = countFilters(f);
+  // Critères moins utilisés : repliés (ouverts si l'un d'eux est déjà choisi)
+  const [moreOpen, setMoreOpen] = useState(false);
+  const ADV = ['deal', 'kind', 'roomsMin', 'surfaceMin', 'brand', 'yearMin', 'fuel', 'gear', 'kmMax', 'cond', 'storageMin', 'dcond', 'size', 'color', 'date', 'seller'];
+  const advN = ADV.filter((k) => f[k]).length;
+  const advOpen = moreOpen || advN > 0;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -146,6 +151,12 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
               onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
             {f.city === 'Nouakchott' && <Drop {...P} label={t('hood')} value={f.hood || ''} options={hoodOpts} onPick={(h) => set({ hood: h })} />}
 
+            <Pressable onPress={() => setMoreOpen(!advOpen)} style={[s.moreBtn, row]}>
+              <Text style={[s.moreTxt, al]}>{advOpen ? t('moreOff') : t('moreOn') + (advN ? ' (' + advN + ')' : '')}</Text>
+              <Ic as={ChevronDown} size={20} color={colors.primary} />
+            </Pressable>
+            {advOpen && (
+              <>
             {cat === 'immo' && (
               <>
                 <Drop {...P} label={t('deal')} value={f.deal || ''} options={[all, O('sale', ...tt('sale')), O('rent', ...tt('rent'))]} onPick={(v) => set({ deal: v })} />
@@ -178,6 +189,8 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
 
             <Drop {...P} label={t('date')} value={f.date || ''} options={['', 'today', '7d', '30d'].map((d) => O(d, ...tt('d_' + d)))} onPick={(v) => set({ date: v })} />
             <Drop {...P} label={t('seller')} value={f.seller || ''} options={['', 'part', 'pro'].map((d) => O(d, ...tt('s_' + d)))} onPick={(v) => set({ seller: v })} />
+              </>
+            )}
 
           </KeyboardScroll>
 
@@ -208,6 +221,8 @@ const s = StyleSheet.create({
   box: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, height: 50, fontSize: 16, color: colors.text, backgroundColor: colors.white, includeFontPadding: false },
   opt: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   optTxt: { fontSize: 15, color: colors.text, flex: 1 },
+  moreBtn: { alignItems: 'center', justifyContent: 'space-between', width: '100%', height: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  moreTxt: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.primary },
   foot: { gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },
   resetBtn: { flex: 1, backgroundColor: '#ECECEC', borderRadius: 16, paddingVertical: 15, alignItems: 'center' },
   resetTxt: { color: colors.text, fontSize: 17, fontWeight: '800' },
