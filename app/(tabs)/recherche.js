@@ -2,7 +2,7 @@
 // Les résultats s'affichent tout de suite ; les dernières recherches sont gardées sur le téléphone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { selName } from '../../src/catGroups';
+import { GROUPS, groupById, groupOf, selName } from '../../src/catGroups';
 import { useBottomPad } from '../../src/useKbPad';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,9 @@ import { router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
-import CategoryBar from '../../src/components/CategoryBar';
+import { GroupArt } from '../../src/components/Art';
+import { PHOTO_GROUPS } from '../../src/catPhotos';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import FiltersSheet from '../../src/components/FiltersSheet';
 import PickSheet from '../../src/components/PickSheet';
 import { useLang } from '../../src/i18n';
@@ -68,6 +70,8 @@ export default function Recherche() {
   const [q, setQ] = useState('');
   const [query, setQuery] = useState(''); // texte réellement cherché (petit délai pendant la frappe)
   const [cat, setCat] = useState(null);
+  // Parcours guidé : true quand on a choisi « Tout » dans une grande catégorie (sinon on choisit une sous-catégorie)
+  const [allOfGroup, setAllOfGroup] = useState(false);
   const [f, setF] = useState(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
@@ -242,7 +246,10 @@ export default function Recherche() {
     }
     setNameOpen(false);
   }
-  const searching = !!(query.trim() || cat || nf);
+  // Grande catégorie choisie sans sous-catégorie : on affiche d'abord la liste des sous-catégories
+  const grpNow = cat ? groupById(cat) || groupOf(cat) : null;
+  const subStep = !!grpNow && grpNow.cats.length > 1 && cat === grpNow.id && !allOfGroup && !query.trim() && !nf;
+  const searching = !!(query.trim() || nf || (cat && !subStep));
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
@@ -251,7 +258,37 @@ export default function Recherche() {
 
   const header = (
     <View>
-      <CategoryBar grid big value={cat} onChange={setCat} />
+      {/* 1. Toutes les catégories (en grille, sous la barre de recherche) */}
+      {!searching && !subStep && (
+        <View style={s.gridWrap}>
+          {GROUPS.map((g) => (
+            <Pressable key={g.id} style={[s.gTile, { flexDirection: rtl ? 'row-reverse' : 'row' }]} onPress={() => { setAllOfGroup(false); setCat(g.id); }}>
+              {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={54} round /> : (
+                <View style={[s.gIc, { backgroundColor: g.c + '14' }]}><Ic as={g.I} size={24} color={g.c} /></View>
+              )}
+              <Text style={[s.gLbl, al]} numberOfLines={2}>{g[lang]}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {/* 2. Sous-catégories de la grande catégorie choisie */}
+      {subStep && (
+        <View style={s.subWrap}>
+          <Pressable style={[s.subRow, row]} onPress={() => { setAllOfGroup(true); }}>
+            <Text style={[s.subTxt, al, { color: colors.primary, fontWeight: '800' }]}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
+          </Pressable>
+          {grpNow.cats.map((id) => {
+            const x = CATEGORIES.find((y) => y.id === id) || {};
+            return (
+              <Pressable key={id} style={[s.subRow, row]} onPress={() => { setAllOfGroup(false); setCat(id); }}>
+                {x.I ? <Ic as={x.I} size={20} color={x.c || colors.primary} /> : null}
+                <Text style={[s.subTxt, al]} numberOfLines={1}>{x[lang] || x.fr || id}</Text>
+                <Ic as={rtl ? ChevronLeft : ChevronRight} size={18} color={colors.muted} />
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
       {imgHit && (
         <View style={[s.resRow, row]}>
           <IconText icon={Camera} rtl={rtl} size={15} style={s.resTxt} text={t('imgBanner') + ' : ' + (imgHit.c ? imgHit.c + ' · ' : '') + imgHit.q} />
@@ -277,6 +314,18 @@ export default function Recherche() {
           </Pressable>
         </View>
       )}
+      {searching && cat && (
+        <View style={[s.resRow, row]}>
+          {grpNow && cat !== grpNow.id && (
+            <Pressable onPress={() => { setAllOfGroup(false); setCat(grpNow.id); }} style={[row, { alignItems: 'center', gap: 4 }]}>
+              <Ic as={rtl ? ChevronRight : ChevronLeft} size={16} color={colors.primary} />
+              <Text style={s.link}>{grpNow[lang]}</Text>
+            </Pressable>
+          )}
+          <Text style={[s.resTxt, { flexShrink: 1 }]} numberOfLines={1}>{selName(cat, lang)}</Text>
+          <Pressable hitSlop={8} onPress={() => { setAllOfGroup(false); setCat(null); }}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
+        </View>
+      )}
       {searching ? (
         <View style={[s.resRow, row]}>
           <View style={[row, { alignItems: 'center', gap: 4, flexShrink: 1 }]}><Text style={s.resTxt}>{t('results', { n: results.length })}</Text>{!!summary && <><Text style={s.resTxt}>  ·  </Text><IconText icon={MapPin} rtl={rtl} size={14} gap={3} style={s.resTxt} numberOfLines={1} text={summary} /></>}</View>
@@ -286,7 +335,7 @@ export default function Recherche() {
             </Pressable>
           )}
         </View>
-      ) : (
+      ) : subStep ? null : (
         <View style={s.idle}>
           {recent.length > 0 && (
             <>
@@ -471,7 +520,7 @@ export default function Recherche() {
       <PickSheet hideTrigger open={cityOpen} onOpenChange={setCityOpen} value={f.city || ''} title={rtl ? 'المكان' : 'Lieu'} rtl={rtl} ar={rtl}
         options={[{ v: '', fr: 'Toute la Mauritanie', ar: 'كل موريتانيا' }, ...CITY_OPTS]}
         onPick={(c) => setF({ ...f, city: c, hood: c === f.city ? f.hood : '' })} />
-      <FiltersSheet visible={open} value={f} cat={cat} onCat={setCat} count={results.length} onChange={setF} onClose={() => {
+      <FiltersSheet visible={open} value={f} cat={cat} onCat={(c) => { setAllOfGroup(false); setCat(c); }} count={results.length} onChange={setF} onClose={() => {
         setOpen(false);
         if (alertFlow) { setAlertFlow(false); setNameTxt(suggestName()); setNameOpen(true); }
       }} />
@@ -529,6 +578,13 @@ const s = StyleSheet.create({
   idle: { paddingHorizontal: 10, gap: 10 },
   h: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 6 },
   chips: { flexWrap: 'wrap', gap: 8 },
+  gridWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12, rowGap: 10 },
+  gTile: { width: '48.5%', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  gIc: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  gLbl: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  subWrap: { paddingHorizontal: 12, paddingTop: 8 },
+  subRow: { alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border },
+  subTxt: { flex: 1, fontSize: 16, color: colors.text },
   chipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   chipTxtOn: { color: colors.primary, fontWeight: '800' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
