@@ -280,6 +280,13 @@ export default function Recherche() {
 
   const header = (
     <View>
+      {/* Question au-dessus des catégories : invite à chercher, sans idées ni recherches récentes */}
+      {!searching && !pathStep && (
+        <View style={s.ask}>
+          <Text style={[s.askTxt, al]}>{rtl ? 'عمّ تبحث اليوم؟' : 'Que cherchez-vous ?'}</Text>
+          <Text style={[s.askSub, al]}>{rtl ? 'اختر فئة أو اكتب في شريط البحث.' : 'Choisissez une catégorie ou écrivez dans la barre.'}</Text>
+        </View>
+      )}
       {/* 1. Catégories en deux rangées qui défilent (comme sur l'accueil) : laisse la place aux idées */}
       {!searching && !pathStep && (
         <CategoryBar grid value={cat} onChange={(id) => pickCat(id || null)} />
@@ -395,27 +402,6 @@ export default function Recherche() {
                 <Text style={s.link}>{t('resetAll')}</Text>
               </Pressable>
             )}
-          </View>
-        </View>
-      )}
-      {!searching && !pathStep && (
-
-        <View style={s.idle}>
-          {recent.length > 0 && (
-            <>
-              <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>
-                <IconText icon={Clock} rtl={rtl} size={16} style={s.h} text={t('recent')} />
-                {/* même marge haute que le titre : « مسح » reste à sa hauteur */}
-                <Pressable hitSlop={8} style={{ marginTop: 6 }} onPress={() => { setRecent([]); AsyncStorage.removeItem(RECENT); }}><Text style={s.link}>{t('clear')}</Text></Pressable>
-              </View>
-              <View style={[s.chips, row]}>
-                {recent.map((r) => <Pressable key={r} style={s.chip} onPress={() => pick(r)}><Text style={s.chipTxt}>{r}</Text></Pressable>)}
-              </View>
-            </>
-          )}
-          <IconText icon={Lightbulb} rtl={rtl} size={16} style={s.h} text={t('ideas')} />
-          <View style={[s.chips, row]}>
-            {IDEAS[lang].map((r) => <Pressable key={r} style={s.chip} onPress={() => pick(r)}><Text style={s.chipTxt}>{r}</Text></Pressable>)}
           </View>
         </View>
       )}
@@ -628,6 +614,9 @@ const s = StyleSheet.create({
   zoneBtnTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   zoneFoot: { alignItems: 'center', justifyContent: 'space-between' },
   zoneCount: { fontSize: 14, fontWeight: '700', color: colors.muted },
+  ask: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, gap: 4 },
+  askTxt: { fontSize: 20, fontWeight: '800', color: colors.text },
+  askSub: { fontSize: 14, color: colors.muted },
   backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
   backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
   crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
