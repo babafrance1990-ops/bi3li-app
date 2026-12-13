@@ -392,9 +392,9 @@ export default function Boutique() {
                 <Text style={[s.label, al]}>{t('city')} *</Text>
                 <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'} onPick={(c) => set({ city: c })} />
                 <Text style={[s.label, al]}>{t('wa')} *</Text>
-                <View style={[s.waRow, row]}>
+                <View style={[s.waRow, { flexDirection: 'row' }]}>
                   <View style={s.waPrefix}><Text style={s.waPrefixTxt}>+222</Text></View>
-                  <TextInput style={[s.input, al, { flex: 1 }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
+                  <TextInput style={[s.input, { flex: 1, textAlign: 'left', writingDirection: 'ltr' }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
                 </View>
                 <Text style={[s.label, al]}>{t('addr')}</Text>
                 <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
@@ -642,9 +642,9 @@ export default function Boutique() {
       <Text style={[s.sec, al]}>{t('secContact')}</Text>
       <View {...at('wa')}>
         <Text style={[s.label, al]}>{t('wa')} *</Text>
-        <View style={[s.waRow, row]}>
+        <View style={[s.waRow, { flexDirection: 'row' }]}>
           <View style={s.waPrefix}><Text style={s.waPrefixTxt}>+222</Text></View>
-          <TextInput style={[s.input, al, { flex: 1 }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
+          <TextInput style={[s.input, { flex: 1, textAlign: 'left', writingDirection: 'ltr' }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
         </View>
         <Text style={[s.help, al]}>{t('waHelp')}</Text>
       </View>
