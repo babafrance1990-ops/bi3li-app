@@ -280,7 +280,7 @@ export default function Recherche() {
     <View>
       {/* 1. Toutes les catégories (en grille, sous la barre de recherche) */}
       {!searching && !pathStep && (
-        <View style={s.gridWrap}>
+        <View style={[s.gridWrap, row]}>
           {GROUPS.map((g) => (
             <Pressable key={g.id} style={s.pcat} onPress={() => { pickCat(g.id); }}>
               {PHOTO_GROUPS[g.id] ? <GroupArt group={g.id} size={52} /> : (
@@ -298,7 +298,7 @@ export default function Recherche() {
             <Ic as={rtl ? ChevronRight : ChevronLeft} size={16} color={colors.primary} />
             <Text style={s.link}>{rtl ? 'رجوع' : 'Retour'}</Text>
           </Pressable>
-          <View style={s.gridWrap}>
+          <View style={[s.gridWrap, row]}>
             {groupStep && (
               <>
                 <Pressable style={s.pcat} onPress={() => setAllOfGroup(true)}>
