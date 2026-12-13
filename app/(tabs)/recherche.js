@@ -13,8 +13,9 @@ import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
 import FiltersSheet from '../../src/components/FiltersSheet';
+import PickSheet from '../../src/components/PickSheet';
 import { useLang } from '../../src/i18n';
-import { cityName } from '../../src/places';
+import { CITY_OPTS, cityName } from '../../src/places';
 import { CATEGORIES } from '../../src/categories';
 import { countFilters, EMPTY_FILTERS, norm, search, suggest } from '../../src/search';
 import { getAllAds, searchServer } from '../../src/store';
@@ -70,6 +71,7 @@ export default function Recherche() {
   const [f, setF] = useState(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const [nameTxt, setNameTxt] = useState('');
   const [recent, setRecent] = useState([]);
@@ -255,6 +257,23 @@ export default function Recherche() {
           <IconText icon={Camera} rtl={rtl} size={15} style={s.resTxt} text={t('imgBanner') + ' : ' + (imgHit.c ? imgHit.c + ' · ' : '') + imgHit.q} />
           <Pressable onPress={() => { setImgHit(null); setQ(''); setQuery(''); setCat(null); }}>
             <Text style={s.link}>{t('imgClear')}</Text>
+          </Pressable>
+        </View>
+      )}
+      {searching && (
+        // Filtres rapides, comme sur Vinted : un appui ouvre directement le choix
+        <View style={[s.chips, row, { paddingHorizontal: 12, paddingTop: 10 }]}>
+          <Pressable style={[s.chip, nf > 0 && s.chipOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
+            <Text style={[s.chipTxt, nf > 0 && s.chipTxtOn]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
+          </Pressable>
+          <Pressable style={[s.chip, !!f.city && s.chipOn]} onPress={() => { Keyboard.dismiss(); setCityOpen(true); }}>
+            <Text style={[s.chipTxt, !!f.city && s.chipTxtOn]}>{f.city ? cityName(f.city, lang) : (rtl ? 'المكان' : 'Lieu')}</Text>
+          </Pressable>
+          <Pressable style={[s.chip, !!(f.pmin || f.pmax) && s.chipOn]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
+            <Text style={[s.chipTxt, !!(f.pmin || f.pmax) && s.chipTxtOn]}>{rtl ? 'السعر' : 'Prix'}</Text>
+          </Pressable>
+          <Pressable style={[s.chip, f.sort && f.sort !== 'new' && s.chipOn]} onPress={() => setSortOpen(true)}>
+            <Text style={[s.chipTxt, f.sort && f.sort !== 'new' && s.chipTxtOn]}>{rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
         </View>
       )}
@@ -449,6 +468,9 @@ export default function Recherche() {
         </Pressable>
       </Modal>
 
+      <PickSheet hideTrigger open={cityOpen} onOpenChange={setCityOpen} value={f.city || ''} title={rtl ? 'المكان' : 'Lieu'} rtl={rtl} ar={rtl}
+        options={[{ v: '', fr: 'Toute la Mauritanie', ar: 'كل موريتانيا' }, ...CITY_OPTS]}
+        onPick={(c) => setF({ ...f, city: c, hood: c === f.city ? f.hood : '' })} />
       <FiltersSheet visible={open} value={f} cat={cat} onCat={setCat} count={results.length} onChange={setF} onClose={() => {
         setOpen(false);
         if (alertFlow) { setAlertFlow(false); setNameTxt(suggestName()); setNameOpen(true); }
@@ -507,6 +529,8 @@ const s = StyleSheet.create({
   idle: { paddingHorizontal: 10, gap: 10 },
   h: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 6 },
   chips: { flexWrap: 'wrap', gap: 8 },
+  chipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  chipTxtOn: { color: colors.primary, fontWeight: '800' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   chipTxt: { fontSize: 14, color: colors.text, fontWeight: '600' },
   center: { alignItems: 'center', padding: 30, gap: 10 },
