@@ -240,8 +240,7 @@ export default function Recherche() {
   }
   // Grande catégorie choisie sans sous-catégorie : on affiche d'abord la liste des sous-catégories
   const grpNow = cat ? groupById(cat) || groupOf(cat) : null;
-  // Parcours : une grande catégorie donne directement ses résultats (les sous-catégories se choisissent dans les filtres)
-  const subStep = false;
+  const subStep = !!grpNow && grpNow.cats.length > 1 && cat === grpNow.id && !allOfGroup && !query.trim() && !nf;
   const searching = !!(query.trim() || nf || (cat && !subStep));
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
@@ -262,6 +261,24 @@ export default function Recherche() {
               <Text style={[s.gLbl, al]} numberOfLines={2}>{g[lang]}</Text>
             </Pressable>
           ))}
+        </View>
+      )}
+      {/* 2. Sous-catégories de la grande catégorie choisie */}
+      {subStep && (
+        <View style={s.subWrap}>
+          <Pressable style={[s.subRow, row]} onPress={() => { setAllOfGroup(true); }}>
+            <Text style={[s.subTxt, al, { color: colors.primary, fontWeight: '800' }]}>{rtl ? 'كل ' : 'Tout '}{grpNow[lang]}</Text>
+          </Pressable>
+          {grpNow.cats.map((id) => {
+            const x = CATEGORIES.find((y) => y.id === id) || {};
+            return (
+              <Pressable key={id} style={[s.subRow, row]} onPress={() => { setAllOfGroup(false); setCat(id); }}>
+                {x.I ? <Ic as={x.I} size={20} color={x.c || colors.primary} /> : null}
+                <Text style={[s.subTxt, al]} numberOfLines={1}>{x[lang] || x.fr || id}</Text>
+                <Ic as={rtl ? ChevronLeft : ChevronRight} size={18} color={colors.muted} />
+              </Pressable>
+            );
+          })}
         </View>
       )}
       {imgHit && (
