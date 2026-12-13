@@ -216,11 +216,22 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
   }
   // Marques (tous les champs « …brand ») : grille logo + nom, comme dans les filtres
   if (f.type === 'chips' && /brand$/.test(f.k)) {
+    // « Autre » ouvre un champ pour écrire la marque (comme le modèle)
+    const ok = f.k + 'Other';
+    const mk = f.k.replace(/brand$/, '') + 'model';
+    const picked = d[f.k];
+    const isOther = f.opts.some((o) => o.v === 'Autre') && (!!d[ok] || (!!picked && !f.opts.some((o) => o.v === picked)));
+    const items = f.opts.map((o) => ({ id: o.v === 'Autre' ? '__other' : o.v, label: ar ? o.ar : o.fr }));
     return (
       <>
         <Label rtl={rtl}>{label}</Label>
-        <BrandGrid rtl={rtl} value={d[f.k]} items={f.opts.map((o) => ({ id: o.v, label: ar ? o.ar : o.fr }))}
-          onPick={(v) => { const on = d[f.k] === v; const mk = f.k.replace(/brand$/, '') + 'model'; update({ [f.k]: on ? '' : v, [mk]: '', [modelOtherKey(mk)]: false }); }} />
+        <BrandGrid rtl={rtl} value={isOther ? '__other' : picked} items={items}
+          onPick={(v) => {
+            if (v === '__other') { update({ [f.k]: '', [ok]: true, [mk]: '', [modelOtherKey(mk)]: false }); return; }
+            const on = !isOther && picked === v;
+            update({ [f.k]: on ? '' : v, [ok]: false, [mk]: '', [modelOtherKey(mk)]: false });
+          }} />
+        {isOther && <Field rtl={rtl} value={picked} maxLength={30} placeholder={ar ? 'اكتب الماركة' : 'Écrivez la marque'} onChangeText={(v) => update({ [f.k]: v })} style={{ marginTop: 8 }} />}
         {err}
       </>
     );

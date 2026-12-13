@@ -13,7 +13,7 @@ import { colors, radius } from '../theme';
 import { MBRANDS } from '../details/electronics';
 import { Car, ChevronDown, LayoutGrid, Monitor, Smartphone, Tag, X } from 'lucide-react-native';
 import BrandGrid from './BrandGrid';
-import { BEAUTY_BRANDS, COLORS, EQUIP_BRANDS, MODE_BRANDS } from '../details/lists';
+import { beautyBrands, COLORS, EQUIP_BRANDS, modeBrands } from '../details/lists';
 import { Ic } from './Icon';
 
 const T = {
@@ -196,7 +196,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
                 <Box {...P} label={t('kmMax')} value={f.kmMax} onChangeText={(v) => set({ kmMax: digits(v) })} placeholder={t('max')} numeric />
               </>
             )}
-            {has('brand') && !(cat === 'mode' && ['tradF', 'tradM'].includes(f.sub)) && <View style={s.cellFull}><BrandTiles value={f.brand} onPick={(v) => set({ brand: v })} lang={lang} rtl={rtl} list={({ mode: MODE_BRANDS, beaute: BEAUTY_BRANDS, equip: EQUIP_BRANDS }[cat] || [])} Fallback={Tag} /></View>}
+            {has('brand') && !(cat === 'mode' && ['tradF', 'tradM'].includes(f.sub)) && <View style={s.cellFull}><BrandTiles value={f.brand} onPick={(v) => set({ brand: v })} lang={lang} rtl={rtl} list={(({ mode: modeBrands(f.sub), beaute: beautyBrands(f.sub), equip: EQUIP_BRANDS }[cat]) || []).filter((b) => b !== 'Autre')} Fallback={Tag} /></View>}
             {has('color') && <Drop {...P} label={t('color')} value={f.color || ''} options={[all, ...COLORS.map((c) => O(c, c, c))]} onPick={(v) => set({ color: v })} />}
             {has('size') && <Drop {...P} label={t('size')} value={f.size || ''} options={[all, ...CSIZES.map((z) => O(z, z === 'unique' ? 'Taille unique' : z, z === 'unique' ? 'مقاس واحد' : z))]} onPick={(v) => set({ size: v })} />}
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
