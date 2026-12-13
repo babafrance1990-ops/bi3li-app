@@ -40,6 +40,7 @@ export default function ChangerNumero() {
   const { lang, rtl } = useLang();
   const t = (k, n) => String(T[lang][k] ?? k).replace('{n}', n ?? '');
   const al = rtl ? { textAlign: 'right' } : null;
+  const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const [pin, setPin] = useState('');
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(null); // { nonce, phone } après l'envoi du code
@@ -69,20 +70,31 @@ export default function ChangerNumero() {
   return (
     <KeyboardScroll contentContainerStyle={s.wrap}>
       <Stack.Screen options={{ title: t('title') }} />
-      <Badge as={Smartphone} size={72} />
-      <Text style={[s.small, { textAlign: 'center' }]}>{t('now')} : {ltr('+222 ' + user.phone)}</Text>
+      <View style={s.head}>
+        <Badge as={Smartphone} size={60} />
+        <Text style={s.p}>{t('intro')}</Text>
+      </View>
       {user.admin ? (
         <Text style={[s.p, { textAlign: 'center' }]}>{t('admin')}</Text>
       ) : sent ? (
         <SmsCode initial={sent} phone={cleanPhone(phone)} startFn={(l, ch) => api.phoneStart(pin, phone, l, ch)} checkFn={api.phoneCheck} onDone={finished} onCancel={() => setSent(null)} />
       ) : (
         <>
-          <Text style={[s.p, { textAlign: 'center' }]}>{t('intro')}</Text>
+          <View style={[s.nowCard, row]}>
+            <Text style={s.small}>{t('now')}</Text>
+            <Text style={s.nowNum}>{ltr('+222 ' + user.phone)}</Text>
+          </View>
+
           <Text style={[s.label, al]}>{t('pin')}</Text>
-          <PinField value={pin} onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 4))} style={s.input} placeholder="••••" />
+          <PinField value={pin} onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 4))} style={s.field} placeholder="••••" />
+
           <Text style={[s.label, al]}>{t('newp')}</Text>
-          <TextInput value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d٠-٩]/g, '').slice(0, 8))} keyboardType="number-pad" placeholder={t('ph')} placeholderTextColor={colors.muted}
-            style={[s.input, { textAlign: 'center', letterSpacing: 2 }]} maxLength={8} maxFontSizeMultiplier={1.3} />
+          <View style={[s.phoneRow, { flexDirection: 'row' }]}>
+            <View style={s.prefix}><Text style={s.prefixTxt}>+222</Text></View>
+            <TextInput value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d٠-٩]/g, '').slice(0, 8))} keyboardType="number-pad" placeholder={t('ph')} placeholderTextColor={colors.muted}
+              style={s.phoneInput} maxLength={8} maxFontSizeMultiplier={1.3} />
+          </View>
+
           {!!err && <Text style={[s.err, { textAlign: 'center' }]}>{err}</Text>}
           <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={start}>
             {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('next')}</Text>}
@@ -93,13 +105,21 @@ export default function ChangerNumero() {
   );
 }
 
+const FIELD_H = 56;
 const s = StyleSheet.create({
-  wrap: { padding: 20, gap: 10, paddingBottom: 40 },
-  p: { fontSize: 15, color: colors.text, lineHeight: 23 },
-  small: { fontSize: 14, color: colors.muted },
-  label: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 8 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 13, fontSize: 17, backgroundColor: colors.white, color: colors.text },
-  err: { color: colors.danger, fontWeight: '600' },
-  btn: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 15, alignItems: 'center', marginTop: 12 },
+  wrap: { padding: 20, gap: 12, paddingBottom: 40 },
+  head: { alignItems: 'center', gap: 10, marginTop: 4, marginBottom: 4 },
+  p: { fontSize: 15, color: colors.muted, lineHeight: 22, textAlign: 'center', paddingHorizontal: 8 },
+  nowCard: { alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, paddingHorizontal: 16, paddingVertical: 14 },
+  small: { fontSize: 14, color: colors.muted, fontWeight: '600' },
+  nowNum: { fontSize: 16, color: colors.text, fontWeight: '800', letterSpacing: 0.5 },
+  label: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 10, marginBottom: -2 },
+  field: { height: FIELD_H, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, paddingHorizontal: 16, fontSize: 18, backgroundColor: colors.white, color: colors.text, textAlign: 'center', letterSpacing: 6 },
+  phoneRow: { height: FIELD_H, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.white, overflow: 'hidden', alignItems: 'stretch' },
+  prefix: { width: 84, justifyContent: 'center', alignItems: 'center', backgroundColor: '#EFEBDF', borderRightWidth: 1, borderRightColor: colors.border },
+  prefixTxt: { fontSize: 16, fontWeight: '800', color: colors.text },
+  phoneInput: { flex: 1, paddingHorizontal: 16, fontSize: 18, color: colors.text, textAlign: 'center', letterSpacing: 3 },
+  err: { color: colors.danger, fontWeight: '600', marginTop: 4 },
+  btn: { height: 54, backgroundColor: colors.primary, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   btnTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
 });
