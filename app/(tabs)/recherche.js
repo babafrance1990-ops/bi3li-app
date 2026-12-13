@@ -352,14 +352,14 @@ export default function Recherche() {
             )}
             {subStep && (
               <>
-                <Pressable style={s.psubL} onPress={() => setAllOfGroup(true)}>
-                  <CatArt cat={oc} size={92} />
-                  <Text style={[s.psubTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
+                <Pressable style={s.pcat} onPress={() => setAllOfGroup(true)}>
+                  <CatArt cat={oc} size={68} />
+                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
                 </Pressable>
                 {ocSubs.map((x) => (
-                  <Pressable key={x.id} style={s.psubL} onPress={() => setF({ ...f, sub: x.id })}>
-                    <SubArt cat={oc} sub={x.id} size={92} />
-                    <Text style={[s.psubTxt, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
+                  <Pressable key={x.id} style={s.pcat} onPress={() => setF({ ...f, sub: x.id })}>
+                    <SubArt cat={oc} sub={x.id} size={68} />
+                    <Text style={[s.pcatTxt, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
                   </Pressable>
                 ))}
               </>
@@ -627,8 +627,6 @@ const s = StyleSheet.create({
   backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
   backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
   backRowPos: { alignSelf: 'flex-start', marginHorizontal: 14, marginTop: 12 },
-  psubL: { width: '48%', minHeight: 176, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 6, paddingVertical: 10, gap: 6 },
-  psubTxt: { fontSize: 15, lineHeight: 19, textAlign: 'center', color: colors.text, fontWeight: '700' },
   crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
   filtBtn: { alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   filtBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
