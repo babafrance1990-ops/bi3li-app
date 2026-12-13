@@ -10,7 +10,9 @@ import { useLang } from '../i18n';
 import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
-import { ChevronDown, X } from 'lucide-react-native';
+import { Car, ChevronDown, LayoutGrid, X } from 'lucide-react-native';
+import { SvgXml } from 'react-native-svg';
+import { BRAND_LOGO } from '../brandLogos';
 import { Ic } from './Icon';
 
 const T = {
@@ -72,8 +74,10 @@ function BrandTiles({ value, onPick, lang, rtl }) {
         const c = BRAND_COLORS[it.id] || colors.muted;
         return (
           <Pressable key={it.id || 'all'} onPress={() => onPick(it.id)} style={[s.brandTile, on && s.brandTileOn]}>
-            <View style={[s.brandDot, { backgroundColor: it.id ? c : colors.border }]}>
-              <Text style={[s.brandDotTxt, !it.id && { color: colors.primary }]}>{it.id ? it.id.slice(0, 2).toUpperCase() : '★'}</Text>
+            <View style={s.brandDot}>
+              {!it.id ? <LayoutGrid size={20} color={colors.primary} />
+                : BRAND_LOGO[it.id] ? <SvgXml width={26} height={26} xml={'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="' + c + '" d="' + BRAND_LOGO[it.id] + '"/></svg>'} />
+                : <Car size={20} color={colors.muted} />}
             </View>
             <Text style={[s.brandName, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
           </Pressable>
@@ -256,7 +260,7 @@ const s = StyleSheet.create({
   brandGrid: { flexWrap: 'wrap', gap: 8 },
   brandTile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   brandTileOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
-  brandDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  brandDot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border },
   brandDotTxt: { color: '#fff', fontWeight: '900', fontSize: 13 },
   brandName: { fontSize: 11.5, color: colors.text, fontWeight: '600' },
   moreBtn: { alignItems: 'center', justifyContent: 'space-between', width: '100%', height: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#EEF5F0' },
