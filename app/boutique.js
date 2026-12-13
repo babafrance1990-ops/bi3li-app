@@ -46,7 +46,7 @@ const T = {
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
     stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
-    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Écrivez le numéro WhatsApp de la boutique.',
+    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique.', needStep2: 'Écrivez le numéro WhatsApp de la boutique.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
     rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
@@ -80,7 +80,7 @@ const T = {
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
     stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
-    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اكتب رقم واتساب للمتجر.',
+    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر.', needStep2: 'اكتب رقم واتساب للمتجر.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
     rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
@@ -216,7 +216,7 @@ export default function Boutique() {
   // Création seulement : assistant en 4 étapes. Modification : une seule page, comme avant.
   const cr = !old && !team;
   const on = (n) => !cr || step === n;
-  const stepOk = (n) => (n === 1 ? !!f.name.trim() && !!f.city : n === 2 ? digits(f.wa).length === 8 : true);
+  const stepOk = (n) => (n === 1 ? !!f.name.trim() : n === 2 ? digits(f.wa).length === 8 : true);
   function go(n) {
     if (n > step && !stepOk(step)) { setWarn(true); return; }
     setWarn(false); setStep(n);
@@ -267,7 +267,7 @@ export default function Boutique() {
 
   async function save() {
     if (!f.name.trim()) { notify(t('errName')); return; }
-    if (!f.city || !f.hours.trim() || !f.wa) { notify(t('errReq')); return; }
+    if (!f.wa) { notify(t('errReq')); return; }
     if (digits(f.wa).length !== 8) { notify(t('errWa')); return; }
     if (f.maps.trim() && !mapsOk(f.maps)) { notify(t('errMaps')); return; }
     setBusy(true);
@@ -412,7 +412,7 @@ export default function Boutique() {
 
       {on(1) && (<>
       <View {...at('city')}>
-      <Text style={[s.label, al]}>{t('city')} *</Text>
+      <Text style={[s.label, al]}>{t('city')}</Text>
       <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
         onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
       {f.city === 'Nouakchott' ? (
@@ -453,7 +453,7 @@ export default function Boutique() {
       <Text style={[s.help, al]}>{t('mapsHelp')}</Text>
 
       <View {...at('hours')}>
-        <Text style={[s.label, al]}>{t('hours')} *</Text>
+        <Text style={[s.label, al]}>{t('hours')}</Text>
         {hoursSel ? (
           <View style={{ gap: 6 }}>
             <Text style={[s.help, al]}>{t('hoursDays')}</Text>
