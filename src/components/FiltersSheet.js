@@ -11,7 +11,7 @@ import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
 import { MBRANDS } from '../details/electronics';
-import { Car, ChevronDown, LayoutGrid, X } from 'lucide-react-native';
+import { Car, ChevronDown, LayoutGrid, Monitor, Smartphone, X } from 'lucide-react-native';
 import { SvgXml } from 'react-native-svg';
 import { BRAND_LOGO } from '../brandLogos';
 import { BEAUTY_BRANDS, COLORS, EQUIP_BRANDS, MODE_BRANDS } from '../details/lists';
@@ -64,13 +64,13 @@ const CSIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'unique'];
 const PHONE_BRANDS_F = ['Samsung', 'Apple', 'Tecno', 'Infinix', 'Itel', 'Xiaomi', 'Huawei', 'Oppo'];
 // Marques de l'électronique selon la sous-catégorie choisie (PC portable, PC fixe, jeux vidéo, TV…) ; sans choix : toutes
 const elecBrands = (sub) => (sub && MBRANDS[sub] ? MBRANDS[sub] : [...new Set(Object.values(MBRANDS).flat())].filter((b) => b !== 'Autre'));
-const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' };
+const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' , Samsung: '#1428A0', Apple: '#000000', Xiaomi: '#FF6900', Huawei: '#FF0000', Oppo: '#2D683D', HP: '#0096D6', Dell: '#007DB8', Lenovo: '#E2231A', Asus: '#000000', Acer: '#83B81A', MSI: '#FF0000', Sony: '#000000', Valve: '#F74843', Toshiba: '#FF0000'};
 const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 // Grille des marques : une pastille par marque (initiales + couleur), une seule sélection
-function BrandTiles({ value, onPick, lang, rtl }) {
+function BrandTiles({ value, onPick, lang, rtl, list = BRANDS, Fallback = Car }) {
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
-  const items = [{ id: '', label: lang === 'ar' ? 'الكل' : 'Toutes' }, ...BRANDS.map((b) => ({ id: b, label: b }))];
+  const items = [{ id: '', label: lang === 'ar' ? 'الكل' : 'Toutes' }, ...list.map((b) => ({ id: b, label: b }))];
   return (
     <View style={[s.brandGrid, row]}>
       {items.map((it) => {
@@ -81,7 +81,7 @@ function BrandTiles({ value, onPick, lang, rtl }) {
             <View style={s.brandDot}>
               {!it.id ? <LayoutGrid size={20} color={colors.primary} />
                 : BRAND_LOGO[it.id] ? <SvgXml width={26} height={26} xml={'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="' + c + '" d="' + BRAND_LOGO[it.id] + '"/></svg>'} />
-                : <Car size={20} color={colors.muted} />}
+                : <Fallback size={20} color={colors.muted} />}
             </View>
             <Text style={[s.brandName, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
           </Pressable>
@@ -223,7 +223,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
             {(cat === 'phone' || cat === 'multi') && (
               <>
-                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...(cat === 'phone' ? PHONE_BRANDS_F : elecBrands(f.sub)).map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
+                <View style={s.cellFull}><BrandTiles value={f.brand} onPick={(v) => set({ brand: v })} lang={lang} rtl={rtl} list={cat === 'phone' ? PHONE_BRANDS_F : elecBrands(f.sub)} Fallback={cat === 'phone' ? Smartphone : Monitor} /></View>
                 <Drop {...P} label={t('storageMin')} value={f.storageMin || ''} options={[all, ...STORAGE_OPTS.map((n) => O(n, n + ' Go', n + ' GB'))]} onPick={(v) => set({ storageMin: v })} />
                 <Drop {...P} label={t('dcond')} value={f.dcond || ''} options={fromMap(VL.pcond)} onPick={(v) => set({ dcond: v })} />
               </>
