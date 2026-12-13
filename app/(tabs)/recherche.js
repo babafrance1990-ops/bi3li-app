@@ -124,6 +124,7 @@ export default function Recherche() {
   // Ouverte depuis la barre de l'accueil : le clavier s'ouvre tout de suite (pas quand on touche l'onglet)
   const { focus } = useLocalSearchParams();
   const inputRef = useRef(null);
+  const [alertFlow, setAlertFlow] = useState(false); // création d'alerte en cours : filtres puis nom
   // Plusieurs essais : sur Android, l'onglet n'est pas encore affiché au premier essai et le clavier ne s'ouvre pas
   useFocusEffect(useCallback(() => {
     if (!focus) return;
@@ -218,7 +219,9 @@ export default function Recherche() {
     if (!user) { router.push('/connexion'); return; }
     if (origin && !changed) { router.push('/alertes'); return; }
     if (!origin && alertSaved) { router.push('/alertes'); return; }
-    setNameTxt(origin ? origin.name || suggestName() : suggestName());
+    // Nouvelle alerte : on règle d'abord les filtres, puis on nomme l'alerte à la fermeture du panneau
+    if (!origin) { setAlertFlow(true); setOpen(true); return; }
+    setNameTxt(origin.name || suggestName());
     setNameOpen(true);
   }
   function confirmSave() {
@@ -446,7 +449,10 @@ export default function Recherche() {
         </Pressable>
       </Modal>
 
-      <FiltersSheet visible={open} value={f} cat={cat} onCat={setCat} count={results.length} onChange={setF} onClose={() => setOpen(false)} />
+      <FiltersSheet visible={open} value={f} cat={cat} onCat={setCat} count={results.length} onChange={setF} onClose={() => {
+        setOpen(false);
+        if (alertFlow) { setAlertFlow(false); setNameTxt(suggestName()); setNameOpen(true); }
+      }} />
     </View>
   );
 }
