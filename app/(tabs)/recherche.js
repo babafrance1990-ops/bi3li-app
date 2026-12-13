@@ -191,20 +191,25 @@ export default function Recherche() {
   function pick(v) { setQ(v); setQuery(v); remember(v); Keyboard.dismiss(); }
 
   const localResults = useMemo(() => (ads ? search(ads, { q: query, cat, f }) : []), [ads, query, cat, f]);
-  // Résultats du serveur (avec tous les filtres) ; à défaut, la recherche locale
-  const [serverRes, setServerRes] = useState(null);
+  // Résultats du serveur (avec tous les filtres) ; à défaut (erreur), la recherche locale.
+  // Chaque réponse est rattachée à ses paramètres : tant que la réponse de la nouvelle recherche
+  // n'est pas arrivée, on affiche un chargement au lieu de l'ancienne liste (plus de va-et-vient).
+  const srvParams = useMemo(() => ({
+    q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
+    pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '',
+    date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '', sub: f.sub || '',
+    fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '', size: f.size || '', color: f.color || '',
+  }), [query, cat, f]);
+  const srvKey = JSON.stringify(srvParams);
+  const [serverRes, setServerRes] = useState(null); // { key, list }
   const reqId = useRef(0);
   useEffect(() => {
     const id = ++reqId.current;
-    const p = {
-      q: query.trim(), cat: cat || '', city: f.city && !f.city.startsWith('w:') ? f.city : '', hood: f.city === 'Nouakchott' && f.hood && !f.hood.startsWith('w:') ? f.hood : '',
-      pmin: f.pmin || '', pmax: f.pmax || '', seller: f.seller || '',
-      date: f.date || '', sort: f.sort || '', brand: f.brand || '', yearMin: f.yearMin || '', deal: f.deal || '', kind: f.kind || '', sub: f.sub || '',
-      fuel: f.fuel || '', gear: f.gear || '', kmMax: f.kmMax || '', cond: f.cond || '', storageMin: f.storageMin || '', dcond: f.dcond || '', surfaceMin: f.surfaceMin || '', roomsMin: f.roomsMin || '', size: f.size || '', color: f.color || '',
-    };
-    searchServer(p).then((list) => { if (id === reqId.current) setServerRes(list); });
-  }, [query, cat, f]);
-  const results = serverRes ?? localResults;
+    searchServer(srvParams).then((list) => { if (id === reqId.current) setServerRes({ key: srvKey, list }); });
+  }, [srvKey]);
+  const srvMatch = !!serverRes && serverRes.key === srvKey;
+  const loadingRes = !srvMatch;
+  const results = srvMatch ? (serverRes.list ?? localResults) : [];
   const sugg = useMemo(() => suggest(ads, q), [ads, q]);
   const nf = countFilters(f);
   const current = toSaved({ q: query, cat, f });
@@ -490,7 +495,11 @@ export default function Recherche() {
           initialNumToRender={10}
           windowSize={7}
           refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
-          ListEmptyComponent={searching ? (
+          ListEmptyComponent={searching && loadingRes ? (
+            <View style={s.center}>
+              <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+          ) : searching ? (
             <View style={s.center}>
               <Badge as={SearchX} />
               <Text style={s.emptyT}>{t('none')}</Text>
