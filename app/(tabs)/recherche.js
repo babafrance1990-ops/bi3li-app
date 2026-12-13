@@ -300,9 +300,9 @@ export default function Recherche() {
       {/* 2. Étapes du parcours : groupe → catégorie → sous-catégorie (grilles avec images) → résultats */}
       {pathStep && (
         <View>
-          <Pressable style={[s.backRow, row]} onPress={goBack} hitSlop={6}>
-            <Ic as={rtl ? ChevronRight : ChevronLeft} size={16} color={colors.primary} />
-            <Text style={s.link}>{rtl ? 'رجوع' : 'Retour'}</Text>
+          <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row, s.backRowPos]}>
+            <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
+            <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
           </Pressable>
           <View style={[s.gridWrap, row]}>
             {groupStep && (
@@ -352,14 +352,14 @@ export default function Recherche() {
             )}
             {subStep && (
               <>
-                <Pressable style={s.psub} onPress={() => setAllOfGroup(true)}>
-                  <CatArt cat={oc} size={58} />
-                  <Text style={[s.pcatTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
+                <Pressable style={s.psubL} onPress={() => setAllOfGroup(true)}>
+                  <CatArt cat={oc} size={92} />
+                  <Text style={[s.psubTxt, al, { color: colors.primary }]} numberOfLines={2}>{rtl ? 'كل ' : 'Tout '}{selName(oc, lang)}</Text>
                 </Pressable>
                 {ocSubs.map((x) => (
-                  <Pressable key={x.id} style={s.psub} onPress={() => setF({ ...f, sub: x.id })}>
-                    <SubArt cat={oc} sub={x.id} size={58} />
-                    <Text style={[s.pcatTxt, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
+                  <Pressable key={x.id} style={s.psubL} onPress={() => setF({ ...f, sub: x.id })}>
+                    <SubArt cat={oc} sub={x.id} size={92} />
+                    <Text style={[s.psubTxt, al]} numberOfLines={2}>{x[lang] || x.fr}</Text>
                   </Pressable>
                 ))}
               </>
@@ -626,6 +626,9 @@ const s = StyleSheet.create({
   askSub: { fontSize: 14, color: colors.muted },
   backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
   backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
+  backRowPos: { alignSelf: 'flex-start', marginHorizontal: 14, marginTop: 12 },
+  psubL: { width: '48%', minHeight: 176, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 6, paddingVertical: 10, gap: 6 },
+  psubTxt: { fontSize: 15, lineHeight: 19, textAlign: 'center', color: colors.text, fontWeight: '700' },
   crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
   filtBtn: { alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   filtBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
