@@ -4,6 +4,9 @@
 import { L3 } from './labels3';
 import { BEAUTY_BRANDS, COLORS, listOpts, MODE_BRANDS } from './lists';
 
+// Matières proposées (fr / ar)
+const FABRICS = [['Coton', 'قطن'], ['Bazin', 'بازان'], ['Voile', 'فوال'], ['Soie', 'حرير'], ['Polyester', 'بوليستر'], ['Lin', 'كتان'], ['Laine', 'صوف'], ['Cuir', 'جلد'], ['Autre', 'أخرى']].map(([fr, ar]) => ({ v: fr, fr, ar }));
+
 const T = (k, ar) => { const x = L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
 const opts = (list, pre) => list.map((v) => ({ v, fr: T(pre + v, false), ar: T(pre + v, true) }));
@@ -36,7 +39,7 @@ function modeFields(d) {
   if (MO_PUBSUBS.includes(sb)) f.push({ k: 'mopub', label: lab('mpub'), type: 'chips', opts: opts(MOPUB, 'pu_') });
   if (mk === 'cloth') {
     f.push({ k: 'mosize', label: lab('csize'), type: 'chips', opts: CSIZES.map((x) => ({ v: x, fr: x === 'unique' ? T('sz_unique') : x, ar: x === 'unique' ? T('sz_unique', true) : x })) });
-    f.push({ k: 'mofabric', label: lab('fabric'), type: 'text', len: 40, ph: T('fabricPh') });
+    f.push({ k: 'mofabric', label: lab('fabric'), type: 'chips', opts: FABRICS });
   }
   if (mk === 'shoe') f.push({ k: 'mosize', label: lab('shoeSize'), type: 'chips', opts: plainOpts(20, 46) });
   if (sb === 'jewelry') {

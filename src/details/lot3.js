@@ -104,7 +104,7 @@ function servFields(d) {
   if (!d.sub) return [];
   return [
     { k: 'soffer', label: lab('soffer'), type: 'chips', opts: opts(['offer', 'demand'], 'so_') },
-    { k: 'sarea', label: lab('sarea'), type: 'text', len: 60, ph: T('sareaPh') },
+    { k: 'sarea', label: lab('sarea'), type: 'chips', opts: CITIES },
     { k: 'shome', label: lab('shome'), type: 'check' },
   ];
 }

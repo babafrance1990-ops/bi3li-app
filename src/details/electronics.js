@@ -146,6 +146,8 @@ const LAPTOP_MODELS = {
   Asus: ['Vivobook 15', 'Zenbook 14', 'TUF Gaming F15', 'ROG Strix G16'],
   Acer: ['Aspire 5', 'Aspire 3', 'Nitro 5', 'Swift 3', 'Predator Helios'],
 };
+const COMPAT_PHONE = ['Universel', 'Samsung', 'iPhone', 'Xiaomi', 'Tecno', 'Infinix', 'Itel', 'Huawei', 'Oppo'];
+const COMPAT_PC = ['Universel', 'PC portable', 'PC fixe', 'HP', 'Dell', 'Lenovo', 'Apple'];
 const CPUS = ['Intel Core i3', 'Intel Core i5', 'Intel Core i7', 'Intel Core i9', 'Intel Celeron', 'Intel Pentium', 'AMD Ryzen 3', 'AMD Ryzen 5', 'AMD Ryzen 7', 'AMD Ryzen 9', 'Apple M1', 'Apple M2', 'Apple M3', 'Apple M4', 'Autre'];
 const modelField = (k, bk, models, req) => ({ k, label: LBL.model, type: 'model', bk, models, req, err: 'errModel' });
 const modelFieldPhone = (sub) => modelField('pmodel', 'pbrand', (d) => (sub === 'smart' ? PHONE_MODELS[d.pbrand] : null) || [], true);
@@ -190,7 +192,7 @@ const multiFields = (sub) => {
   if (sub === 'acctel' || sub === 'accpc') return [
     { k: 'macc', label: LBL.accType, type: 'chips', opts: ACCS[sub].map((a) => ({ v: a, fr: LBL['a_' + a][0], ar: LBL['a_' + a][1] })) },
     { k: 'mbrand', label: LBL.brand, type: 'chips', opts: pl(MBRANDS[sub]) },
-    { k: 'mcompat', label: LBL.compat, type: 'text' }, cond, incl];
+    { k: 'mcompat', label: LBL.compat, type: 'chips', opts: pl(sub === 'acctel' ? COMPAT_PHONE : COMPAT_PC) }, cond, incl];
   if (MBRANDS[sub]) return [brand, model(false), cond, incl];
   return [];
 };

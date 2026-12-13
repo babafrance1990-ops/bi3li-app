@@ -128,12 +128,12 @@ export function vehicleFields(kind) {
   ];
   if (kind === 'parts') return [
     { k: 'vpart', label: LABEL.part, type: 'chips', opts: ch(L.part), req: true, err: 'errVsel' },
-    { k: 'vcompat', label: LABEL.compat, type: 'text' },
+    { k: 'vcompat', label: LABEL.compat, type: 'chips', opts: plain(['Universel', ...CAR_BRANDS]) },
     cond,
   ];
   if (kind === 'service') return [
     { k: 'vservice', label: LABEL.service, type: 'chips', opts: ch(L.svc), req: true, err: 'errVsel' },
-    { k: 'vhours', label: LABEL.hours, type: 'text' },
+    { k: 'vhours', label: LABEL.hours, type: 'chips', opts: [['Jour', 'نهاراً'], ['Nuit', 'ليلاً'], ['24h/24', '24 ساعة'], ['Week-end', 'عطلة نهاية الأسبوع'], ['Sur rendez-vous', 'عند الموعد']].map(([fr, ar]) => ({ v: fr, fr, ar })) },
     { k: 'vhome', label: LABEL.home, type: 'check' },
   ];
   return [];
