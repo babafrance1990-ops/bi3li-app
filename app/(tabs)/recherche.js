@@ -306,6 +306,16 @@ export default function Recherche() {
           </Pressable>
         </View>
       )}
+      {searching && (
+        <View style={[row, { paddingHorizontal: 12, paddingTop: 8 }]}>
+          <Pressable style={[s.saveBtn, row, (alertSaved || (origin && changed)) && s.saveBtnOn]} onPress={saveAlert}>
+            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={17} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
+            <Text style={[s.saveTxt, (alertSaved || (origin && changed)) && { color: colors.primary }]}>
+              {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer ma recherche')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
       {searching && cat && (
         <View style={[s.resRow, row]}>
           {grpNow && cat !== grpNow.id && (
@@ -409,31 +419,6 @@ export default function Recherche() {
             </View>
           ) : null}
         />
-      )}
-
-      {searching && (
-        // Petite barre sombre centrée (style Leboncoin) : Filtrer | Enregistrer | Trier, séparés par un trait fin
-        <View pointerEvents="box-none" style={[s.bottomWrap, pushed && { bottom: 14 + insets.bottom }]}>
-          <View style={[s.bottomBar, row]}>
-            <Pressable style={[s.bBtn, row]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
-              <Ic as={Filter} size={19} color={nf > 0 ? '#FFD166' : '#fff'} />
-              <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>{rtl ? 'فرز' : 'Filtrer'}</Text>
-              {nf > 0 && <View style={s.bBadge}><Text style={s.bBadgeTxt}>{nf}</Text></View>}
-            </Pressable>
-            {searching && <>
-            <View style={s.bSep} />
-            <Pressable style={[s.bBtn, row]} onPress={saveAlert}>
-              <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={19} color={(alertSaved || (origin && changed)) ? '#FFD166' : '#fff'} />
-              <Text style={[s.bTxt, (alertSaved || (origin && changed)) && { color: '#FFD166' }]}>{origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ' : 'Enregistrer')}</Text>
-            </Pressable>
-            </>}
-            <View style={s.bSep} />
-            <Pressable style={[s.bBtn, row]} onPress={() => setSortOpen(true)}>
-              <Ic as={ChevronsUpDown} size={19} color="#fff" />
-              <Text style={s.bTxt}>{rtl ? 'ترتيب' : 'Trier'}</Text>
-            </Pressable>
-          </View>
-        </View>
       )}
 
       <Modal visible={imgOpen} animationType="slide" onRequestClose={() => setImgOpen(false)}>
@@ -578,6 +563,9 @@ const s = StyleSheet.create({
   subRow: { alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: colors.border },
   subTxt: { flex: 1, fontSize: 16, color: colors.text },
   chipOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  saveBtn: { alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  saveBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  saveTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
   chipTxtOn: { color: colors.primary, fontWeight: '800' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   chipTxt: { fontSize: 14, color: colors.text, fontWeight: '600' },
