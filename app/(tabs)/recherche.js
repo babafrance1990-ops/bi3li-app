@@ -282,8 +282,8 @@ export default function Recherche() {
       {/* Question au-dessus des catégories : invite à chercher, sans idées ni recherches récentes */}
       {!searching && !pathStep && (
         <View style={s.ask}>
-          <Text style={[s.askTxt, al]}>{rtl ? 'عمّ تبحث اليوم؟' : 'Que cherchez-vous ?'}</Text>
-          <Text style={[s.askSub, al]}>{rtl ? 'اختر فئة أو اكتب في شريط البحث.' : 'Choisissez une catégorie ou écrivez dans la barre.'}</Text>
+          <Text style={[s.askTxt, al, { textAlign: 'center' }]}>{rtl ? 'عمّ تبحث اليوم؟' : 'Que cherchez-vous ?'}</Text>
+          <Text style={[s.askSub, al, { textAlign: 'center' }]}>{rtl ? 'اختر فئة أو اكتب في شريط البحث.' : 'Choisissez une catégorie ou écrivez dans la barre.'}</Text>
         </View>
       )}
       {/* 1. Toutes les grandes catégories en grilles, en grand format (comme l'étape du parcours) */}
@@ -300,10 +300,19 @@ export default function Recherche() {
       {/* 2. Étapes du parcours : groupe → catégorie → sous-catégorie (grilles avec images) → résultats */}
       {pathStep && (
         <View>
-          <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row, s.backRowPos]}>
-            <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
-            <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
-          </Pressable>
+          {/* Même barre que sur les résultats : retour à gauche (début), titre au centre, retirer à droite */}
+          <View style={s.zone}>
+            <View style={[s.zoneTop, row]}>
+              <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
+                <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
+                <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
+              </Pressable>
+              <Text style={s.zoneTitle} numberOfLines={1}>{pathLabel}</Text>
+              <Pressable hitSlop={10} onPress={() => pickCat(null)} accessibilityLabel={rtl ? 'إزالة' : 'Retirer'} style={s.xBtn}>
+                <Ic as={X} size={18} color={colors.muted} />
+              </Pressable>
+            </View>
+          </View>
           <View style={[s.gridWrap, row]}>
             {groupStep && (
               <>
@@ -621,12 +630,11 @@ const s = StyleSheet.create({
   zoneBtnTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   zoneFoot: { alignItems: 'center', justifyContent: 'space-between' },
   zoneCount: { fontSize: 14, fontWeight: '700', color: colors.muted },
-  ask: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, gap: 4 },
+  ask: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, gap: 4, alignItems: 'center' },
   askTxt: { fontSize: 20, fontWeight: '800', color: colors.text },
   askSub: { fontSize: 14, color: colors.muted },
   backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
   backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
-  backRowPos: { alignSelf: 'flex-start', marginHorizontal: 14, marginTop: 12 },
   crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
   filtBtn: { alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   filtBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
