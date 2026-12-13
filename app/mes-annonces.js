@@ -1,6 +1,7 @@
 // Mes annonces : en ligne / vendues, vues et contacts, et les actions du vendeur
 // (modifier, marquer comme vendu, remonter en tête de liste une fois par semaine, partager, supprimer).
 import { brandLine } from '../src/brandLine';
+import { missingInfo } from '../src/completion';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -137,6 +138,11 @@ export default function MesAnnonces() {
                     <View style={[row, { gap: 12 }]}><IconText icon={Eye} rtl={rtl} size={14} gap={4} style={s.stats} text={(st ? st.views : '…') + ' ' + t('views')} /><IconText icon={MessageCircle} rtl={rtl} size={14} gap={4} style={s.stats} text={(st ? st.contacts : '…') + ' ' + t('contacts')} /></View>
                   </View>
                 </Pressable>
+                {a.status !== 'sold' && missingInfo(a).length > 0 && (
+                  <Pressable style={[s.complete, row]} onPress={() => router.push('/modifier/' + a.id)}>
+                    <IconText icon={Pencil} rtl={rtl} size={14} gap={6} style={s.completeTxt} text={rtl ? `أكمل إعلانك لتبيعه أسرع (${missingInfo(a).length})` : `Complétez pour vendre plus vite (${missingInfo(a).length})`} />
+                  </Pressable>
+                )}
                 <View style={[s.actions, row]}>
                   <Pressable style={s.btn} onPress={() => router.push('/modifier/' + a.id)}><IconText icon={Pencil} rtl={rtl} size={15} gap={5} style={s.btnTxt} text={t('edit')} /></Pressable>
                   {a.status !== 'sold' && <Btn a={a} kind="sold" icon={CircleCheck} label={t('markSold')} />}
@@ -166,6 +172,8 @@ const s = StyleSheet.create({
   price: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
   stats: { fontSize: 13, color: colors.text, fontWeight: '600' },
   actions: { flexWrap: 'wrap', gap: 6, borderTopWidth: 1, borderColor: colors.border, paddingTop: 10 },
+  complete: { alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 8, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: '#EEF5F0', borderWidth: 1, borderColor: colors.primary },
+  completeTxt: { color: colors.primary, fontWeight: '800', fontSize: 13 },
   btn: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: colors.border, minWidth: 60, alignItems: 'center' },
   btnTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   center: { alignItems: 'center', padding: 30, gap: 12, marginTop: 30 },
