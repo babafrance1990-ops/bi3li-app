@@ -427,7 +427,7 @@ export default function Recherche() {
     <View style={{ flex: 1 }}>
       {/* Barre de recherche + bouton « Affiner » */}
       {/* Onglet : la barre passe sous l'heure et les icônes du téléphone */}
-      <View style={[s.bar, row, !pushed && { paddingTop: insets.top + 10 }]}>
+      <View style={[s.bar, row, !pushed && { paddingTop: insets.top + 2 }]}>
         <Pressable style={[s.box, row]} onPress={() => inputRef.current?.focus()}>
           <Ic as={Search} size={19} color={colors.muted} />
           <View style={s.exWrap}>
@@ -587,8 +587,8 @@ const s = StyleSheet.create({
   imgPriv: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   imgGo: { backgroundColor: colors.primary, height: 54, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center' },
   imgGoTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
-  bar: { gap: 8, padding: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
-  box: { flex: 1, minHeight: 46, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
+  bar: { gap: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  box: { flex: 1, minHeight: 42, alignItems: 'center', gap: 8, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, paddingHorizontal: 12 },
   // pas de flex: 1 ici (le parent est une colonne) : sinon la hauteur du champ peut tomber à 0 pendant la saisie et la barre rétrécit
   // Taille fixe (largeur 100 %, hauteur 44) : sur certains Android, un champ à taille « automatique »
   // se rétrécissait pendant la saisie (texte invisible, seul le curseur restait)

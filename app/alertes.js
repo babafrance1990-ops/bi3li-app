@@ -88,7 +88,7 @@ export default function Alertes({ embedded = false } = {}) {
     text: t('del'), style: 'destructive', onPress: () => { const k = sKey(s); saveSearches(user.searches.filter((x) => sKey(x) !== k)); },
   }]);
 
-  const modify = (x) => { setMenu(null); setPendingSearch(x, sKey(x)); router.push('/rechercher'); };
+  const modify = (x) => { setMenu(null); setPendingSearch(x, sKey(x)); router.navigate('/recherche'); };
   const askRename = (x) => { setMenu(null); setNameTxt(x.name || ''); setRenaming(x); };
   const saveName = () => {
     const k = sKey(renaming);
@@ -108,7 +108,7 @@ export default function Alertes({ embedded = false } = {}) {
           keyExtractor={(x) => sKey(x.s)}
           contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 + bottomInset }}
           ListHeaderComponent={(
-            <Pressable style={s.create} onPress={() => router.push('/rechercher')}>
+            <Pressable style={s.create} onPress={() => router.navigate('/recherche')}>
               <Text style={s.createTxt}>＋ {t('create')}</Text>
             </Pressable>
           )}
