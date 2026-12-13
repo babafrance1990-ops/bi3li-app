@@ -1,6 +1,6 @@
-// Barre d'onglets en bas : Accueil, Favoris, Déposer, Messages, Mon compte (la recherche reste accessible depuis l'accueil)
+// Barre d'onglets en bas : Accueil, Recherche, Déposer, Messages, Mon compte
 import { Tabs } from 'expo-router';
-import { CirclePlus, CircleUser, Heart, House, MessageCircleMore } from 'lucide-react-native';
+import { CirclePlus, CircleUser, House, MessageCircleMore, Search } from 'lucide-react-native';
 import { useAlertCount } from '../../src/alerts';
 import { useConvs } from '../../src/chat';
 import AddTabButton from '../../src/components/AddTabButton';
@@ -13,15 +13,14 @@ const icon = (Comp) => ({ color, focused }) => <Comp size={24} color={color} str
 export default function TabsLayout() {
   const { t, lang } = useLang();
   const { unread } = useConvs(20000); // pastille rouge sur « Messages »
-  const fresh = useAlertCount();       // pastille sur « المفضلة » (où sont les alertes) : nouvelles annonces de mes alertes
+  const fresh = useAlertCount();       // pastille sur « Mon compte » : nouvelles annonces de mes alertes
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerTitleAlign: 'center', sceneStyle: { backgroundColor: colors.bg }, headerTransparent: false, headerStyle: { backgroundColor: colors.white } }}>
       <Tabs.Screen name="index" options={{ title: t('home'), headerShown: false, tabBarIcon: icon(House) }} />
-      <Tabs.Screen name="mes-favoris" options={{ title: lang === 'ar' ? 'المفضلة' : 'Favoris', tabBarIcon: icon(Heart), tabBarBadge: fresh > 0 ? (fresh > 50 ? '50+' : fresh) : undefined, tabBarBadgeStyle: { backgroundColor: '#0B6B3A' } }} />
-      <Tabs.Screen name="recherche" options={{ href: null }} />
+      <Tabs.Screen name="recherche" options={{ title: lang === 'ar' ? 'بحث' : 'Recherche', headerShown: false, tabBarIcon: icon(Search) }} />
       <Tabs.Screen name="deposer" options={{ title: t('post'), tabBarIcon: icon(CirclePlus), tabBarButton: (props) => <AddTabButton {...props} /> }} />
       <Tabs.Screen name="messages" options={{ title: t('messages'), tabBarIcon: icon(MessageCircleMore), tabBarBadge: unread > 0 ? unread : undefined }} />
-      <Tabs.Screen name="compte" options={{ title: t('account'), tabBarIcon: icon(CircleUser) }} />
+      <Tabs.Screen name="compte" options={{ title: t('account'), tabBarIcon: icon(CircleUser), tabBarBadge: fresh > 0 ? (fresh > 50 ? '50+' : fresh) : undefined }} />
     </Tabs>
   );
 }

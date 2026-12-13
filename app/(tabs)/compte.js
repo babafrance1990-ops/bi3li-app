@@ -3,7 +3,7 @@ import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { BadgeCheck, Eye, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
+import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -86,10 +86,10 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
+          <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
+          <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} onPress={() => router.push('/alertes')} />
         </View>
       )}
-
-      {/* « Mon activité » retiré : favoris, recherches/alertes et « vus récemment » sont dans l'onglet المفضلة */}
 
       {/* Le contact WhatsApp est dans « عن بيعلي » */}
       <Block title={ar ? 'المزيد' : 'Plus'}>
