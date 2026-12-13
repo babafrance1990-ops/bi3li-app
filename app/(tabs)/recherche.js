@@ -352,7 +352,7 @@ export default function Recherche() {
         // Petite barre sombre centrée (style Leboncoin) : Filtrer | Enregistrer | Trier, séparés par un trait fin
         <View pointerEvents="box-none" style={[s.bottomWrap, pushed && { bottom: 14 + insets.bottom }]}>
           <View style={[s.bottomBar, row]}>
-            <Pressable style={[s.bBtn, row]} onPress={() => { Keyboard.dismiss(); setOpen(true); }}>
+            <Pressable style={[s.bBtn, row]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
               <Ic as={Filter} size={19} color={nf > 0 ? '#FFD166' : '#fff'} />
               <Text style={[s.bTxt, nf > 0 && { color: '#FFD166' }]}>{rtl ? 'فرز' : 'Filtrer'}</Text>
               {nf > 0 && <View style={s.bBadge}><Text style={s.bBadgeTxt}>{nf}</Text></View>}
