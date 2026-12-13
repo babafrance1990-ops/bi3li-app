@@ -50,6 +50,38 @@ const HAS = { mode: ['brand', 'size', 'color', 'cond'], maison: ['cond'], menage
 const STORAGE_OPTS = ['32', '64', '128', '256', '512'];
 // Marques de voitures : les plus utilisées en Mauritanie d'abord, puis quelques autres
 const BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Peugeot', 'Renault', 'Nissan', 'BMW', 'Kia', 'Honda', 'Suzuki', 'Mitsubishi', 'Volkswagen'];
+// Tranches de choix (listes déroulantes, sans saisie)
+const PRICE_MIN = [50000, 100000, 200000, 500000];
+const PRICE_MAX = [50000, 100000, 200000, 500000, 1000000];
+const YEARS = [2000, 2005, 2010, 2015, 2020, 2024];
+const KM = [50000, 100000, 150000, 200000];
+const SURF = [50, 100, 150, 200, 300];
+const PHONE_BRANDS_F = ['Samsung', 'Apple', 'Tecno', 'Infinix', 'Itel', 'Xiaomi', 'Huawei', 'Oppo'];
+const BRAND_COLORS = { Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' };
+const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+// Grille des marques : une pastille par marque (initiales + couleur), une seule sélection
+function BrandTiles({ value, onPick, lang, rtl }) {
+  const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
+  const items = [{ id: '', label: lang === 'ar' ? 'الكل' : 'Toutes' }, ...BRANDS.map((b) => ({ id: b, label: b }))];
+  return (
+    <View style={[s.brandGrid, row]}>
+      {items.map((it) => {
+        const on = (value || '') === it.id;
+        const c = BRAND_COLORS[it.id] || colors.muted;
+        return (
+          <Pressable key={it.id || 'all'} onPress={() => onPick(it.id)} style={[s.brandTile, on && s.brandTileOn]}>
+            <View style={[s.brandDot, { backgroundColor: it.id ? c : colors.border }]}>
+              <Text style={[s.brandDotTxt, !it.id && { color: colors.primary }]}>{it.id ? it.id.slice(0, 2).toUpperCase() : '★'}</Text>
+            </View>
+            <Text style={[s.brandName, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const digits = (v) => String(v || '').replace(/\D/g, '');
 
 // Champ déroulant : titre au-dessus, valeur + flèche, trait vert quand un choix est fait
@@ -144,8 +176,8 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
 
             {/* Prix : l'unité est indiquée dans le titre */}
             <Text style={[s.lbl, s.cellFull, al]}>{t('price')}</Text>
-            <Box {...P} value={f.pmin} onChangeText={(v) => set({ pmin: digits(v) })} placeholder={t('minCap')} numeric />
-            <Box {...P} value={f.pmax} onChangeText={(v) => set({ pmax: digits(v) })} placeholder={t('maxCap')} numeric />
+            <Drop {...P} label={t('minCap')} value={f.pmin || ''} options={[all, ...PRICE_MIN.map((n) => O(String(n), nfmt(n), nfmt(n)))]} onPick={(v) => set({ pmin: v })} />
+            <Drop {...P} label={t('maxCap')} value={f.pmax || ''} options={[all, ...PRICE_MAX.map((n) => O(String(n), nfmt(n), nfmt(n)))]} onPick={(v) => set({ pmax: v })} />
 
             <Drop {...P} label={t('place')} value={f.city || ''} options={[O('', T.fr.all, T.ar.all), ...CITY_OPTS]}
               onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
@@ -162,17 +194,18 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
                 <Drop {...P} label={t('deal')} value={f.deal || ''} options={[all, O('sale', ...tt('sale')), O('rent', ...tt('rent'))]} onPick={(v) => set({ deal: v })} />
                 <Drop {...P} label={t('kind')} value={f.kind || ''} options={[all, ...KINDS.map((k) => O(k, KIND_L[k][0], KIND_L[k][1]))]} onPick={(v) => set({ kind: v })} />
                 <Drop {...P} label={t('roomsMin')} value={f.roomsMin || ''} options={[all, ...['1', '2', '3', '4', '5'].map((n) => O(n, n + '+', n + '+'))]} onPick={(v) => set({ roomsMin: v })} />
-                <Box {...P} label={t('surfaceMin')} value={f.surfaceMin} onChangeText={(v) => set({ surfaceMin: digits(v) })} placeholder={t('min')} numeric />
+                <Drop {...P} label={t('surfaceMin')} value={f.surfaceMin || ''} options={[all, ...SURF.map((n) => O(String(n), n + ' m²', n + ' m²'))]} onPick={(v) => set({ surfaceMin: v })} />
               </>
             )}
             {cat === 'auto' && (
               <>
-                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...BRANDS.map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
-                <Box {...P} label={t('yearMin')} value={f.yearMin} onChangeText={(v) => set({ yearMin: digits(v).slice(0, 4) })} placeholder={t('yearMin')} numeric />
+                <Text style={[s.lbl, s.cellFull, al]}>{t('brand')}</Text>
+                <View style={s.cellFull}><BrandTiles value={f.brand} onPick={(v) => set({ brand: v })} lang={lang} rtl={rtl} /></View>
+                <Drop {...P} label={t('yearMin')} value={f.yearMin || ''} options={[all, ...YEARS.map((n) => O(String(n), n + '+', n + '+'))]} onPick={(v) => set({ yearMin: v })} />
                 <Drop {...P} label={t('fuel')} value={f.fuel || ''} options={fromMap(VL.fuel)} onPick={(v) => set({ fuel: v })} />
                 <Drop {...P} label={t('gear')} value={f.gear || ''} options={fromMap(VL.gear)} onPick={(v) => set({ gear: v })} />
                 <Drop {...P} label={t('cond')} value={f.cond || ''} options={fromMap(VL.cond)} onPick={(v) => set({ cond: v })} />
-                <Box {...P} label={t('kmMax')} value={f.kmMax} onChangeText={(v) => set({ kmMax: digits(v) })} placeholder={t('max')} numeric />
+                <Drop {...P} label={t('kmMax')} value={f.kmMax || ''} options={[all, ...KM.map((n) => O(String(n), nfmt(n) + ' km', nfmt(n) + ' km'))]} onPick={(v) => set({ kmMax: v })} />
               </>
             )}
             {has('brand') && <Box {...P} label={t('brand')} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} />}
@@ -181,7 +214,7 @@ export default function FiltersSheet({ visible, value, cat: sel, onCat, count, o
             {has('cond') && <Drop {...P} label={t('cond')} value={f.cond || ''} options={condOpts} onPick={(v) => set({ cond: v })} />}
             {(cat === 'phone' || cat === 'multi') && (
               <>
-                <Box {...P} label={t('brand')} value={f.brand} onChangeText={(v) => set({ brand: v })} placeholder={t('brand')} />
+                <Drop {...P} label={t('brand')} value={f.brand || ''} options={[all, ...PHONE_BRANDS_F.map((b) => O(b, b, b))]} onPick={(v) => set({ brand: v })} />
                 <Drop {...P} label={t('storageMin')} value={f.storageMin || ''} options={[all, ...STORAGE_OPTS.map((n) => O(n, n + ' Go', n + ' GB'))]} onPick={(v) => set({ storageMin: v })} />
                 <Drop {...P} label={t('dcond')} value={f.dcond || ''} options={fromMap(VL.pcond)} onPick={(v) => set({ dcond: v })} />
               </>
@@ -221,6 +254,12 @@ const s = StyleSheet.create({
   box: { borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, height: 50, fontSize: 16, color: colors.text, backgroundColor: colors.white, includeFontPadding: false },
   opt: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
   optTxt: { fontSize: 15, color: colors.text, flex: 1 },
+  brandGrid: { flexWrap: 'wrap', gap: 8 },
+  brandTile: { width: '23%', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
+  brandTileOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  brandDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  brandDotTxt: { color: '#fff', fontWeight: '900', fontSize: 13 },
+  brandName: { fontSize: 11.5, color: colors.text, fontWeight: '600' },
   moreBtn: { alignItems: 'center', justifyContent: 'space-between', width: '100%', height: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: '#EEF5F0' },
   moreTxt: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.primary },
   foot: { gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },
