@@ -369,11 +369,22 @@ export default function Recherche() {
           </Pressable>
         </View>
       )}
+      {searching && cat && (
+        <View style={[s.crumbRow, row]}>
+          <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
+            <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
+            <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
+          </Pressable>
+          <Text style={[s.crumbTxt, al]} numberOfLines={1}>{pathLabel}</Text>
+          <Pressable hitSlop={8} onPress={() => pickCat(null)}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
+        </View>
+      )}
       {searching && (
         // Une seule ligne bien visible : Filtres, filtres rapides, puis Enregistrer (défilable)
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.chips, row, { paddingHorizontal: 12, paddingTop: 10, flexWrap: 'nowrap', gap: 8 }]} style={{ flexGrow: 0 }}>
-          <Pressable style={[s.chip, nf > 0 && s.chipOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
-            <Text style={[s.chipTxt, nf > 0 && s.chipTxtOn]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
+          <Pressable style={[s.filtBtn, row, nf > 0 && s.filtBtnOn]} onPress={() => { inputRef.current?.blur(); Keyboard.dismiss(); setOpen(true); }}>
+            <Ic as={SlidersHorizontal} size={18} color={nf > 0 ? colors.primary : colors.text} />
+            <Text style={[s.filtTxt, nf > 0 && { color: colors.primary }]}>{nf > 0 ? (rtl ? 'فلاتر (' + nf + ')' : 'Filtres (' + nf + ')') : (rtl ? 'فلاتر' : 'Filtres')}</Text>
           </Pressable>
           <Pressable style={[s.chip, !!f.city && s.chipOn]} onPress={() => { Keyboard.dismiss(); setCityOpen(true); }}>
             <Text style={[s.chipTxt, !!f.city && s.chipTxtOn]}>{f.city ? cityName(f.city, lang) : (rtl ? 'المكان' : 'Lieu')}</Text>
@@ -384,23 +395,13 @@ export default function Recherche() {
           <Pressable style={[s.chip, f.sort && f.sort !== 'new' && s.chipOn]} onPress={() => setSortOpen(true)}>
             <Text style={[s.chipTxt, f.sort && f.sort !== 'new' && s.chipTxtOn]}>{rtl ? 'ترتيب' : 'Trier'}</Text>
           </Pressable>
-          <Pressable style={[s.chip, (alertSaved || (origin && changed)) && s.chipOn, row, { alignItems: 'center', gap: 5 }]} onPress={saveAlert}>
-            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={15} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
-            <Text style={[s.chipTxt, (alertSaved || (origin && changed)) && s.chipTxtOn]}>
+          <Pressable style={[s.filtBtn, row, (alertSaved || (origin && changed)) && s.filtBtnOn]} onPress={saveAlert}>
+            <Ic as={origin && changed ? Save : alertSaved || origin ? BookmarkCheck : Bookmark} size={18} color={(alertSaved || (origin && changed)) ? colors.primary : colors.text} />
+            <Text style={[s.filtTxt, (alertSaved || (origin && changed)) && { color: colors.primary }]}>
               {origin && changed ? (rtl ? 'تحديث' : 'Mettre à jour') : alertSaved || origin ? (rtl ? 'محفوظ' : 'Enregistré') : (rtl ? 'حفظ بحثك' : 'Enregistrer')}
             </Text>
           </Pressable>
         </ScrollView>
-      )}
-      {searching && cat && (
-        <View style={[s.resRow, row]}>
-          <Pressable onPress={goBack} hitSlop={6} style={[row, { alignItems: 'center', gap: 4 }]}>
-            <Ic as={rtl ? ChevronRight : ChevronLeft} size={16} color={colors.primary} />
-            <Text style={s.link}>{rtl ? 'رجوع' : 'Retour'}</Text>
-          </Pressable>
-          <Text style={[s.resTxt, { flexShrink: 1 }]} numberOfLines={1}>{pathLabel}</Text>
-          <Pressable hitSlop={8} onPress={() => pickCat(null)}><Text style={s.link}>{rtl ? 'إزالة' : 'Retirer'}</Text></Pressable>
-        </View>
       )}
       {searching ? (
         <View style={[s.resRow, row]}>
@@ -629,6 +630,13 @@ const s = StyleSheet.create({
   idle: { paddingHorizontal: 10, gap: 10 },
   h: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 6 },
   chips: { flexWrap: 'wrap', gap: 8 },
+  crumbRow: { alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 12 },
+  backPill: { alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white },
+  backTxt: { fontSize: 15, fontWeight: '800', color: colors.primary },
+  crumbTxt: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
+  filtBtn: { alignItems: 'center', gap: 7, height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
+  filtBtnOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  filtTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   backRow: { alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingTop: 12 },
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12, rowGap: 10 },
   gTile: { width: '48.5%', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
