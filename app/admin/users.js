@@ -36,6 +36,8 @@ export default function Users() {
   const [busy, setBusy] = useState(false);
   const [cfg, setCfg] = useState({ sort: 'new', f: '', days: '' }); // tri, filtre et période choisis
   const [more, setMore] = useState(false); // il reste des comptes à charger
+  const [counts, setCounts] = useState({}); // nombre de comptes par filtre et par période
+  const cnt = (k) => (counts[k] != null ? ' (' + counts[k] + ')' : '');
   const timer = useRef(null);
   const ut = UT[lang] || UT.fr;
 
@@ -43,6 +45,7 @@ export default function Users() {
     const r = await api.adminUsers(text, { sort: c.sort, f: c.f, days: c.days });
     setUsers(r.users || []);
     setMore(!!r.more);
+    setCounts(r.counts || {});
   }, []);
 
   useFocusEffect(useCallback(() => {
@@ -98,14 +101,14 @@ export default function Users() {
         <View style={[s.fGrid, row]}>
           {FILTERS.map((k) => (
             <Pressable key={'f' + k} style={[s.fCell, cfg.f === k && s.on]} onPress={() => pick('f', k)}>
-              <Text style={[s.fTxt, cfg.f === k && s.onTxt]} numberOfLines={2}>{k === '' ? ut.all : ut[k]}</Text>
+              <Text style={[s.fTxt, cfg.f === k && s.onTxt]} numberOfLines={2}>{(k === '' ? ut.all : ut[k]) + cnt(k)}</Text>
             </Pressable>
           ))}
         </View>
         <View style={[s.fGrid, row]}>
           {PERIODS.map((k) => (
             <Pressable key={'p' + k} style={[s.fCell, cfg.days === k && s.on]} onPress={() => pick('days', k)}>
-              <Text style={[s.fTxt, cfg.days === k && s.onTxt]} numberOfLines={2}>{k === '' ? ut.all : ut['d' + k]}</Text>
+              <Text style={[s.fTxt, cfg.days === k && s.onTxt]} numberOfLines={2}>{(k === '' ? ut.all : ut['d' + k]) + cnt(k === '' ? '' : 'd' + k)}</Text>
             </Pressable>
           ))}
         </View>
