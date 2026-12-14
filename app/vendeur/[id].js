@@ -26,7 +26,7 @@ const T = {
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
-    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', waShort: 'WhatsApp',
+    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', waShort: 'WhatsApp', shopDetails: 'Détails du magasin',
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
@@ -34,7 +34,7 @@ const T = {
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
-    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', waShort: 'واتساب',
+    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر',
   },
 };
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
@@ -105,6 +105,7 @@ export default function Vendeur() {
           {u.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
           {u.reactive && <View style={[s.badge, s.badgeRow]}><Zap size={12} color="#B7791F" fill="#F2B632" strokeWidth={2} /><Text style={s.badgeTxt}>{t('reactive')}</Text></View>}
           <View style={[s.badge, s.badgeRow]}><Users size={12} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('followers', { n: u.followers })}</Text></View>
+          {shop && <Pressable hitSlop={6} style={[s.badge, s.badgeOk]} onPress={() => setInfoOpen(!infoOpen)}><Text style={s.badgeTxt}>{infoOpen ? t('less') : t('shopDetails')}</Text></Pressable>}
         </View>
         {shop && !!shop.desc && (
           <View style={[row, { alignItems: 'center', gap: 8 }]}>
@@ -112,24 +113,19 @@ export default function Vendeur() {
             {shop.desc.length > 40 && <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}><Text style={s.link}>{descOpen ? t('less') : t('seeMore')}</Text></Pressable>}
           </View>
         )}
-        {shop && (
-          <Pressable style={s.infoBox} onPress={() => setInfoOpen(!infoOpen)}>
-            <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={[shop.city && cityName(shop.city, lang), shop.addr].filter(Boolean).join(' · ') || '—'} />
+        {shop && infoOpen && (
+          <View style={s.infoBox}>
+            {!!(shop.city || shop.addr) && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={[shop.city && cityName(shop.city, lang), shop.addr].filter(Boolean).join(' · ')} />}
             {!!shop.hours && <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hours} />}
-            {infoOpen && (
-              <View style={{ gap: 4 }}>
-                {!!shop.hood && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hood} />}
-                {!!shop.market && <IconText icon={Store} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('market') + ' : ' + shop.market} />}
-                {shop.deliv && <IconText icon={Truck} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('deliv') + (shop.delivNote ? ' — ' + shop.delivNote : '')} />}
-                {mapsOk && (
-                  <Pressable hitSlop={6} onPress={() => Linking.openURL(shop.maps.trim())}>
-                    <IconText icon={Map} rtl={rtl} size={13} style={s.link} text={t('mapsBtn')} />
-                  </Pressable>
-                )}
-              </View>
+            {!!shop.hood && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hood} />}
+            {!!shop.market && <IconText icon={Store} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('market') + ' : ' + shop.market} />}
+            {shop.deliv && <IconText icon={Truck} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('deliv') + (shop.delivNote ? ' — ' + shop.delivNote : '')} />}
+            {mapsOk && (
+              <Pressable hitSlop={6} onPress={() => Linking.openURL(shop.maps.trim())}>
+                <IconText icon={Map} rtl={rtl} size={13} style={s.link} text={t('mapsBtn')} />
+              </Pressable>
             )}
-            <Text style={[s.link, al]}>{infoOpen ? t('less') : t('infos')}</Text>
-          </Pressable>
+          </View>
         )}
         {((shop && !!shop.wa) || shareLink || !me || u.teamPost) && (
           <View style={[row, { gap: 6 }]}>
