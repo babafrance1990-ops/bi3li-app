@@ -10,8 +10,13 @@ import { SYN_GROUPS } from './synonyms';
 export function norm(s) {
   s = String(s ?? '').toLowerCase();
   try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch {}
-  return s.replace(/­/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '');
+  return s.replace(/­/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '')
+    // lettres du hassaniya écrites de plusieurs façons : گ et ڭ (g), ڤ (v), پ (p)
+    .replace(/[گڭ]/g, 'ك').replace(/ڤ/g, 'ف').replace(/پ/g, 'ب');
 }
+
+// Mots vides du hassaniya / de l'arabe parlé : ils ne décrivent pas l'article (« واش » = est-ce que, « بغيت » = je veux…)
+const STOP = new Set(['واش', 'فين', 'بغيت', 'عندي', 'شي']);
 
 // Les marques et modèles ne sont PAS des synonymes entre eux (hilux ≠ corolla) : on les retire des groupes généraux
 // et on garde seulement leur traduction (toyota ↔ تويوتا, hilux ↔ هيلكس…).
@@ -51,7 +56,9 @@ const tester = (w) => (w.length <= 3 && !/\s/.test(w)
   : (h) => h.includes(w));
 
 export function prepareQuery(q) {
-  return norm(q).split(/\s+/).filter(Boolean).map((w) => ({
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const kept = words.filter((w) => !STOP.has(w));
+  return (kept.length ? kept : words).map((w) => ({
     w,
     tests: alternatives(w).map((x) => (x === w && w.length <= 3 ? (h) => h.includes(w) : tester(x))),
   }));
