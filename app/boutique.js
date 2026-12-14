@@ -222,7 +222,8 @@ export default function Boutique() {
 
   const shop = user.shop;
   // Création seulement : assistant en 4 étapes. Modification : une seule page, comme avant.
-  const cr = !old && !team;
+  // Création (pour soi ou, pour l'équipe, pour un vendeur sans boutique) : même parcours en 4 étapes
+  const cr = !old;
   const on = (n) => !cr || step === n;
   const stepOk = (n) => (n === 1 ? !!f.name.trim() : n === 2 ? !!f.city && digits(f.wa).length === 8 : true);
   function go(n) {
@@ -354,7 +355,7 @@ export default function Boutique() {
     const hrs = (dA && dB ? (dA.id === dB.id ? dayName(dA, lang) : dayName(dA, lang) + ' – ' + dayName(dB, lang)) : '') + ' · ' + ltr(hm.from + ' h – ' + hm.to + ' h');
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-        <Stack.Screen options={{ title: t('createT') }} />
+        <Stack.Screen options={{ title: team ? tn('teamT') : t('createT') }} />
         <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={s.wiz} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
