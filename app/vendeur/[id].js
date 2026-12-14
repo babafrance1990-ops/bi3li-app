@@ -127,7 +127,7 @@ export default function Vendeur() {
             )}
           </View>
         )}
-        {((shop && !!shop.wa) || shareLink || !me || u.teamPost) && (
+        {((shop && !!shop.wa) || shareLink || !me || u.teamPost || u.shopOk) && (
           <View style={[row, { gap: 6 }]}>
             {shop && !!shop.wa && (
               <Pressable style={[s.btnS, { flex: 1.5, backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
@@ -146,7 +146,7 @@ export default function Vendeur() {
             )}
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
             {/* Équipe : créer la boutique de ce vendeur s'il n'en a pas encore (même formulaire que pour une boutique existante) */}
-            {u.teamPost && !shop && u.phone && (
+            {(u.teamPost || u.shopOk) && !shop && u.phone && (
               <Pressable style={[s.btnS, s.btnMain, { flex: 1.2 }]} onPress={() => router.push({ pathname: '/boutique', params: { phone: u.phone, nm: u.name } })}>
                 <Text style={s.btnTxtS}>{t('createShop')}</Text>
               </Pressable>
