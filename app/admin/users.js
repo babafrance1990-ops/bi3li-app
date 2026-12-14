@@ -1,4 +1,4 @@
-// Utilisateurs : recherche par numéro, vérification, recruteur, code à 4 chiffres, blocage
+// Utilisateurs : recherche par numéro, tri (récents, annonces), filtres, vérification, recruteur, code à 4 chiffres, blocage
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,13 @@ import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
+const UT = {
+  fr: { sortNew: 'Plus récents', sortAds: 'Plus d’annonces', all: 'Tous', noads: 'Sans annonce', shop: 'Boutiques', verified: 'Vérifiés', unverified: 'Non vérifiés', blocked: 'Bloqués', team: 'Équipe', more: 'Charger plus' },
+  ar: { sortNew: 'الأحدث', sortAds: 'الأكثر إعلانات', all: 'الكل', noads: 'بلا إعلانات', shop: 'متاجر', verified: 'موثّقون', unverified: 'غير موثّقين', blocked: 'محظورون', team: 'الفريق', more: 'تحميل المزيد' },
+};
+const SORTS = ['new', 'ads'];
+const FILTERS = ['', 'noads', 'shop', 'verified', 'unverified', 'blocked', 'team'];
+
 export default function Users() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { user } = useAuth();
@@ -26,16 +33,20 @@ export default function Users() {
   const [pw, setPw] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cfg, setCfg] = useState({ sort: 'new', f: '' }); // tri et filtre choisis
+  const [more, setMore] = useState(false); // il reste des comptes à charger
   const timer = useRef(null);
+  const ut = UT[lang] || UT.fr;
 
-  const load = useCallback(async (text) => {
-    const r = await api.adminUsers(text);
+  const load = useCallback(async (text, c) => {
+    const r = await api.adminUsers(text, { sort: c.sort, f: c.f });
     setUsers(r.users || []);
+    setMore(!!r.more);
   }, []);
 
   useFocusEffect(useCallback(() => {
     if (!user?.admin) return;
-    load(q).catch(() => setMsg(t('err')));
+    load(q, cfg).catch(() => setMsg(t('err')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.admin, load]));
 
@@ -43,13 +54,31 @@ export default function Users() {
   function typeSearch(v) {
     setQ(v);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => load(v).catch(() => setMsg(t('err'))), 300);
+    timer.current = setTimeout(() => load(v, cfg).catch(() => setMsg(t('err'))), 300);
   }
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function act(fn) {
     setBusy(true); setMsg('');
-    setMsg(await runAdmin(fn, () => load(q), t('err')));
+    setMsg(await runAdmin(fn, () => load(q, cfg), t('err')));
+    setBusy(false);
+  }
+
+  // Changer de tri ou de filtre recharge la liste depuis le début
+  function pick(kind, v) {
+    const c = { ...cfg, [kind]: v };
+    setCfg(c); setUsers(null);
+    load(q, c).catch(() => setMsg(t('err')));
+  }
+
+  // Charger la suite de la liste (50 de plus)
+  async function loadMore() {
+    setBusy(true); setMsg('');
+    try {
+      const r = await api.adminUsers(q, { sort: cfg.sort, f: cfg.f, offset: (users || []).length });
+      setUsers((l) => [...(l || []), ...(r.users || [])]);
+      setMore(!!r.more);
+    } catch { setMsg(t('err')); }
     setBusy(false);
   }
 
@@ -58,6 +87,20 @@ export default function Users() {
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <TextInput value={q} onChangeText={typeSearch} placeholder={t('search')} placeholderTextColor={colors.muted} keyboardType="number-pad"
           style={[s.input, al]} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+          {SORTS.map((k) => (
+            <Pressable key={'s' + k} style={[s.btn, cfg.sort === k && s.on]} onPress={() => pick('sort', k)}>
+              <Text style={[s.btnTxt, cfg.sort === k && s.onTxt]}>{k === 'new' ? ut.sortNew : ut.sortAds}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+          {FILTERS.map((k) => (
+            <Pressable key={'f' + k} style={[s.btn, cfg.f === k && s.on]} onPress={() => pick('f', k)}>
+              <Text style={[s.btnTxt, cfg.f === k && s.onTxt]}>{k === '' ? ut.all : ut[k]}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
         {!users && <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} />}
         {users && users.length === 0 && <Text style={[s.muted, al]}>{t('noUser')}</Text>}
@@ -112,6 +155,11 @@ export default function Users() {
             )}
           </View>
         ))}
+        {more && (
+          <Pressable disabled={busy} style={[s.btn, s.on, { alignSelf: 'center' }]} onPress={loadMore}>
+            <Text style={[s.btnTxt, s.onTxt]}>{ut.more}</Text>
+          </Pressable>
+        )}
       </KeyboardScroll>
     </AdminGate>
   );

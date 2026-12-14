@@ -124,7 +124,7 @@ export const api = {
   // Administration (compte administrateur) : mêmes routes que le site
   adminStats: () => request('/api/admin/stats'), // → { totals, days: [{ t, ads, users, msgs }], contacts: { call, wa, msg }, cats, cities }
   adminOverview: () => request('/api/admin/overview'), // → { counts, reports: [{ adId, title, n, last, reasons, ownerName, ownerPhone }] }
-  adminUsers: (q = '') => request('/api/admin/users?q=' + encodeURIComponent(q)), // → { users: [{ id, name, phone, ads, since, blocked, verified, role }] }
+  adminUsers: (q = '', o = {}) => request('/api/admin/users?q=' + encodeURIComponent(q) + (o.sort ? '&sort=' + o.sort : '') + (o.f ? '&f=' + o.f : '') + (o.offset ? '&offset=' + o.offset : '')), // → { users: [{ id, name, phone, ads, since, blocked, verified, role }], more }
   adminShops: () => request('/api/admin/shops'), // → { shops: [{ id, name, phone, ads, shop: { name, verified } }] }
   adminDismissReport: (adId) => request('/api/admin/reports/' + adId, { method: 'DELETE' }),
   adminVerify: (id, verified) => request('/api/admin/users/' + id + '/verify', { method: 'POST', body: { verified } }),
