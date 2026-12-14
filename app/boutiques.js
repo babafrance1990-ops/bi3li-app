@@ -46,7 +46,8 @@ export default function Boutiques() {
     (all || []).forEach((a) => {
       if (!a.shop?.name || a.status === 'sold' || a.status === 'deleted') return;
       const k = a.owner || a.shop.name;
-      const x = m[k] || (m[k] = { owner: a.owner || '', name: a.shop.name, market: a.shop.market || '', verified: !!a.shop.verified, type: typeOf(a.shop), city: a.city, ads: [], t: 0 });
+      const x = m[k] || (m[k] = { owner: a.owner || '', name: a.shop.name, avatar: a.shop.avatar || '', market: a.shop.market || '', verified: !!a.shop.verified, type: typeOf(a.shop), city: a.city, ads: [], t: 0 });
+      if (!x.avatar && a.shop.avatar) x.avatar = a.shop.avatar;
       x.ads.push(a);
       if (a.t > x.t) x.t = a.t;
     });
@@ -78,11 +79,11 @@ export default function Boutiques() {
   );
 
   const Row = ({ x }) => {
-    const photo = x.ads.find((a) => a.photos?.[0]);
+    // Logo = photo de la boutique (pas la photo d'une annonce)
     return (
       <Pressable style={[s.row, row]} onPress={() => router.push('/vendeur/' + x.owner)}>
         <View style={s.thumb}>
-          {photo ? <Image source={mediaUrl(photo.photos[0])} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Text style={s.thumbTxt}>{x.name.charAt(0).toUpperCase()}</Text>}
+          {x.avatar ? <Image source={mediaUrl(x.avatar)} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Text style={s.thumbTxt}>{x.name.charAt(0).toUpperCase()}</Text>}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[s.name, al]} numberOfLines={1}>{x.name}</Text>
