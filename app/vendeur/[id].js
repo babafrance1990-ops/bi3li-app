@@ -181,7 +181,7 @@ export default function Vendeur() {
             )}
           </View>
         )}
-        {!!shop && !!user?.admin && (
+        {!!shop && (!!user?.admin || !!user?.recruiter) && (
           <Pressable style={[s.btn, shop.verified ? s.btnLight : s.btnMain]} onPress={toggleShopVerify}>
             <Text style={[s.btnTxt, shop.verified && { color: colors.primaryDark }]}>{shop.verified ? t('shopUnverify') : t('shopVerify')}</Text>
           </Pressable>
