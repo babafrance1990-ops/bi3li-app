@@ -26,7 +26,7 @@ const T = {
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
-    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', notif: 'Alertes des nouvelles annonces', waShort: 'WhatsApp', shopDetails: 'Détails du magasin', createShop: 'Créer la boutique',
+    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', notif: 'Alertes des nouvelles annonces', shopVerify: 'Vérifier la boutique', shopUnverify: 'Retirer la coche', waShort: 'WhatsApp', shopDetails: 'Détails du magasin', createShop: 'Créer la boutique',
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
@@ -34,7 +34,7 @@ const T = {
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
-    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', notif: 'تنبيه بالإعلانات الجديدة', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر', createShop: 'إنشاء المتجر',
+    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', notif: 'تنبيه بالإعلانات الجديدة', shopVerify: 'توثيق المتجر', shopUnverify: 'إلغاء توثيق المتجر', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر', createShop: 'إنشاء المتجر',
   },
 };
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
@@ -75,6 +75,13 @@ export default function Vendeur() {
     setU({ ...u, following: on, followers: u.followers + (on ? 1 : -1) });
     try { await api.follow(u.id, on); } catch { setU(u); notify(t('err')); }
   }
+  // Administrateur : vérifier ou retirer la coche de la boutique
+  async function toggleShopVerify() {
+    if (!shop) return;
+    const on = !shop.verified;
+    setU({ ...u, shop: { ...shop, verified: on } });
+    try { await api.shopVerify(u.id, on); } catch { setU(u); notify(t('err')); }
+  }
   async function toggleBell() {
     if (!u.following) return;
     const on = !u.followNotify;
@@ -114,7 +121,7 @@ export default function Vendeur() {
             <View style={[row, { alignItems: 'center', gap: 6 }]}>
               {shop ? <IconText icon={Store} rtl={rtl} size={17} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
               {/* coche bleue : seulement pour une boutique vérifiée par l'administrateur */}
-              {!!shop?.verified && <BadgeCheck size={18} color="#1D9BF0" fill="#1D9BF0" stroke="#FFFFFF" strokeWidth={2} />}
+              {!!shop?.verified && <BadgeCheck size={20} color={colors.primary} fill={colors.primary} stroke="#FFFFFF" strokeWidth={2} />}
             </View>
             <IconText icon={u.city ? MapPin : null} rtl={rtl} size={12} gap={3} iconColor={colors.muted} style={s.muted} text={[u.city && cityName(u.city, lang)].filter(Boolean).join('  ·  ')} />
             {u.rating?.n > 0 && <View style={[row, { gap: 6, alignItems: 'center' }]}><Stars n={u.rating.avg} size={12} /><Text style={s.muted}>{u.rating.avg} ({u.rating.n})</Text></View>}
@@ -173,6 +180,11 @@ export default function Vendeur() {
               </Pressable>
             )}
           </View>
+        )}
+        {!!shop && !!user?.admin && (
+          <Pressable style={[s.btn, shop.verified ? s.btnLight : s.btnMain]} onPress={toggleShopVerify}>
+            <Text style={[s.btnTxt, shop.verified && { color: colors.primaryDark }]}>{shop.verified ? t('shopUnverify') : t('shopVerify')}</Text>
+          </Pressable>
         )}
         {!me && u.canReview && (
           <Pressable hitSlop={6} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>

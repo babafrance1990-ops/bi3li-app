@@ -108,6 +108,7 @@ export const api = {
   user: (id) => request('/api/users/' + id), // → { user: { name, city, since, lastSeen, avatar, shop, followers, rating {n, avg}, reactive, verified, following, canReview, myReview } }
   userReviews: (id) => request('/api/users/' + id + '/reviews'), // → { reviews: [{ stars, txt, t, name }] }
   follow: (id, on) => request('/api/users/' + id + '/follow', { method: 'POST', body: { on } }),
+  shopVerify: (id, on) => request('/api/users/' + id + '/shop-verify', { method: 'POST', body: { on } }), // admin : coche de la boutique
   notifyFollow: (id, on) => request('/api/users/' + id + '/notify', { method: 'POST', body: { on } }), // cloche : alertes des nouvelles annonces
   review: (id, stars, txt) => request('/api/users/' + id + '/reviews', { method: 'POST', body: { stars, txt } }), // erreur no_contact si jamais échangé
   reportAd: (id, reason) => request('/api/ads/' + id + '/report', { method: 'POST', body: { reason } }),
