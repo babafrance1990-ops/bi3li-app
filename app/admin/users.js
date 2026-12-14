@@ -88,27 +88,27 @@ export default function Users() {
       <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }} keyboardShouldPersistTaps="handled">
         <TextInput value={q} onChangeText={typeSearch} placeholder={t('search')} placeholderTextColor={colors.muted} keyboardType="number-pad"
           style={[s.input, al]} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+        <View style={[s.fGrid, row]}>
           {SORTS.map((k) => (
-            <Pressable key={'s' + k} style={[s.btn, cfg.sort === k && s.on]} onPress={() => pick('sort', k)}>
-              <Text style={[s.btnTxt, cfg.sort === k && s.onTxt]}>{k === 'new' ? ut.sortNew : k === 'ads' ? ut.sortAds : ut.sortName}</Text>
+            <Pressable key={'s' + k} style={[s.fCell, cfg.sort === k && s.on]} onPress={() => pick('sort', k)}>
+              <Text style={[s.fTxt, cfg.sort === k && s.onTxt]} numberOfLines={2}>{k === 'new' ? ut.sortNew : k === 'ads' ? ut.sortAds : ut.sortName}</Text>
             </Pressable>
           ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+        </View>
+        <View style={[s.fGrid, row]}>
           {FILTERS.map((k) => (
-            <Pressable key={'f' + k} style={[s.btn, cfg.f === k && s.on]} onPress={() => pick('f', k)}>
-              <Text style={[s.btnTxt, cfg.f === k && s.onTxt]}>{k === '' ? ut.all : ut[k]}</Text>
+            <Pressable key={'f' + k} style={[s.fCell, cfg.f === k && s.on]} onPress={() => pick('f', k)}>
+              <Text style={[s.fTxt, cfg.f === k && s.onTxt]} numberOfLines={2}>{k === '' ? ut.all : ut[k]}</Text>
             </Pressable>
           ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+        </View>
+        <View style={[s.fGrid, row]}>
           {PERIODS.map((k) => (
-            <Pressable key={'p' + k} style={[s.btn, cfg.days === k && s.on]} onPress={() => pick('days', k)}>
-              <Text style={[s.btnTxt, cfg.days === k && s.onTxt]}>{k === '' ? ut.all : ut['d' + k]}</Text>
+            <Pressable key={'p' + k} style={[s.fCell, cfg.days === k && s.on]} onPress={() => pick('days', k)}>
+              <Text style={[s.fTxt, cfg.days === k && s.onTxt]} numberOfLines={2}>{k === '' ? ut.all : ut['d' + k]}</Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
         {!!msg && <Text style={[s.msg, al]}>{msg}</Text>}
         {!users && <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} />}
         {users && users.length === 0 && <Text style={[s.muted, al]}>{t('noUser')}</Text>}
@@ -182,6 +182,9 @@ const s = StyleSheet.create({
   btns: { flexWrap: 'wrap', gap: 8, marginTop: 4 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   btnTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
+  fGrid: { flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
+  fCell: { width: '23.5%', alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingVertical: 6, paddingHorizontal: 3, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  fTxt: { fontSize: 12, fontWeight: '700', color: colors.text, textAlign: 'center' },
   btnTxtW: { fontSize: 13, fontWeight: '700', color: '#fff' },
   danger: { backgroundColor: colors.danger, borderColor: colors.danger },
   on: { backgroundColor: colors.primary, borderColor: colors.primary },
