@@ -186,6 +186,12 @@ export default function Vendeur() {
             <Text style={[s.btnTxt, shop.verified && { color: colors.primaryDark }]}>{shop.verified ? t('shopUnverify') : t('shopVerify')}</Text>
           </Pressable>
         )}
+        {/* Équipe (admin, ou recruteur pour son prospect) : modifier la boutique existante, même formulaire que la création */}
+        {!!shop && !!u.teamPost && (
+          <Pressable style={[s.btn, s.btnLight]} onPress={() => router.push({ pathname: '/boutique', params: { phone: u.phone, nm: u.name } })}>
+            <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل المتجر' : 'Modifier la boutique'}</Text>
+          </Pressable>
+        )}
         {!me && u.canReview && (
           <Pressable hitSlop={6} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>
             <Text style={[s.link, { textAlign: 'center' }]}>{u.myReview ? t('myRate') : t('rate')}</Text>

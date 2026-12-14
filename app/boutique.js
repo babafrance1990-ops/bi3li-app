@@ -209,8 +209,8 @@ export default function Boutique() {
   if (team && !tgt) return <View style={[s.wrap, { alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
   if (!user) return <View style={s.wrap}><Text>{t('login')}</Text></View>;
   const tn = (k) => t(k).replace('{n}', user.name || '').replace('{p}', user.phone || '');
-  // une boutique existante ne se modifie que par l'administrateur
-  if (team && old && !me?.admin && !done) {
+  // une boutique existante se modifie par l'administrateur ou le recruteur (le serveur vérifie qu'il s'agit de son prospect)
+  if (team && old && !me?.admin && !me?.recruiter && !done) {
     return (
       <View style={[s.wrap, { padding: 20, gap: 14 }]}>
         <Stack.Screen options={{ title: tn('teamT') }} />
