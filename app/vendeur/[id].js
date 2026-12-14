@@ -26,7 +26,7 @@ const T = {
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
-    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', waShort: 'WhatsApp', shopDetails: 'Détails du magasin',
+    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', waShort: 'WhatsApp', shopDetails: 'Détails du magasin', createShop: 'Créer la boutique',
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
@@ -34,7 +34,7 @@ const T = {
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
-    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر',
+    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر', createShop: 'إنشاء المتجر',
   },
 };
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
@@ -145,6 +145,12 @@ export default function Vendeur() {
               </Pressable>
             )}
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
+            {/* Équipe : créer la boutique de ce vendeur s'il n'en a pas encore (même formulaire que pour une boutique existante) */}
+            {u.teamPost && !shop && u.phone && (
+              <Pressable style={[s.btnS, s.btnMain, { flex: 1.2 }]} onPress={() => router.push({ pathname: '/boutique', params: { phone: u.phone, nm: u.name } })}>
+                <Text style={s.btnTxtS}>{t('createShop')}</Text>
+              </Pressable>
+            )}
             {u.teamPost && (
               <Pressable style={[s.btnS, s.btnMain, { flex: 1.2 }]} onPress={() => router.push({ pathname: '/admin/publish', params: { phone: u.phone, name: u.name } })}>
                 <Text style={s.btnTxtS}>{lang === 'ar' ? '+ إعلان' : '+ Annonce'}</Text>
