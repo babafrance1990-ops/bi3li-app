@@ -135,6 +135,7 @@ function AnnonceView({ id, active }) {
     if (ad) return;
     const find = (all) => all.find((x) => x.id === id);
     getAllAds().then((all) => find(all) || getAllAds({ force: true }).then(find)) // annonce toute récente : liste rechargée
+      .then((a) => a || api.ad(id).then((r) => r.ad).catch(() => null)) // sinon, l'annonce seule (ex. ouverte depuis une notification)
       .then((a) => { if (a) setAd(a); else setMissing(true); }).catch(() => setMissing(true));
   }, [id]);
 

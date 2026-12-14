@@ -7,7 +7,7 @@ let loading = null;
 
 export async function getAllAds({ force = false } = {}) {
   if (!force && all && Date.now() - at < 120000) return all;
-  if (loading) return loading;
+  if (loading && !force) return loading; // un rechargement forcé ne reprend pas une liste déjà en cours (elle peut être ancienne)
   loading = (async () => {
     let out = [];
     let before;
