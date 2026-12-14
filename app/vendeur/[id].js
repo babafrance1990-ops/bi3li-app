@@ -116,7 +116,7 @@ export default function Vendeur() {
               {/* coche bleue : seulement pour une boutique vérifiée par l'administrateur */}
               {!!shop?.verified && <BadgeCheck size={18} color="#1D9BF0" fill="#1D9BF0" stroke="#FFFFFF" strokeWidth={2} />}
             </View>
-            <IconText icon={u.city ? MapPin : null} rtl={rtl} size={12} gap={3} iconColor={colors.muted} style={s.muted} text={[u.city && cityName(u.city, lang), t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })].filter(Boolean).join('  ·  ')} />
+            <IconText icon={u.city ? MapPin : null} rtl={rtl} size={12} gap={3} iconColor={colors.muted} style={s.muted} text={[u.city && cityName(u.city, lang)].filter(Boolean).join('  ·  ')} />
             {u.rating?.n > 0 && <View style={[row, { gap: 6, alignItems: 'center' }]}><Stars n={u.rating.avg} size={12} /><Text style={s.muted}>{u.rating.avg} ({u.rating.n})</Text></View>}
           </View>
         </View>
@@ -130,6 +130,7 @@ export default function Vendeur() {
             {!!shop.desc && <Text style={[s.text, al]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>}
             {descOpen && (
               <View style={s.infoBox}>
+                <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })} />
                 {!!(shop.city || shop.addr) && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={[shop.city && cityName(shop.city, lang), shop.addr].filter(Boolean).join(' · ')} />}
                 {!!shop.hours && <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hours} />}
                 {!!shop.hood && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hood} />}
