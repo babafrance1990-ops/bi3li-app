@@ -14,10 +14,11 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 const UT = {
-  fr: { sortNew: 'Plus récents', sortAds: 'Plus d’annonces', all: 'Tous', noads: 'Sans annonce', shop: 'Boutiques', verified: 'Vérifiés', unverified: 'Non vérifiés', blocked: 'Bloqués', team: 'Équipe', more: 'Charger plus' },
-  ar: { sortNew: 'الأحدث', sortAds: 'الأكثر إعلانات', all: 'الكل', noads: 'بلا إعلانات', shop: 'متاجر', verified: 'موثّقون', unverified: 'غير موثّقين', blocked: 'محظورون', team: 'الفريق', more: 'تحميل المزيد' },
+  fr: { sortNew: 'Plus récents', sortAds: 'Plus d’annonces', all: 'Tous', noads: 'Sans annonce', shop: 'Boutiques', verified: 'Vérifiés', unverified: 'Non vérifiés', blocked: 'Bloqués', team: 'Équipe', more: 'Charger plus', sortName: 'Nom (A à Z)', d1: 'Aujourd’hui', d7: '7 jours', d30: '30 jours' },
+  ar: { sortNew: 'الأحدث', sortAds: 'الأكثر إعلانات', all: 'الكل', noads: 'بلا إعلانات', shop: 'متاجر', verified: 'موثّقون', unverified: 'غير موثّقين', blocked: 'محظورون', team: 'الفريق', more: 'تحميل المزيد', sortName: 'الاسم (أ إلى ي)', d1: 'اليوم', d7: '7 أيام', d30: '30 يومًا' },
 };
-const SORTS = ['new', 'ads'];
+const SORTS = ['new', 'ads', 'name'];
+const PERIODS = ['', '1', '7', '30'];
 const FILTERS = ['', 'noads', 'shop', 'verified', 'unverified', 'blocked', 'team'];
 
 export default function Users() {
@@ -33,13 +34,13 @@ export default function Users() {
   const [pw, setPw] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const [cfg, setCfg] = useState({ sort: 'new', f: '' }); // tri et filtre choisis
+  const [cfg, setCfg] = useState({ sort: 'new', f: '', days: '' }); // tri, filtre et période choisis
   const [more, setMore] = useState(false); // il reste des comptes à charger
   const timer = useRef(null);
   const ut = UT[lang] || UT.fr;
 
   const load = useCallback(async (text, c) => {
-    const r = await api.adminUsers(text, { sort: c.sort, f: c.f });
+    const r = await api.adminUsers(text, { sort: c.sort, f: c.f, days: c.days });
     setUsers(r.users || []);
     setMore(!!r.more);
   }, []);
@@ -75,7 +76,7 @@ export default function Users() {
   async function loadMore() {
     setBusy(true); setMsg('');
     try {
-      const r = await api.adminUsers(q, { sort: cfg.sort, f: cfg.f, offset: (users || []).length });
+      const r = await api.adminUsers(q, { sort: cfg.sort, f: cfg.f, days: cfg.days, offset: (users || []).length });
       setUsers((l) => [...(l || []), ...(r.users || [])]);
       setMore(!!r.more);
     } catch { setMsg(t('err')); }
@@ -90,7 +91,7 @@ export default function Users() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
           {SORTS.map((k) => (
             <Pressable key={'s' + k} style={[s.btn, cfg.sort === k && s.on]} onPress={() => pick('sort', k)}>
-              <Text style={[s.btnTxt, cfg.sort === k && s.onTxt]}>{k === 'new' ? ut.sortNew : ut.sortAds}</Text>
+              <Text style={[s.btnTxt, cfg.sort === k && s.onTxt]}>{k === 'new' ? ut.sortNew : k === 'ads' ? ut.sortAds : ut.sortName}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -98,6 +99,13 @@ export default function Users() {
           {FILTERS.map((k) => (
             <Pressable key={'f' + k} style={[s.btn, cfg.f === k && s.on]} onPress={() => pick('f', k)}>
               <Text style={[s.btnTxt, cfg.f === k && s.onTxt]}>{k === '' ? ut.all : ut[k]}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[{ gap: 8 }, row]}>
+          {PERIODS.map((k) => (
+            <Pressable key={'p' + k} style={[s.btn, cfg.days === k && s.on]} onPress={() => pick('days', k)}>
+              <Text style={[s.btnTxt, cfg.days === k && s.onTxt]}>{k === '' ? ut.all : ut['d' + k]}</Text>
             </Pressable>
           ))}
         </ScrollView>
