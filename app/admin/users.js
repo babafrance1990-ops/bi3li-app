@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
 import { ask } from '../../src/notify';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../src/api';
 import { ltr } from '../../src/ltr';
 import { adminT, runAdmin } from '../../src/adminShared';
@@ -14,8 +14,8 @@ import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
 const UT = {
-  fr: { sortNew: 'Plus récents', sortAds: 'Plus d’annonces', all: 'Tous', noads: 'Sans annonce', shop: 'Boutiques', verified: 'Vérifiés', unverified: 'Non vérifiés', blocked: 'Bloqués', team: 'Équipe', more: 'Charger plus', sortName: 'Nom (A à Z)', d1: 'Aujourd’hui', d7: '7 jours', d30: '30 jours' },
-  ar: { sortNew: 'الأحدث', sortAds: 'الأكثر إعلانات', all: 'الكل', noads: 'بلا إعلانات', shop: 'متاجر', verified: 'موثّقون', unverified: 'غير موثّقين', blocked: 'محظورون', team: 'الفريق', more: 'تحميل المزيد', sortName: 'الاسم (أ إلى ي)', d1: 'اليوم', d7: '7 أيام', d30: '30 يومًا' },
+  fr: { sortNew: 'Plus récents', sortAds: 'Plus d’annonces', all: 'Tous', noads: 'Sans annonce', shop: 'Boutiques', verified: 'Vérifiés', unverified: 'Non vérifiés', blocked: 'Bloqués', team: 'Équipe', more: 'Charger plus', sortName: 'Nom (A à Z)', profile: 'Voir le profil', d1: 'Aujourd’hui', d7: '7 jours', d30: '30 jours' },
+  ar: { sortNew: 'الأحدث', sortAds: 'الأكثر إعلانات', all: 'الكل', noads: 'بلا إعلانات', shop: 'متاجر', verified: 'موثّقون', unverified: 'غير موثّقين', blocked: 'محظورون', team: 'الفريق', more: 'تحميل المزيد', sortName: 'الاسم (أ إلى ي)', profile: 'عرض الملف', d1: 'اليوم', d7: '7 أيام', d30: '30 يومًا' },
 };
 const SORTS = ['new', 'ads', 'name'];
 const PERIODS = ['', '1', '7', '30'];
@@ -120,6 +120,10 @@ export default function Users() {
             </View>
             <Text style={[s.muted, al]}>{t('adsN', { n: u.ads || 0 })}</Text>
             <View style={[s.btns, row]}>
+              {/* Profil, annonces et boutique (si elle existe) : même page que pour un vendeur */}
+              <Pressable disabled={busy} style={s.btn} onPress={() => router.push('/vendeur/' + u.id)}>
+                <Text style={s.btnTxt}>{ut.profile}</Text>
+              </Pressable>
               <Pressable disabled={busy} style={[s.btn, u.verified && s.on]} onPress={() => act(() => api.adminVerify(u.id, !u.verified))}>
                 <Text style={[s.btnTxt, u.verified && s.onTxt]}>{u.verified ? '✓ ' + t('verified') + ' · ' + t('unverify') : t('verify')}</Text>
               </Pressable>
