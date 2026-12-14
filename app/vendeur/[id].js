@@ -52,6 +52,8 @@ export default function Vendeur() {
   const [rating, setRating] = useState(null); // { stars, txt } pendant l'écriture d'un avis
   const [busy, setBusy] = useState(false);
   const [descOpen, setDescOpen] = useState(false); // description entière ou deux lignes
+  const [renameOpen, setRenameOpen] = useState(false); // équipe : corriger le nom du vendeur
+  const [newName, setNewName] = useState('');
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
@@ -76,6 +78,17 @@ export default function Vendeur() {
     try { await api.follow(u.id, on); } catch { setU(u); notify(t('err')); }
   }
   // Administrateur : vérifier ou retirer la coche de la boutique
+  // Équipe : corriger le nom du vendeur (saisi parfois mal par l'agent recruteur)
+  async function saveRename() {
+    const n = newName.trim();
+    if (n.length < 2) { notify(lang === 'ar' ? 'اكتب الاسم.' : 'Écrivez le nom.'); return; }
+    try {
+      await api.teamRename(u.id, n);
+      setU({ ...u, name: n });
+      setRenameOpen(false);
+    } catch { notify(t('err')); }
+  }
+
   async function toggleShopVerify() {
     if (!shop) return;
     const on = !shop.verified;
@@ -192,6 +205,25 @@ export default function Vendeur() {
             <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل المتجر' : 'Modifier la boutique'}</Text>
           </Pressable>
         )}
+        {/* Équipe : corriger le nom du vendeur (compte) */}
+        {!!u.teamPost && (
+          <Pressable style={[s.btn, s.btnLight]} onPress={() => { setNewName(u.name || ''); setRenameOpen(true); }}>
+            <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل اسم البائع' : 'Modifier le nom'}</Text>
+          </Pressable>
+        )}
+        <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }}>
+            <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 18, gap: 12 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center' }}>{lang === 'ar' ? 'تعديل اسم البائع' : 'Modifier le nom du vendeur'}</Text>
+              <TextInput value={newName} onChangeText={setNewName} maxLength={30} autoFocus
+                style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text, textAlign: lang === 'ar' ? 'right' : 'left' }} />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Pressable style={[s.btn, s.btnLight, { flex: 1 }]} onPress={() => setRenameOpen(false)}><Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
+                <Pressable style={[s.btn, s.btnMain, { flex: 1 }]} onPress={saveRename}><Text style={s.btnTxt}>{lang === 'ar' ? 'حفظ' : 'Enregistrer'}</Text></Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
         {!me && u.canReview && (
           <Pressable hitSlop={6} onPress={() => setRating(u.myReview || { stars: 0, txt: '' })}>
             <Text style={[s.link, { textAlign: 'center' }]}>{u.myReview ? t('myRate') : t('rate')}</Text>
