@@ -290,6 +290,8 @@ export default function Boutique() {
         if (lk.user) setTgt(lk.user);
       } else {
         await api.updateMe(body);
+        // La confirmation s'affiche tout de suite : elle ne doit pas dépendre du rechargement du compte
+        setDone(old ? 'saved' : 'created');
         await reloadUser();
       }
       invalidateAds(); // le nom de boutique est recopié sur toutes mes annonces
@@ -312,20 +314,21 @@ export default function Boutique() {
   }
 
   // ---------- Boutique créée / enregistrée : mêmes boutons que la fin de dépôt d'annonce ----------
-  if (done && shop) {
+  if (done) {
+    const doneName = shop?.name || f.name;
     return (
       <ScrollView contentContainerStyle={s.okCenter}>
         <Stack.Screen options={{ title: team ? tn('teamT') : t('editT') }} />
         {team && !!pass && (
           <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={() => Linking.openURL('https://wa.me/222' + digits(user.phone).slice(-8) + '?text=' + encodeURIComponent(
-            t('credsMsg').replace('{n}', user.name || '').replace('{b}', shop.name).replace('{l}', link || 'https://bi3li.net').replace('{p}', user.phone).replace('{w}', pass)))}>
+            t('credsMsg').replace('{n}', user.name || '').replace('{b}', doneName).replace('{l}', link || 'https://bi3li.net').replace('{p}', user.phone).replace('{w}', pass)))}>
             <Ionicons name="key-outline" size={22} color="#fff" />
             <Text style={s.okBtnTxt}>{t('sendCreds')}</Text>
           </Pressable>
         )}
         <Badge as={done === 'created' ? PartyPopper : CircleCheck} size={80} />
         <Text style={s.okT}>{done === 'created' ? t('created') : t('saved')}</Text>
-        <IconText icon={Store} rtl={rtl} center size={20} style={s.okName} text={shop.name} />
+        <IconText icon={Store} rtl={rtl} center size={20} style={s.okName} text={doneName} />
         {link && (
           <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={shareWa}>
             <Ionicons name="logo-whatsapp" size={24} color="#fff" />
@@ -436,6 +439,7 @@ export default function Boutique() {
 
             {step === 4 && (
               <View style={s.wizCard}>
+                {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
                 <Text style={[s.h, al]}>{f.name || '—'}</Text>
                 <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
                 <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang) || '—'}</Text>
