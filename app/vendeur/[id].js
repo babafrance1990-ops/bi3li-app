@@ -16,7 +16,7 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { Bell, Share2, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, Share2, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 
 const T = {
@@ -52,7 +52,6 @@ export default function Vendeur() {
   const [rating, setRating] = useState(null); // { stars, txt } pendant l'écriture d'un avis
   const [busy, setBusy] = useState(false);
   const [descOpen, setDescOpen] = useState(false); // description entière ou deux lignes
-  const [infoOpen, setInfoOpen] = useState(false); // adresse, horaires, livraison repliés
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
@@ -112,37 +111,40 @@ export default function Vendeur() {
           </View>
           {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
-            {shop ? <IconText icon={Store} rtl={rtl} size={17} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
+            <View style={[row, { alignItems: 'center', gap: 6 }]}>
+              {shop ? <IconText icon={Store} rtl={rtl} size={17} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
+              {/* coche bleue : seulement pour une boutique vérifiée par l'administrateur */}
+              {!!shop?.verified && <BadgeCheck size={18} color="#1D9BF0" fill="#1D9BF0" stroke="#FFFFFF" strokeWidth={2} />}
+            </View>
             <IconText icon={u.city ? MapPin : null} rtl={rtl} size={12} gap={3} iconColor={colors.muted} style={s.muted} text={[u.city && cityName(u.city, lang), t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })].filter(Boolean).join('  ·  ')} />
             {u.rating?.n > 0 && <View style={[row, { gap: 6, alignItems: 'center' }]}><Stars n={u.rating.avg} size={12} /><Text style={s.muted}>{u.rating.avg} ({u.rating.n})</Text></View>}
           </View>
         </View>
         <View style={[s.badges, row]}>
-          {shop?.verified && <Text style={[s.badge, s.badgeOk]}>{t('shopOk')}</Text>}
           {shop && <View style={[s.badge, s.badgeRow]}><House size={12} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{typeInfo(typeOf(shop))[lang === 'ar' ? 'ar' : 'fr']}</Text></View>}
-          {u.verified && <Text style={[s.badge, s.badgeOk]}>{t('verified')}</Text>}
           {u.reactive && <View style={[s.badge, s.badgeRow]}><Zap size={12} color="#B7791F" fill="#F2B632" strokeWidth={2} /><Text style={s.badgeTxt}>{t('reactive')}</Text></View>}
           <View style={[s.badge, s.badgeRow]}><Users size={12} color={colors.text} strokeWidth={2} /><Text style={s.badgeTxt}>{t('followers', { n: u.followers })}</Text></View>
-          {shop && <Pressable hitSlop={6} style={[s.badge, s.badgeOk]} onPress={() => setInfoOpen(!infoOpen)}><Text style={s.badgeTxt}>{infoOpen ? t('less') : t('shopDetails')}</Text></Pressable>}
         </View>
-        {shop && !!shop.desc && (
-          <View style={[row, { alignItems: 'center', gap: 8 }]}>
-            <Text style={[s.text, al, { flex: 1 }]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>
-            {shop.desc.length > 40 && <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}><Text style={s.link}>{descOpen ? t('less') : t('seeMore')}</Text></Pressable>}
-          </View>
-        )}
-        {shop && infoOpen && (
-          <View style={s.infoBox}>
-            {!!(shop.city || shop.addr) && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={[shop.city && cityName(shop.city, lang), shop.addr].filter(Boolean).join(' · ')} />}
-            {!!shop.hours && <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hours} />}
-            {!!shop.hood && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hood} />}
-            {!!shop.market && <IconText icon={Store} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('market') + ' : ' + shop.market} />}
-            {shop.deliv && <IconText icon={Truck} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('deliv') + (shop.delivNote ? ' — ' + shop.delivNote : '')} />}
-            {mapsOk && (
-              <Pressable hitSlop={6} onPress={() => Linking.openURL(shop.maps.trim())}>
-                <IconText icon={Map} rtl={rtl} size={13} style={s.link} text={t('mapsBtn')} />
-              </Pressable>
+        {shop && (
+          <View style={{ gap: 6 }}>
+            {!!shop.desc && <Text style={[s.text, al]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>}
+            {descOpen && (
+              <View style={s.infoBox}>
+                {!!(shop.city || shop.addr) && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={[shop.city && cityName(shop.city, lang), shop.addr].filter(Boolean).join(' · ')} />}
+                {!!shop.hours && <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hours} />}
+                {!!shop.hood && <IconText icon={MapPin} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={shop.hood} />}
+                {!!shop.market && <IconText icon={Store} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('market') + ' : ' + shop.market} />}
+                {shop.deliv && <IconText icon={Truck} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('deliv') + (shop.delivNote ? ' — ' + shop.delivNote : '')} />}
+                {mapsOk && (
+                  <Pressable hitSlop={6} onPress={() => Linking.openURL(shop.maps.trim())}>
+                    <IconText icon={Map} rtl={rtl} size={13} style={s.link} text={t('mapsBtn')} />
+                  </Pressable>
+                )}
+              </View>
             )}
+            <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}>
+              <Text style={[s.link, al]}>{descOpen ? t('less') : t('seeMore')}</Text>
+            </Pressable>
           </View>
         )}
         {((shop && !!shop.wa) || shareLink || !me || u.teamPost || u.shopOk) && (
@@ -241,7 +243,7 @@ export default function Vendeur() {
 
 const s = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radius.l, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.border },
-  avatar: { width: 52, height: 52, borderRadius: 26 },
+  avatar: { width: 84, height: 84, borderRadius: 42 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   btnS: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
   btnTxtS: { color: '#fff', fontWeight: '800', fontSize: 13 },
