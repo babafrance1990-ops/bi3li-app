@@ -102,6 +102,7 @@ const MSG = {
 
 const SCHEMA = CATEGORIES.filter((c) => c.id !== 'covoit').map((c) => c.id + ' (' + c.fr + ') : ' + (subsOf(c.id).map((x) => x.id).join(', ') || '—')).join('\n') + '\nimmo : préciser deal = sale (vente) ou rent (location)';
 const isAr = (x) => /[؀-ۿ]/.test(x || '');
+// Le premier message part en arabe ; le bouton « ع / FR » permet de passer en français pour un vendeur donné.
 const fmt = (str, v) => Object.entries(v).reduce((x, [a, b]) => x.split('{' + a + '}').join(b), str);
 const phoneFrom = (txt) => {
   const m = String(txt || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/(?:\+?222[\s.-]*)?([234]\d)[\s.-]?(\d{2})[\s.-]?(\d{2})[\s.-]?(\d{2})\b/);
@@ -302,7 +303,7 @@ export default function Recruit() {
 
   // Message WhatsApp (ou SMS si le vendeur n'a pas WhatsApp)
   function contact(p, kind, markContacted) {
-    const L = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const L = langOf[p.id] || 'ar';
     const body = fmt(MSG[L][kind], {
       n: p.name ? ' ' + p.name : '',
       t: (p.item && p.item.title) || MSG[L].anAd,
@@ -353,7 +354,7 @@ export default function Recruit() {
   // Boutons d'un vendeur, selon son statut (comme sur le site)
   function buttonsFor(p, st) {
     const b = [];
-    const lg = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const lg = langOf[p.id] || 'ar';
     const langBtn = { label: lg === 'ar' ? 'FR' : 'ع', title: t('lang'), onPress: () => setLangOf({ ...langOf, [p.id]: lg === 'ar' ? 'fr' : 'ar' }) };
     const noWaBtn = (st === 'new' || st === 'contacted' || st === 'relance')
       ? (p.nowa
@@ -392,7 +393,7 @@ export default function Recruit() {
 
   function card(p) {
     const st = stateOf(p);
-    const lg = langOf[p.id] || (isAr(p.txt + ' ' + (p.item?.title || '')) ? 'ar' : 'fr');
+    const lg = langOf[p.id] || 'ar';
     const pic = (p.photos && p.photos[0]) || p.thumb;
     const it = p.item || {};
     const editing = ed && ed.id === p.id;
@@ -455,7 +456,7 @@ export default function Recruit() {
 
         {/* Annonce publiée pour un vendeur : on lui envoie le lien et ses accès (comme sur le site) */}
         {!!res && (() => {
-          const L = langOf[res.p.id] || (isAr(res.p.txt + ' ' + (res.p.item?.title || '')) ? 'ar' : 'fr');
+          const L = langOf[res.p.id] || 'ar';
           const pp = String(res.phone || res.p.phone).replace(/\D/g, '').slice(-8);
           const body = fmt(MSG[L][res.existed || !res.pass ? 'm3b' : 'm3'], {
             n: res.p.name ? ' ' + res.p.name : '', t: res.ad?.title || MSG[L].anAd,
