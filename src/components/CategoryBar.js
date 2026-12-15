@@ -137,20 +137,24 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 
       {/* Catégorie qui a des sous-catégories (ex. téléphone) : rangée horizontale d'images, comme la recherche */}
       {!!subCat && !!onSub && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, paddingHorizontal: 10, paddingTop: 8 }}>
-          {[{ id: null, fr: 'Tout', ar: 'الكل' }, ...subsOf(subCat)].map((x) => {
+        // FlatList inversée en arabe (comme la rangée du haut) : elle part du bon côté et on voit tout le début
+        <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+          data={[{ id: null, fr: 'Tout', ar: 'الكل' }, ...subsOf(subCat)]}
+          keyExtractor={(x) => String(x.id)}
+          contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 }}
+          ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
+          renderItem={({ item: x }) => {
             const on = (sub || null) === x.id;
             return (
-              <Pressable key={String(x.id)} onPress={() => onSub(x.id)} style={[s.subCard, on && { borderColor: subColor, backgroundColor: subColor + '14' }]}>
+              <Pressable onPress={() => onSub(x.id)} style={[s.subCard, on && { borderColor: subColor, backgroundColor: subColor + '14' }]}>
                 {x.id ? <SubArt cat={subCat} sub={x.id} size={44} /> : (
                   <View style={[s.icRound, { width: 44, height: 44, borderRadius: 22, backgroundColor: subColor + '14' }]}><Ic as={LayoutGrid} size={20} color={subColor} /></View>
                 )}
                 <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={1}>{x[lang]}</Text>
               </Pressable>
             );
-          })}
-        </ScrollView>
+          }}
+        />
       )}
 
       <Modal visible={all} animationType="slide" transparent onRequestClose={() => setAll(false)}>
