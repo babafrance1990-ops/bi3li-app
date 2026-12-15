@@ -9,7 +9,8 @@ import { useLang } from '../i18n';
 import { colors } from '../theme';
 import { ChevronLeft, ChevronRight, LayoutGrid, Store, X } from 'lucide-react-native';
 import { Ic } from './Icon';
-import { GroupArt } from './Art';
+import { GroupArt, SubArt } from './Art';
+import { subsOf } from '../subcategories';
 import { PHOTO_GROUPS } from '../catPhotos';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
@@ -17,7 +18,8 @@ import { PHOTO_GROUPS } from '../catPhotos';
 const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 
 // big : grandes photos (onglet Recherche, pour reconnaître les catégories d'un coup d'œil)
-export default function CategoryBar({ value, onChange, grid = false, onShops, big = false }) {
+// sub / onSub (facultatifs) : sous-catégorie choisie, et rangée des sous-catégories de la catégorie choisie (ex. téléphone)
+export default function CategoryBar({ value, onChange, grid = false, onShops, big = false, sub = null, onSub }) {
   const PH = big ? 52 : 44;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
@@ -37,6 +39,9 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
   const cats = onShops && iAnim >= 0 ? [...GROUPS.slice(0, iAnim), shopItem, ...GROUPS.slice(iAnim)] : [...GROUPS, ...(onShops ? [shopItem] : [])];
   // Grande catégorie sélectionnée (la valeur peut être une catégorie d'origine : 'phone', 'menager'…)
   const selG = value ? (groupById(value) || groupOf(value)) : null;
+  // Catégorie choisie (pas une grande catégorie) qui a des sous-catégories
+  const subCat = value && !groupById(value) && subsOf(value).length > 0 ? value : null;
+  const subColor = (subCat && groupOf(subCat)?.c) || colors.primary;
   const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', I: LayoutGrid, c: colors.primary }, ...cats];
 
   const pick = (id) => { if (id === '__more') { setAll(true); return; } if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
@@ -130,6 +135,24 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
         </View>
       )}
 
+      {/* Catégorie qui a des sous-catégories (ex. téléphone) : rangée horizontale d'images, comme la recherche */}
+      {!!subCat && !!onSub && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, paddingHorizontal: 10, paddingTop: 8 }}>
+          {[{ id: null, fr: 'Tout', ar: 'الكل' }, ...subsOf(subCat)].map((x) => {
+            const on = (sub || null) === x.id;
+            return (
+              <Pressable key={String(x.id)} onPress={() => onSub(x.id)} style={[s.subCard, on && { borderColor: subColor, backgroundColor: subColor + '14' }]}>
+                {x.id ? <SubArt cat={subCat} sub={x.id} size={44} /> : (
+                  <View style={[s.icRound, { width: 44, height: 44, borderRadius: 22, backgroundColor: subColor + '14' }]}><Ic as={LayoutGrid} size={20} color={subColor} /></View>
+                )}
+                <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={1}>{x[lang]}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+
       <Modal visible={all} animationType="slide" transparent onRequestClose={() => setAll(false)}>
         <Pressable style={s.backdrop} onPress={() => setAll(false)} />
         <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
@@ -157,6 +180,8 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 const s = StyleSheet.create({
   frame: { marginHorizontal: 8, marginTop: 8, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.border, paddingBottom: 8, overflow: 'hidden' },
   sub: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
+  subCard: { width: 84, alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  subCardTxt: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
   subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },

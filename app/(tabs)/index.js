@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { inCat } from '../../src/catGroups';
+import { SUB_KEY } from '../../src/subcategories';
 import { api } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
@@ -20,6 +21,8 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const [cat, setCat] = useState(null);
+  const [sub, setSub] = useState(null);         // sous-catégorie de la catégorie choisie (null = toutes)
+  const pickCat = (id) => { setCat(id); setSub(null); };
   const [city, setCity] = useState(null);       // ville choisie dans l'en-tête (null = toutes)
   const [pickCity, setPickCity] = useState(false);
 
@@ -67,7 +70,7 @@ export default function Home() {
     setCollapsed(false);
   }), [navigation]);
 
-  const shown = useMemo(() => ads.filter((a) => inCat(a.cat, cat) && (!city || a.city === city)), [ads, cat, city]);
+  const shown = useMemo(() => ads.filter((a) => inCat(a.cat, cat) && (!sub || a.cat !== cat || a[SUB_KEY[cat]] === sub) && (!city || a.city === city)), [ads, cat, sub, city]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -83,7 +86,7 @@ export default function Home() {
       keyExtractor={(a) => a.id}
       renderItem={({ item }) => <AdCard ad={item} list={shown} swipe />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
-      ListHeaderComponent={<CategoryBar grid value={cat} onChange={setCat} onShops={() => router.push('/boutiques')} />}
+      ListHeaderComponent={<CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} onShops={() => router.push('/boutiques')} />}
       onScroll={onScroll}
       scrollEventThrottle={16}
       onEndReached={() => more && !error && load(false)}
