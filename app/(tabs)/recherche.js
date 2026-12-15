@@ -173,9 +173,13 @@ export default function Recherche() {
       const hit = d && d.hit;
       if (!hit || !hit.fr) { notify(t('imgNone')); return; }
       const cands = [hit.fr, hit.ar].filter(Boolean);
-      let best = cands[0], bn = -1;
-      cands.forEach((w) => { const n = ads ? search(ads, { q: w, cat: hit.cat || null, f: EMPTY_FILTERS }).length : 0; if (n > bn) { bn = n; best = w; } });
-      if (bn === 0 && lang === 'ar' && hit.ar) best = hit.ar;
+      // On garde le premier mot qui a de vraies annonces sur le serveur (toutes, pas seulement les 40 chargées) ;
+      // à défaut, la catégorie seule ; sinon le premier mot
+      const base = { cat: hit.cat || '', city: '', hood: '', pmin: '', pmax: '', seller: '', date: '', sort: '', deal: '', kind: '', sub: '' };
+      let pick = null;
+      for (const w of cands) { const l = await searchServer({ ...base, q: w }); if (l && l.length) { pick = w; break; } }
+      if (pick === null && hit.cat) { const l = await searchServer({ ...base, q: '' }); if (l && l.length) pick = ''; }
+      const best = pick === null ? cands[0] : pick;
       const c = CATEGORIES.find((x) => x.id === hit.cat);
       setQ(best); setQuery(best); setCat(hit.cat || null);
       setImgHit({ q: best, c: c ? c[lang] : '' });
