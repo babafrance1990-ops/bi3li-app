@@ -51,18 +51,19 @@ export default function Home() {
   // Replier l'en-tête en descendant, le rouvrir en remontant ou tout en haut
   const [collapsed, setCollapsed] = useState(false);
   const lastY = useRef(0);
-  // Comme Leboncoin : l'en-tête complet (logo, ville, langue) seulement tout en haut de l'accueil.
-  // Dès qu'on descend, il ne reste que la barre de recherche, et elle reste ainsi en remontant,
-  // jusqu'à revenir au tout début de la liste. Marge entre les deux seuils (30 / 140 px) et pause
-  // pendant l'animation : pas de tremblement quand la liste bouge avec l'en-tête.
+  // En descendant (après 140 px), il ne reste que la barre de recherche. En remontant, l'en-tête complet
+  // (logo, ville, langue) revient tout de suite, sans attendre le haut de la liste. Pause pendant
+  // l'animation et petit seuil de mouvement : pas de tremblement quand la liste bouge avec l'en-tête.
   const lockUntil = useRef(0);
   const setHead = (v) => { if (v !== collapsed) { lockUntil.current = Date.now() + 450; setCollapsed(v); } };
   const onScroll = (e) => {
     const y = e.nativeEvent.contentOffset.y;
+    const dy = y - lastY.current; // > 0 : on descend, < 0 : on remonte
     lastY.current = y;
+    if (y < 30) { setHead(false); return; } // tout en haut : en-tête complet
     if (Date.now() < lockUntil.current) return;
-    if (y > 140) setHead(true);
-    else if (y < 30) setHead(false);
+    if (dy > 4 && y > 140) setHead(true);
+    else if (dy < -6) setHead(false);
   };
 
   // Toucher « الرئيسية » quand on est déjà sur l'accueil : remonter en haut de la liste (et rouvrir l'en-tête)
