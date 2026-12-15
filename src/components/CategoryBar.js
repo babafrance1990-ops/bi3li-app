@@ -150,6 +150,8 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
       {/* Immobilier : d'abord la transaction (tout, vente, location), puis le type de bien */}
       {immoOn && (
         <>
+          {/* Transaction choisie : cette rangée disparaît, comme les autres niveaux (on revient en touchant « عقارات ») */}
+          {!deal && (
           <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingTop: 8, gap: 6 }}>
             {[null, 'sale', 'rent'].map((d) => {
               const on = (deal || null) === d;
@@ -161,6 +163,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
               );
             })}
           </View>
+          )}
           {!!deal && (
             <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
               data={[null, ...IMMO_KINDS[deal]]}

@@ -74,11 +74,21 @@ export default function Home() {
     setCollapsed(false);
   }), [navigation]);
 
-  const shown = useMemo(() => ads.filter((a) => inCat(a.cat, cat)
-    && (!sub || a.cat !== subParent || a[SUB_KEY[subParent]] === sub)
-    && (!deal || a.cat !== 'immo' || a.deal === deal)
-    && (!kind || a.cat !== 'immo' || a.kind === kind)
-    && (!city || a.city === city)), [ads, cat, sub, deal, kind, subParent, city]);
+  // Filtres actifs : on demande alors au serveur (toutes les annonces, pas seulement les 40 déjà chargées)
+  const active = !!(cat || sub || deal || kind || city);
+  const srvParams = { cat: sub ? subParent || '' : cat || '', sub: sub || '', deal: deal || '', kind: kind || '', city: city || '' };
+  const srvKey = JSON.stringify(srvParams);
+  const [found, setFound] = useState(null); // { key, list } : réponse rattachée à ses critères
+  const reqId = useRef(0);
+  useEffect(() => {
+    if (!active) return;
+    const id = ++reqId.current;
+    api.searchAds(srvParams)
+      .then((r) => { if (id === reqId.current) setFound({ key: srvKey, list: (r.ads || []).filter((a) => a.status !== 'deleted') }); })
+      .catch(() => { if (id === reqId.current) setFound({ key: srvKey, list: [] }); });
+  }, [srvKey]);
+  const res = active && found && found.key === srvKey ? found.list : null; // null = en cours de chargement
+  const shown = useMemo(() => (active ? res || [] : ads), [active, res, ads]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -97,7 +107,13 @@ export default function Home() {
       ListHeaderComponent={<CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />}
       onScroll={onScroll}
       scrollEventThrottle={16}
-      onEndReached={() => more && !error && load(false)}
+      onEndReached={() => !active && more && !error && load(false)}
+      ListEmptyComponent={active ? (res === null ? <ActivityIndicator color={colors.primary} style={{ margin: 30 }} /> : (
+        <View style={s.center}>
+          <Text style={s.muted}>{lang === 'ar' ? 'لا توجد إعلانات لهذا الاختيار.' : 'Aucune annonce pour ce choix.'}</Text>
+          <Pressable style={s.btn} onPress={() => { pickCat(null); setCity(null); }}><Text style={s.btnTxt}>{lang === 'ar' ? 'عرض كل الإعلانات' : 'Voir toutes les annonces'}</Text></Pressable>
+        </View>
+      )) : null}
       onEndReachedThreshold={0.6}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} onRefresh={() => { setRefreshing(true); load(true); }} />}
       ListFooterComponent={
