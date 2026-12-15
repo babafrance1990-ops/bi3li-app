@@ -12,6 +12,20 @@ import { Ic } from './Icon';
 import { GroupArt, KindArt, SubArt } from './Art';
 import { subsOf } from '../subcategories';
 import { KIND_L } from '../kindArt';
+// Trait vert sous une rangée qui défile : la partie claire montre ce qui est visible
+function ScrollTrack({ st, rtl, onTrack }) {
+  const thumbW = st.content > 0 ? Math.max(30, st.track * Math.min(1, st.view / st.content)) : 0;
+  const room = Math.max(1, st.track - thumbW);
+  const max = Math.max(1, st.content - st.view);
+  const prog = Math.min(1, Math.max(0, st.x / max));
+  const thumbLeft = rtl ? (1 - prog) * room : prog * room;
+  return (
+    <View style={s.subTrack} onLayout={(e) => onTrack(e.nativeEvent.layout.width)}>
+      {st.content > st.view && st.track > 0 && <View style={[s.thumb, { width: thumbW, left: thumbLeft }]} />}
+    </View>
+  );
+}
+
 // Types de biens par transaction : mêmes listes que le formulaire d'annonce
 const IMMO_KINDS = {
   sale: ['house', 'villa', 'duplex', 'land', 'apt', 'building', 'shop', 'farm'],
@@ -33,6 +47,14 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
   const [all, setAll] = useState(false);
   // Position de défilement de la grille, pour la barre qui montre qu'il y a d'autres catégories
   const [bar, setBar] = useState({ view: 0, content: 0, x: 0, track: 0 });
+  // Même principe pour la rangée des sous-catégories (ou des types de bien)
+  const [sb, setSb] = useState({ view: 0, content: 0, x: 0, track: 0 });
+  const subScroll = {
+    onScroll: (e) => setSb((b) => ({ ...b, x: e.nativeEvent.contentOffset.x })),
+    scrollEventThrottle: 16,
+    onLayout: (e) => setSb((b) => ({ ...b, view: e.nativeEvent.layout.width })),
+    onContentSizeChange: (w) => setSb((b) => ({ ...b, content: w })),
+  };
   const thumbW = bar.content > 0 ? Math.max(30, bar.track * Math.min(1, bar.view / bar.content)) : 0;
   const room = Math.max(1, bar.track - thumbW);
   const max = Math.max(1, bar.content - bar.view);
@@ -166,6 +188,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
           )}
           {!!deal && (
             <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+              {...subScroll}
               data={[null, ...IMMO_KINDS[deal]]}
               keyExtractor={(k) => String(k)}
               contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 }}
@@ -190,6 +213,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
       {!!subCat && !!onSub && (
         // FlatList inversée en arabe (comme la rangée du haut) : elle part du bon côté et on voit tout le début
         <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+          {...subScroll}
           data={[{ id: null, fr: 'Tout', ar: 'الكل' }, ...subsOf(subCat)]}
           keyExtractor={(x) => String(x.id)}
           contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 }}
@@ -206,6 +230,10 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
             );
           }}
         />
+      )}
+
+      {((!!subCat && !!onSub) || (immoOn && !!deal)) && (
+        <ScrollTrack st={sb} rtl={rtl} onTrack={(w) => setSb((b) => ({ ...b, track: w }))} />
       )}
 
       <Modal visible={all} animationType="slide" transparent onRequestClose={() => setAll(false)}>
@@ -239,6 +267,7 @@ const s = StyleSheet.create({
   subCardTxt: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
   subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
+  subTrack: { height: 4, marginHorizontal: 16, marginTop: 8, marginBottom: 4, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   thumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   icRound: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, paddingVertical: 4, paddingEnd: 12, borderRadius: 24, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 200 },
