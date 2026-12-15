@@ -9,8 +9,14 @@ import { useLang } from '../i18n';
 import { colors } from '../theme';
 import { ChevronLeft, ChevronRight, LayoutGrid, Store, X } from 'lucide-react-native';
 import { Ic } from './Icon';
-import { GroupArt, SubArt } from './Art';
+import { GroupArt, KindArt, SubArt } from './Art';
 import { subsOf } from '../subcategories';
+import { KIND_L } from '../kindArt';
+// Types de biens par transaction : mêmes listes que le formulaire d'annonce
+const IMMO_KINDS = {
+  sale: ['house', 'villa', 'duplex', 'land', 'apt', 'building', 'shop', 'farm'],
+  rent: ['apt', 'house', 'villa', 'duplex', 'room', 'shop', 'office', 'warehouse', 'land'],
+};
 import { PHOTO_GROUPS } from '../catPhotos';
 
 // onShops (facultatif) : tuile « Boutiques » qui ouvre la liste des boutiques (ce n'est pas une catégorie)
@@ -19,7 +25,8 @@ const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 
 // big : grandes photos (onglet Recherche, pour reconnaître les catégories d'un coup d'œil)
 // sub / onSub (facultatifs) : sous-catégorie choisie, et rangée des sous-catégories de la catégorie choisie (ex. téléphone)
-export default function CategoryBar({ value, onChange, grid = false, onShops, big = false, sub = null, onSub }) {
+// deal / kind / onImmo (facultatifs) : immobilier — transaction (vente, location) puis type de bien
+export default function CategoryBar({ value, onChange, grid = false, onShops, big = false, sub = null, onSub, deal = null, kind = null, onImmo }) {
   const PH = big ? 52 : 44;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
@@ -40,8 +47,12 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
   // Grande catégorie sélectionnée (la valeur peut être une catégorie d'origine : 'phone', 'menager'…)
   const selG = value ? (groupById(value) || groupOf(value)) : null;
   // Catégorie choisie (pas une grande catégorie) qui a des sous-catégories
-  const subCat = value && !groupById(value) && subsOf(value).length > 0 ? value : null;
-  const subColor = (subCat && groupOf(subCat)?.c) || colors.primary;
+  // Catégorie seule (une grande catégorie qui n'en a qu'une, comme Véhicules, ou la catégorie elle-même)
+  const g0 = value ? groupById(value) : null;
+  const single = !value ? null : g0 ? (g0.cats.length === 1 ? g0.cats[0] : null) : value;
+  const subCat = single && single !== 'immo' && subsOf(single).length > 0 ? single : null;
+  const immoOn = single === 'immo' && !!onImmo;
+  const subColor = (single && groupOf(single)?.c) || colors.primary;
   const items = [{ id: null, fr: t('all'), ar: t('all'), icon: '🗂️', I: LayoutGrid, c: colors.primary }, ...cats];
 
   const pick = (id) => { if (id === '__more') { setAll(true); return; } if (id === '__shops') { setAll(false); onShops(); return; } onChange(id); setAll(false); };
@@ -133,6 +144,42 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
             );
           })}
         </View>
+      )}
+
+      {/* Immobilier : d'abord la transaction (tout, vente, location), puis le type de bien */}
+      {immoOn && (
+        <>
+          <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingTop: 8, gap: 6 }}>
+            {[null, 'sale', 'rent'].map((d) => {
+              const on = (deal || null) === d;
+              const label = d === null ? (lang === 'ar' ? 'الكل' : 'Tout') : lang === 'ar' ? (d === 'rent' ? 'إيجار' : 'بيع') : (d === 'rent' ? 'Location' : 'Vente');
+              return (
+                <Pressable key={String(d)} onPress={() => onImmo({ deal: d, kind: null })} style={[s.sub, on && { backgroundColor: subColor, borderColor: subColor }]}>
+                  <Text style={[s.subTxt, on && { color: '#fff' }]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {!!deal && (
+            <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+              data={[null, ...IMMO_KINDS[deal]]}
+              keyExtractor={(k) => String(k)}
+              contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 }}
+              ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
+              renderItem={({ item: k }) => {
+                const on = (kind || null) === k;
+                return (
+                  <Pressable onPress={() => onImmo({ deal, kind: k })} style={[s.subCard, on && { borderColor: subColor, backgroundColor: subColor + '14' }]}>
+                    {k ? <KindArt kind={k} size={44} /> : (
+                      <View style={[s.icRound, { width: 44, height: 44, borderRadius: 22, backgroundColor: subColor + '14' }]}><Ic as={LayoutGrid} size={20} color={subColor} /></View>
+                    )}
+                    <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={1}>{k ? KIND_L[k]?.[lang === 'ar' ? 1 : 0] : (lang === 'ar' ? 'الكل' : 'Tout')}</Text>
+                  </Pressable>
+                );
+              }}
+            />
+          )}
+        </>
       )}
 
       {/* Catégorie qui a des sous-catégories (ex. téléphone) : rangée horizontale d'images, comme la recherche */}
