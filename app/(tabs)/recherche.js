@@ -155,6 +155,9 @@ export default function Recherche() {
     Keyboard.dismiss();
     setImgPrev(null); setImgEx(false); setImgOpen(true);
   }
+  // Ouverture depuis la barre de l'accueil (appareil photo) : lance tout de suite la recherche par photo
+  const { img: imgReq } = useLocalSearchParams();
+  useEffect(() => { if (imgReq) snapSearch(); }, [imgReq]);
   async function pickImg(source) {
     try {
       const [p] = await pickPhotos(source, 1);

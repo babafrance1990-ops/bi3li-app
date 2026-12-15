@@ -29,6 +29,11 @@ export default function HomeHeader({ city, onCity, collapsed = false }) {
             editable={false}
             pointerEvents="none"
           />
+          {/* Recherche par photo : ouvre directement l'appareil photo / la galerie */}
+          <Pressable hitSlop={10} accessibilityLabel={lang === 'ar' ? 'البحث بالصورة' : 'Rechercher avec une photo'}
+            onPress={() => router.navigate({ pathname: '/recherche', params: { img: String(Date.now()) } })}>
+            <Ionicons name="camera-outline" size={20} color={colors.primary} />
+          </Pressable>
         </Pressable>
         {!collapsed && (
           <Pressable onPress={onCity} style={[s.city, dir]} accessibilityRole="button" accessibilityLabel={cityLabel}>
