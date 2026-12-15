@@ -9,7 +9,7 @@ import { useLang } from '../i18n';
 import LangPill from './LangPill';
 import { colors } from '../theme';
 
-export default function HomeHeader({ city, onCity }) {
+export default function HomeHeader({ city, onCity, collapsed = false }) {
   const { lang, rtl } = useLang();
   const insets = useSafeAreaInsets();
   const dir = rtl && { flexDirection: 'row-reverse' };
@@ -18,7 +18,7 @@ export default function HomeHeader({ city, onCity }) {
   return (
     <View style={[s.head, { paddingTop: insets.top + 4 }]}>
       <View style={[s.row, dir]}>
-        <Image source={require('../../assets/site-icon.png')} style={s.logo} accessibilityLabel="Bi3li" />
+        {!collapsed && <Image source={require('../../assets/site-icon.png')} style={s.logo} accessibilityLabel="Bi3li" />}
         {/* Zone de recherche : ouvre la recherche rapide (clavier ouvert, idées, catégories) */}
         <Pressable onPress={() => router.navigate('/recherche-accueil')} style={[s.search, dir]}>
           <Ionicons name="search-outline" size={18} color={colors.muted} />
@@ -30,11 +30,13 @@ export default function HomeHeader({ city, onCity }) {
             pointerEvents="none"
           />
         </Pressable>
-        <Pressable onPress={onCity} style={[s.city, dir]} accessibilityRole="button" accessibilityLabel={cityLabel}>
-          <Ionicons name="location-outline" size={16} color="#fff" />
-          <Text style={s.cityTxt} numberOfLines={1}>{cityLabel}</Text>
-        </Pressable>
-        <LangPill onDark small />
+        {!collapsed && (
+          <Pressable onPress={onCity} style={[s.city, dir]} accessibilityRole="button" accessibilityLabel={cityLabel}>
+            <Ionicons name="location-outline" size={16} color="#fff" />
+            <Text style={s.cityTxt} numberOfLines={1}>{cityLabel}</Text>
+          </Pressable>
+        )}
+        {!collapsed && <LangPill onDark small />}
       </View>
     </View>
   );

@@ -48,12 +48,11 @@ export default function Home() {
 
   useEffect(() => { load(true); }, []);
 
-  // Replier l'en-tête en descendant, le rouvrir en remontant ou tout en haut
+  // Replier l'en-tête en descendant, le rouvrir tout en haut
   const [collapsed, setCollapsed] = useState(false);
   const lastY = useRef(0);
-  // En descendant (après 140 px), il ne reste que la barre de recherche. En remontant, l'en-tête complet
-  // (logo, ville, langue) revient tout de suite, sans attendre le haut de la liste. Pause pendant
-  // l'animation et petit seuil de mouvement : pas de tremblement quand la liste bouge avec l'en-tête.
+  // En descendant (après 140 px), il ne reste que la barre de recherche. L'en-tête complet (logo, ville,
+  // langue) revient seulement tout en haut, sur l'écran de départ avec les catégories.
   const lockUntil = useRef(0);
   const setHead = (v) => { if (v !== collapsed) { lockUntil.current = Date.now() + 450; setCollapsed(v); } };
   const onScroll = (e) => {
@@ -62,8 +61,7 @@ export default function Home() {
     lastY.current = y;
     if (y < 30) { setHead(false); return; } // tout en haut : en-tête complet
     if (Date.now() < lockUntil.current) return;
-    if (dy > 4 && y > 140) setHead(true);
-    else if (dy < -6) setHead(false);
+    if (dy > 4 && y > 140) setHead(true); // en descendant : seulement la barre de recherche
   };
 
   // Toucher « الرئيسية » quand on est déjà sur l'accueil : remonter en haut de la liste (et rouvrir l'en-tête)
