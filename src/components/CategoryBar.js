@@ -133,7 +133,8 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
       </View>
 
       {/* Grande catégorie qui en regroupe plusieurs : 2e rangée pour préciser (ex. هواتف | إلكترونيات) */}
-      {!!selG && selG.cats.length > 1 && (
+      {/* Trois niveaux affichés (ex. téléphone → smartphone…) : on masque la rangée des grandes catégories */}
+      {!!selG && selG.cats.length > 1 && !subCat && (
         <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingTop: 8, gap: 6 }}>
           {[{ id: selG.id, fr: 'Tout', ar: 'الكل' }, ...selG.cats.map((id) => CATEGORIES.find((c) => c.id === id)).filter(Boolean)].map((c) => {
             const on = value === c.id;
@@ -173,7 +174,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
                     {k ? <KindArt kind={k} size={44} /> : (
                       <View style={[s.icRound, { width: 44, height: 44, borderRadius: 22, backgroundColor: subColor + '14' }]}><Ic as={LayoutGrid} size={20} color={subColor} /></View>
                     )}
-                    <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={1}>{k ? KIND_L[k]?.[lang === 'ar' ? 1 : 0] : (lang === 'ar' ? 'الكل' : 'Tout')}</Text>
+                    <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={2}>{k ? KIND_L[k]?.[lang === 'ar' ? 1 : 0] : (lang === 'ar' ? 'الكل' : 'Tout')}</Text>
                   </Pressable>
                 );
               }}
@@ -197,7 +198,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
                 {x.id ? <SubArt cat={subCat} sub={x.id} size={44} /> : (
                   <View style={[s.icRound, { width: 44, height: 44, borderRadius: 22, backgroundColor: subColor + '14' }]}><Ic as={LayoutGrid} size={20} color={subColor} /></View>
                 )}
-                <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={1}>{x[lang]}</Text>
+                <Text style={[s.subCardTxt, on && { color: subColor }]} numberOfLines={2}>{x[lang]}</Text>
               </Pressable>
             );
           }}
@@ -231,7 +232,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 const s = StyleSheet.create({
   frame: { marginHorizontal: 8, marginTop: 8, backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.border, paddingBottom: 8, overflow: 'hidden' },
   sub: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
-  subCard: { width: 84, alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  subCard: { width: 100, alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   subCardTxt: { fontSize: 12, fontWeight: '600', color: colors.text, textAlign: 'center' },
   subTxt: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 4, marginHorizontal: 16, marginTop: 2, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
