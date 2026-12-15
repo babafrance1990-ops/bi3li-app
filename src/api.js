@@ -170,20 +170,20 @@ export function mediaUrl(u) {
 // Anciennes ouguiyas en milliers, plus facile à lire : 60 000 → « 60 mil » (ألف)
 // Montant en anciennes ouguiyas, en mots : 2 300 000 → « 2 millions et 300 mille » (ar : « مليونان و300 ألف »)
 export function oldAmount(x, lang) {
-  if (!(x >= 1000)) return '⁦' + Math.round(x) + '⁩';
+  // Seuls les chiffres sont isolés (sens de lecture), pas le texte arabe : sinon « 13 ملايين » s'affiche à l'envers
+  const num = (v) => '⁦' + v + '⁩';
+  if (!(x >= 1000)) return num(Math.round(x));
   const ar = lang === 'ar';
   const T = Math.round(x / 1000); // en milliers
   const m = Math.floor(T / 1000); // millions
   const k = T % 1000; // milliers restants
   const mil = ar
-    ? (m === 1 ? 'مليون' : m === 2 ? 'مليونان' : m + ' ملايين')
-    : (m === 1 ? '1 million' : m + ' millions');
-  const th = ar ? k + ' ألف' : k + ' mille';
-  let txt;
-  if (!m) txt = th;
-  else if (!k) txt = mil;
-  else txt = mil + (ar ? ' و' : ' et ') + th;
-  return '⁦' + txt + '⁩';
+    ? (m === 1 ? 'مليون' : m === 2 ? 'مليونان' : num(m) + ' ملايين')
+    : (m === 1 ? '1 million' : num(m) + ' millions');
+  const th = ar ? num(k) + ' ألف' : num(k) + ' mille';
+  if (!m) return th;
+  if (!k) return mil;
+  return mil + (ar ? ' و' : ' et ') + th;
 }
 
 // Prix comme sur le site : nouvelles ouguiyas (MRU) ou anciennes ouguiyas
