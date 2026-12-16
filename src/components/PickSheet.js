@@ -30,7 +30,12 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.sheetBg} onPress={() => setOpen(false)} />
         <View style={[s.sheet, { paddingBottom: 16 + bottomInset }]}>
-          <Text style={[s.sheetTitle, al]}>{title}</Text>
+          <View style={[s.sheetHead, rtl && { flexDirection: 'row-reverse' }]}>
+            <Text style={[s.sheetTitle, al, { flex: 1 }]}>{title}</Text>
+            <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} style={s.sheetX}>
+              <Text style={s.sheetXTxt}>✕</Text>
+            </Pressable>
+          </View>
           <ScrollView>
             {options.map((o) => {
               const on = o.v === value;
@@ -66,7 +71,10 @@ const s = StyleSheet.create({
   pickArrow: { fontSize: 16, color: colors.primary, marginLeft: 8 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { backgroundColor: colors.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '70%' },
-  sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text, marginBottom: 10 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
+  sheetX: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF5F0' },
+  sheetXTxt: { fontSize: 16, color: colors.primaryDark, fontWeight: '700' },
   sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
   sheetRowOn: { backgroundColor: colors.primary + '12' },
   hiImg: { width: 44, height: 44, marginHorizontal: 6 },
