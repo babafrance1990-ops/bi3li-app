@@ -53,6 +53,7 @@ function estateFields(d) {
   if (hasRooms(k)) {
     f.push({ k: 'rooms', label: lab('rooms'), type: 'chips', opts: plusOpts(1, 8), req: true });
     f.push({ k: 'salons', label: lab('salons'), type: 'chips', opts: plusOpts(0, 4) });
+    f.push({ k: 'hol', label: lab('hol'), type: 'chips', opts: plusOpts(0, 3) });
     f.push({ k: 'baths', label: lab('baths'), type: 'chips', opts: plusOpts(0, 5) });
   }
   if (k === 'apt' || k === 'office') {
@@ -174,7 +175,7 @@ export function l3AdObject(d) {
     const e = {
       deal: d.deal, kind: k, surface: +digitsOf(d.surface) || area || 0,
       eq: (d.eq || []).filter((q) => (EQUIP[k] || []).includes(q)),
-      rooms: d.rooms, salons: d.salons, baths: d.baths, furnished: rent ? d.furnished : undefined,
+      rooms: d.rooms, salons: d.salons, hol: d.hol, baths: d.baths, furnished: rent ? d.furnished : undefined,
       floor: k === 'apt' || k === 'office' ? d.floor : undefined,
       levels: hasLevels(k) ? d.levels : undefined,
       place: hasPlace(k) ? d.place : undefined,
@@ -222,7 +223,7 @@ export function l3FromAd(a) {
   const put = (k, v) => { if (v !== undefined && v !== null && v !== '') o[k] = String(v); };
   if (a.estate) {
     const e = a.estate;
-    ['rooms', 'salons', 'baths', 'furnished', 'floor', 'levels', 'place', 'papers', 'pub', 'comm', 'avance', 'caution', 'dur', 'ilot', 'lot', 'dimL', 'dimW', 'built', 'servic'].forEach((k) => put(k, e[k]));
+    ['rooms', 'salons', 'hol', 'baths', 'furnished', 'floor', 'levels', 'place', 'papers', 'pub', 'comm', 'avance', 'caution', 'dur', 'ilot', 'lot', 'dimL', 'dimW', 'built', 'servic'].forEach((k) => put(k, e[k]));
     if (Array.isArray(e.eq)) o.eq = e.eq.slice();
   }
   if (a.job) {

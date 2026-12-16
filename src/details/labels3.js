@@ -393,6 +393,7 @@ export const L3 = {
   "reInfo": ["Informations sur le bien", "معلومات العقار"],
   "rooms": ["Chambres", "غرف النوم"],
   "salons": ["Salons", "الصالونات"],
+  "hol": ["Hol (jalsa)", "جلسة"],
   "sarea": ["Quartiers ou villes", "الأحياء أو المدن"],
   "sareaPh": ["Ex. : Tevragh Zeina, Ksar", "مثال: تفرغ زينة، لكصر"],
   "scL": ["Secteur d’activité", "قطاع النشاط"],
