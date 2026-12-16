@@ -10,7 +10,7 @@ const lab = (k) => [T(k, false), T(k, true)];
 const opts = (list, pre) => list.map((v) => ({ v, fr: T(pre + v, false), ar: T(pre + v, true) }));
 
 const HITEMS = {
-  salon: ['salonComplet', 'jalsa', 'tarkiya', 'salonEuro', 'coussins', 'housses', 'fauteuil', 'pouf', 'canapeLit', 'other_i'],
+  salon: ['salonComplet', 'jalsa', 'tarkiya', 'moquette', 'salonEuro', 'assiseEuro', 'matelasBas', 'coussins', 'housses', 'fauteuil', 'canapeLit', 'other_i'],
   ameub: ['chambre', 'lit', 'armoire', 'buffet', 'canape', 'meubleTv', 'etagere', 'bibliotheque', 'vitrine', 'coiffeuse', 'matelas', 'commode', 'litSuperpose', 'berceau', 'chaiseBureau', 'portemanteau', 'other_i'],
   table: ['tableChaises', 'tableManger', 'chaises', 'tableBasse', 'bureau', 'tableRonde', 'tabouret', 'banc', 'other_i'],
   tapis: ['tapis', 'moquette', 'natte', 'carpette', 'tapisPriere', 'other_i'],
