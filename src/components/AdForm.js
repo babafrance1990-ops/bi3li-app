@@ -46,7 +46,7 @@ import { GROUPS, groupById, groupOf } from '../catGroups';
 // Mettre false pour revenir à l'ancien formulaire en 3 étapes : tout le code des étapes est gardé.
 const ONE_SCREEN = true;
 const CF = { paddingVertical: 10 }; // champs plus bas (une seule page)
-import { MODELS, VEH_ERR } from '../details/vehicles';
+import { MODELS, VEH_ERR, mlab } from '../details/vehicles';
 import { ELEC_ERR } from '../details/electronics';
 import { L3 } from '../details/labels3';
 const T3 = (k, ar) => (ar ? L3[k][1] : L3[k][0]);
@@ -230,7 +230,7 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
     const ok = modelOtherKey(mk);                    // indicateur « modèle saisi à la main »
     const list = (f.models ? f.models(d) : MODELS[d[bk]]) || [];
     const other = !!d[ok] || (!!d[mk] && !list.includes(d[mk]));
-    const opts = [...list.map((m) => ({ v: m, fr: m, ar: m })), { v: '__other', fr: 'Autre modèle (je l’écris)', ar: 'موديل آخر (أكتبه)' }];
+    const opts = [...list.map((m) => ({ v: m, fr: mlab(m), ar: mlab(m) })), { v: '__other', fr: 'Autre modèle (je l’écris)', ar: 'موديل آخر (أكتبه)' }];
     return (
       <>
         <Label rtl={rtl}>{label}</Label>

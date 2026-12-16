@@ -2,29 +2,30 @@ import { brandOpts } from './brandsAr';
 // Détails des véhicules au dépôt, comme sur le site.
 // Voiture → champs « car » de l'annonce ; autres types → champs « veh ». Noms des champs identiques au site.
 
-export const CAR_BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Renault', 'Peugeot', 'Nissan', 'Land Rover', 'Kia', 'Mitsubishi', 'Ford', 'Suzuki', 'Volkswagen', 'Honda', 'Isuzu', 'Autre'];
+export const CAR_BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Renault', 'Peugeot', 'Nissan', 'Land Rover', 'Mitsubishi', 'Ford', 'Volkswagen', 'Autre'];
 export const VBRANDS = {
-  bus: ['Toyota', 'Mercedes', 'Hyundai', 'Nissan', 'Isuzu', 'Mitsubishi', 'Autre'],
-  truck: ['Mercedes', 'Renault', 'Volvo', 'MAN', 'Scania', 'DAF', 'Iveco', 'Isuzu', 'Mitsubishi', 'Autre'],
-  moto: ['Yamaha', 'Honda', 'Suzuki', 'TVS', 'Bajaj', 'Haojue', 'KTM', 'Autre'],
+  bus: ['Toyota', 'Mercedes', 'Hyundai', 'Nissan', 'Mitsubishi', 'Autre'],
+  truck: ['Mercedes', 'Renault', 'Volvo', 'MAN', 'Scania', 'DAF', 'Iveco', 'Mitsubishi', 'Autre'],
+  moto: ['Yamaha', 'TVS', 'Bajaj', 'Haojue', 'KTM', 'Autre'],
 };
 
 // Modèles de voiture par marque, comme sur le site
+// Nom arabe des modèles (affiché à côté du nom français)
+export const MODEL_AR = {"Avensis": "أفينسيس", "RAV4": "راف فور", "Hilux": "هايلكس", "Land Cruiser TX": "لاند كروزر تي إكس", "Land Cruiser VX": "لاند كروزر في إكس", "Corolla Drogba": "كورولا دروغبا", "Corolla S": "كورولا إس", "Corolla LE": "كورولا إل إي", "Corolla 2013": "كورولا 2013", "Corolla SE": "كورولا إس إي", "Yaris": "ياريس", "RAV4 (2026)": "راف فور (2026)", "RAV4 Hybrid": "راف فور هايبرد", "RAV4 Plug-in": "راف فور بلج إن", "Corolla Cross": "كورولا كروس", "Corolla Cross Hybrid": "كورولا كروس هايبرد", "Corolla Cross GR Sport": "كورولا كروس جي آر سبورت", "Land Cruiser 300": "لاند كروزر 300", "Land Cruiser FJ": "لاند كروزر إف جي", "Hilux GR Sport": "هايلكس جي آر سبورت", "Highlander": "هايلاندر", "4Runner": "فور رانر", "Prado": "برادو", "Prado TX": "برادو تي إكس", "Prado VX": "برادو في إكس", "Camry": "كامري", "Corolla": "كورولا", "Fortuner": "فورتشنر", "Hiace": "هايس", "Rush": "راش", "Land Cruiser": "لاند كروزر", "Accent": "أكسنت", "Elantra": "إلانترا", "Tucson": "توسان", "Santa Fe": "سانتا في", "i10": "آي 10", "i20": "آي 20", "Creta": "كريتا", "Sonata": "سوناتا", "H-1": "إتش 1", "Classe C": "كلاس سي", "Classe E": "كلاس إي", "Classe S": "كلاس إس", "Classe A": "كلاس إيه", "ML / GLE": "إم إل / جي إل إي", "GLK / GLC": "جي إل كي / جي إل سي", "Sprinter": "سبرينتر", "Vito": "فيتو", "240D": "240 دي", "W201": "دبليو 201", "W202": "دبليو 202", "W210": "دبليو 210", "Navara": "نافارا", "Patrol": "باترول", "X-Trail": "إكس تريل", "Sunny": "صني", "Qashqai": "قشقاي", "Pathfinder": "باثفايندر", "Hardbody": "هاردبودي", "Urvan": "يوفان", "Partner": "بارتنر", "Boxer": "بوكسر", "Clio": "كليو", "Logan": "لوغان", "Symbol": "سيمبول", "Megane": "ميغان", "Duster": "داستر", "Kangoo": "كانغو", "Master": "ماستر", "R4": "آر 4", "R5": "آر 5", "Super 5": "سوبر 5", "R9": "آر 9", "R11": "آر 11", "R12": "آر 12", "R18": "آر 18", "R19": "آر 19", "R21": "آر 21", "R25": "آر 25", "R30": "آر 30", "Twingo": "توينغو", "Express": "إكسبريس", "Trafic": "ترافيك", "Espace": "إسباس", "Safrane": "سافران", "Laguna": "لاغونا", "Pajero": "باجيرو", "L200": "إل 200", "Lancer": "لانسر", "Outlander": "أوتلاندر", "Canter": "كانتر", "Ranger": "رينجر", "Focus": "فوكس", "Fiesta": "فيستا", "Explorer": "إكسبلورر", "Escape": "إسكيب", "Transit": "ترانزيت", "Range Rover": "رينج روفر", "Range Rover Sport": "رينج روفر سبورت", "Evoque": "إيفوك", "Discovery": "ديسكفري", "Defender": "ديفندر", "Golf": "غولف", "Polo": "بولو", "Passat": "باسات", "Jetta": "جيتا", "Tiguan": "تيجوان", "Touareg": "توارغ"};
+// Libellé « Français · عربي » d'un modèle
+export const mlab = (m) => (MODEL_AR[m] ? m + ' · ' + MODEL_AR[m] : m);
+
 export const MODELS = {
   "Toyota": ["Avensis", "RAV4", "Hilux", "Land Cruiser TX", "Land Cruiser VX", "Corolla Drogba", "Corolla S", "Corolla LE", "Corolla 2013", "Corolla SE", "Yaris", "RAV4 (2026)", "RAV4 Hybrid", "RAV4 Plug-in", "Corolla Cross", "Corolla Cross Hybrid", "Corolla Cross GR Sport", "Land Cruiser 300", "Land Cruiser FJ", "Hilux GR Sport", "Highlander", "4Runner", "Prado", "Prado TX", "Prado VX", "Camry", "Corolla", "Fortuner", "Hiace", "Rush", "Land Cruiser"],
   "Hyundai": ["Accent", "Elantra", "Tucson", "Santa Fe", "i10", "i20", "Creta", "Sonata", "H-1"],
   "Mercedes": ["Classe C", "Classe E", "Classe S", "Classe A", "190", "ML / GLE", "GLK / GLC", "Sprinter", "Vito", "200", "230", "240D", "250", "280", "300", "124", "126", "W201", "W202", "W210"],
   "Nissan": ["Navara", "Patrol", "X-Trail", "Sunny", "Qashqai", "Pathfinder", "Hardbody", "Urvan"],
-  "Kia": ["Picanto", "Rio", "Cerato", "Sportage", "Sorento", "K2700"],
   "Peugeot": ["206", "207", "208", "301", "307", "308", "406", "407", "508", "3008", "Partner", "Boxer"],
   "Renault": ["Clio", "Logan", "Symbol", "Megane", "Duster", "Kangoo", "Master", "R4", "R5", "Super 5", "R9", "R11", "R12", "R18", "R19", "R21", "R25", "R30", "Twingo", "Express", "Trafic", "Espace", "Safrane", "Laguna"],
   "Mitsubishi": ["Pajero", "L200", "Lancer", "Outlander", "Canter"],
   "Ford": ["Ranger", "Focus", "Fiesta", "Explorer", "Escape", "Transit"],
-  "Suzuki": ["Swift", "Alto", "Celerio", "Jimny", "Vitara", "Grand Vitara"],
   "Land Rover": ["Range Rover", "Range Rover Sport", "Evoque", "Discovery", "Defender"],
   "Volkswagen": ["Golf", "Polo", "Passat", "Jetta", "Tiguan", "Touareg"],
-  "Honda": ["Civic", "Accord", "CR-V", "Fit / Jazz"],
-  "Isuzu": ["D-Max", "NPR", "Trooper"],
 };
 
 // Libellés (fr / ar) des valeurs de liste, comme sur le site

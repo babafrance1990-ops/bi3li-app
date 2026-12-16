@@ -1,12 +1,14 @@
-// Marque de voiture en une ligne : logo + nom, qui ouvre un écran de choix avec recherche
+// Marque de voiture en une ligne : logo + nom ; l'écran de choix montre les 6 premières, le reste derrière « Voir plus »
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tag } from 'lucide-react-native';
 import { Ionicons } from './Ion';
 import { BRAND_HEX, BRAND_IMG, BRAND_LOGO } from '../brandLogos';
 import { colors } from '../theme';
+
+const FIRST = 6;   // marques visibles avant « Voir plus »
 
 // items : [{ id, label }] ; id '__other' = « Autre » (saisie libre)
 function Logo({ id, size = 28 }) {
@@ -20,14 +22,13 @@ function Logo({ id, size = 28 }) {
 
 export default function BrandPick({ value, items, onPick, rtl, ar, label, placeholder }) {
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
+  const [more, setMore] = useState(false);
   const bottomInset = useSafeAreaInsets().bottom;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const al = rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null;
   const cur = items.find((it) => it.id === value);
-  const needle = q.trim().toLowerCase();
-  const shown = needle ? items.filter((it) => it.label.toLowerCase().includes(needle)) : items;
-  const pick = (id) => { setOpen(false); setQ(''); onPick(id); };
+  const shown = more ? items : items.slice(0, FIRST);
+  const pick = (id) => { setOpen(false); setMore(false); onPick(id); };
   return (
     <>
       <Pressable onPress={() => setOpen(true)} style={[s.btn, row, value && s.btnOn]}>
@@ -42,9 +43,7 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
             <Text style={[s.title, al]}>{label}</Text>
             <Pressable onPress={() => setOpen(false)} hitSlop={10}><Text style={s.close}>✕</Text></Pressable>
           </View>
-          <TextInput value={q} onChangeText={setQ} placeholder={ar ? 'ابحث عن ماركة…' : 'Rechercher une marque…'} placeholderTextColor={colors.muted}
-            style={[s.search, al]} />
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView>
             <View style={[s.grid, row]}>
               {shown.map((it) => {
                 const on = it.id === value;
@@ -56,7 +55,11 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
                 );
               })}
             </View>
-            {!shown.length && <Text style={[s.none, al]}>{ar ? 'لا توجد نتيجة' : 'Aucun résultat'}</Text>}
+            {items.length > FIRST && (
+              <Pressable onPress={() => setMore(!more)} style={s.more}>
+                <Text style={s.moreTxt}>{more ? (ar ? 'عرض أقل' : 'Voir moins') : (ar ? `عرض المزيد (${items.length - FIRST})` : `Voir plus (${items.length - FIRST})`)}</Text>
+              </Pressable>
+            )}
           </ScrollView>
         </View>
       </Modal>
@@ -71,13 +74,13 @@ const s = StyleSheet.create({
   txt: { flex: 1, fontSize: 16, color: colors.text, fontWeight: '700' },
   bg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { backgroundColor: colors.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '80%' },
-  head: { alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+  head: { alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   title: { fontSize: 17, fontWeight: '800', color: colors.text, flex: 1 },
   close: { fontSize: 18, color: colors.muted, paddingHorizontal: 4 },
-  search: { height: 44, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: colors.text, marginBottom: 12 },
   grid: { flexWrap: 'wrap', gap: 8 },
-  tile: { width: '23.5%', alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  tile: { width: '31.5%', alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   tileOn: { borderColor: colors.primary, borderWidth: 1.5, backgroundColor: '#EEF5F0' },
-  name: { fontSize: 11.5, color: colors.text, fontWeight: '600' },
-  none: { textAlign: 'center', color: colors.muted, paddingVertical: 20 },
+  name: { fontSize: 13, color: colors.text, fontWeight: '600' },
+  more: { marginTop: 12, paddingVertical: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, alignItems: 'center', backgroundColor: '#EEF5F0' },
+  moreTxt: { color: colors.primary, fontWeight: '700', fontSize: 15 },
 });
