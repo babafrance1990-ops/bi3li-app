@@ -48,9 +48,10 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
             <View style={[s.grid, row]}>
               {shown.map((it) => {
                 const on = it.id === value;
+                const big = !!(it.img || BRAND_IMG[it.id]);
                 return (
                   <Pressable key={it.id} onPress={() => pick(it.id)} style={[s.tile, on && s.tileOn]}>
-                    <View style={[s.dot, it.img && s.dotBig]}><Logo id={it.id} img={it.img} size={it.img ? 54 : 28} /></View>
+                    <View style={[s.dot, big && s.dotBig]}><Logo id={it.id} img={it.img} size={big ? 54 : 28} /></View>
                     <Text style={[s.name, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
                   </Pressable>
                 );
