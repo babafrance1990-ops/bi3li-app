@@ -10,9 +10,9 @@ const lab = (k) => [T(k, false), T(k, true)];
 const opts = (list, pre) => list.map((v) => ({ v, fr: T(pre + v, false), ar: T(pre + v, true) }));
 
 const HITEMS = {
-  salon: ['salonComplet', 'jalsa', 'tarkiya', 'moquette', 'salonEuro', 'assiseEuro', 'matelasBas', 'coussins', 'housses', 'fauteuil', 'canapeLit', 'other_i'],
-  ameub: ['chambre', 'lit', 'armoire', 'buffet', 'canape', 'meubleTv', 'etagere', 'bibliotheque', 'vitrine', 'coiffeuse', 'matelas', 'commode', 'litSuperpose', 'berceau', 'chaiseBureau', 'portemanteau', 'other_i'],
-  table: ['tableChaises', 'tableManger', 'chaises', 'tableBasse', 'bureau', 'tableRonde', 'tabouret', 'banc', 'tableReunion', 'caissonBureau', 'armoireArchive', 'chaiseVisiteur', 'other_i'],
+  salon: ['salonComplet', 'jalsa', 'tarkiya', 'salonEuro', 'assiseEuro', 'matelasBas', 'coussins', 'housses', 'canape', 'canapeLit', 'other_i'],
+  ameub: ['chambre', 'lit', 'armoire', 'buffet', 'meubleTv', 'etagere', 'bibliotheque', 'vitrine', 'coiffeuse', 'matelas', 'commode', 'litSuperpose', 'berceau', 'portemanteau', 'fauteuil', 'other_i'],
+  table: ['tableChaises', 'chaises', 'tableBasse', 'bureau', 'tableRonde', 'tabouret', 'banc', 'tableReunion', 'caissonBureau', 'armoireArchive', 'chaiseVisiteur', 'chaiseBureau', 'other_i'],
   tapis: ['tapis', 'moquette', 'natte', 'carpette', 'tapisPriere', 'tapisBerbere', 'tapisShaggy', 'tapisCouloir', 'tapisBain', 'paillasson', 'other_i'],
   deco: ['rideaux', 'lampe', 'miroir', 'tableau', 'vase', 'horloge', 'cadre', 'voilage', 'chandelier', 'plantePot', 'statuette', 'guirlande', 'ornementMural', 'coffretDeco', 'other_i'],
   cuisine: ['theSet', 'theiere', 'plateau', 'vaisselle', 'marmites', 'gaz', 'couverts', 'ustensiles', 'verres', 'other_i'],
