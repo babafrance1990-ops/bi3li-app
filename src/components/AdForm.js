@@ -177,6 +177,14 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
   const ar = lang === 'ar';
   const al = alignOf(rtl);
   const row = rowOf(rtl);
+  // Compteurs (chambres, salons, hol) : valeurs par défaut = minimum (1, 0, 0), enregistrées dans le brouillon
+  useEffect(() => {
+    if (f.type !== 'counters') return;
+    const patch = {};
+    f.items.forEach((it) => { if (d[it.k] === undefined || d[it.k] === '') patch[it.k] = String(it.min); });
+    if (Object.keys(patch).length) update(patch);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.type]);
   const label = (ar ? f.label[1] : f.label[0]) + (ar ? ' (اختياري)' : ' (facultatif)');
   const err = errors[f.k] ? <Text style={[s.err, al]}>{errors[f.k]}</Text> : null;
   if (f.type === 'counters') {
