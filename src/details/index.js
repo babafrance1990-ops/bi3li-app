@@ -21,7 +21,7 @@ export function detailFields(d) {
 }
 
 // Champs importants, affichés tout de suite sous la catégorie (les autres restent dans « Détails »)
-const TOP_KEYS = { auto: ['brand', 'model', 'year'], phone: ['pbrand', 'pmodel', 'pstorage'], multi: ['mbrand'], immo: ['rooms', 'salons'] };
+const TOP_KEYS = { auto: ['brand', 'model', 'year', 'vbrand', 'vmodel', 'vyear'], phone: ['pbrand', 'pmodel', 'pstorage'], multi: ['mbrand'], immo: ['rooms', 'salons'] };
 export const topFields = (d) => detailFields(d).filter((f) => (TOP_KEYS[d.cat] || []).includes(f.k));
 export const restFields = (d) => detailFields(d).filter((f) => !(TOP_KEYS[d.cat] || []).includes(f.k));
 
