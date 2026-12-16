@@ -50,7 +50,7 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
                 const on = it.id === value;
                 return (
                   <Pressable key={it.id} onPress={() => pick(it.id)} style={[s.tile, on && s.tileOn]}>
-                    <View style={s.dot}><Logo id={it.id} img={it.img} /></View>
+                    <View style={[s.dot, it.img && s.dotBig]}><Logo id={it.id} img={it.img} size={it.img ? 54 : 28} /></View>
                     <Text style={[s.name, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
                   </Pressable>
                 );
@@ -72,6 +72,7 @@ const s = StyleSheet.create({
   btn: { alignItems: 'center', gap: 10, height: 60, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 14, paddingHorizontal: 12, backgroundColor: colors.white },
   btnOn: { borderColor: colors.primary },
   dot: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  dotBig: { width: 66, height: 66, borderRadius: 33 },
   txt: { flex: 1, fontSize: 16, color: colors.text, fontWeight: '700' },
   bg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { backgroundColor: colors.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '80%' },
