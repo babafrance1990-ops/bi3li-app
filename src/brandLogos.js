@@ -69,4 +69,7 @@ export const BRAND_IMG = {
   Toshiba: require('../assets/brands/toshiba.webp'),
   Microsoft: require('../assets/brands/microsoft.webp'),
   MSI: require('../assets/brands/msi.webp'),
+  Nintendo: require('../assets/brands/nintendo.webp'),
+  Sony: require('../assets/brands/sony.webp'),
+  Valve: require('../assets/brands/valve.webp'),
 };
