@@ -11,15 +11,15 @@ export default function AddTabButton({ onPress, onLongPress, accessibilityState,
       accessibilityRole="button" accessibilityState={accessibilityState}
       accessibilityLabel={lang === 'ar' ? 'أضف إعلان' : 'Déposer une annonce'}>
       <View style={s.circle}>
-        <Plus size={34} color={colors.primaryDark} strokeWidth={2.6} />
+        <Plus size={30} color={colors.primaryDark} strokeWidth={2.6} />
       </View>
-      <Text style={s.label} numberOfLines={2}>{lang === 'ar' ? 'انشر إعلانك مجاناً' : 'Publiez gratuitement'}</Text>
+      <Text style={s.label} numberOfLines={2}>{lang === 'ar' ? 'انشر إعلانك' : 'Publier'}</Text>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 4 },
-  circle: { width: 62, height: 62, borderRadius: 31, marginTop: -26, backgroundColor: '#F2B632', borderWidth: 4, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  circle: { width: 54, height: 54, borderRadius: 27, marginTop: -22, backgroundColor: '#F2B632', borderWidth: 4, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   label: { marginTop: 2, fontSize: 11, fontWeight: '800', color: colors.text, textAlign: 'center', width: 96 },
 });
