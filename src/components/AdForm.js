@@ -1120,7 +1120,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                   ))}
                   {d.photos.length < MAX_PHOTOS && (
                     <Pressable style={s.tileAdd} onPress={askPhotos} accessibilityLabel={t('addPhS')}>
-                      <Ionicons name="add" size={26} color={colors.primary} />
+                      <Ionicons name="add" size={22} color={colors.primary} />
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primaryDark }}>{t('addPhS')}</Text>
                     </Pressable>
                   )}
                 </ScrollView>
@@ -1137,11 +1138,11 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
             <View style={s.card} onLayout={(e) => { pos.current.pres = e.nativeEvent.layout.y; }}>
             <Label rtl={rtl}>{t('title')}</Label>
-            <Field rtl={rtl} style={CF} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
+            <Field rtl={rtl} style={[CF, { paddingVertical: 8 }]} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
               value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
             <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
             <Label rtl={rtl}>{t('descOpt')}</Label>
-            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: Math.min(Math.max(44, descH), 200), textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
+            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: d.desc ? Math.min(Math.max(44, descH), 200) : 36, textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
               // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
               onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
               placeholder={descEx} multiline maxLength={3000} />
@@ -1181,9 +1182,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
             <View style={s.card} onLayout={(e) => { pos.current.price = e.nativeEvent.layout.y; }}>
             {/* Prix compact : « السعر » et le champ sur une ligne, puis 3 petites pastilles */}
-            <View style={[row, { alignItems: 'center', gap: 10 }]}>
-            <Text style={s.secT}>{t('priceS')}</Text>
-            <View style={[s.priceBox, row, { flex: 1 }, triedPub && (reqErr.price || reqErr.punit) && s.reqBad]}>
+            <View>
+            <Text style={[s.secT, al, { marginBottom: 4 }]}>{t('priceS')}</Text>
+            <View style={[s.priceBox, row, triedPub && (reqErr.price || reqErr.punit) && s.reqBad]}>
               <Text style={s.priceUnit}>{t(d.punit === 'old' ? 'sufOld' : 'sufNew')}</Text>
               <Field rtl={rtl} ref={(r) => { fref.current.price = r; }} onFocus={() => focusedOn('price')} style={s.priceIn} value={pu ? fmtN(pu).replace(/[\u2066\u2069]/g, '') : ''}
                 onChangeText={(v) => update({ price: digits(v).slice(0, 12) })} placeholder="0" keyboardType="number-pad" />
@@ -1684,10 +1685,10 @@ const s = StyleSheet.create({
   dash: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#E0A526', borderRadius: 14, padding: 8, backgroundColor: '#F7FBF8' },
   addPh: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
   addPhTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },
-  tileAdd: { width: 76, height: 76, borderRadius: radius.m, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  tileAdd: { width: 64, height: 64, borderRadius: radius.m, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   tile: { width: 84, height: 84, borderRadius: radius.m, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center', gap: 4 },
   tileTxt: { fontSize: 11, fontWeight: '700', color: colors.primaryDark },
-  thumbS: { width: 76, height: 76, borderRadius: radius.m, overflow: 'hidden', backgroundColor: colors.border },
+  thumbS: { width: 64, height: 64, borderRadius: radius.m, overflow: 'hidden', backgroundColor: colors.border },
   catRow: { alignItems: 'center', gap: 12, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.m, backgroundColor: colors.white, padding: 10 },
   catRowTxt: { fontSize: 16, fontWeight: '700', color: colors.text },
   pickBlock: { backgroundColor: colors.white, borderWidth: 1, borderColor: '#E0A526', borderRadius: 14, padding: 10, gap: 8 },
