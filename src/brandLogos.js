@@ -38,4 +38,11 @@ export const BRAND_IMG = {
   'Land Rover': require('../assets/brands/land-rover.webp'),
   Isuzu: require('../assets/brands/isuzu.webp'),
   Mercedes: require('../assets/brands/mercedes.webp'),
+  Volvo: require('../assets/brands/volvo.webp'),
+  Renault: require('../assets/brands/renault.webp'),
+  DAF: require('../assets/brands/daf.webp'),
+  Scania: require('../assets/brands/scania.webp'),
+  MAN: require('../assets/brands/man.webp'),
+  Mitsubishi: require('../assets/brands/mitsubishi.webp'),
+  Iveco: require('../assets/brands/iveco.webp'),
 };
