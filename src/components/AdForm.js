@@ -256,6 +256,18 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
     );
   }
   // Marques (tous les champs « …brand ») : grille logo + nom, comme dans les filtres
+  // Champ à ligne (comme la marque) : vignette + nom, écran de choix avec « Voir plus » au-delà de 6
+  if (f.type === 'chips' && f.row && !/brand$/.test(f.k)) {
+    const items = f.opts.map((o) => ({ id: o.v, label: ar ? o.ar : o.fr, img: o.img }));
+    return (
+      <>
+        <Label rtl={rtl}>{label}</Label>
+        <BrandPick rtl={rtl} ar={ar} label={label} placeholder={ar ? 'اختر…' : 'Choisir…'} value={d[f.k]} items={items}
+          onPick={(v) => update({ [f.k]: d[f.k] === v ? '' : v })} />
+        {err}
+      </>
+    );
+  }
   if (f.type === 'chips' && /brand$/.test(f.k)) {
     // « Autre » ouvre un champ pour écrire la marque (comme le modèle)
     const ok = f.k + 'Other';

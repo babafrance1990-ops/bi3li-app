@@ -28,7 +28,7 @@ function maisonFields(d) {
   if (!d.sub) return [];
   const sb = d.sub;
   const f = [
-    { k: 'hitem', label: lab('hitem'), type: 'chips', opts: opts(HITEMS[sb] || [], 'hi_').map((o) => ({ ...o, img: HI_IMG[o.v] })), req: true },
+    { k: 'hitem', label: lab('hitem'), type: 'chips', opts: opts(HITEMS[sb] || [], 'hi_').map((o) => ({ ...o, img: HI_IMG[o.v] })), row: true },
     { k: 'hcond', label: lab('cond'), type: 'chips', opts: opts(CONDS, 'c_'), req: true },
   ];
   if (['salon', 'table', 'cuisine'].includes(sb)) {
@@ -62,7 +62,6 @@ export function l5Fields(d) {
 export function l5Errors(d, ar) {
   const e = {};
   if (d.cat === 'maison' && d.sub) {
-    if (!d.hitem) e.hitem = T('errHitem', ar);
     if (!d.hcond) e.hcond = T('errCond', ar);
   }
   if (isMenager(d) && d.sub) {

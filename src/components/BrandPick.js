@@ -11,7 +11,8 @@ import { colors } from '../theme';
 const FIRST = 6;   // marques visibles avant « Voir plus »
 
 // items : [{ id, label }] ; id '__other' = « Autre » (saisie libre)
-function Logo({ id, size = 28 }) {
+function Logo({ id, img, size = 28 }) {
+  if (img) return <Image source={img} style={{ width: size, height: size }} resizeMode="contain" />;
   if (BRAND_IMG[id]) return <Image source={BRAND_IMG[id]} style={{ width: size, height: size }} resizeMode="contain" />;
   if (BRAND_LOGO[id]) {
     const c = BRAND_HEX[id] || colors.muted;
@@ -32,7 +33,7 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
   return (
     <>
       <Pressable onPress={() => setOpen(true)} style={[s.btn, row, value && s.btnOn]}>
-        {cur ? <View style={s.dot}><Logo id={cur.id} /></View> : null}
+        {cur ? <View style={s.dot}><Logo id={cur.id} img={cur.img} /></View> : null}
         <Text style={[s.txt, !cur && { color: colors.muted }, al]} numberOfLines={1}>{cur ? cur.label : placeholder}</Text>
         <Ionicons name="chevron-down" size={18} color={colors.primary} />
       </Pressable>
@@ -49,7 +50,7 @@ export default function BrandPick({ value, items, onPick, rtl, ar, label, placeh
                 const on = it.id === value;
                 return (
                   <Pressable key={it.id} onPress={() => pick(it.id)} style={[s.tile, on && s.tileOn]}>
-                    <View style={s.dot}><Logo id={it.id} /></View>
+                    <View style={s.dot}><Logo id={it.id} img={it.img} /></View>
                     <Text style={[s.name, on && { color: colors.primary, fontWeight: '800' }]} numberOfLines={1}>{it.label}</Text>
                   </Pressable>
                 );
