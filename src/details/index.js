@@ -20,6 +20,11 @@ export function detailFields(d) {
   return MODULES_FIELDS.reduce((acc, fn) => (acc.length ? acc : fn(d)), []);
 }
 
+// Champs importants, affichés tout de suite sous la catégorie (les autres restent dans « Détails »)
+const TOP_KEYS = { auto: ['brand', 'model', 'year'], phone: ['pbrand', 'pstorage'], immo: ['rooms'] };
+export const topFields = (d) => detailFields(d).filter((f) => (TOP_KEYS[d.cat] || []).includes(f.k));
+export const restFields = (d) => detailFields(d).filter((f) => !(TOP_KEYS[d.cat] || []).includes(f.k));
+
 // Catégories dont les détails sont obligatoires : leur bloc reste ouvert (pas de bouton « Ajouter »)
 export const detailsOpenByDefault = (d) => ['immo', 'job', 'serv', 'covoit', 'mode', 'beaute', 'maison', 'menager', 'fam', 'alim'].includes(d.cat);
 

@@ -48,7 +48,7 @@ import { MODELS, VEH_ERR } from '../details/vehicles';
 import { ELEC_ERR } from '../details/electronics';
 import { L3 } from '../details/labels3';
 const T3 = (k, ar) => (ar ? L3[k][1] : L3[k][0]);
-import { detailAdObject, detailErrors, detailFields, detailsFilled, detailsOpenByDefault, detailTitle, l3FromAd, l4FromAd, l5FromAd, l6FromAd } from '../details';
+import { detailAdObject, detailErrors, detailFields, detailsFilled, detailsOpenByDefault, detailTitle, l3FromAd, l4FromAd, l5FromAd, l6FromAd, restFields, topFields } from '../details';
 import { CircleCheck, Clapperboard, Images, Plus, RotateCw, Square, SquareCheck, TriangleAlert, Video, X } from 'lucide-react-native';
 import { Badge, IconText } from './Icon';
 
@@ -1174,6 +1174,15 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             {d.cat === 'immo' && !!d.kind && (
               <Field rtl={rtl} style={CF} value={d.surface} onChangeText={(v) => update({ surface: digits(v) })} placeholder={t('surface')} keyboardType="number-pad" />
             )}
+            {/* Champs importants juste sous la catégorie (optionnels) : marque, modèle, année, capacité, pièces */}
+            {topFields(d).length > 0 && (
+              <View style={s.topBox}>
+                <Text style={[s.help, al]}>{detailTitle(d, lang === 'ar')}</Text>
+                {topFields(d).map((f) => (
+                  <VehField key={f.k} f={f} d={d} update={update} lang={lang} rtl={rtl} errors={errors} />
+                ))}
+              </View>
+            )}
 
 
             </View>
@@ -1276,11 +1285,11 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                 )}
               </Fold>
             )}
-            {detailFields(d).length > 0 && (
+            {restFields(d).length > 0 && (
               <Fold title={detailTitle(d, lang === 'ar') + t('optSuffix')} rtl={rtl}
                 open={detOpen} onLayout={(e) => { foldY.current.det = e.nativeEvent.layout.y; }}
                 onToggle={() => { if (!detOpen) revealFold('det'); setDetOpen((v) => !v); }}>
-                {detailFields(d).map((f) => (
+                {restFields(d).map((f) => (
                   <VehField key={f.k} f={f} d={d} update={update} lang={lang} rtl={rtl} errors={errors} />
                 ))}
               </Fold>
@@ -1680,6 +1689,7 @@ const s = StyleSheet.create({
   secRow: { justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   secT: { fontSize: 17, fontWeight: '800', color: colors.text },
   secGap: { marginTop: 6 },
+  topBox: { marginTop: 8, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, backgroundColor: '#FBF5E6', gap: 8 },
   dash: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#E0A526', borderRadius: 14, padding: 8, backgroundColor: '#F7FBF8' },
   addPh: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.white },
   addPhTxt: { color: colors.primaryDark, fontWeight: '700', fontSize: 16 },
