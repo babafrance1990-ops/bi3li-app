@@ -566,7 +566,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     loadDraft().then(({ draft, restored: r }) => {
       draft.photos = draft.photos.map((p) => ({ ...p, key: p.key || 'p' + ++photoKey }));
       if (!draft.city && user?.city) draft.city = user.city; // ville du compte par défaut
-      if (!editing) { draft.nego = true; draft.wa = true; draft.call = true; draft.msg = true; draft.punit = 'new'; } // « à discuter » et les 3 contacts cochés ; prix en nouvelles ouguiya
+      if (!editing) { draft.nego = false; draft.wa = true; draft.call = true; draft.msg = true; draft.punit = 'new'; } // les 3 contacts cochés (le bouton « à discuter » a été retiré) ; prix en nouvelles ouguiya
       setDetOpen(detailsFilled(draft));
       setMoreOpen(!!(draft.title || draft.video || draft.voice || draft.videoUri || draft.voiceUri));
       setD(draft);
@@ -1194,7 +1194,6 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             {pu > 0 && d.punit === 'old' && <Text style={[s.help, al]}>{t('eqNew', { v: ltr(fmtN(pu / 10)) })}</Text>}
             {pu > 0 && d.punit === 'new' && <Text style={[s.help, al]}>{t('eqOld', { v: ltr(fmtN(pu * 10)) })}</Text>}
             <View style={[row, { gap: 6, flexWrap: 'wrap', marginTop: 2 }]}>
-              <Pill on={d.nego} label={t('negoS')} onPress={() => update({ nego: !d.nego })} />
               <Pill on={d.deliv} label={t('delivS')} onPress={() => update({ deliv: !d.deliv })} />
               <Pill on={d.hidep} label={t('hidepS')} onPress={() => { update({ hidep: !d.hidep }); setErrors((e) => ({ ...e, price: undefined, punit: undefined })); }} />
             </View>
