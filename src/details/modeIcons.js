@@ -36,4 +36,7 @@ export const MO_IMG = {
   montreF: require('../../assets/mode/montreF.webp'),
   connectee: require('../../assets/mode/connectee.webp'),
   sacMain: require('../../assets/mode/sacMain.webp'),
+  valise: require('../../assets/mode/valise.webp'),
+  sacVoyage: require('../../assets/mode/sacVoyage.webp'),
+  sacDos: require('../../assets/mode/sacDos.webp'),
 };
