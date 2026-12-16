@@ -1,6 +1,6 @@
 // Barre d'onglets en bas : Accueil, Recherche, Déposer, Messages, Mon compte
 import { Tabs, usePathname } from 'expo-router';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CirclePlus, CircleUser, House, MessageCircleMore, Search } from 'lucide-react-native';
 import AddTabButton from '../../src/components/AddTabButton';
 import { useAlertCount } from '../../src/alerts';
@@ -11,7 +11,13 @@ import { colors } from '../../src/theme';
 // Bouton « Déposer » : caché pendant le dépôt (adresse /deposer), visible partout ailleurs
 function DeposerTab(props) {
   const path = usePathname() || '';
-  if (path.startsWith('/deposer')) return <View style={{ flex: 1 }} />;
+  const { t } = useLang();
+  if (path.startsWith('/deposer')) return (
+    <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 6 }}>
+      <CirclePlus size={24} color={colors.primary} strokeWidth={2.2} />
+      <Text style={{ fontSize: 12, color: colors.primary, marginTop: 2 }}>{t('post')}</Text>
+    </View>
+  );
   return <AddTabButton {...props} />;
 }
 

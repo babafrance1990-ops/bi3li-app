@@ -509,7 +509,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   // (modifier une annonce, admin) ; dans l'onglet « Déposer », la barre d'onglets s'en charge.
   const safeBottom = useSafeAreaInsets().bottom;
   const inTab = (usePathname() || '').startsWith('/deposer');
-  const footPad = inTab ? 40 : Math.max(40, safeBottom + 12);
+  const footPad = inTab ? 12 : Math.max(40, safeBottom + 12); // dans l'onglet : boutons plus bas, sans la place du bouton jaune
   // Android : l'écran ne se réduit pas avec le clavier ; on ajoute sa hauteur en bas de la page
   // (seulement pendant qu'il est ouvert) pour pouvoir faire remonter les derniers champs au-dessus.
   const kbA = useKbHeight();
