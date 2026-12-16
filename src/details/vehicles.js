@@ -1,3 +1,4 @@
+import { brandOpts } from './brandsAr';
 // Détails des véhicules au dépôt, comme sur le site.
 // Voiture → champs « car » de l'annonce ; autres types → champs « veh ». Noms des champs identiques au site.
 
@@ -77,7 +78,7 @@ export function hasVehDetails(d) {
 // Champs par type de véhicule : k = nom du champ dans l'annonce (et dans le brouillon), type : chips | text | num | check
 export function vehicleFields(kind) {
   if (kind === 'car') return [
-    { k: 'brand', label: LABEL.brand, type: 'chips', opts: plain(CAR_BRANDS), req: true, err: 'errBrand' },
+    { k: 'brand', label: LABEL.brand, type: 'chips', opts: brandOpts(CAR_BRANDS), req: true, err: 'errBrand' },
     { k: 'model', label: LABEL.model, type: 'model' },
     { k: 'vtype', label: LABEL.vtype, type: 'chips', opts: ch(L.vtype) },
     { k: 'year', label: LABEL.year, type: 'num', len: 4, req: true, err: 'errYear' },
@@ -128,7 +129,7 @@ export function vehicleFields(kind) {
   ];
   if (kind === 'parts') return [
     { k: 'vpart', label: LABEL.part, type: 'chips', opts: ch(L.part), req: true, err: 'errVsel' },
-    { k: 'vcompat', label: LABEL.compat, type: 'chips', opts: plain(['Universel', ...CAR_BRANDS]) },
+    { k: 'vcompat', label: LABEL.compat, type: 'chips', opts: [{ v: 'Universel', fr: 'Universel', ar: 'عام' }, ...brandOpts(CAR_BRANDS)] },
     cond,
   ];
   if (kind === 'service') return [

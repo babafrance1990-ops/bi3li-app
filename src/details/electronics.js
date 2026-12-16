@@ -1,3 +1,4 @@
+import { brandOpts } from './brandsAr';
 import { COLORS, listOpts } from './lists';
 // Détails des téléphones et de l'électronique au dépôt, comme sur le site.
 // Téléphone (smartphone, simple, tablette) → champ « dev » ; électronique et accessoires → champ « mm ».
@@ -153,7 +154,7 @@ const modelField = (k, bk, models, req) => ({ k, label: LBL.model, type: 'model'
 const modelFieldPhone = (sub) => modelField('pmodel', 'pbrand', (d) => (sub === 'smart' ? PHONE_MODELS[d.pbrand] : null) || [], true);
 
 const phoneFields = (sub) => [
-  { k: 'pbrand', label: LBL.brand, type: 'chips', opts: pl(PHONE_BRANDS), req: true, err: 'errBrand' },
+  { k: 'pbrand', label: LBL.brand, type: 'chips', opts: brandOpts(PHONE_BRANDS), req: true, err: 'errBrand' },
   modelFieldPhone(sub),
   { k: 'pstorage', label: LBL.storage, type: 'chips', opts: STORAGES.map(gbOpt), req: needStorage(sub), err: 'errStorage' },
   { k: 'pram', label: LBL.ram, type: 'chips', opts: RAMS.map((r) => ({ v: String(r), fr: r + ' Go', ar: r + ' جيغا' })) },
@@ -169,7 +170,7 @@ const phoneFields = (sub) => [
 ];
 
 const multiFields = (sub) => {
-  const bopts = MBRANDS[sub] ? pl(MBRANDS[sub]) : [];
+  const bopts = MBRANDS[sub] ? brandOpts(MBRANDS[sub]) : [];
   const brand = { k: 'mbrand', label: LBL.brand, type: 'chips', opts: bopts, req: ['tv', 'console', 'laptop', 'desktop'].includes(sub), err: 'errBrand' };
   const cond = { k: 'mcond', label: LBL.pcond, type: 'chips', opts: PHONE_CONDS.map((c) => ({ v: c, fr: LBL['pc_' + c][0], ar: LBL['pc_' + c][1] })), req: true, err: 'errCond' };
   const incl = { k: 'pincl', label: LBL.incl, type: 'checks', opts: INCL.map((q) => ({ v: q, fr: LBL['i_' + q][0], ar: LBL['i_' + q][1] })) };
@@ -191,7 +192,7 @@ const multiFields = (sub) => {
     cond, incl];
   if (sub === 'acctel' || sub === 'accpc') return [
     { k: 'macc', label: LBL.accType, type: 'chips', opts: ACCS[sub].map((a) => ({ v: a, fr: LBL['a_' + a][0], ar: LBL['a_' + a][1] })) },
-    { k: 'mbrand', label: LBL.brand, type: 'chips', opts: pl(MBRANDS[sub]) },
+    { k: 'mbrand', label: LBL.brand, type: 'chips', opts: brandOpts(MBRANDS[sub]) },
     { k: 'mcompat', label: LBL.compat, type: 'chips', opts: pl(sub === 'acctel' ? COMPAT_PHONE : COMPAT_PC) }, cond, incl];
   if (MBRANDS[sub]) return [brand, model(false), cond, incl];
   return [];

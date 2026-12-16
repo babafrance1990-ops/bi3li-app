@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PickSheet from './PickSheet';
 import { useLang } from '../i18n';
 import { CITY_OPTS, HOOD_AR, NKC } from '../places';
+import { BRAND_AR } from '../details/brandsAr';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
 import { MBRANDS } from '../details/electronics';
@@ -69,7 +70,7 @@ const nfmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 // Grille des marques : une pastille par marque (initiales + couleur), une seule sélection
 function BrandTiles({ value, onPick, lang, rtl, list = BRANDS, Fallback = Car }) {
-  return <BrandGrid value={value} onPick={onPick} rtl={rtl} Fallback={Fallback} allLabel={lang === 'ar' ? 'الكل' : 'Toutes'} items={list.map((b) => ({ id: b, label: b }))} />;
+  return <BrandGrid value={value} onPick={onPick} rtl={rtl} Fallback={Fallback} allLabel={lang === 'ar' ? 'الكل' : 'Toutes'} items={list.map((b) => ({ id: b, label: lang === 'ar' ? BRAND_AR[b] || b : b }))} />;
 }
 
 const digits = (v) => String(v || '').replace(/\D/g, '');
