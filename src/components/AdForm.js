@@ -1101,12 +1101,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               <Text style={s.count}>{t('photosN', { n: d.photos.length })}</Text>
             </View>
             <View style={[s.dash, triedPub && (d.photos.length === 0 && !d.videoUri && !d.video) && s.reqBad]}>
-              {d.photos.length === 0 ? (
-                <Pressable style={s.addPh} onPress={askPhotos}>
-                  <Ionicons name="add" size={22} color={colors.primary} />
-                  <Text style={s.addPhTxt}>{t('addPhS')}</Text>
-                </Pressable>
-              ) : (
+              {(
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[row, { gap: 8 }]}>
                   {d.photos.map((p, i) => (
                     <Pressable key={p.key} style={s.thumbS} onPress={() => (p.status === 'err' ? startUpload(p) : makeMain(p.key))}>
@@ -1124,7 +1119,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                     </Pressable>
                   ))}
                   {d.photos.length < MAX_PHOTOS && (
-                    <Pressable style={s.tileAdd} onPress={askPhotos}>
+                    <Pressable style={s.tileAdd} onPress={askPhotos} accessibilityLabel={t('addPhS')}>
                       <Ionicons name="add" size={26} color={colors.primary} />
                     </Pressable>
                   )}
