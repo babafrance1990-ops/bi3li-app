@@ -154,7 +154,7 @@ const modelField = (k, bk, models, req) => ({ k, label: LBL.model, type: 'model'
 const modelFieldPhone = (sub) => modelField('pmodel', 'pbrand', (d) => (sub === 'smart' ? PHONE_MODELS[d.pbrand] : null) || [], true);
 
 const phoneFields = (sub) => [
-  { k: 'pbrand', label: LBL.brand, type: 'chips', opts: brandOpts(PHONE_BRANDS), req: true, err: 'errBrand' },
+  { k: 'pbrand', label: LBL.brand, type: 'chips', opts: brandOpts(PHONE_BRANDS), req: true, err: 'errBrand', row: true },
   modelFieldPhone(sub),
   { k: 'pstorage', label: LBL.storage, type: 'chips', opts: STORAGES.map(gbOpt), req: needStorage(sub), err: 'errStorage' },
   { k: 'pram', label: LBL.ram, type: 'chips', opts: RAMS.map((r) => ({ v: String(r), fr: r + ' Go', ar: r + ' جيغا' })) },

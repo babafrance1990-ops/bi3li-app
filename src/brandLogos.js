@@ -53,4 +53,12 @@ export const BRAND_IMG = {
   Bajaj: require('../assets/brands/bajaj.webp'),
   Haojue: require('../assets/brands/haojue.webp'),
   KTM: require('../assets/brands/ktm.webp'),
+  Samsung: require('../assets/brands/samsung.webp'),
+  Apple: require('../assets/brands/apple.webp'),
+  Tecno: require('../assets/brands/tecno.webp'),
+  Infinix: require('../assets/brands/infinix.webp'),
+  Itel: require('../assets/brands/itel.webp'),
+  Xiaomi: require('../assets/brands/xiaomi.webp'),
+  Huawei: require('../assets/brands/huawei.webp'),
+  Oppo: require('../assets/brands/oppo.webp'),
 };
