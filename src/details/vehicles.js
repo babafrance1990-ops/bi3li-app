@@ -80,7 +80,7 @@ export function hasVehDetails(d) {
 // Champs par type de véhicule : k = nom du champ dans l'annonce (et dans le brouillon), type : chips | text | num | check
 export function vehicleFields(kind) {
   if (kind === 'car') return [
-    { k: 'brand', label: LABEL.brand, type: 'chips', opts: brandOpts(CAR_BRANDS), req: true, err: 'errBrand' },
+    { k: 'brand', label: LABEL.brand, type: 'chips', opts: brandOpts(CAR_BRANDS), req: true, err: 'errBrand', row: true },
     { k: 'model', label: LABEL.model, type: 'model' },
     { k: 'vtype', label: LABEL.vtype, type: 'chips', opts: ch(L.vtype) },
     { k: 'year', label: LABEL.year, type: 'num', len: 4, req: true, err: 'errYear' },
@@ -94,7 +94,8 @@ export function vehicleFields(kind) {
   ];
   const cond = { k: 'vcond', label: LABEL.cond, type: 'chips', opts: ch(L.cond), req: true, err: 'errCond' };
   if (kind === 'rental') return [
-    { k: 'vmodel', label: LABEL.model, type: 'text' },
+    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: brandOpts(CAR_BRANDS), req: true, err: 'errBrand', row: true },
+    { k: 'vmodel', label: LABEL.model, type: 'model', bk: 'vbrand' },
     { k: 'vdriver', label: LABEL.driver, type: 'check' },
   ];
   if (kind === 'bus') return [

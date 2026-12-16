@@ -265,7 +265,7 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
             update({ [f.k]: on ? '' : v, [ok]: false, [mk]: '', [modelOtherKey(mk)]: false });
           };
           // Voiture : une ligne marque (logo + nom) qui ouvre un écran de choix avec recherche
-          return f.k === 'brand'
+          return f.row
             ? <BrandPick rtl={rtl} ar={ar} label={label} placeholder={ar ? 'اختر الماركة' : 'Choisir la marque'}
                 value={isOther ? '__other' : picked} items={items} onPick={onPickBrand} />
             : <BrandGrid rtl={rtl} value={isOther ? '__other' : picked} items={items} onPick={onPickBrand} />;
