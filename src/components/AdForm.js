@@ -25,7 +25,8 @@ import AdCard from './AdCard';
 import { clearDraft, loadDraft, newDraft, saveDraft, saveLast } from '../draft';
 import { useLang } from '../i18n';
 import { notify, ask } from '../notify';
-import { MAX_PHOTOS, pickPhotos, uploadPhoto } from '../photos';
+import { MAX_PHOTOS, pickPhotos, preparePhoto, uploadPhoto } from '../photos';
+import { suggestFromPhoto } from '../photoSuggest';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
 import { AdVideo } from './AdMedia';
 import VoiceRecorder from './VoiceRecorder';
@@ -444,6 +445,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   const [vidLoading, setVidLoading] = useState(false); // vidéo en cours de préparation
   // Catégorie proposée d'après le titre ou la description (tant qu'aucune catégorie n'est choisie)
   const [catSug, setCatSug] = useState(null);
+  const [photoSug, setPhotoSug] = useState(null); // proposition faite à partir de la photo principale
   const aiCalls = useRef(0);
   // Boutons Publier / Aperçu au-dessus des boutons du téléphone quand le formulaire est un écran à part
   // (modifier une annonce, admin) ; dans l'onglet « Déposer », la barre d'onglets s'en charge.
@@ -821,12 +823,26 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       const list = await pickPhotos(source, MAX_PHOTOS - d.photos.length);
       if (!list.length) return;
       const items = list.map((p) => ({ ...p, key: 'p' + ++photoKey, status: 'up', url: null }));
+      // Première photo, catégorie pas encore choisie : on propose catégorie, type, marque et modèle (petite photo, peu coûteuse)
+      if (!d.photos.length && !d.cat && items[0]) {
+        preparePhoto(items[0], 512, 0.6).then((img) => suggestFromPhoto(img)).then((g) => { if (g) setPhotoSug(g); }).catch(() => {});
+      }
       update((p) => ({ ...p, photos: [...p.photos, ...items].slice(0, MAX_PHOTOS) }));
       setErrors((e) => ({ ...e, photos: undefined }));
       items.forEach((it) => setTimeout(() => startUpload(it), 0));
     } catch (e) {
       if (e.message === 'permission') notify(t('perm'));
     }
+  }
+  // Applique la proposition de la photo, seulement si la catégorie n'a pas été choisie entre-temps
+  function applyPhotoSug() {
+    const g = photoSug;
+    setPhotoSug(null);
+    if (!g || d.cat) return;
+    const patch = { cat: g.cat, sub: g.sub };
+    if (g.cat === 'auto') Object.assign(patch, { brand: g.brand, model: g.model, modelOther: false });
+    if (g.cat === 'phone') Object.assign(patch, { pbrand: g.brand, pmodel: g.model });
+    update(patch);
   }
   // Véhicules : cacher la plaque d'une photo (autocollant Bi3li), puis renvoyer la nouvelle photo
   async function applyPlate(r) {
@@ -1126,6 +1142,16 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               )}
             </View>
             <Err errors={errors} rtl={rtl} k="photos" />
+            {!!photoSug && !d.cat && (
+              <View style={s.topBox}>
+                <Text style={[s.help, al]}>{ar ? 'اقتراح من الصورة' : 'Suggestion d’après la photo'}</Text>
+                <Text style={[s.help, al, { color: colors.text, fontWeight: '700' }]}>{[catById(photoSug.cat) && (ar ? catById(photoSug.cat).ar : catById(photoSug.cat).fr), ((subsOf(photoSug.cat).find((x) => x.id === photoSug.sub) || {})[lang] || ''), photoSug.brand, photoSug.model].filter(Boolean).join(' · ')}</Text>
+                <View style={[row, { gap: 8 }]}>
+                  <Pressable style={[s.btnLight, s.addBtn, { flex: 1 }]} onPress={applyPhotoSug}><Text style={s.btnLightTxt}>{ar ? 'تطبيق' : 'Appliquer'}</Text></Pressable>
+                  <Pressable style={[s.btnLight, s.addBtn, { flex: 1 }]} onPress={() => setPhotoSug(null)}><Text style={s.btnLightTxt}>{ar ? 'تجاهل' : 'Ignorer'}</Text></Pressable>
+                </View>
+              </View>
+            )}
             {d.photos.some((p) => p.status === 'err') && <Text style={[s.err, al]}>{t('photoErr')}</Text>}
             {plateOk && d.photos.some((p) => p.uri) && (
               <Text style={[s.plateHint, al]}>{rtl ? '🔒 لإخفاء لوحة الترقيم، اضغط على الزر الأخضر أعلى الصورة.' : '🔒 Pour cacher la plaque, touchez le bouton vert en haut de la photo.'}</Text>

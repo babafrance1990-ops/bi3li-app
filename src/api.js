@@ -148,6 +148,7 @@ export const api = {
   imgSearch: (img) => request('/api/imgsearch', { method: 'POST', body: { img } }), // data:image/jpeg → { hit: { fr, ar, cat, score } | null, labels }
   aiWho: (body) => request('/api/ai/who', { method: 'POST', body }), // { img } → { lines } (haut d'une capture : nom du vendeur)
   aiRead: (body) => request('/api/ai/read', { method: 'POST', body }), // { img, lang, schema } → { text, items, limit }
+  aiPhoto: (img) => request('/api/ai/photo', { method: 'POST', body: { img } }), // photo principale → { cat, type, brand, model, conf }
   aiCat: (text) => request('/api/ai/cat', { method: 'POST', body: { text } }), // titre/description → { cat, sub | deal, kind }
   aiParse: (body) => request('/api/ai/parse', { method: 'POST', body }), // { text, multi, schema } → { items, left, limit }
   adminUpdateProspect: (id, body) => request('/api/admin/prospects/' + id, { method: 'PUT', body }), // { status } ou { contacted: true } ou { nowa } ou { name, phone, item }

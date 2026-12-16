@@ -129,7 +129,7 @@ export const ELEC_ERR = {
 };
 
 // Modèles proposés selon la marque (liste déroulante) ; « Autre modèle » reste disponible
-const PHONE_MODELS = {
+export const PHONE_MODELS = {
   Samsung: ['Galaxy S26 Ultra', 'Galaxy S26+', 'Galaxy S26', 'Galaxy Z Fold8', 'Galaxy Z Flip8', 'Galaxy Z Fold8 Ultra', 'Galaxy A57', 'Galaxy A37', 'Galaxy S25', 'Galaxy M56', 'Galaxy A17', 'Galaxy A16', 'Galaxy A55', 'Galaxy A35'],
   Apple: ['iPhone 18 Pro Max', 'iPhone 18 Pro', 'iPhone Duo', 'iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone Air', 'iPhone 17', 'iPhone 17e', 'iPhone 16'],
   Tecno: ['Pova 8', 'Camon 50 Pro', 'Camon 50', 'Spark Go 3', 'Spark 20'],
