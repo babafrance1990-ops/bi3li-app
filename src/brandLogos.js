@@ -45,4 +45,12 @@ export const BRAND_IMG = {
   MAN: require('../assets/brands/man.webp'),
   Mitsubishi: require('../assets/brands/mitsubishi.webp'),
   Iveco: require('../assets/brands/iveco.webp'),
+  Toyota: require('../assets/brands/toyota.webp'),
+  Hyundai: require('../assets/brands/hyundai.webp'),
+  Nissan: require('../assets/brands/nissan.webp'),
+  Yamaha: require('../assets/brands/yamaha.webp'),
+  TVS: require('../assets/brands/tvs.webp'),
+  Bajaj: require('../assets/brands/bajaj.webp'),
+  Haojue: require('../assets/brands/haojue.webp'),
+  KTM: require('../assets/brands/ktm.webp'),
 };
