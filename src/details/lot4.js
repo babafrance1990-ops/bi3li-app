@@ -3,6 +3,7 @@
 // Beauté : la rubrique est choisie à l'étape 1 ; marque et état sont facultatifs.
 import { L3 } from './labels3';
 import { beautyBrands, COLORS, listOpts, modeBrands } from './lists';
+import { MO_IMG } from './modeIcons';
 
 // Matières proposées (fr / ar)
 const FABRICS = [['Coton', 'قطن'], ['Bazin', 'بازان'], ['Voile', 'فوال'], ['Soie', 'حرير'], ['Polyester', 'بوليستر'], ['Lin', 'كتان'], ['Laine', 'صوف'], ['Cuir', 'جلد'], ['Autre', 'أخرى']].map(([fr, ar]) => ({ v: fr, fr, ar }));
@@ -35,7 +36,7 @@ function modeFields(d) {
   if (!d.sub) return [];
   const sb = d.sub;
   const mk = moKind(sb);
-  const f = [{ k: 'moitem', label: lab('hitem'), type: 'chips', opts: opts(MOITEMS[sb] || [], 'mi_'), req: true }];
+  const f = [{ k: 'moitem', label: lab('hitem'), type: 'chips', opts: opts(MOITEMS[sb] || [], 'mi_').map((o) => ({ ...o, img: MO_IMG[o.v] })), req: true, row: true }];
   if (MO_PUBSUBS.includes(sb)) f.push({ k: 'mopub', label: lab('mpub'), type: 'chips', opts: opts(MOPUB, 'pu_') });
   if (mk === 'cloth') {
     f.push({ k: 'mosize', label: lab('csize'), type: 'chips', opts: CSIZES.map((x) => ({ v: x, fr: x === 'unique' ? T('sz_unique') : x, ar: x === 'unique' ? T('sz_unique', true) : x })) });
