@@ -32,3 +32,10 @@ export const BRAND_LOGO = {
 
 // Couleur de chaque logo (même source que le filtre)
 export const BRAND_HEX = { Dior: '#000000', "Hermès": '#0091CD', Toyota: '#EB0A1E', Mercedes: '#00A19C', Hyundai: '#002C5F', Peugeot: '#1B3F8B', Renault: '#EFDF00', Nissan: '#C3002F', BMW: '#1C69D4', Kia: '#05141F', Honda: '#CC0000', Suzuki: '#0056A4', Mitsubishi: '#E60012', Volkswagen: '#001E50' , Samsung: '#1428A0', Apple: '#000000', Xiaomi: '#FF6900', Huawei: '#FF0000', Oppo: '#2D683D', HP: '#0096D6', Dell: '#007DB8', Lenovo: '#E2231A', Asus: '#000000', Acer: '#83B81A', MSI: '#FF0000', Sony: '#000000', Valve: '#F74843', Toshiba: '#FF0000'};
+
+// Logos officiels en couleur (fichiers fournis), prioritaires sur les logos monochromes ci-dessus
+export const BRAND_IMG = {
+  Ford: require('../assets/brands/ford.webp'),
+  'Land Rover': require('../assets/brands/land-rover.webp'),
+  Isuzu: require('../assets/brands/isuzu.webp'),
+};

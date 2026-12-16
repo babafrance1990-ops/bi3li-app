@@ -1,9 +1,9 @@
 // Grille de marques : logo et nom dans chaque case (filtres et dépôt d'annonce)
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { LayoutGrid, Tag } from 'lucide-react-native';
-import { BRAND_HEX, BRAND_LOGO } from '../brandLogos';
+import { BRAND_HEX, BRAND_IMG, BRAND_LOGO } from '../brandLogos';
 import { colors } from '../theme';
 import { useLang } from '../i18n';
 
@@ -31,6 +31,7 @@ export default function BrandGrid({ value, onPick, items, allLabel, rtl, Fallbac
           <Pressable key={it.id || 'all'} onPress={() => onPick(it.id)} style={[s.tile, on && s.tileOn]}>
             <View style={s.dot}>
               {!it.id ? <LayoutGrid size={20} color={colors.primary} />
+                : BRAND_IMG[it.id] ? <Image source={BRAND_IMG[it.id]} style={{ width: 28, height: 28 }} resizeMode="contain" />
                 : BRAND_LOGO[it.id] ? <SvgXml width={26} height={26} xml={'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="' + c + '" d="' + BRAND_LOGO[it.id] + '"/></svg>'} />
                 : <Fallback size={20} color={colors.muted} />}
             </View>
