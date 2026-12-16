@@ -1184,9 +1184,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             <View style={[row, { alignItems: 'center', gap: 10 }]}>
             <Text style={s.secT}>{t('priceS')}</Text>
             <View style={[s.priceBox, row, { flex: 1 }, triedPub && (reqErr.price || reqErr.punit) && s.reqBad]}>
+              <Text style={s.priceUnit}>{t(d.punit === 'old' ? 'sufOld' : 'sufNew')}</Text>
               <Field rtl={rtl} ref={(r) => { fref.current.price = r; }} onFocus={() => focusedOn('price')} style={s.priceIn} value={pu ? fmtN(pu).replace(/[\u2066\u2069]/g, '') : ''}
                 onChangeText={(v) => update({ price: digits(v).slice(0, 12) })} placeholder="0" keyboardType="number-pad" />
-              <Text style={s.priceUnit}>{t(d.punit === 'old' ? 'sufOld' : 'sufNew')}</Text>
             </View>
             </View>
             <Err errors={errors} rtl={rtl} k="punit" />
