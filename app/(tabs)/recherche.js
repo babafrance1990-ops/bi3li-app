@@ -181,7 +181,10 @@ export default function Recherche() {
       if (pick === null && hit.cat) { const l = await searchServer({ ...base, q: '' }); if (l && l.length) pick = ''; }
       const best = pick === null ? cands[0] : pick;
       const c = CATEGORIES.find((x) => x.id === hit.cat);
+      // Sans mot exact, on affiche toute la catégorie (« Tout ») au lieu du choix de sous-catégorie
       setQ(best); setQuery(best); setCat(hit.cat || null);
+      setAllOfGroup(pick === '');
+      setF((x) => ({ ...x, sub: '', deal: '', kind: '' }));
       setImgHit({ q: best, c: c ? c[lang] : '' });
       setImgOpen(false); setImgPrev(null);
     } catch (e) {
