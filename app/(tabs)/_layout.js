@@ -1,6 +1,8 @@
 // Barre d'onglets en bas : Accueil, Recherche, Déposer, Messages, Mon compte
 import { Tabs } from 'expo-router';
-import { CircleUser, House, MessageCircleMore, Search } from 'lucide-react-native';
+import { View } from 'react-native';
+import { CirclePlus, CircleUser, House, MessageCircleMore, Search } from 'lucide-react-native';
+import AddTabButton from '../../src/components/AddTabButton';
 import { useAlertCount } from '../../src/alerts';
 import { useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
@@ -17,7 +19,7 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerTitleAlign: 'center', sceneStyle: { backgroundColor: colors.bg }, headerTransparent: false, headerStyle: { backgroundColor: colors.white } }}>
       <Tabs.Screen name="index" options={{ title: t('home'), headerShown: false, tabBarIcon: icon(House) }} />
       <Tabs.Screen name="recherche" options={{ title: lang === 'ar' ? 'بحث' : 'Recherche', headerShown: false, tabBarIcon: icon(Search) }} />
-      <Tabs.Screen name="deposer" options={{ title: t('post'), href: null }} />
+      <Tabs.Screen name="deposer" options={{ title: t('post'), tabBarIcon: icon(CirclePlus), tabBarButton: (props) => (props.accessibilityState?.selected ? <View style={{ flex: 1 }} /> : <AddTabButton {...props} />) }} />
       <Tabs.Screen name="messages" options={{ title: t('messages'), tabBarIcon: icon(MessageCircleMore), tabBarBadge: unread > 0 ? unread : undefined }} />
       <Tabs.Screen name="compte" options={{ title: t('account'), tabBarIcon: icon(CircleUser), tabBarBadge: fresh > 0 ? (fresh > 50 ? '50+' : fresh) : undefined }} />
     </Tabs>
