@@ -699,11 +699,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     if (step === 3 && d.cat === 'anim' && !(+digits(d.count) > 0)) e.count = t('errCount');
     if (step === 3) Object.assign(e, detailErrors(d, lang === 'ar'));
     if (step === 3) {
-      // Prix masqué : ni le prix ni l'unité ne sont obligatoires (l'annonce part sans prix)
-      if (!d.hidep) {
-        if (!(+digits(d.price) > 0)) e.price = t('ePrice');
-        if (d.punit !== 'old' && d.punit !== 'new') e.punit = t('eUnit');
-      }
+      // Prix facultatif : sans prix, la fiche affiche « Contactez le vendeur pour le prix ».
+      // L'unité n'est demandée que si un prix est écrit.
+      if (!d.hidep && +digits(d.price) > 0 && d.punit !== 'old' && d.punit !== 'new') e.punit = t('eUnit');
     }
     return e;
   }
@@ -860,7 +858,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       cat: d.cat,
       price: d.punit === 'old' ? Math.round(p / 10) : p,
       city: d.city, hood: d.hood.trim(), near: d.near.trim(),
-      nego: !!d.nego, hidep: !!d.hidep, deliv: !!d.deliv, delivNote: d.deliv ? d.delivNote.trim() : '',
+      nego: !!d.nego, hidep: !!d.hidep || !(p > 0), deliv: !!d.deliv, delivNote: d.deliv ? d.delivNote.trim() : '',
       desc: d.desc.trim(), photos: photoUrls,
       video: video || '', voice: voice || '', // vidéo et message vocal, comme sur le site (vide = rien)
       contacts: { wa: !!d.wa, call: !!d.call, msg: true }, // la messagerie Bi3li reste toujours ouverte
@@ -963,10 +961,10 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   const plateOk = d.cat === 'auto' && ['car', 'rental', 'bus', 'truck', 'moto'].includes(d.sub || d.vkind);
   const reqMissing = [];
   if (Object.keys(collect(1)).length) reqMissing.push(t('catL'));
-  if (reqErr.price || reqErr.punit) reqMissing.push(t('price'));
+  if (reqErr.punit) reqMissing.push(t('price'));
   if (d.photos.length === 0 && !d.videoUri && !d.video) reqMissing.push(t('photos'));
   const reqLine = reqMissing.length
-    ? t('reqCount', { n: 3 - reqMissing.length, m: 3 }) + ' · ' + t('reqMiss', { x: reqMissing.join(', ') })
+    ? t('reqCount', { n: 2 - reqMissing.length, m: 2 }) + ' · ' + t('reqMiss', { x: reqMissing.join(', ') })
     : t('reqDone');
   // Exemples affichés dans les champs titre et description (texte indicatif, pas une aide)
   // Titre : vide sans catégorie ; pour la sous-catégorie Voiture, « voiture corolla » ; sinon la sous-catégorie choisie
@@ -984,7 +982,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   })();
   const previewAd = {
     ...(SUB_KEY[d.cat] ? { [SUB_KEY[d.cat]]: d.sub } : {}), ...detailAdObject(d),
-    id: 'preview', status: 'online', cat: d.cat, title: d.title.trim() || autoTitle(), tauto: !d.title.trim(), punit: 'new', hidep: d.hidep,
+    id: 'preview', status: 'online', cat: d.cat, title: d.title.trim() || autoTitle(), tauto: !d.title.trim(), punit: 'new', hidep: !!d.hidep || !(pu > 0),
     price: pu, city: d.city, hood: d.hood, photos: d.photos.map((p) => p.uri || p.url).filter(Boolean),
   };
   // Ligne « sous-catégorie » sous la catégorie choisie (formulaire sur une page)

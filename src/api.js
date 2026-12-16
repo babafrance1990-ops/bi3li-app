@@ -188,8 +188,8 @@ export function oldAmount(x, lang) {
 
 // Prix comme sur le site : nouvelles ouguiyas (MRU) ou anciennes ouguiyas
 export function priceText(a, lang) {
-  if (a.hidep) return lang === 'ar' ? 'راسل البائع لمعرفة السعر' : 'Contactez le vendeur pour le prix';
-  if (!(a.price > 0)) return lang === 'ar' ? 'السعر عند الاتصال' : 'Prix sur demande';
+  // Prix masqué ou non renseigné : on invite à contacter le vendeur
+  if (a.hidep || !(a.price > 0)) return lang === 'ar' ? 'راسل البائع لمعرفة السعر' : 'Contactez le vendeur pour le prix';
   // \u2066…\u2069 : le nombre garde son ordre dans une phrase arabe (sinon « 150 000 » devient « 000 150 »)
   const n = (x) => '\u2066' + Math.round(x).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + '\u2069';
   if (a.punit === 'old') return oldAmount(a.priceOld || a.price * 10, lang) + (lang === 'ar' ? ' أوقية قديمة' : ' anciennes UM');

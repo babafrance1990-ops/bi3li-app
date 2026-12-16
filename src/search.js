@@ -293,8 +293,15 @@ export function search(ads, { q = '', cat: sel = null, f = EMPTY_FILTERS }) {
     }
     return matchQuery(a, prepared);
   });
-  if (f.sort === 'pa') r.sort((x, y) => (x.price || 0) - (y.price || 0));
-  else if (f.sort === 'pd') r.sort((x, y) => (y.price || 0) - (x.price || 0));
+  // Sans prix : ces annonces restent à la fin, quel que soit le tri par prix
+  const pr = (a) => (!a.hidep && a.price > 0 ? a.price : null);
+  const byPrice = (dir) => (x, y) => {
+    const p = pr(x), q = pr(y);
+    if (p == null || q == null) return p == null && q == null ? 0 : p == null ? 1 : -1;
+    return dir * (p - q);
+  };
+  if (f.sort === 'pa') r.sort(byPrice(1));
+  else if (f.sort === 'pd') r.sort(byPrice(-1));
   else r.sort((x, y) => y.t - x.t);
   return r;
 }
