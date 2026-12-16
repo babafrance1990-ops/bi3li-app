@@ -47,7 +47,7 @@ function menagerFields(d) {
   const f = [];
   if (d.sub === 'small') f.push({ k: 'hsmall', label: lab('smallL'), type: 'chips', opts: opts(SMALLS, 'sm_'), req: true });
   f.push({ k: 'hcond', label: lab('cond'), type: 'chips', opts: opts(CONDS, 'c_'), req: true });
-  f.push({ k: 'hbrand', label: lab('brand'), type: 'chips', opts: HBRANDS.map((b) => ({ v: b, fr: b, ar: b === 'Autre' ? 'أخرى' : b })) });
+  f.push({ k: 'hbrand', label: lab('brand'), type: 'chips', opts: HBRANDS.map((b) => ({ v: b, fr: b, ar: b === 'Autre' ? 'أخرى' : b })), row: true });
   f.push({ k: 'hcap', label: lab('cap'), type: 'text', len: 20, ph: T('capPh') });
   f.push({ k: 'hdeliv', label: lab('delivery'), type: 'check' });
   return f;
