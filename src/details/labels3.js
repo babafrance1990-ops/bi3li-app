@@ -215,7 +215,7 @@ export const L3 = {
   "hi_bibliotheque": ["Bibliothèque", "مكتبة"],
   "hi_vitrine": ["Vitrine", "فيترينة"],
   "hi_coiffeuse": ["Coiffeuse", "طاولة زينة"],
-  "hi_matelas": ["Matelas (1 ou 2 places)", "مرتبة (مكان أو مكانين)"],
+  "hi_matelas": ["Matelas (1 ou 2 places)", "مطلة (مكان أو مكانين)"],
   "hi_commode": ["Commode", "خزانة أدراج"],
   "hi_litSuperpose": ["Lit superposé", "سرير طابقين"],
   "hi_berceau": ["Berceau / lit bébé", "سرير أطفال"],
