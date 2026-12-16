@@ -1,7 +1,7 @@
 // Détails des véhicules au dépôt, comme sur le site.
 // Voiture → champs « car » de l'annonce ; autres types → champs « veh ». Noms des champs identiques au site.
 
-export const CAR_BRANDS = ['Toyota', 'Hyundai', 'Mercedes', 'Nissan', 'Kia', 'Peugeot', 'Renault', 'Mitsubishi', 'Ford', 'Suzuki', 'Land Rover', 'Volkswagen', 'Honda', 'Isuzu', 'Autre'];
+export const CAR_BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Renault', 'Peugeot', 'Nissan', 'Land Rover', 'Kia', 'Mitsubishi', 'Ford', 'Suzuki', 'Volkswagen', 'Honda', 'Isuzu', 'Autre'];
 export const VBRANDS = {
   bus: ['Toyota', 'Mercedes', 'Hyundai', 'Nissan', 'Isuzu', 'Mitsubishi', 'Autre'],
   truck: ['Mercedes', 'Renault', 'Volvo', 'MAN', 'Scania', 'DAF', 'Iveco', 'Isuzu', 'Mitsubishi', 'Autre'],
@@ -10,13 +10,13 @@ export const VBRANDS = {
 
 // Modèles de voiture par marque, comme sur le site
 export const MODELS = {
-  "Toyota": ["RAV4 (2026)", "RAV4 Hybrid", "RAV4 Plug-in", "Corolla Cross", "Corolla Cross Hybrid", "Corolla Cross GR Sport", "Land Cruiser 300", "Land Cruiser FJ", "Land Cruiser VX", "Land Cruiser TX", "Hilux", "Hilux GR Sport", "Highlander", "4Runner", "Prado", "Prado TX", "Prado VX", "Camry", "Corolla", "Corolla LE", "Corolla S", "Corolla SE", "Yaris", "Fortuner", "Avensis", "Hiace", "Rush", "Land Cruiser"],
+  "Toyota": ["Avensis", "RAV4", "Hilux", "Land Cruiser TX", "Land Cruiser VX", "Corolla Drogba", "Corolla S", "Corolla LE", "Corolla 2013", "Corolla SE", "Yaris", "RAV4 (2026)", "RAV4 Hybrid", "RAV4 Plug-in", "Corolla Cross", "Corolla Cross Hybrid", "Corolla Cross GR Sport", "Land Cruiser 300", "Land Cruiser FJ", "Hilux GR Sport", "Highlander", "4Runner", "Prado", "Prado TX", "Prado VX", "Camry", "Corolla", "Fortuner", "Hiace", "Rush", "Land Cruiser"],
   "Hyundai": ["Accent", "Elantra", "Tucson", "Santa Fe", "i10", "i20", "Creta", "Sonata", "H-1"],
-  "Mercedes": ["Classe C", "Classe E", "Classe S", "Classe A", "190", "ML / GLE", "GLK / GLC", "Sprinter", "Vito"],
+  "Mercedes": ["Classe C", "Classe E", "Classe S", "Classe A", "190", "ML / GLE", "GLK / GLC", "Sprinter", "Vito", "200", "230", "240D", "250", "280", "300", "124", "126", "W201", "W202", "W210"],
   "Nissan": ["Navara", "Patrol", "X-Trail", "Sunny", "Qashqai", "Pathfinder", "Hardbody", "Urvan"],
   "Kia": ["Picanto", "Rio", "Cerato", "Sportage", "Sorento", "K2700"],
   "Peugeot": ["206", "207", "208", "301", "307", "308", "406", "407", "508", "3008", "Partner", "Boxer"],
-  "Renault": ["Clio", "Logan", "Symbol", "Megane", "Duster", "Kangoo", "Master"],
+  "Renault": ["Clio", "Logan", "Symbol", "Megane", "Duster", "Kangoo", "Master", "R4", "R5", "Super 5", "R9", "R11", "R12", "R18", "R19", "R21", "R25", "R30", "Twingo", "Express", "Trafic", "Espace", "Safrane", "Laguna"],
   "Mitsubishi": ["Pajero", "L200", "Lancer", "Outlander", "Canter"],
   "Ford": ["Ranger", "Focus", "Fiesta", "Explorer", "Escape", "Transit"],
   "Suzuki": ["Swift", "Alto", "Celerio", "Jimny", "Vitara", "Grand Vitara"],
