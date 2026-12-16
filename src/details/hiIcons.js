@@ -62,4 +62,13 @@ export const HI_IMG = {
   guirlande: require('../../assets/hi/guirlande.webp'),
   ornementMural: require('../../assets/hi/ornementMural.webp'),
   coffretDeco: require('../../assets/hi/coffretDeco.webp'),
+  theSet: require('../../assets/hi/theSet.webp'),
+  theiere: require('../../assets/hi/theiere.webp'),
+  plateau: require('../../assets/hi/plateau.webp'),
+  vaisselle: require('../../assets/hi/vaisselle.webp'),
+  marmites: require('../../assets/hi/marmites.webp'),
+  gaz: require('../../assets/hi/gaz.webp'),
+  couverts: require('../../assets/hi/couverts.webp'),
+  ustensiles: require('../../assets/hi/ustensiles.webp'),
+  verres: require('../../assets/hi/verres.webp'),
 };
