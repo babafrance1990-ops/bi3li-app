@@ -1219,18 +1219,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
 
             <View style={s.card} onLayout={(e) => { pos.current.pres = e.nativeEvent.layout.y; }}>
-            <Label rtl={rtl}>{t('title')}</Label>
-            <Field rtl={rtl} style={[CF, { paddingVertical: 8 }]} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
-              value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
-            <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
-            <Label rtl={rtl}>{t('descOpt')}</Label>
-            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: d.desc ? Math.min(Math.max(44, descH), 200) : 36, textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
-              // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
-              onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
-              placeholder={descEx} multiline maxLength={3000} />
-            </View>
-
-            {/* Catégorie après le titre et la description : le temps de les écrire, Bi3li peut proposer la catégorie */}
+            {/* Catégorie juste après les photos ; titre et description viennent après les champs importants */}
             <Label rtl={rtl}>{t('catL')}{t('reqSuffix')}</Label>
             <Pressable onPress={openCat} style={[s.catRow, row, triedPub && !d.cat && s.reqBad]}>
               {d.cat && <CatArt cat={d.cat} size={34} />}
@@ -1268,6 +1257,16 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
             )}
 
+            <Label rtl={rtl}>{t('title')}</Label>
+            <Field rtl={rtl} style={[CF, { paddingVertical: 8 }]} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
+              value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
+            <View ref={descWrap} collapsable={false} onLayout={(e) => { pos.current.desc = e.nativeEvent.layout.y; }}>
+            <Label rtl={rtl}>{t('descOpt')}</Label>
+            <Field rtl={rtl} ref={(r) => { fref.current.desc = r; }} onFocus={() => focusedOn('desc')} style={[CF, { height: d.desc ? Math.min(Math.max(44, descH), 200) : 36, textAlignVertical: 'top' }]} scrollEnabled value={d.desc} onChangeText={(v) => update({ desc: v })}
+              // hauteur limitée à 200 : au-delà, le texte défile dans le champ (sinon le bas passe sous le clavier)
+              onContentSizeChange={(e) => { setDescH(e.nativeEvent.contentSize.height + 22); setTimeout(revealField, 60); }}
+              placeholder={descEx} multiline maxLength={3000} />
+            </View>
 
             </View>
 
@@ -1806,7 +1805,7 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, gap: 8 },
   stepOf: { color: colors.muted, fontWeight: '700' },
   stepCenter: { flex: 1, textAlign: 'center' },
-  stepMissing: { color: '#B42318' },
+  stepMissing: { color: colors.muted },
   stepDone: { color: colors.primaryDark },
   restart: { color: colors.primary, fontSize: 13.5, fontWeight: '800' },
   restartRow: { justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 8 },
