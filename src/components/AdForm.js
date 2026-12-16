@@ -1257,6 +1257,10 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
             )}
 
+            </View>
+
+            {/* Titre, description : facultatifs, dans un cadre discret */}
+            <View style={[s.card, s.cardSoft]}>
             <Label rtl={rtl}>{t('title')}</Label>
             <Field rtl={rtl} style={[CF, { paddingVertical: 8 }]} ref={(r) => { fref.current.title = r; }} onFocus={() => focusedOn('title')}
               value={d.title} onChangeText={(v) => update({ title: v })} placeholder={titleEx} maxLength={70} />
@@ -1270,7 +1274,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
             </View>
 
-            <View style={s.card} onLayout={(e) => { pos.current.price = e.nativeEvent.layout.y; }}>
+            <View style={[s.card, s.cardSoft]} onLayout={(e) => { pos.current.price = e.nativeEvent.layout.y; }}>
             {/* Prix compact : « السعر » et le champ sur une ligne, puis 3 petites pastilles */}
             <View>
             <Text style={[s.secT, al, { marginBottom: 4 }]}>{t('priceS')}</Text>
