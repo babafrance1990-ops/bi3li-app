@@ -57,7 +57,7 @@ function modeFields(d) {
 function beautyFields(d) {
   if (!d.sub) return [];
   return [
-    { k: 'bbrand', label: lab('brand'), type: 'chips', opts: listOpts(beautyBrands(d.sub)) },
+    { k: 'bbrand', label: lab('brand'), type: 'chips', opts: listOpts(beautyBrands(d.sub)), row: true },
     { k: 'bcond', label: lab('cond'), type: 'chips', opts: [{ v: 'new', fr: T('newM'), ar: T('newM', true) }, { v: 'used', fr: T('usedM'), ar: T('usedM', true) }] },
   ];
 }
