@@ -35,6 +35,7 @@ import { hidePlate } from '../plate';
 import { CITY_OPTS, HOOD_OPTS } from '../places';
 import PickSheet from './PickSheet';
 import BrandGrid from './BrandGrid';
+import BrandPick from './BrandPick';
 
 import { colors, radius } from '../theme';
 import { setCatCallback, takeCatCallback } from '../catPick';
@@ -257,12 +258,18 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
     return (
       <>
         <Label rtl={rtl}>{label}</Label>
-        <BrandGrid rtl={rtl} value={isOther ? '__other' : picked} items={items}
-          onPick={(v) => {
+        {(() => {
+          const onPickBrand = (v) => {
             if (v === '__other') { update({ [f.k]: '', [ok]: true, [mk]: '', [modelOtherKey(mk)]: false }); return; }
             const on = !isOther && picked === v;
             update({ [f.k]: on ? '' : v, [ok]: false, [mk]: '', [modelOtherKey(mk)]: false });
-          }} />
+          };
+          // Voiture : une ligne marque (logo + nom) qui ouvre un écran de choix avec recherche
+          return f.k === 'brand'
+            ? <BrandPick rtl={rtl} ar={ar} label={label} placeholder={ar ? 'اختر الماركة' : 'Choisir la marque'}
+                value={isOther ? '__other' : picked} items={items} onPick={onPickBrand} />
+            : <BrandGrid rtl={rtl} value={isOther ? '__other' : picked} items={items} onPick={onPickBrand} />;
+        })()}
         {isOther && <Field rtl={rtl} value={picked} maxLength={30} placeholder={ar ? 'اكتب الماركة' : 'Écrivez la marque'} onChangeText={(v) => update({ [f.k]: v })} style={{ marginTop: 8 }} />}
         {err}
       </>
