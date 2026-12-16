@@ -61,4 +61,12 @@ export const BRAND_IMG = {
   Xiaomi: require('../assets/brands/xiaomi.webp'),
   Huawei: require('../assets/brands/huawei.webp'),
   Oppo: require('../assets/brands/oppo.webp'),
+  Lenovo: require('../assets/brands/lenovo.webp'),
+  Dell: require('../assets/brands/dell.webp'),
+  HP: require('../assets/brands/hp.webp'),
+  Acer: require('../assets/brands/acer.webp'),
+  Asus: require('../assets/brands/asus.webp'),
+  Toshiba: require('../assets/brands/toshiba.webp'),
+  Microsoft: require('../assets/brands/microsoft.webp'),
+  MSI: require('../assets/brands/msi.webp'),
 };
