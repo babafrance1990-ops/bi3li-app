@@ -99,7 +99,7 @@ export function vehicleFields(kind) {
     { k: 'vdriver', label: LABEL.driver, type: 'check' },
   ];
   if (kind === 'bus') return [
-    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.bus), req: true, err: 'errBrand' },
+    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.bus), req: true, err: 'errBrand', row: true },
     { k: 'vmodel', label: LABEL.model, type: 'text' },
     { k: 'vyear', label: LABEL.year, type: 'num', len: 4, req: true, err: 'errYear' },
     { k: 'vkm', label: LABEL.km, type: 'num' },
@@ -108,7 +108,7 @@ export function vehicleFields(kind) {
     cond,
   ];
   if (kind === 'truck') return [
-    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.truck), req: true, err: 'errBrand' },
+    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.truck), req: true, err: 'errBrand', row: true },
     { k: 'vmodel', label: LABEL.model, type: 'text' },
     { k: 'vyear', label: LABEL.year, type: 'num', len: 4, req: true, err: 'errYear' },
     { k: 'vkm', label: LABEL.km, type: 'num' },
@@ -119,7 +119,7 @@ export function vehicleFields(kind) {
   ];
   if (kind === 'moto') return [
     { k: 'vmtype', label: LABEL.mtype, type: 'chips', opts: ch(L.m2), req: true, err: 'errVsel' },
-    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.moto), req: true, err: 'errBrand' },
+    { k: 'vbrand', label: LABEL.brand, type: 'chips', opts: plain(VBRANDS.moto), req: true, err: 'errBrand', row: true },
     { k: 'vmodel', label: LABEL.model, type: 'text' },
     { k: 'vcc', label: LABEL.cc, type: 'chips', opts: plain(['50', '110', '125', '150', '200', '250']) },
     { k: 'vyear', label: LABEL.year, type: 'num', len: 4 },
