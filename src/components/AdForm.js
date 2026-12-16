@@ -1335,10 +1335,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </Fold>
 
             {d.cat === 'anim' && (
-              <Fold title={t('animInfo') + t('optSuffix')} rtl={rtl}
-                open={detOpen} onLayout={(e) => { foldY.current.anim = e.nativeEvent.layout.y; }}
-                onToggle={() => { if (!detOpen) revealFold('anim'); setDetOpen((v) => !v); }}>
-                <Text style={[s.help, al]}>{t('species')} : {(subsOf('anim').find((x) => x.id === d.sub) || {})[lang] || '—'}</Text>
+              <>
                 <Label rtl={rtl}>{t('count')}</Label>
                 <Field rtl={rtl} style={CF} value={d.count} keyboardType="number-pad" maxLength={4} placeholder="1"
                   onChangeText={(v) => update({ count: digits(v).slice(0, 4) })} />
@@ -1351,6 +1348,10 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                     </Pressable>
                   ))}
                 </View>
+              <Fold title={t('animInfo') + t('optSuffix')} rtl={rtl}
+                open={detOpen} onLayout={(e) => { foldY.current.anim = e.nativeEvent.layout.y; }}
+                onToggle={() => { if (!detOpen) revealFold('anim'); setDetOpen((v) => !v); }}>
+                <Text style={[s.help, al]}>{t('species')} : {(subsOf('anim').find((x) => x.id === d.sub) || {})[lang] || '—'}</Text>
                 <Label rtl={rtl}>{t('age')}</Label>
                 <View style={[row, { flexWrap: 'wrap', gap: 8 }]}>
                   {['0', '1', '2', '4'].map((x) => (
@@ -1368,6 +1369,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
                   </Pressable>
                 )}
               </Fold>
+              </>
             )}
             {restFields(d).length > 0 && (
               <Fold title={detailTitle(d, lang === 'ar') + t('optSuffix')} rtl={rtl}
