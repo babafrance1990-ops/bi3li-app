@@ -171,7 +171,7 @@ const phoneFields = (sub) => [
 
 const multiFields = (sub) => {
   const bopts = MBRANDS[sub] ? brandOpts(MBRANDS[sub]) : [];
-  const brand = { k: 'mbrand', label: LBL.brand, type: 'chips', opts: bopts, req: ['tv', 'console', 'laptop', 'desktop'].includes(sub), err: 'errBrand' };
+  const brand = { k: 'mbrand', label: LBL.brand, type: 'chips', opts: bopts, req: ['tv', 'console', 'laptop', 'desktop'].includes(sub), err: 'errBrand', row: true };
   const cond = { k: 'mcond', label: LBL.pcond, type: 'chips', opts: PHONE_CONDS.map((c) => ({ v: c, fr: LBL['pc_' + c][0], ar: LBL['pc_' + c][1] })), req: true, err: 'errCond' };
   const incl = { k: 'pincl', label: LBL.incl, type: 'checks', opts: INCL.map((q) => ({ v: q, fr: LBL['i_' + q][0], ar: LBL['i_' + q][1] })) };
   const model = (req) => modelField('mmodel', 'mbrand', (d) => (sub === 'laptop' ? LAPTOP_MODELS[d.mbrand] : null) || [], req);
@@ -192,7 +192,7 @@ const multiFields = (sub) => {
     cond, incl];
   if (sub === 'acctel' || sub === 'accpc') return [
     { k: 'macc', label: LBL.accType, type: 'chips', opts: ACCS[sub].map((a) => ({ v: a, fr: LBL['a_' + a][0], ar: LBL['a_' + a][1] })) },
-    { k: 'mbrand', label: LBL.brand, type: 'chips', opts: brandOpts(MBRANDS[sub]) },
+    { k: 'mbrand', label: LBL.brand, type: 'chips', opts: brandOpts(MBRANDS[sub]), row: true },
     { k: 'mcompat', label: LBL.compat, type: 'chips', opts: pl(sub === 'acctel' ? COMPAT_PHONE : COMPAT_PC) }, cond, incl];
   if (MBRANDS[sub]) return [brand, model(false), cond, incl];
   return [];
