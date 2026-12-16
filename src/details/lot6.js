@@ -5,6 +5,7 @@
 import { L6 } from './labels6';
 import { L3 } from './labels3';
 import { EQUIP_BRANDS, listOpts } from './lists';
+import { FAM_IMG } from './famIcons';
 
 const T = (k, ar) => { const x = L6[k] || L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
@@ -40,7 +41,7 @@ function famFields(d) {
     return f;
   }
   const f = [];
-  if (FITEMS[sb]) f.push({ k: 'fitem', label: lab('hitem'), type: 'chips', opts: opts(FITEMS[sb], 'fi_') });
+  if (FITEMS[sb]) f.push({ k: 'fitem', label: lab('hitem'), type: 'chips', opts: opts(FITEMS[sb], 'fi_').map((o) => ({ ...o, img: FAM_IMG[o.v] })), row: true });
   if (sb !== 'vetMat') f.push({ k: 'fage', label: lab('ageL'), type: 'chips', opts: opts(FAGES, 'fa_') });
   if (GENDER_SUBS.includes(sb)) f.push({ k: 'fgender', label: lab('genderL'), type: 'chips', opts: opts(['f', 'm', 'x'], 'g_') });
   if (sb === 'chausEnfant') f.push({ k: 'fsize', label: lab('shoeSize'), type: 'chips', opts: SHOE.map((z) => ({ v: z, fr: z, ar: z })) });
