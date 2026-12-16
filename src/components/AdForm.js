@@ -1116,7 +1116,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
             </View>
             <View style={[s.dash, triedPub && (d.photos.length === 0 && !d.videoUri && !d.video) && s.reqBad]}>
               {(
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[row, { gap: 8 }]}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[row, { gap: 8, flexGrow: 1 }]}>
                   {d.photos.map((p, i) => (
                     <Pressable key={p.key} style={s.thumbS} onPress={() => (p.status === 'err' ? startUpload(p) : makeMain(p.key))}>
                       <Image source={p.uri || mediaUrl(p.url) || null} style={s.thumbImg} contentFit="cover" />
