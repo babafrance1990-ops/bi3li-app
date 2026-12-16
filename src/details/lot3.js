@@ -51,9 +51,12 @@ function estateFields(d) {
     f.push({ k: 'servic', label: lab('servic'), type: 'chips', opts: [{ v: 'yes', fr: T('yesO'), ar: T('yesO', true) }, { v: 'no', fr: T('noO'), ar: T('noO', true) }] });
   }
   if (hasRooms(k)) {
-    f.push({ k: 'rooms', label: lab('rooms'), type: 'chips', opts: plusOpts(1, 8), req: true });
-    f.push({ k: 'salons', label: lab('salons'), type: 'chips', opts: plusOpts(0, 4) });
-    f.push({ k: 'hol', label: lab('hol'), type: 'chips', opts: plusOpts(0, 3) });
+    // Chambres, salons et hol sur une seule ligne, avec − et + (au lieu de listes)
+    f.push({ k: 'rooms', label: lab('rooms'), type: 'counters', req: true, items: [
+      { k: 'rooms', label: lab('rooms'), min: 1, max: 8 },
+      { k: 'salons', label: lab('salons'), min: 0, max: 4 },
+      { k: 'hol', label: lab('hol'), min: 0, max: 3 },
+    ] });
     f.push({ k: 'baths', label: lab('baths'), type: 'chips', opts: plusOpts(0, 5) });
   }
   if (k === 'apt' || k === 'office') {

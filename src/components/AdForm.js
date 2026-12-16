@@ -178,6 +178,37 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
   const row = rowOf(rtl);
   const label = (ar ? f.label[1] : f.label[0]) + (ar ? ' (اختياري)' : ' (facultatif)');
   const err = errors[f.k] ? <Text style={[s.err, al]}>{errors[f.k]}</Text> : null;
+  if (f.type === 'counters') {
+    // Plusieurs compteurs sur une seule ligne : − valeur +
+    return (
+      <>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {f.items.map((it) => {
+            const raw = d[it.k];
+            const v = raw === undefined || raw === '' ? null : Number(raw);
+            const set = (n) => update({ [it.k]: String(Math.max(it.min, Math.min(it.max, n))) });
+            const shown = v === null ? '—' : v >= it.max ? `${v}+` : String(v);
+            const itemLabel = ar ? it.label[1] : it.label[0];
+            return (
+              <View key={it.k} style={{ flex: 1, minWidth: 0, gap: 6 }}>
+                <Text style={[s.help, { textAlign: 'center', fontWeight: '700', color: colors.text }]}>{itemLabel}</Text>
+                <View style={s.stepBox}>
+                  <Pressable onPress={() => set(v === null ? it.min : v - 1)} disabled={v !== null && v <= it.min} style={s.stepBtn} accessibilityLabel={`− ${itemLabel}`}>
+                    <Text style={s.stepTxt}>−</Text>
+                  </Pressable>
+                  <Text style={s.stepVal}>{shown}</Text>
+                  <Pressable onPress={() => set(v === null ? it.min : v + 1)} style={[s.stepBtn, s.stepBtnOn]} accessibilityLabel={`+ ${itemLabel}`}>
+                    <Text style={[s.stepTxt, s.stepTxtOn]}>+</Text>
+                  </Pressable>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        {err}
+      </>
+    );
+  }
   if (f.type === 'checks') {
     const sel = d[f.k] || [];
     return (
@@ -1667,6 +1698,12 @@ export function CatPickScreen() {
 }
 
 const s = StyleSheet.create({
+  stepBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 12, paddingHorizontal: 4, backgroundColor: '#F3F8F4' },
+  stepBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  stepBtnOn: { backgroundColor: colors.primary },
+  stepTxt: { fontSize: 20, fontWeight: '700', color: colors.primary },
+  stepTxtOn: { color: '#FFFFFF' },
+  stepVal: { fontSize: 17, fontWeight: '700', color: colors.text },
   moreLink: { color: colors.primary, fontWeight: '800', fontSize: 14, paddingVertical: 4 },
   sugBox: { alignItems: 'center', gap: 10, marginTop: 8, padding: 10, borderRadius: radius.m, borderWidth: 1, borderColor: colors.primary, borderStyle: 'dashed', backgroundColor: colors.primary + '10' },
   sugTxt: { fontSize: 15, fontWeight: '800', color: colors.text },
