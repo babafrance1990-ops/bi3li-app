@@ -7,7 +7,8 @@ import { useBottomPad } from '../../src/useKbPad';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
+import { router, useFocusEffect, usePathname } from 'expo-router';
+import { takeImgSearch } from '../../src/imgPending';
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
@@ -155,9 +156,14 @@ export default function Recherche() {
     Keyboard.dismiss();
     setImgPrev(null); setImgEx(false); setImgOpen(true);
   }
-  // Ouverture depuis la barre de l'accueil (appareil photo) : lance tout de suite la recherche par photo
-  const { img: imgReq } = useLocalSearchParams();
-  useEffect(() => { if (imgReq) snapSearch(); }, [imgReq]);
+  // Ouverture depuis la barre de l'accueil (appareil photo) : à chaque affichage de l'onglet, lance la recherche par photo si demandée
+  const snapRef = useRef(null);
+  snapRef.current = snapSearch;
+  useFocusEffect(useCallback(() => {
+    if (!takeImgSearch()) return;
+    const id = setTimeout(() => snapRef.current && snapRef.current(), 300);
+    return () => clearTimeout(id);
+  }, []));
   async function pickImg(source) {
     try {
       const [p] = await pickPhotos(source, 1);

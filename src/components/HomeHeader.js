@@ -2,6 +2,7 @@
 // Plus compact qu'avant : on voit les catégories et les annonces plus tôt, comme sur Leboncoin.
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
+import { requestImgSearch } from '../imgPending';
 import { Ionicons } from './Ion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cityName } from '../places';
@@ -31,7 +32,7 @@ export default function HomeHeader({ city, onCity, collapsed = false }) {
           />
           {/* Recherche par photo : ouvre directement l'appareil photo / la galerie */}
           <Pressable hitSlop={10} accessibilityLabel={lang === 'ar' ? 'البحث بالصورة' : 'Rechercher avec une photo'}
-            onPress={() => router.navigate({ pathname: '/recherche', params: { img: String(Date.now()) } })}>
+            onPress={() => { requestImgSearch(); router.navigate('/recherche'); }}>
             <Ionicons name="camera-outline" size={20} color={colors.primary} />
           </Pressable>
         </Pressable>
