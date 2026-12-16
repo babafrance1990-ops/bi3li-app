@@ -11,6 +11,7 @@ import { CITY_OPTS, HOOD_AR, NKC } from '../places';
 import { countFilters, EMPTY_FILTERS } from '../search';
 import { colors, radius } from '../theme';
 import { MBRANDS } from '../details/electronics';
+import { CAR_BRANDS } from '../details/vehicles';
 import { Car, ChevronDown, LayoutGrid, Monitor, Smartphone, Tag, X } from 'lucide-react-native';
 import BrandGrid from './BrandGrid';
 import { beautyBrands, COLORS, EQUIP_BRANDS, modeBrands } from '../details/lists';
@@ -52,7 +53,8 @@ const VL = {
 const HAS = { mode: ['brand', 'size', 'color', 'cond'], maison: ['cond'], menager: ['cond'], fam: ['size', 'cond'], beaute: ['brand', 'cond'], equip: ['brand', 'cond'] };
 const STORAGE_OPTS = ['32', '64', '128', '256', '512'];
 // Marques de voitures : les plus utilisées en Mauritanie d'abord, puis quelques autres
-const BRANDS = ['Toyota', 'Mercedes', 'Hyundai', 'Peugeot', 'Renault', 'Nissan', 'BMW', 'Kia', 'Honda', 'Suzuki', 'Mitsubishi', 'Volkswagen'];
+// Mêmes marques, dans le même ordre, que le formulaire d'annonce (sans « Autre »)
+const BRANDS = CAR_BRANDS.filter((b) => b !== 'Autre');
 // Tranches de choix (listes déroulantes, sans saisie)
 const PRICE_MIN = [50000, 100000, 200000, 500000];
 const PRICE_MAX = [50000, 100000, 200000, 500000, 1000000];
