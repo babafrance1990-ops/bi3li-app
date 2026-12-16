@@ -5,7 +5,7 @@ import { brandLine } from '../brandLine';
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
+  ActivityIndicator, Alert, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
   Share,
 } from 'react-native';
@@ -1071,6 +1071,17 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       {/* En-tête : étape + barre de progression */}
       <View style={s.head}>
         <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>
+          {ONE_SCREEN && !editing && (
+            <Pressable hitSlop={8} style={s.clearBtn} onPress={() => {
+              const ar = lang === 'ar';
+              Alert.alert(ar ? 'تفريغ الإعلان؟' : 'Vider l’annonce ?', ar ? 'ستُمسح كل المعلومات المكتوبة.' : 'Toutes les informations saisies seront effacées.', [
+                { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
+                { text: ar ? 'مسح' : 'Effacer', style: 'destructive', onPress: () => { clearDraft(); setD({ ...newDraft({ city: d.city, hood: d.hood }), wa: true, call: true }); setRestored(false); setErrors({}); } },
+              ]);
+            }}>
+              <Text style={s.clearTxt}>{lang === 'ar' ? 'تفريغ' : 'Vider'}</Text>
+            </Pressable>
+          )}
           <Text style={[s.stepOf, s.stepCenter, ONE_SCREEN && (reqMissing.length ? s.stepMissing : s.stepDone)]}>{editing ? t('editTitle') + (ONE_SCREEN ? '' : ' · ') : ''}{ONE_SCREEN ? reqLine : t('stepOf', { n: step })}</Text>
         </View>
         {/* Brouillon repris : ligne à part, sous le compteur (avant, les deux textes se chevauchaient) */}
@@ -1809,6 +1820,8 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.border, gap: 8 },
   stepOf: { color: colors.muted, fontWeight: '700' },
   stepCenter: { flex: 1, textAlign: 'center' },
+  clearBtn: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: '#D6D2C8', backgroundColor: '#fff' },
+  clearTxt: { color: colors.muted, fontSize: 12.5, fontWeight: '700' },
   stepMissing: { color: colors.muted },
   stepDone: { color: colors.primaryDark },
   restart: { color: colors.primary, fontSize: 13.5, fontWeight: '800' },
