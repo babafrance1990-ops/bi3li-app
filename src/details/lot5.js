@@ -3,6 +3,7 @@
 // Électroménager : l'article est choisi à l'étape 1 ; la marque, l'état et le reste sont ici.
 import { L3 } from './labels3';
 import { COLORS, listOpts } from './lists';
+import { HI_IMG } from './hiIcons';
 
 const T = (k, ar) => { const x = L3[k]; return x ? (ar ? x[1] : x[0]) : k; };
 const lab = (k) => [T(k, false), T(k, true)];
@@ -27,7 +28,7 @@ function maisonFields(d) {
   if (!d.sub) return [];
   const sb = d.sub;
   const f = [
-    { k: 'hitem', label: lab('hitem'), type: 'chips', opts: opts(HITEMS[sb] || [], 'hi_'), req: true },
+    { k: 'hitem', label: lab('hitem'), type: 'chips', opts: opts(HITEMS[sb] || [], 'hi_').map((o) => ({ ...o, img: HI_IMG[o.v] })), req: true },
     { k: 'hcond', label: lab('cond'), type: 'chips', opts: opts(CONDS, 'c_'), req: true },
   ];
   if (['salon', 'table', 'cuisine'].includes(sb)) {

@@ -1,6 +1,6 @@
 // Liste déroulante avec volet (comme sur le dépôt d'une annonce) : villes, quartiers…
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from './Ion';
 import { colors } from '../theme';
@@ -18,6 +18,7 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
   const cur = options.find((o) => o.v === value);
   const al = alignOf(rtl);
   const hasIcons = options.some((o) => o.I);
+  const hasImg = options.some((o) => o.img);
   return (
     <>
       {!hideTrigger && <Pressable onPress={() => setOpen(true)} style={[s.pickBtn, value && s.pickBtnOn]}>
@@ -35,7 +36,8 @@ export default function PickSheet({ value, options, placeholder, title, onPick, 
               const on = o.v === value;
               return (
                 <Pressable key={o.v} onPress={() => { onPick(o.v); setOpen(false); }} style={[s.sheetRow, rtl && { flexDirection: 'row-reverse' }, on && s.sheetRowOn]}>
-                  {hasIcons && (
+                  {hasImg && !!o.img && <Image source={o.img} style={s.hiImg} resizeMode="contain" />}
+                  {hasIcons && !o.img && (
                     // Icône colorée de la catégorie (comme sur l'accueil) pour reconnaître chaque choix d'un coup d'œil
                     <View style={[s.icWrap, { backgroundColor: (o.c || colors.primary) + '1A' }]}>
                       <Ic as={o.I || LayoutGrid} size={20} color={o.c || colors.primary} />
@@ -67,6 +69,7 @@ const s = StyleSheet.create({
   sheetTitle: { fontSize: 17, fontWeight: '800', color: colors.text, marginBottom: 10 },
   sheetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: colors.border },
   sheetRowOn: { backgroundColor: colors.primary + '12' },
+  hiImg: { width: 44, height: 44, marginHorizontal: 6 },
   icWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginHorizontal: 10 },
   sheetTxt: { fontSize: 16, color: colors.text, flex: 1 },
   sheetClose: { marginTop: 12, backgroundColor: '#EEF5F0', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
