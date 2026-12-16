@@ -39,4 +39,13 @@ export const HI_IMG = {
   caissonBureau: require('../../assets/hi/caissonBureau.webp'),
   armoireArchive: require('../../assets/hi/armoireArchive.webp'),
   chaiseVisiteur: require('../../assets/hi/chaiseVisiteur.webp'),
+  tapis: require('../../assets/hi/tapis.webp'),
+  natte: require('../../assets/hi/natte.webp'),
+  carpette: require('../../assets/hi/carpette.webp'),
+  tapisPriere: require('../../assets/hi/tapisPriere.webp'),
+  tapisBerbere: require('../../assets/hi/tapisBerbere.webp'),
+  tapisShaggy: require('../../assets/hi/tapisShaggy.webp'),
+  tapisCouloir: require('../../assets/hi/tapisCouloir.webp'),
+  tapisBain: require('../../assets/hi/tapisBain.webp'),
+  paillasson: require('../../assets/hi/paillasson.webp'),
 };
