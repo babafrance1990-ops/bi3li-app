@@ -1778,7 +1778,7 @@ const s = StyleSheet.create({
   pillTxtOn: { color: colors.primary, fontWeight: '800' },
   priceIn: { flex: 1, borderWidth: 0, backgroundColor: 'transparent', padding: 0, fontSize: 22, fontWeight: '800', color: colors.text, writingDirection: 'ltr', textAlign: 'right' },
   priceUnit: { fontSize: 14, fontWeight: '700', color: colors.muted },
-  cardSoft: { borderColor: '#E3DDD0', gap: 10, marginTop: 4 },
+  cardSoft: { borderColor: '#F1EDE4', gap: 10, marginTop: 4 },
   cPhone: { color: colors.primaryDark, fontSize: 15, fontWeight: '700' },
   card: { backgroundColor: colors.white, borderWidth: 1, borderColor: '#E0A526', borderRadius: radius.l, padding: 10, gap: 6 },
   secRow: { justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
