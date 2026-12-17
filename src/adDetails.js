@@ -16,6 +16,7 @@ export function adDetailRows(ad, lang) {
     if (!f || f.type === 'note' || !f.label) return;
     const v = d[f.k];
     if (v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length)) return;
+    if (f.type === 'counters' && !(Number(v) > 0)) return; // compteur à 0 = inconnu : pas affiché
     const label = Array.isArray(f.label) ? f.label[ar ? 1 : 0] : String(f.label);
     let val;
     const opt = (x) => (f.opts || []).find((o) => String(o.v) === String(x));

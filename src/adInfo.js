@@ -27,7 +27,7 @@ export function adFacts(ad, lang) {
   }
   if (ad.estate) {
     if (+ad.estate.surface > 0) out.push(ad.estate.surface + ' m²');
-    if (ad.estate.rooms) out.push(ad.estate.rooms + (ar ? ' غرف' : ' pièces'));
+    if (+ad.estate.rooms > 0) out.push(ad.estate.rooms + (ar ? ' غرف' : ' pièces'));
   }
   const dev = ad.dev || ad.mm;
   if (dev) {

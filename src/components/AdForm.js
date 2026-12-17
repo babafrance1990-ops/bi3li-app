@@ -177,7 +177,7 @@ const VehField = ({ f, d, update, lang, rtl, errors }) => {
   const ar = lang === 'ar';
   const al = alignOf(rtl);
   const row = rowOf(rtl);
-  // Compteurs (chambres, salons, hol) : valeurs par défaut = minimum (1, 0, 0), enregistrées dans le brouillon
+  // Compteurs (chambres, salons, hol) : valeurs par défaut = minimum (0, 0, 0), enregistrées dans le brouillon
   useEffect(() => {
     if (f.type !== 'counters') return;
     const patch = {};

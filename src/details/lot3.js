@@ -53,7 +53,7 @@ function estateFields(d) {
   if (hasRooms(k)) {
     // Chambres, salons et hol sur une seule ligne, avec − et + (au lieu de listes)
     f.push({ k: 'rooms', label: lab('rooms'), type: 'counters', req: true, items: [
-      { k: 'rooms', label: lab('rooms'), min: 1, max: 8 },
+      { k: 'rooms', label: lab('rooms'), min: 0, max: 8 }, // 0 = nombre de pièces inconnu : rien n'est affiché
       { k: 'salons', label: lab('salons'), min: 0, max: 4 },
       { k: 'hol', label: lab('hol'), min: 0, max: 3 },
     ] });
