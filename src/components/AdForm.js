@@ -5,7 +5,7 @@ import { brandLine } from '../brandLine';
 import SiteLogo from './SiteLogo';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
+  ActivityIndicator, AppState, Dimensions, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable,
   ScrollView, StyleSheet, Switch, Text, TextInput, View, findNodeHandle,
   Share,
 } from 'react-native';
@@ -529,6 +529,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
 
   const [d, setD] = useState(null);         // brouillon
   const [restored, setRestored] = useState(false);
+  const [askClear, setAskClear] = useState(false); // confirmation centrée avant de vider l'annonce
   const [errors, setErrors] = useState({});
   const [detOpen, setDetOpen] = useState(false); // détails de catégorie (fin de l'étape 3, comme sur le site)
   const [moreOpen, setMoreOpen] = useState(false); // vidéo et message vocal repliés à l'étape 2
@@ -1072,13 +1073,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       <View style={s.head}>
         <View style={[row, { justifyContent: 'space-between', alignItems: 'center' }]}>
           {ONE_SCREEN && !editing && (
-            <Pressable hitSlop={8} style={s.clearBtn} onPress={() => {
-              const ar = lang === 'ar';
-              Alert.alert(ar ? 'تفريغ الإعلان؟' : 'Vider l’annonce ?', ar ? 'ستُمسح كل المعلومات المكتوبة.' : 'Toutes les informations saisies seront effacées.', [
-                { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
-                { text: ar ? 'مسح' : 'Effacer', style: 'destructive', onPress: () => { clearDraft(); setD({ ...newDraft({ city: d.city, hood: d.hood }), wa: true, call: true }); setRestored(false); setErrors({}); } },
-              ]);
-            }}>
+            <Pressable hitSlop={8} style={s.clearBtn} onPress={() => setAskClear(true)}>
               <Text style={s.clearTxt}>{lang === 'ar' ? 'تفريغ' : 'Vider'}</Text>
             </Pressable>
           )}
@@ -1551,6 +1546,22 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       )}
 
       {/* Aperçu de l'annonce, avant de la publier */}
+      <Modal visible={askClear} transparent animationType="fade" onRequestClose={() => setAskClear(false)}>
+        <View style={s.clearOverlay}>
+          <View style={s.clearCard}>
+            <Text style={s.clearT}>{lang === 'ar' ? 'تفريغ الإعلان؟' : 'Vider l’annonce ?'}</Text>
+            <Text style={s.clearM}>{lang === 'ar' ? 'ستُمسح كل المعلومات المكتوبة.' : 'Toutes les informations saisies seront effacées.'}</Text>
+            <View style={s.clearRow}>
+              <Pressable style={[s.clearB, s.clearCancel]} onPress={() => setAskClear(false)}>
+                <Text style={s.clearCancelT}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text>
+              </Pressable>
+              <Pressable style={[s.clearB, s.clearOk]} onPress={() => { setAskClear(false); clearDraft(); setD({ ...newDraft({ city: d.city, hood: d.hood }), wa: true, call: true }); setRestored(false); setErrors({}); }}>
+                <Text style={s.clearOkT}>{lang === 'ar' ? 'مسح' : 'Effacer'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
       <Modal visible={ONE_SCREEN && previewOpen} animationType="slide" onRequestClose={() => setPreviewOpen(false)}>
         <ScrollView contentContainerStyle={{ paddingTop: 60, paddingHorizontal: 16, paddingBottom: 24, gap: 12, alignItems: 'center' }} style={{ backgroundColor: colors.bg }}>
           <Text style={s.secT}>{t('previewT')}</Text>
@@ -1822,6 +1833,16 @@ const s = StyleSheet.create({
   stepCenter: { flex: 1, textAlign: 'center' },
   clearBtn: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: '#D6D2C8', backgroundColor: '#fff' },
   clearTxt: { color: colors.muted, fontSize: 12.5, fontWeight: '700' },
+  clearOverlay: { flex: 1, backgroundColor: 'rgba(20,20,19,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  clearCard: { width: '100%', maxWidth: 340, backgroundColor: '#fff', borderRadius: 20, padding: 22, alignItems: 'center' },
+  clearT: { fontSize: 18, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  clearM: { fontSize: 14, color: colors.muted, marginTop: 8, textAlign: 'center' },
+  clearRow: { flexDirection: 'row', gap: 10, marginTop: 18, alignSelf: 'stretch' },
+  clearB: { flex: 1, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  clearCancel: { backgroundColor: '#eef4f0' },
+  clearCancelT: { color: colors.primary, fontWeight: '800' },
+  clearOk: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#B42318' },
+  clearOkT: { color: '#B42318', fontWeight: '800' },
   stepMissing: { color: colors.muted },
   stepDone: { color: colors.primaryDark },
   restart: { color: colors.primary, fontSize: 13.5, fontWeight: '800' },
