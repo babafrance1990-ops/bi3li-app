@@ -1318,8 +1318,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
               </View>
             </View>
 
-            {/* Contacts dans un cadre blanc, comme le prix */}
-            <View style={[s.card, s.cardSoft]}>
+            {/* Contacts sans cadre : réglage, pas du contenu à rédiger */}
+            <View style={{ gap: 8, marginTop: 4 }}>
               <Text style={[s.secT, al]}>{t('contactN')} <Text style={s.cPhone}>{'\u2066' + user.phone + '\u2069'}</Text></Text>
               <ContactBox d={d} update={update} t={t} rtl={rtl} />
               <Err errors={errors} rtl={rtl} k="contact" />
