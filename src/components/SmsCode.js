@@ -1,5 +1,5 @@
-// Code reçu par SMS (ChinqIT) : envoi, saisie des 6 chiffres, vérification. Utilisé pour « Vérifier mon numéro »
-// et pour « Code oublié ». Le SMS d'abord ; WhatsApp (ChinqIT) n'est proposé qu'au bout d'une minute si le SMS n'arrive pas. onDone(réponse du serveur).
+// Code reçu par SMS ou WhatsApp (ChinqIT) : envoi, saisie des 6 chiffres, vérification. Utilisé pour « Vérifier mon numéro »
+// et pour « Code oublié ». SMS et WhatsApp sont proposés dès le départ ; une fois envoyé, l'autre moyen revient au bout d'une minute. onDone(réponse du serveur).
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ltr } from '../ltr';
@@ -58,6 +58,11 @@ export default function SmsCode({ purpose, phone, onDone, onCancel, autoStart, o
         <Pressable style={[s.btn, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => send('sms')}>
           {busy && ch === 'sms' ? <ActivityIndicator color="#fff" /> : <IconText icon={MessageSquareText} rtl={rtl} center size={20} style={s.btnTxt} text={t('send')} />}
         </Pressable>
+        <Pressable style={[s.waFull, busy && { opacity: 0.6 }]} disabled={busy} onPress={() => send('whatsapp')}>
+          {busy && ch === 'whatsapp' ? <ActivityIndicator color="#1E7A45" /> : (
+            <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}><Ionicons name="logo-whatsapp" size={20} color="#1E7A45" /><Text style={s.waTxt}>{t('sendWa')}</Text></View>
+          )}
+        </Pressable>
         {!!onCancel && <Pressable onPress={onCancel}><Text style={[s.link, { color: colors.muted, textAlign: 'center' }]}>{t('cancel')}</Text></Pressable>}
         {!!err && <Text style={s.err}>{err}</Text>}
       </View>
@@ -94,6 +99,7 @@ const s = StyleSheet.create({
   num: { fontWeight: '800', color: colors.text },
   p: { fontSize: 15, color: colors.text, lineHeight: 23, fontWeight: '700' },
   waBtn: { borderWidth: 1.5, borderColor: '#25D366', backgroundColor: '#EAF7EE', borderRadius: radius.m, paddingVertical: 12, paddingHorizontal: 10 },
+  waFull: { borderWidth: 1.5, borderColor: '#25D366', backgroundColor: '#EAF7EE', borderRadius: radius.m, paddingVertical: 14, alignItems: 'center' },
   waTxt: { color: '#1E7A45', fontWeight: '800', fontSize: 15, flexShrink: 1 },
   codeEmpty: { letterSpacing: 0, fontSize: 18 },
   code: { borderWidth: 1.5, borderColor: colors.primary, borderRadius: radius.m, paddingVertical: 12, fontSize: 26, letterSpacing: 10, textAlign: 'center', color: colors.text, backgroundColor: colors.white },
