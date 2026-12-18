@@ -803,7 +803,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     if (cur) {
       const known = Object.keys(fref.current).find((k) => fref.current[k] === cur);
       curF.current = known || '_other';
-      if (!known) {
+      // Prix et description : on passe par la mesure à l'écran (qui tient compte du clavier), comme les détails ;
+      // l'ancienne position « onLayout » les remontait sans tenir compte du clavier, qui les cachait.
+      if (!known || known === 'price' || known === 'desc') {
         // Position du champ à l'écran (measureInWindow marche sur Android et iPhone ; measureLayout
         // vers la page échouait sans rien dire sur Android). On le fait remonter vers le haut de la
         // zone visible, sous l'en-tête et le bandeau (≈ 190 px du haut de l'écran).
