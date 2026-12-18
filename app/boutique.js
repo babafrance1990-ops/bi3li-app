@@ -27,7 +27,7 @@ import { ltr } from '../src/ltr';
 
 // v2 : les anciens brouillons (horaires d'avant) ne sont plus repris
 const DRAFT_KEY = 'bi3li.shopDraft2';
-const TYPE_ICON = { bourse: Car, agency: House, shop: Store, trader: Handshake, particulier: User };
+const TYPE_ICON = { bourse: Car, agency: House, shop: Store, trader: Handshake, traderf: Handshake, particulier: User };
 
 const T = {
   fr: {

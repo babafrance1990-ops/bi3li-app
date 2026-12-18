@@ -6,6 +6,7 @@ export const SHOP_TYPES = [
   { v: 'agency', fr: 'Agence immobilière', ar: 'وكالة عقارية', badge: { fr: 'Agence vérifiée', ar: 'وكالة موثّقة' } },
   { v: 'shop', fr: 'Magasin', ar: 'محل تجاري', badge: { fr: 'Magasin vérifié', ar: 'محل موثّق' } },
   { v: 'trader', fr: 'Commerçant', ar: 'تاجر', badge: { fr: 'Commerçant vérifié', ar: 'تاجر موثّق' } },
+  { v: 'traderf', fr: 'Commerçante', ar: 'تاجرة', badge: { fr: 'Commerçante vérifiée', ar: 'تاجرة موثّقة' } },
   { v: 'particulier', fr: 'Particulier', ar: 'فرد', badge: null },
 ];
 
@@ -20,5 +21,6 @@ export const TYPE_PHOTO = {
   agency: require('../assets/types/agency.webp'),
   shop: require('../assets/types/shop.webp'),
   trader: require('../assets/types/trader.webp'),
+  traderf: require('../assets/types/trader.webp'), // pas encore de photo dédiée : même photo que « Commerçant »
   particulier: require('../assets/types/particulier.webp'),
 };
