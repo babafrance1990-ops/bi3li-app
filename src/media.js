@@ -22,7 +22,7 @@ export async function pickVideo(source) {
   const opts = {
     mediaTypes: ['videos'],
     videoMaxDuration: MAX_VIDEO_SEC,
-    videoExportPreset: ImagePicker.VideoExportPreset.LowQuality,
+    videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720, // 720p (avant : LowQuality, floue)
   };
   const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (r.canceled || !r.assets?.[0]) return null;
