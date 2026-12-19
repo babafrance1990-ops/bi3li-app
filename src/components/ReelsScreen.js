@@ -1,0 +1,316 @@
+// Reels : vidéos courtes en plein écran, à faire défiler vers le haut ou le bas.
+// Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Image } from 'expo-image';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChevronLeft, Clapperboard, Flag, Heart, MessageCircle, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
+import { api, mediaUrl } from '../api';
+import { rotStyle } from '../reelRot';
+import { useAuth } from '../auth';
+import { useLang } from '../i18n';
+import { colors } from '../theme';
+
+const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
+
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
+  const { width: winW } = useWindowDimensions();
+  const isPhotos = reel.kind === 'photos';
+  const [slide, setSlide] = useState(0);
+  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
+  // Diaporama : chaque photo reste 6 secondes
+  useEffect(() => { setSlide(0); }, [active, reel.id]);
+  useEffect(() => {
+    if (!isPhotos || !active || !reel.photos?.length) return undefined;
+    const id = setInterval(() => setSlide((i) => (i + 1) % reel.photos.length), 6000);
+    return () => clearInterval(id);
+  }, [isPhotos, active, reel.photos]);
+  useEffect(() => {
+    if (isPhotos) return;
+    if (!active) { player.pause(); return; }
+    const start = reel.start || 0, end = start + (reel.dur || 60);
+    player.currentTime = start;
+    player.play();
+    // Bouclage sur la partie choisie
+    const id = setInterval(() => { if (player.currentTime >= end - 0.2) player.currentTime = start; }, 250);
+    return () => clearInterval(id);
+  }, [active, player, reel.start, reel.dur, isPhotos]);
+
+  return (
+    <View style={[s.item, { height }]}>
+      {isPhotos ? (
+        <>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setSlide((i) => (i + 1) % Math.max(1, reel.photos.length))}>
+            <Image source={{ uri: mediaUrl(reel.photos[slide]) }} style={StyleSheet.absoluteFill} contentFit="contain" />
+          </Pressable>
+          <View style={s.dots} pointerEvents="none">
+            {reel.photos.map((_, i) => <View key={i} style={[s.dot, i === slide && s.dotOn]} />)}
+          </View>
+          {!!reel.overlays?.[slide] && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlays[slide]}</Text></View>}
+        </>
+      ) : (
+        <>
+          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+          {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
+        </>
+      )}
+      <View style={s.bottom}>
+        <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
+        {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
+      </View>
+      <View style={s.rail}>
+        {!mine && (
+          <Pressable style={s.railBtn} onPress={() => onFollow(reel)}>
+            <View style={[s.avatar, reel.followed && s.avatarOn]}>
+              <Text style={s.avatarTxt}>{reel.seller?.name?.[0] || '?'}</Text>
+            </View>
+            {!reel.followed && <View style={s.plus}><Plus size={12} color="#fff" /></View>}
+          </Pressable>
+        )}
+        <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
+          <Heart size={28} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
+          <Text style={s.railTxt}>{reel.likes || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
+          <MessageCircle size={28} color="#fff" />
+          <Text style={s.railTxt}>{reel.comments || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
+          <Star size={28} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
+          <Text style={s.railTxt}>{reel.saves || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
+          <Share2 size={26} color="#fff" />
+          <Text style={s.railTxt}>{ar ? 'مشاركة' : 'Partager'}</Text>
+        </Pressable>
+        {mine ? (
+          <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
+            <Trash2 size={26} color="#fff" />
+          </Pressable>
+        ) : (
+          <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
+            <Flag size={26} color="#fff" />
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+}
+
+export default function ReelsScreen({ sellerId, onBack }) {
+  const { user, ready } = useAuth();
+  const { lang } = useLang();
+  const ar = lang === 'ar';
+  const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState('pour'); // pour | abo
+  const [list, setList] = useState(null);
+  const [height, setHeight] = useState(0);
+  const [idx, setIdx] = useState(0);
+
+  const load = useCallback((which) => {
+    api.reels(which === 'abo' && !sellerId ? 'follow' : undefined, sellerId).then((d) => setList(d.reels || [])).catch(() => setList([]));
+  }, [sellerId]);
+  useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
+
+  const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
+
+  // Met à jour un reel dans la liste (sans recharger)
+  function patch(id, change) {
+    setList((l) => l && l.map((r) => (r.id === id ? { ...r, ...change(r) } : r)));
+  }
+  function like(reel) {
+    const on = !reel.liked;
+    patch(reel.id, (r) => ({ liked: on, likes: Math.max(0, (r.likes || 0) + (on ? 1 : -1)) }));
+    api.reelLike(reel.id, on).catch(() => patch(reel.id, (r) => ({ liked: !on, likes: Math.max(0, (r.likes || 0) + (on ? -1 : 1)) })));
+  }
+  function save(reel) {
+    const on = !reel.saved;
+    patch(reel.id, (r) => ({ saved: on, saves: Math.max(0, (r.saves || 0) + (on ? 1 : -1)) }));
+    api.reelSave(reel.id, on).catch(() => patch(reel.id, (r) => ({ saved: !on, saves: Math.max(0, (r.saves || 0) + (on ? -1 : 1)) })));
+  }
+  function follow(reel) {
+    if (!user) return router.push('/connexion');
+    const on = !reel.followed;
+    patch(reel.id, () => ({ followed: on }));
+    api.follow(reel.seller.id, on).catch(() => patch(reel.id, () => ({ followed: !on })));
+  }
+  // Commentaires : feuille qui affiche la liste et permet d'écrire
+  const [open, setOpen] = useState(null);   // reel dont on lit les commentaires
+  const [comments, setComments] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  function comment(reel) {
+    if (!user) return router.push('/connexion');
+    setOpen(reel); setComments([]); setDraft('');
+    api.reelComments(reel.id).then((d) => setComments(d.comments || [])).catch(() => setComments([]));
+  }
+  function sendComment() {
+    const text = draft.trim();
+    if (!text || !open || sending) return;
+    setSending(true);
+    api.reelComment(open.id, text)
+      .then((d) => {
+        setComments((l) => [{ id: d.id, text, created: Date.now(), mine: true, user: { id: user.id, name: user.name, avatar: user.avatar } }, ...l]);
+        patch(open.id, (r) => ({ comments: (r.comments || 0) + 1 }));
+        setDraft('');
+      })
+      .catch(() => Alert.alert(ar ? 'تعذّر الإرسال' : 'Envoi impossible'))
+      .finally(() => setSending(false));
+  }
+  function delComment(c) {
+    api.reelCommentDelete(open.id, c.id).then(() => {
+      setComments((l) => l.filter((x) => x.id !== c.id));
+      patch(open.id, (r) => ({ comments: Math.max(0, (r.comments || 0) - 1) }));
+    }).catch(() => {});
+  }
+  function share(reel) {
+    Share.share({ message: (reel.caption || reel.seller?.name || 'Bi3li') + '\nhttps://bi3li.net' }).catch(() => {});
+  }
+  function report(reel) {
+    Alert.alert(ar ? 'إبلاغ عن هذا الريل' : 'Signaler ce reel', ar ? 'اختر السبب' : 'Choisissez la raison', [
+      ...REPORT_REASONS.map((r) => ({ text: r, onPress: () => api.reelReport(reel.id, r).then(() => Alert.alert(ar ? 'شكراً' : 'Merci', ar ? 'تم إرسال البلاغ.' : 'Signalement envoyé.')).catch(() => {}) })),
+      { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
+    ]);
+  }
+  function remove(reel) {
+    Alert.alert(ar ? 'حذف الريل؟' : 'Supprimer ce reel ?', '', [
+      { text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' },
+      { text: ar ? 'حذف' : 'Supprimer', style: 'destructive', onPress: () => api.reelDelete(reel.id).then(() => setList((l) => l.filter((x) => x.id !== reel.id))).catch(() => {}) },
+    ]);
+  }
+
+  let body;
+  if (!ready) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
+  else if (!user) body = (
+    <View style={s.center}>
+      <Text style={s.empty}>{ar ? 'سجّل الدخول لمشاهدة الريلز' : 'Connecte-toi pour voir les reels'}</Text>
+      <Pressable style={s.btn} onPress={() => router.push('/connexion')}><Text style={s.btnText}>{ar ? 'تسجيل الدخول' : 'Se connecter'}</Text></Pressable>
+    </View>
+  );
+  else if (list === null) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
+  else if (!list.length) body = (
+    <View style={s.center}>
+      <Clapperboard size={48} color="#fff" />
+      <Text style={s.empty}>{tab === 'abo' ? (ar ? 'لا توجد ريلز من البائعين الذين تتابعهم' : 'Aucun reel de vendeurs que tu suis') : (ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment')}</Text>
+    </View>
+  );
+  else body = (
+    <FlatList
+      data={list}
+      keyExtractor={(r) => r.id}
+      renderItem={({ item, index }) => (
+        <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
+          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
+      )}
+      pagingEnabled
+      snapToInterval={height}
+      snapToAlignment="start"
+      decelerationRate="fast"
+      showsVerticalScrollIndicator={false}
+      getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
+      viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+      onViewableItemsChanged={onViewable}
+    />
+  );
+
+  return (
+    <View style={s.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 && body}
+      <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
+        <View style={s.sheetBg}>
+          <Pressable style={{ flex: 1 }} onPress={() => setOpen(null)} />
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+            <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
+            <FlatList
+              data={comments}
+              keyExtractor={(c) => c.id}
+              ListEmptyComponent={<Text style={s.sheetEmpty}>{ar ? 'لا توجد تعليقات بعد' : 'Aucun commentaire pour le moment'}</Text>}
+              renderItem={({ item }) => (
+                <View style={s.cRow}>
+                  <View style={s.cAv}><Text style={s.cAvTxt}>{item.user?.name?.[0] || '?'}</Text></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.cName}>{item.user?.name || ''}</Text>
+                    <Text style={s.cText}>{item.text}</Text>
+                  </View>
+                  {item.mine || open?.mine ? (
+                    <Pressable onPress={() => delComment(item)} hitSlop={8}><Trash2 size={18} color={colors.muted} /></Pressable>
+                  ) : null}
+                </View>
+              )}
+            />
+            <View style={s.inRow}>
+              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline
+                placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
+              <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
+                <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
+              </Pressable>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
+      {sellerId && (
+        <Pressable style={[s.back, { top: insets.top + 8 }]} onPress={onBack} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+          <ChevronLeft size={24} color="#fff" />
+        </Pressable>
+      )}
+      {user && !sellerId && (
+        <View style={[s.tabs, { top: insets.top + 8 }]}>
+          <Pressable onPress={() => setTab('abo')}><Text style={[s.tabTxt, tab === 'abo' && s.tabOn]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text></Pressable>
+          <Pressable onPress={() => setTab('pour')}><Text style={[s.tabTxt, tab === 'pour' && s.tabOn]}>{ar ? 'لك' : 'Pour toi'}</Text></Pressable>
+        </View>
+      )}
+      {user && !sellerId && (
+        <Pressable style={[s.publish, { top: insets.top + 8 }]} onPress={() => router.push('/reel-publier')}>
+          <Plus size={18} color="#fff" />
+          <Text style={s.publishText}>{ar ? 'نشر ريل' : 'Publier un reel'}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#000' },
+  item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
+  dots: { position: 'absolute', top: 56, left: 16, right: 16, flexDirection: 'row', gap: 4 },
+  dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
+  dotOn: { backgroundColor: '#fff' },
+  overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
+  bottom: { position: 'absolute', left: 16, right: 84, bottom: 24 },
+  seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  rail: { position: 'absolute', right: 10, bottom: 24, alignItems: 'center', gap: 16 },
+  railBtn: { alignItems: 'center', gap: 2 },
+  railTxt: { color: '#fff', fontSize: 12, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#64748b', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  avatarOn: { borderColor: colors.primary },
+  avatarTxt: { color: '#fff', fontWeight: '700', fontSize: 18 },
+  plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', left: 12, zIndex: 6, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  tabs: { position: 'absolute', left: 0, right: 150, zIndex: 5, flexDirection: 'row', justifyContent: 'center', gap: 18, paddingLeft: 12 },
+  tabTxt: { color: '#fff', opacity: 0.6, fontWeight: '600', fontSize: 15 },
+  tabOn: { opacity: 1, textDecorationLine: 'underline' },
+  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '70%', paddingBottom: 12 },
+  sheetTitle: { fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
+  cRow: { flexDirection: 'row', gap: 10, padding: 12, alignItems: 'flex-start' },
+  cAv: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#64748b', alignItems: 'center', justifyContent: 'center' },
+  cAvTxt: { color: '#fff', fontWeight: '700' },
+  cName: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  cText: { color: colors.text, fontSize: 15, marginTop: 2 },
+  inRow: { flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'flex-end' },
+  inInput: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, maxHeight: 90 },
+  inBtn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  inBtnTxt: { color: '#fff', fontWeight: '700' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
+  empty: { color: '#fff', fontSize: 16, textAlign: 'center' },
+  btn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 10 },
+  btnText: { color: '#fff', fontWeight: '700' },
+});
