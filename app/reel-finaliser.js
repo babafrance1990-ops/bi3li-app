@@ -20,7 +20,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
+  const { uri, remote: remoteParam, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -54,7 +54,7 @@ export default function ReelFinaliser() {
         }
         await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), caption: caption.trim(), ad_id: adId, visible });
       } else {
-        const url = await uploadVideo(String(uri), setPct);
+        const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
           caption: caption.trim(), overlay: String(overlay || ''), overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,

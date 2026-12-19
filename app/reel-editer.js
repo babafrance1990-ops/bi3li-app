@@ -1,12 +1,14 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ArrowRight, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
+import { uploadVideo } from '../src/media';
+import { mediaUrl } from '../src/api';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
@@ -35,7 +37,23 @@ export default function ReelEditer() {
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
   const [tlW, setTlW] = useState(0);
 
-  const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+  // La vidéo est envoyée au serveur dès le choix : l'aperçu se lit ensuite depuis le serveur (le fichier du téléphone restait noir)
+  const [remote, setRemote] = useState(null); // adresse /api/videos/ID une fois envoyée
+  const [upPct, setUpPct] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    if (!uri) return;
+    uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); })
+      .then((u) => { if (alive) setRemote(u); })
+      .catch((e) => {
+        if (!alive) return;
+        Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
+          e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.'),
+          [{ text: 'OK', onPress: () => router.back() }]);
+      });
+    return () => { alive = false; };
+  }, [uri]);
+  const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
   useEffect(() => {
@@ -45,7 +63,7 @@ export default function ReelEditer() {
     const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay' || status === 'error') ok(); });
     const t = setTimeout(ok, 1500); // secours si l'événement ne vient pas
     return () => { sub.remove(); clearTimeout(t); };
-  }, [player]);
+  }, [player, remote]);
 
   // Lecture seulement sur le montage choisi : on revient au début quand on sort de la plage
   const playerRef = useRef(player); playerRef.current = player;
@@ -119,13 +137,14 @@ export default function ReelEditer() {
   }), []);
 
   function next() {
+    if (!remote) return; // attendre la fin de l'envoi
     const start = Math.round(range.start);
     const len = Math.max(MIN_SEC, Math.round(range.end - range.start));
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     router.push({
       pathname: '/reel-finaliser',
       params: {
-        uri: String(uri), dur: String(len), start: String(start),
+        uri: String(uri), remote: String(remote), dur: String(len), start: String(start),
         overlay: overlay.trim(), overlayPos: JSON.stringify(pos), rotate: String(rot),
         draw: JSON.stringify(draw),
       },
@@ -143,7 +162,8 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        {box.w > 0 && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
+        {!remote && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
+        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
@@ -238,6 +258,8 @@ export default function ReelEditer() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   preview: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
+  upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
   textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   overlay: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
