@@ -1,6 +1,6 @@
 // Accueil : catégories qui défilent + toutes les annonces, chargées par pages de 40
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { inCat, singleCat } from '../../src/catGroups';
 import { SUB_KEY } from '../../src/subcategories';
 import { api } from '../../src/api';
@@ -101,7 +101,7 @@ export default function Home() {
       data={shown}
       numColumns={2}
       keyExtractor={(a) => a.id}
-      renderItem={({ item }) => <AdCard ad={item} list={shown} swipe />}
+      renderItem={({ item }) => <AdCard ad={item} list={shown} swipe={Platform.OS !== 'android'} />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
       ListHeaderComponent={<CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />}
       onScroll={onScroll}

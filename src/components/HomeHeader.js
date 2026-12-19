@@ -52,8 +52,8 @@ const s = StyleSheet.create({
   head: { backgroundColor: colors.primary, paddingHorizontal: 12, paddingBottom: 10, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   logo: { width: 34, height: 34, borderRadius: 9, backgroundColor: '#fff' },
-  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: '#fff' },
-  input: { flex: 1, fontSize: 14.5, color: colors.text, padding: 0, minWidth: 0 },
+  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: '#fff' },
+  input: { flex: 1, fontSize: 16, color: colors.text, padding: 0, minWidth: 0 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: 104, height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.16)' },
   cityTxt: { flexShrink: 1, color: '#fff', fontWeight: '700', fontSize: 13 },
 });
