@@ -829,10 +829,8 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     // Le champ en cours remonte à 120 px du haut de la zone visible : il reste au-dessus du clavier
     const input = curF.current === 'desc' && descWrap.current ? descWrap.current : fref.current[curF.current];
     const host = scroll.current ? findNodeHandle(scroll.current) : null;
-    if (!input || !host || !input.measureLayout) return;
-    input.measureLayout(host, (x, y) => {
-      scroll.current?.scrollTo({ y: Math.max(0, offY.current + y - 120), animated: true });
-    }, () => {});
+    // measureLayout n'est plus appelé : la bibliothèque du clavier remonte déjà le champ en cours (KeyboardScroll)
+    if (!input || !host) return;
   }
   function focusedOn(k) { curF.current = k; [150, 450, 800].forEach((ms) => setTimeout(revealField, ms)); }
 
