@@ -6,7 +6,8 @@ import * as SecureStore from 'expo-secure-store';
 
 const WEB = Platform.OS === 'web';
 // Sur le web (bi3li.net/app) : même adresse que la page, donc API_URL vide (bi3li.net ou www.bi3li.net)
-export const API_URL = WEB ? '' : Constants.expoConfig?.extra?.apiUrl || 'https://bi3li.net';
+// EXPO_PUBLIC_API_URL : serveur de test (profil test-ios), sinon le serveur de production
+export const API_URL = WEB ? '' : process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || 'https://bi3li.net';
 const TOKEN_KEY = 'bi3li_token';
 
 // Téléphone : coffre-fort sécurisé ; navigateur : localStorage (le coffre-fort n'existe pas sur le web)

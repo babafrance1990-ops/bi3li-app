@@ -24,7 +24,10 @@
     },
     "test-ios": {
       "distribution": "internal",
-      "channel": "test"
+      "channel": "test",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://REMPLACER-PAR-URL-DU-SERVEUR-TEST"
+      }
     }
   },
   "submit": {
