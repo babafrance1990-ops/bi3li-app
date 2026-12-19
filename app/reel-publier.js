@@ -17,7 +17,7 @@ export default function ReelChoisir() {
   const ar = lang === 'ar';
   const [mode, setMode] = useState('video'); // video | photos
   const [busy, setBusy] = useState(false);
-  const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, allowsEditing: true, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
+  const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
   async function take(source) {
     if (busy) return;
