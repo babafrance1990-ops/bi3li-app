@@ -29,6 +29,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, ar }) {
     <View style={[s.item, { height }]}>
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} />
       <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+      {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
       <View style={s.bottom} pointerEvents="none">
         <Text style={s.seller}>{reel.seller?.name || ''}</Text>
         {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
@@ -129,6 +130,8 @@ const s = StyleSheet.create({
   bottom: { position: 'absolute', left: 16, right: 80, bottom: 24 },
   seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   side: { position: 'absolute', right: 12, bottom: 24, gap: 18 },
   sideBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
