@@ -67,11 +67,13 @@ export default function ReelEditer() {
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
+  const [vStatus, setVStatus] = useState('');
   useEffect(() => {
     setVideoReady(false);
     const ok = () => setVideoReady(true);
     if (player.status === 'readyToPlay') ok();
-    const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay' || status === 'error') ok(); });
+    setVStatus(String(player.status));
+    const sub = player.addListener('statusChange', ({ status, error }) => { setVStatus(status + (error ? ' ' + (error.message || '') : '')); if (status === 'readyToPlay' || status === 'error') ok(); });
     const t = setTimeout(ok, 1500); // secours si l'événement ne vient pas
     return () => { sub.remove(); clearTimeout(t); };
   }, [player, remote]);
@@ -173,6 +175,7 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {!!vStatus && <Text pointerEvents="none" style={s.diag}>{'vidéo : ' + vStatus + ' · ' + Math.round(box.w) + '×' + Math.round(box.h)}</Text>}
         {!remote && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
         {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
 
@@ -270,6 +273,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   preview: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
   upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  diag: { position: 'absolute', top: 60, alignSelf: 'center', color: '#facc15', fontSize: 12, fontWeight: '700', zIndex: 20 },
   upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
   textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   overlay: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
