@@ -8,7 +8,7 @@ import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
 
-const REEL_MAX_SEC = 45;
+const REEL_MAX_SEC = 60;
 
 export default function ReelChoisir() {
   const { user } = useAuth();

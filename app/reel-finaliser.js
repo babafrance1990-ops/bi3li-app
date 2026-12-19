@@ -38,7 +38,7 @@ export default function ReelFinaliser() {
     try {
       const url = await uploadVideo(String(uri), setPct);
       await api.reelAdd({
-        video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 45), start_sec: 0,
+        video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: 0,
         caption: caption.trim(), overlay: String(overlay || ''), ad_id: adId, visible,
       });
       router.dismissAll();
