@@ -16,13 +16,14 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { BadgeCheck, Bell, Share2, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, Play, Share2, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import ReelsScreen from '../../src/components/ReelsScreen';
 import { IconText } from '../../src/components/Icon';
 
 const T = {
   fr: {
     since: 'Membre depuis {d}', contactWa: 'Contacter sur WhatsApp', mapsBtn: 'Itinéraire', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: 'Répond vite',
-    followers: '{n} abonné(s)', follow: '+ Suivre', following: '✓ Abonné', ads: 'Annonces ({n})', noAds: 'Aucune annonce en ligne.',
+    followers: '{n} abonné(s)', follow: '+ Suivre', following: '✓ Abonné', ads: 'Annonces ({n})', noAds: 'Aucune annonce en ligne.', reelsT: 'Reels ({n})', noReels: 'Aucun reel publié.',
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
@@ -30,7 +31,7 @@ const T = {
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
-    followers: 'المتابعون: {n}', follow: '+ متابعة', following: '✓ تتابعه', ads: 'الإعلانات ({n})', noAds: 'لا توجد إعلانات منشورة.',
+    followers: 'المتابعون: {n}', follow: '+ متابعة', following: '✓ تتابعه', ads: 'الإعلانات ({n})', noAds: 'لا توجد إعلانات منشورة.', reelsT: 'ريلز ({n})', noReels: 'لا توجد ريلز منشورة.',
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
@@ -57,6 +58,10 @@ export default function Vendeur() {
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
+  const [tab, setTab] = useState('ads'); // onglets de la boutique : Annonces | Reels
+  const [reels, setReels] = useState(null);
+  const [reelsOpen, setReelsOpen] = useState(false);
+  useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
   const load = useCallback(() => {
     api.user(id).then((r) => setU(r.user)).catch(() => setU(false));
     api.userReviews(id).then((r) => setReviews(r.reviews || [])).catch(() => {});
@@ -230,7 +235,14 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <Text style={[s.h, al]}>{t('ads', { n: ads ? ads.length : '…' })}</Text>
+      <View style={[row, s.tabs]}>
+        <Pressable style={[s.tabBtn, tab === 'ads' && s.tabOn]} onPress={() => setTab('ads')}>
+          <Text style={[s.tabTxt, tab === 'ads' && s.tabTxtOn]}>{t('ads', { n: ads ? ads.length : '…' })}</Text>
+        </Pressable>
+        <Pressable style={[s.tabBtn, tab === 'reels' && s.tabOn]} onPress={() => setTab('reels')}>
+          <Text style={[s.tabTxt, tab === 'reels' && s.tabTxtOn]}>{t('reelsT', { n: reels ? reels.length : '…' })}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 
@@ -255,15 +267,28 @@ export default function Vendeur() {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: name }} />
       <FlatList
-        data={ads || []}
+        data={tab === 'ads' ? (ads || []) : (reels || [])}
         numColumns={2}
         keyExtractor={(a) => a.id}
-        renderItem={({ item }) => <AdCard ad={item} list={ads} compact />}
+        renderItem={({ item, index }) => tab === 'ads'
+          ? <AdCard ad={item} list={ads} compact />
+          : (
+            <Pressable style={s.reelTile} onPress={() => setReelsOpen(index)}>
+              {item.kind === 'photos' && item.photos?.[0] ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+              <View style={s.reelShade}><Play size={22} color="#fff" fill="#fff" /></View>
+              {!!item.caption && <Text style={s.reelCap} numberOfLines={2}>{item.caption}</Text>}
+            </Pressable>
+          )}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListHeaderComponent={header}
-        ListEmptyComponent={ads ? <Text style={[s.muted, { textAlign: 'center', padding: 20 }]}>{t('noAds')}</Text> : <ActivityIndicator color={colors.primary} />}
+        ListEmptyComponent={(tab === 'ads' ? ads : reels) ? <Text style={[s.muted, { textAlign: 'center', padding: 20 }]}>{t(tab === 'ads' ? 'noAds' : 'noReels')}</Text> : <ActivityIndicator color={colors.primary} />}
         ListFooterComponent={footer}
       />
+
+      {/* Reels de la boutique, en plein écran : défilement comme l'onglet Reels */}
+      <Modal visible={reelsOpen !== false} animationType="slide" onRequestClose={() => setReelsOpen(false)}>
+        {reelsOpen !== false && <ReelsScreen sellerId={id} startAt={reelsOpen} onBack={() => setReelsOpen(false)} />}
+      </Modal>
 
       {/* Écrire un avis */}
       <Modal visible={!!rating} transparent animationType="fade" onRequestClose={() => setRating(null)}>
@@ -296,6 +321,14 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radius.l, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.border },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  tabs: { gap: 8, marginTop: 6 },
+  tabBtn: { flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: radius.m, backgroundColor: colors.bg },
+  tabOn: { backgroundColor: colors.primary },
+  tabTxt: { fontWeight: '800', color: colors.text, fontSize: 14 },
+  tabTxtOn: { color: '#fff' },
+  reelTile: { flex: 1, margin: 3, aspectRatio: 9 / 12, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'center', alignItems: 'center' },
+  reelShade: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
+  reelCap: { position: 'absolute', left: 6, right: 6, bottom: 6, color: '#fff', fontSize: 12, fontWeight: '700' },
   btnS: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
   btnTxtS: { color: '#fff', fontWeight: '800', fontSize: 13 },
   infoBox: { backgroundColor: colors.bg, borderRadius: radius.m, padding: 10, gap: 4 },

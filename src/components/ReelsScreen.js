@@ -100,7 +100,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
   );
 }
 
-export default function ReelsScreen({ sellerId, onBack }) {
+export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const { user, ready } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
@@ -200,6 +200,7 @@ export default function ReelsScreen({ sellerId, onBack }) {
   else body = (
     <FlatList
       data={list}
+      initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
