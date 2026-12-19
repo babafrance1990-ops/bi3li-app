@@ -48,7 +48,7 @@ export default function ReelEditer() {
       .catch((e) => {
         if (!alive) return;
         Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
-          e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.'),
+          e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(e.code || e.message || e).slice(0, 120) + ']',
           [{ text: 'OK', onPress: () => router.back() }]);
       });
     return () => { alive = false; };
