@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platfo
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, X } from 'lucide-react-native';
+import { ChevronLeft, Clapperboard, Flag, Heart, MessageCircle, Plus, Search, Share2, Star, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
