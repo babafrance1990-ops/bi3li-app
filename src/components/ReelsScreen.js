@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Plus, Search, Trash2, X } from 'lucide-react-native';
@@ -29,6 +29,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     const id = setInterval(() => setSlide((i) => (i + 1) % reel.photos.length), 6000);
     return () => clearInterval(id);
   }, [isPhotos, active, reel.photos]);
+  useEffect(() => () => { try { player.pause(); } catch {} }, [player]); // quitter l'écran coupe le son
   useEffect(() => {
     if (isPhotos) return;
     if (!active) { player.pause(); return; }
@@ -124,6 +125,9 @@ function DrawLayer({ strokes }) {
 }
 
 export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
+  // Onglet Reels : quand on quitte l'écran, la vidéo s'arrête (l'écran reste monté par les onglets)
+  const [screenFocus, setScreenFocus] = useState(true);
+  useFocusEffect(useCallback(() => { setScreenFocus(true); return () => setScreenFocus(false); }, []));
   const { user, ready } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
@@ -229,7 +233,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
-        <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
+        <ReelItem reel={item} height={height} active={screenFocus && index === idx && height > 0} mine={item.mine}
           onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
       )}
       pagingEnabled
