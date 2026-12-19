@@ -93,7 +93,6 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
-          <Item Icon={Store} label={ar ? 'متجري' : 'Ma boutique'} onPress={() => router.push(user.shop ? '/vendeur/' + user.id : '/boutique')} />
           <View style={[s.item, rowS]}>
             <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
               <BadgeCheck size={22} color={colors.primary} strokeWidth={1.8} />
