@@ -71,11 +71,15 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
       </View>
       <View style={s.rail}>
         {!mine && (
-          <Pressable style={s.railBtn} onPress={() => onFollow(reel)}>
+          <Pressable style={s.railBtn} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
               <Text style={s.avatarTxt}>{reel.seller?.name?.[0] || '?'}</Text>
             </View>
-            {!reel.followed && <View style={s.plus}><Plus size={12} color="#fff" /></View>}
+            {!reel.followed && (
+              <Pressable onPress={() => onFollow(reel)} hitSlop={8} style={s.plus} accessibilityLabel={ar ? 'متابعة' : 'Suivre'}>
+                <Plus size={12} color="#fff" />
+              </Pressable>
+            )}
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
@@ -335,9 +339,9 @@ const s = StyleSheet.create({
   rail: { position: 'absolute', right: 6, bottom: 96, alignItems: 'center', gap: 16 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
   railTxt: { color: '#fff', fontSize: 13, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
-  avatar: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   avatarOn: { borderColor: colors.primary },
-  avatarTxt: { color: '#fff', fontWeight: '800', fontSize: 28 },
+  avatarTxt: { color: '#fff', fontWeight: '800', fontSize: 19 },
   plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
