@@ -18,6 +18,7 @@ import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
 import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
 import ReelsScreen from '../../src/components/ReelsScreen';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import ShareArrow from '../../src/components/ShareArrow';
 import { IconText } from '../../src/components/Icon';
 
@@ -42,6 +43,21 @@ const T = {
   },
 };
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
+
+// Vignette d'un reel : photo, ou première image de la vidéo (lecture coupée, son coupé)
+function ReelTile({ item, onPress, s }) {
+  const isPhotos = item.kind === 'photos' && item.photos?.[0];
+  const player = useVideoPlayer(isPhotos ? null : mediaUrl(item.video), (p) => { p.muted = true; p.loop = false; p.pause(); });
+  return (
+    <Pressable style={s.reelTile} onPress={onPress}>
+      {isPhotos
+        ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} pointerEvents="none" />}
+      <View style={s.reelShade}><Play size={22} color="#fff" fill="#fff" /></View>
+      {!!item.caption && <Text style={s.reelCap} numberOfLines={2}>{item.caption}</Text>}
+    </Pressable>
+  );
+}
 
 export default function Vendeur() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
@@ -302,11 +318,7 @@ export default function Vendeur() {
         renderItem={({ item, index }) => tab === 'ads'
           ? <AdCard ad={item} list={ads} compact />
           : (
-            <Pressable style={s.reelTile} onPress={() => setReelsOpen(index)}>
-              {item.kind === 'photos' && item.photos?.[0] ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-              <View style={s.reelShade}><Play size={22} color="#fff" fill="#fff" /></View>
-              {!!item.caption && <Text style={s.reelCap} numberOfLines={2}>{item.caption}</Text>}
-            </Pressable>
+            <ReelTile item={item} onPress={() => setReelsOpen(index)} s={s} />
           )}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListHeaderComponent={header}
