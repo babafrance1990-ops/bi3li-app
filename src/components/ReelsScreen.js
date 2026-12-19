@@ -54,7 +54,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
-          {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
+          {!!reel.overlay && (reel.overlayPos ? (
+            <View pointerEvents="none" style={[s.overlayAt, { left: (reel.overlayPos.x * 100) + '%', top: (reel.overlayPos.y * 100) + '%' }]}>
+              <Text style={s.overlay}>{reel.overlay}</Text>
+            </View>
+          ) : <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>)}
         </>
       )}
       <View style={s.bottom}>
@@ -285,6 +289,7 @@ const s = StyleSheet.create({
   dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
   dotOn: { backgroundColor: '#fff' },
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  overlayAt: { position: 'absolute', width: '80%', marginLeft: '-40%', marginTop: -28, alignItems: 'center' },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   bottom: { position: 'absolute', left: 16, right: 84, bottom: 24 },
   seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },

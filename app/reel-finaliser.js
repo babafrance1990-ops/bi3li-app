@@ -20,7 +20,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, dur, overlay, rotate, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
+  const { uri, dur, overlay, overlayPos, rotate, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -57,7 +57,7 @@ export default function ReelFinaliser() {
         const url = await uploadVideo(String(uri), setPct);
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: 0,
-          caption: caption.trim(), overlay: String(overlay || ''), rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
       router.dismissAll();
