@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, Share, StyleSheet, Text,
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clapperboard, Flag, Heart, MessageCircle, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
+import { Clapperboard, Flag, Heart, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
 import { api, mediaUrl } from '../../src/api';
 import { rotStyle } from '../../src/reelRot';
 import { useAuth } from '../../src/auth';
@@ -14,7 +14,7 @@ import { colors } from '../../src/theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, ar }) {
   const { width: winW } = useWindowDimensions();
   const player = useVideoPlayer(mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
   useEffect(() => {
@@ -48,10 +48,6 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
           <Heart size={28} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
-        </Pressable>
-        <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircle size={28} color="#fff" />
-          <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
           <Star size={28} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
@@ -115,10 +111,6 @@ export default function Reels() {
   function share(reel) {
     Share.share({ message: (reel.caption || reel.seller?.name || 'Bi3li') + '\nhttps://bi3li.net' }).catch(() => {});
   }
-  function comment() {
-    Alert.alert(ar ? 'قريباً' : 'Bientôt', ar ? 'التعليقات على الريلز ستتوفر قريباً.' : 'Les commentaires arriveront bientôt.');
-  }
-
   function report(reel) {
     Alert.alert(ar ? 'إبلاغ عن هذا الريل' : 'Signaler ce reel', ar ? 'اختر السبب' : 'Choisissez la raison', [
       ...REPORT_REASONS.map((r) => ({ text: r, onPress: () => api.reelReport(reel.id, r).then(() => Alert.alert(ar ? 'شكراً' : 'Merci', ar ? 'تم إرسال البلاغ.' : 'Signalement envoyé.')).catch(() => {}) })),
@@ -153,7 +145,7 @@ export default function Reels() {
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
-          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
+          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} ar={ar} />
       )}
       pagingEnabled
       snapToInterval={height}
