@@ -1,6 +1,6 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
 import SiteLogo from '../../src/components/SiteLogo';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, MessageCircleMore, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
@@ -26,6 +26,8 @@ export default function Compte() {
   const ar = lang === 'ar';
   const { unread } = useConvs(20000);
   const fresh = useAlertCount(); // nouvelles annonces de mes alertes (même pastille que sur l'onglet « Mon compte »)
+  // Démo de la future vérification : interrupteur local seulement, rien n'est enregistré sur le compte
+  const [demoVerified, setDemoVerified] = useState(false);
   // Numéro WhatsApp de l'équipe Bi3li (réglage du serveur, comme sur le site)
 
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
@@ -91,6 +93,14 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
+          <Item Icon={Store} label={ar ? 'متجري' : 'Ma boutique'} onPress={() => router.push(user.shop ? '/vendeur/' + user.id : '/boutique')} />
+          <View style={[s.item, rowS]}>
+            <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
+              <BadgeCheck size={22} color={colors.primary} strokeWidth={1.8} />
+              <Text style={[s.itemTxt, rtl && { textAlign: 'right' }]}>{ar ? 'حساب موثّق (تجربة)' : 'Compte vérifié (démo)'}</Text>
+            </View>
+            <Switch value={demoVerified} onValueChange={setDemoVerified} trackColor={{ true: colors.primary }} />
+          </View>
           <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
           <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
