@@ -1,7 +1,7 @@
 // Reel, étape 1 : choisir la vidéo (filmer ou galerie, 60 s au plus) ou des photos (1 à 10, 6 s chacune).
-import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera, Images } from 'lucide-react-native';
 import { useAuth } from '../src/auth';
@@ -18,19 +18,21 @@ export default function ReelChoisir() {
   const [mode, setMode] = useState('video'); // video | photos
   const SHOW_PHOTOS_MODE = false; // mode « Photos et texte » masqué pour l'instant (code conservé)
   const [busy, setBusy] = useState(false);
+  const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
+  const auto = autoSource === 'camera' || autoSource === 'library';
   const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
   async function take(source) {
     if (busy) return;
     const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول من الإعدادات.' : 'Autorisez l’accès dans les réglages.');
+    if (!perm.granted) { if (auto) router.back(); return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول من الإعدادات.' : 'Autorisez l’accès dans les réglages.'); }
     setBusy(true);
     try {
       const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-      if (r.canceled || !r.assets?.[0]) return;
+      if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
-      router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
+      router.replace({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
     } catch (e) {
       Alert.alert(ar ? 'تعذّر تحميل الفيديو' : 'Vidéo non chargée', ar ? 'إذا كانت الفيديو في iCloud، افتحها أولاً في تطبيق الصور وانتظر تحميلها، ثم أعد المحاولة.' : 'Si la vidéo est dans iCloud, ouvrez-la d’abord dans Photos, attendez son téléchargement, puis réessayez.');
     } finally { setBusy(false); }
@@ -51,9 +53,14 @@ export default function ReelChoisir() {
     } finally { setBusy(false); }
   }
 
+  // Ouverture directe (depuis le fil) : le sélecteur s'ouvre au montage
+  useEffect(() => { if (auto && user) take(autoSource); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!user) return (
     <View style={s.center}><Text style={s.hint}>{ar ? 'سجّل الدخول لنشر ريل' : 'Connecte-toi pour publier un reel'}</Text></View>
   );
+
+  if (auto) return <View style={s.center}><ActivityIndicator color={colors.primary} /></View>;
 
   return (
     <View style={s.root}>

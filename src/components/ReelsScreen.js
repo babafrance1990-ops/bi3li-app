@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
@@ -125,6 +125,21 @@ function DrawLayer({ strokes }) {
 }
 
 export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
+  const openPublish = () => {
+    if (!user) return router.push('/connexion');
+    const go = (source) => router.push({ pathname: '/reel-publier', params: { source } });
+    const ar = lang === 'ar';
+    const labels = ar ? ['فيديو من الهاتف', 'تصوير', 'إلغاء'] : ['Choisir dans la galerie', 'Filmer', 'Annuler'];
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions({ options: labels, cancelButtonIndex: 2 }, (i) => { if (i === 0) go('library'); if (i === 1) go('camera'); });
+    } else {
+      Alert.alert(ar ? 'ريل جديد' : 'Nouveau reel', undefined, [
+        { text: labels[0], onPress: () => go('library') },
+        { text: labels[1], onPress: () => go('camera') },
+        { text: labels[2], style: 'cancel' },
+      ]);
+    }
+  };
   // Onglet Reels : quand on quitte l'écran, la vidéo s'arrête (l'écran reste monté par les onglets)
   const [screenFocus, setScreenFocus] = useState(true);
   useFocusEffect(useCallback(() => { setScreenFocus(true); return () => setScreenFocus(false); }, []));
@@ -314,7 +329,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </View>
         )}
         {user && !sellerId && (
-          <Pressable style={s.publish} onPress={() => router.push('/reel-publier')}>
+          <Pressable style={s.publish} onPress={openPublish}>
             <Plus size={16} color="#fff" />
             <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
           </Pressable>
