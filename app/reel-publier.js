@@ -1,4 +1,4 @@
-// Reel, étape 1 : choisir la vidéo (filmer ou galerie). 45 secondes au plus ; sur iPhone, la galerie permet de couper la partie.
+// Reel, étape 1 : choisir la vidéo (filmer ou galerie, 60 s au plus) ou des photos (1 à 10, 6 s chacune).
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -9,11 +9,13 @@ import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
 
 const REEL_MAX_SEC = 60;
+const PHOTO_MAX = 10;
 
 export default function ReelChoisir() {
   const { user } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
+  const [mode, setMode] = useState('video'); // video | photos
   const [busy, setBusy] = useState(false);
   const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, allowsEditing: true, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
@@ -31,6 +33,19 @@ export default function ReelChoisir() {
     } finally { setBusy(false); }
   }
 
+  async function pickPhotos() {
+    if (busy) return;
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الصور.' : 'Autorisez l’accès aux photos dans les réglages.');
+    setBusy(true);
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: PHOTO_MAX, quality: 1 });
+      if (r.canceled || !r.assets?.length) return;
+      const photos = r.assets.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
+      router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify(photos) } });
+    } finally { setBusy(false); }
+  }
+
   if (!user) return (
     <View style={s.center}><Text style={s.hint}>{ar ? 'سجّل الدخول لنشر ريل' : 'Connecte-toi pour publier un reel'}</Text></View>
   );
@@ -38,16 +53,37 @@ export default function ReelChoisir() {
   return (
     <View style={s.root}>
       <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel' }} />
-      <Text style={s.title}>{ar ? 'اختر الفيديو' : 'Choisir la vidéo'}</Text>
-      <Text style={s.sub}>{ar ? `${REEL_MAX_SEC} ثانية كحد أقصى` : `${REEL_MAX_SEC} secondes maximum`}</Text>
-      <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
-        <Camera size={34} color={colors.primary} />
-        <Text style={s.bigTxt}>{ar ? 'تصوير' : 'Filmer'}</Text>
-      </Pressable>
-      <Pressable style={s.bigBtn} onPress={() => take('library')} disabled={busy}>
-        <Images size={34} color={colors.primary} />
-        <Text style={s.bigTxt}>{ar ? 'من المعرض' : 'Depuis la galerie'}</Text>
-      </Pressable>
+      <View style={s.seg}>
+        <Pressable style={[s.segBtn, mode === 'video' && s.segOn]} onPress={() => setMode('video')}>
+          <Text style={[s.segTxt, mode === 'video' && s.segTxtOn]}>{ar ? 'فيديو' : 'Vidéo'}</Text>
+        </Pressable>
+        <Pressable style={[s.segBtn, mode === 'photos' && s.segOn]} onPress={() => setMode('photos')}>
+          <Text style={[s.segTxt, mode === 'photos' && s.segTxtOn]}>{ar ? 'صور ونص' : 'Photos et texte'}</Text>
+        </Pressable>
+      </View>
+      {mode === 'video' ? (
+        <>
+          <Text style={s.title}>{ar ? 'اختر الفيديو' : 'Choisir la vidéo'}</Text>
+          <Text style={s.sub}>{ar ? `${REEL_MAX_SEC} ثانية كحد أقصى` : `${REEL_MAX_SEC} secondes maximum`}</Text>
+          <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
+            <Camera size={34} color={colors.primary} />
+            <Text style={s.bigTxt}>{ar ? 'تصوير' : 'Filmer'}</Text>
+          </Pressable>
+          <Pressable style={s.bigBtn} onPress={() => take('library')} disabled={busy}>
+            <Images size={34} color={colors.primary} />
+            <Text style={s.bigTxt}>{ar ? 'من المعرض' : 'Depuis la galerie'}</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={s.title}>{ar ? 'اختر الصور' : 'Choisir les photos'}</Text>
+          <Text style={s.sub}>{ar ? `من 1 إلى ${PHOTO_MAX} صور، ${6} ثوانٍ لكل صورة` : `De 1 à ${PHOTO_MAX} photos, 6 secondes chacune`}</Text>
+          <Pressable style={s.bigBtn} onPress={pickPhotos} disabled={busy}>
+            <Images size={34} color={colors.primary} />
+            <Text style={s.bigTxt}>{ar ? 'اختيار من المعرض' : 'Choisir dans la galerie'}</Text>
+          </Pressable>
+        </>
+      )}
     </View>
   );
 }
@@ -56,6 +92,11 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
+  seg: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 4 },
+  segBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+  segOn: { backgroundColor: colors.primary },
+  segTxt: { color: colors.text, fontWeight: '600' },
+  segTxtOn: { color: '#fff' },
   title: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 12 },
   sub: { textAlign: 'center', color: colors.muted, marginBottom: 12 },
   bigBtn: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 28, alignItems: 'center', gap: 10 },

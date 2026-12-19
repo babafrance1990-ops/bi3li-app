@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Text
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api } from '../src/api';
 import { uploadVideo } from '../src/media';
+import { uploadPhoto } from '../src/photos';
 import { getAllAds } from '../src/store';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
@@ -16,7 +17,8 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, dur, overlay, rotate } = useLocalSearchParams();
+  const { uri, dur, overlay, rotate, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
+  const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
@@ -36,11 +38,22 @@ export default function ReelFinaliser() {
     if (busy) return;
     setBusy(true); setPct(0);
     try {
-      const url = await uploadVideo(String(uri), setPct);
-      await api.reelAdd({
-        video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: 0,
-        caption: caption.trim(), overlay: String(overlay || ''), rotate: Number(rotate) || 0, ad_id: adId, visible,
-      });
+      if (isPhotos) {
+        // photos : envoyées une à une, puis le reel est créé avec leurs adresses
+        const list = JSON.parse(String(rawPhotos || '[]'));
+        const urls = [];
+        for (let i = 0; i < list.length; i++) {
+          urls.push(await uploadPhoto(list[i]));
+          setPct(Math.round(((i + 1) / list.length) * 100));
+        }
+        await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), caption: caption.trim(), ad_id: adId, visible });
+      } else {
+        const url = await uploadVideo(String(uri), setPct);
+        await api.reelAdd({
+          video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: 0,
+          caption: caption.trim(), overlay: String(overlay || ''), rotate: Number(rotate) || 0, ad_id: adId, visible,
+        });
+      }
       router.dismissAll();
       router.replace('/(tabs)/reels');
     } catch (e) {

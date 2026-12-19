@@ -1,6 +1,7 @@
 // Reels : vidéos courtes en plein écran, à faire défiler vers le haut ou le bas.
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Image } from 'expo-image';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
@@ -16,8 +17,18 @@ const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Sp
 
 function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
   const { width: winW } = useWindowDimensions();
-  const player = useVideoPlayer(mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
+  const isPhotos = reel.kind === 'photos';
+  const [slide, setSlide] = useState(0);
+  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
+  // Diaporama : chaque photo reste 6 secondes
+  useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {
+    if (!isPhotos || !active || !reel.photos?.length) return undefined;
+    const id = setInterval(() => setSlide((i) => (i + 1) % reel.photos.length), 6000);
+    return () => clearInterval(id);
+  }, [isPhotos, active, reel.photos]);
+  useEffect(() => {
+    if (isPhotos) return;
     if (!active) { player.pause(); return; }
     const start = reel.start || 0, end = start + (reel.dur || 60);
     player.currentTime = start;
@@ -25,13 +36,27 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     // Bouclage sur la partie choisie
     const id = setInterval(() => { if (player.currentTime >= end - 0.2) player.currentTime = start; }, 250);
     return () => clearInterval(id);
-  }, [active, player, reel.start, reel.dur]);
+  }, [active, player, reel.start, reel.dur, isPhotos]);
 
   return (
     <View style={[s.item, { height }]}>
-      <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
-      <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
-      {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
+      {isPhotos ? (
+        <>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setSlide((i) => (i + 1) % Math.max(1, reel.photos.length))}>
+            <Image source={{ uri: mediaUrl(reel.photos[slide]) }} style={StyleSheet.absoluteFill} contentFit="contain" />
+          </Pressable>
+          <View style={s.dots} pointerEvents="none">
+            {reel.photos.map((_, i) => <View key={i} style={[s.dot, i === slide && s.dotOn]} />)}
+          </View>
+          {!!reel.overlays?.[slide] && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlays[slide]}</Text></View>}
+        </>
+      ) : (
+        <>
+          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+          {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
+        </>
+      )}
       <View style={s.bottom}>
         <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
@@ -245,6 +270,9 @@ export default function Reels() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
+  dots: { position: 'absolute', top: 56, left: 16, right: 16, flexDirection: 'row', gap: 4 },
+  dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
+  dotOn: { backgroundColor: '#fff' },
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   bottom: { position: 'absolute', left: 16, right: 84, bottom: 24 },
