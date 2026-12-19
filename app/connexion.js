@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from 'react-native';
 import { ltr } from '../src/ltr';
 import { useKbHeight } from '../src/useKbPad';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '../src/components/Ion';
@@ -130,8 +131,8 @@ export default function Connexion() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.white }}>
       {/* Défilement : quand le clavier est ouvert, on peut toujours atteindre le bouton et les messages */}
-      <ScrollView ref={scrollRef} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: kbA }}>
+      <KeyboardScroll ref={scrollRef} style={{ flex: 1 }} keyboardDismissMode="interactive"
+        contentContainerStyle={{ flexGrow: 1 }}>
       {/* Toucher une zone vide ferme le clavier ; les champs et boutons restent cliquables */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={[s.wrap, { flex: 1, paddingTop: insets.top + (step === 'phone' ? 56 : 88), paddingBottom: insets.bottom + 40 }]}>
@@ -169,10 +170,10 @@ export default function Connexion() {
             returnKeyType="next" />
           <Text style={[s.label, rtl && s.labelRtl]}>{L.code}</Text>
           <PinField style={[input, s.pin]} value={code}
-            onFocus={toEnd} onChangeText={(v) => { setCode(v); if (v.length === 4) confirmRef.current?.focus(); }} />
+            onChangeText={(v) => { setCode(v); if (v.length === 4) confirmRef.current?.focus(); }} />
           <Text style={[s.label, rtl && s.labelRtl]}>{L.code2}</Text>
           <PinField inputRef={confirmRef} style={[input, s.pin]} value={code2}
-            onFocus={toEnd} onChangeText={(v) => { setCode2(v); if (v.length === 4) toEnd(); }} />
+            onChangeText={(v) => { setCode2(v); if (v.length === 4) toEnd(); }} />
           {code2.length === 4 && code !== code2 && <Text style={s.err}>{t('errSame')}</Text>}
           <View style={[s.termsRow, rtl && { flexDirection: 'row-reverse' }]}>
             <Pressable onPress={() => { setTerms(!terms); setErr(''); }} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: terms }}
@@ -236,7 +237,7 @@ export default function Connexion() {
       )}
       </View>
       </TouchableWithoutFeedback>
-      </ScrollView>
+      </KeyboardScroll>
     </KeyboardAvoidingView>
   );
 }
