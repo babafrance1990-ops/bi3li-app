@@ -1,7 +1,8 @@
 // Reels : vidéos courtes en plein écran, à faire défiler vers le haut ou le bas.
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { rotStyle } from '../../src/reelRot';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ import { colors } from '../../src/theme';
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
 function ReelItem({ reel, height, active, mine, onReport, onDelete, ar }) {
+  const { width: winW } = useWindowDimensions();
   const player = useVideoPlayer(mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
   useEffect(() => {
     if (!active) { player.pause(); return; }
@@ -27,7 +29,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, ar }) {
 
   return (
     <View style={[s.item, { height }]}>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} />
+      <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
       <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
       {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
       <View style={s.bottom} pointerEvents="none">
