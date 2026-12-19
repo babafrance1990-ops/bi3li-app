@@ -58,6 +58,12 @@ export const api = {
   acceptTerms: () => request('/api/me/terms', { method: 'POST', body: {} }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
+  // Reels : liste, publication, signalement, suppression
+  reels: () => request('/api/reels'),
+  reelAdd: (body) => request('/api/reels', { method: 'POST', body }),
+  reelReport: (id, reason) => request('/api/reels/' + id + '/report', { method: 'POST', body: { reason } }),
+  reelDelete: (id) => request('/api/reels/' + id, { method: 'DELETE' }),
+
   // WhatsApp : l'utilisateur envoie lui-même un code au numéro de Bi3li, le serveur le reçoit et confirme
   // purpose : verify (vérifier mon numéro, connecté) | reset (code oublié, avec phone) | login
   waStart: (purpose, phone) => request('/api/wa/start', { method: 'POST', body: { purpose, phone: phone ? cleanPhone(phone) : undefined } }), // → { code, nonce, wa } ; erreurs wa_off, too_many, nouser, blocked

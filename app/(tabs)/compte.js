@@ -3,7 +3,7 @@ import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
+import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, MessageCircleMore, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -12,6 +12,7 @@ import { cityName } from '../../src/places';
 import VerifyBanner from '../../src/components/VerifyBanner';
 import { useAuth } from '../../src/auth';
 import { useAlertCount } from '../../src/alerts';
+import { useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
 
@@ -23,6 +24,7 @@ export default function Compte() {
   const align = rtl ? { textAlign: 'right' } : null;
   const rowS = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const ar = lang === 'ar';
+  const { unread } = useConvs(20000);
   const fresh = useAlertCount(); // nouvelles annonces de mes alertes (même pastille que sur l'onglet « Mon compte »)
   // Numéro WhatsApp de l'équipe Bi3li (réglage du serveur, comme sur le site)
 
@@ -89,6 +91,7 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
+          <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
           <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
         </View>
