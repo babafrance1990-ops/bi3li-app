@@ -92,7 +92,7 @@ export default function ReelFinaliser() {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
-          caption: caption.trim(), overlay: String(overlay || ''), overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
       router.dismissAll();

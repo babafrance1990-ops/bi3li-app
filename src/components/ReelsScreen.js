@@ -60,7 +60,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
           {!!reel.overlay && (reel.overlayPos ? (
             <View pointerEvents="none" style={[s.overlayAt, { left: (reel.overlayPos.x * 100) + '%', top: (reel.overlayPos.y * 100) + '%' }]}>
-              <Text style={s.overlay}>{reel.overlay}</Text>
+              <Text style={[s.overlay, { fontSize: 26 * (reel.overlaySize || 1) }]}>{reel.overlay}</Text>
             </View>
           ) : <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>)}
         </>
