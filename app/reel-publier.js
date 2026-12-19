@@ -52,7 +52,7 @@ export default function ReelChoisir() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel' }} />
+      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => null }} />
       <View style={s.seg}>
         <Pressable style={[s.segBtn, mode === 'video' && s.segOn]} onPress={() => setMode('video')}>
           <Text style={[s.segTxt, mode === 'video' && s.segTxtOn]}>{ar ? 'فيديو' : 'Vidéo'}</Text>
@@ -66,22 +66,30 @@ export default function ReelChoisir() {
           <Text style={s.title}>{ar ? 'اختر الفيديو' : 'Choisir la vidéo'}</Text>
           <Text style={s.sub}>{ar ? `${REEL_MAX_SEC} ثانية كحد أقصى` : `${REEL_MAX_SEC} secondes maximum`}</Text>
           <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
-            <Camera size={34} color={colors.primary} />
+            <View style={s.ico}><Camera size={26} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'تصوير' : 'Filmer'}</Text>
           </Pressable>
           <Pressable style={s.bigBtn} onPress={() => take('library')} disabled={busy}>
-            <Images size={34} color={colors.primary} />
+            <View style={s.ico}><Images size={26} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'من المعرض' : 'Depuis la galerie'}</Text>
           </Pressable>
+          {/* 3) Aide courte : ce qui est accepté et ce qui se passe ensuite */}
+          <View style={s.tips}>
+            <Text style={s.tip}>{ar ? '• الصيغة العمودية (9:16) تُعرض أفضل' : '• Le format vertical (9:16) s’affiche le mieux'}</Text>
+            <Text style={s.tip}>{ar ? '• يمكنك قص الفيديو وإضافة نص في الخطوة التالية' : '• Vous pourrez couper la vidéo et ajouter un texte à l’étape suivante'}</Text>
+          </View>
         </>
       ) : (
         <>
           <Text style={s.title}>{ar ? 'اختر الصور' : 'Choisir les photos'}</Text>
           <Text style={s.sub}>{ar ? `من 1 إلى ${PHOTO_MAX} صور، ${6} ثوانٍ لكل صورة` : `De 1 à ${PHOTO_MAX} photos, 6 secondes chacune`}</Text>
           <Pressable style={s.bigBtn} onPress={pickPhotos} disabled={busy}>
-            <Images size={34} color={colors.primary} />
+            <View style={s.ico}><Images size={26} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'اختيار من المعرض' : 'Choisir dans la galerie'}</Text>
           </Pressable>
+          <View style={s.tips}>
+            <Text style={s.tip}>{ar ? '• ستظهر كل صورة 6 ثوانٍ، مع نص اختياري' : '• Chaque photo reste 6 secondes, avec un texte facultatif'}</Text>
+          </View>
         </>
       )}
     </View>
@@ -98,7 +106,10 @@ const s = StyleSheet.create({
   segTxt: { color: colors.text, fontWeight: '600' },
   segTxtOn: { color: '#fff' },
   title: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 12 },
-  sub: { textAlign: 'center', color: colors.muted, marginBottom: 12 },
-  bigBtn: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 28, alignItems: 'center', gap: 10 },
-  bigTxt: { color: colors.primary, fontWeight: '700', fontSize: 17 },
+  sub: { alignSelf: 'center', color: colors.text, fontWeight: '600', fontSize: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden', marginBottom: 8 },
+  bigBtn: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  ico: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
+  bigTxt: { color: colors.primary, fontWeight: '700', fontSize: 17, flex: 1 },
+  tips: { marginTop: 6, gap: 8, paddingHorizontal: 4 },
+  tip: { color: colors.muted, fontSize: 14, lineHeight: 20 },
 });
