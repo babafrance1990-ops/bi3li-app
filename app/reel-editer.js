@@ -5,7 +5,7 @@ import { Alert, Keyboard, PanResponder, Pressable, StyleSheet, Text, TextInput, 
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, ChevronDown, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, Pencil, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { uploadVideo } from '../src/media';
 import { mediaUrl } from '../src/api';
@@ -33,6 +33,7 @@ export default function ReelEditer() {
   const [color, setColor] = useState(COLORS[0]);
   const [strokes, setStrokes] = useState([]);
   const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
+  const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
   const [rot, setRot] = useState(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
@@ -120,12 +121,21 @@ export default function ReelEditer() {
   const textPan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { textStart.current = pos; },
+    onPanResponderGrant: () => { textStart.current = pos; setDragging(true); },
     onPanResponderMove: (_, g) => {
       const b = boxRef.current;
       if (!b.w || !b.h) return;
       setPos({ x: clamp(textStart.current.x + g.dx / b.w), y: clamp(textStart.current.y + g.dy / b.h) });
     },
+    onPanResponderRelease: (_, g) => {
+      setDragging(false);
+      const b = boxRef.current;
+      // lâché sur la corbeille (bas, au centre) : le texte est supprimé
+      const cx = (textStart.current.x * b.w) + g.dx;
+      const cy = (textStart.current.y * b.h) + g.dy;
+      if (b.h && cy > b.h - 240 && Math.abs(cx - b.w / 2) < 60) { setOverlay(''); setEditing(false); }
+    },
+    onPanResponderTerminate: () => setDragging(false),
   }), [pos]);
 
   // Dessin au doigt : coordonnées normalisées (0..1) sur l'écran
@@ -170,7 +180,8 @@ export default function ReelEditer() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ headerShown: false }} />
+      {/* Pas de glissement « retour » d'iPhone sur cet écran : il entrait en conflit avec la découpe et le déplacement du texte */}
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -186,6 +197,12 @@ export default function ReelEditer() {
         )}
 
         {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
+
+        {dragging && (
+          <View pointerEvents="none" style={s.trash}>
+            <Trash2 size={28} color="#fff" />
+          </View>
+        )}
 
         {hasText && box.w > 0 && !drawing && (
           <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
@@ -286,6 +303,7 @@ const s = StyleSheet.create({
   upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
   textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  trash: { position: 'absolute', bottom: 230, left: '50%', marginLeft: -32, width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(225,29,72,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 30 },
   textPanel: { position: 'absolute', left: 16, right: 16, gap: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.75)' },
   textRow: { flexDirection: 'row' },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
