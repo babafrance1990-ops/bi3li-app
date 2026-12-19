@@ -1,11 +1,13 @@
 // Reel, étape 3 : légende, annonce liée (facultatif), durée de visibilité, puis envoi.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
-import { Clapperboard, Images, Plus } from 'lucide-react-native';
-import { api } from '../src/api';
+import { Clapperboard, Images, Pause, Play, Plus } from 'lucide-react-native';
+import { rotStyle } from '../src/reelRot';
+import { api, mediaUrl } from '../src/api';
 import { uploadVideo } from '../src/media';
 import { uploadPhoto } from '../src/photos';
 import { getAllAds } from '../src/store';
@@ -32,6 +34,30 @@ export default function ReelFinaliser() {
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
   const insets = useSafeAreaInsets();
+  // Aperçu lisible : la copie envoyée à l'étape précédente, lue sur la plage choisie (touchez pour lire / pause)
+  const videoUrl = !isPhotos && remoteParam ? mediaUrl(String(remoteParam)) : null;
+  const player = useVideoPlayer(videoUrl, (p) => { p.loop = false; p.muted = false; });
+  const [playing, setPlaying] = useState(false);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const rangeStart = Number(start) || 0;
+  const rangeEnd = rangeStart + (Number(dur) || 60);
+  useEffect(() => {
+    if (!videoUrl) return;
+    const id = setInterval(() => {
+      try {
+        if (player.playing && player.currentTime >= rangeEnd - 0.2) { player.currentTime = rangeStart; }
+        setPlaying(player.playing);
+      } catch { /* lecteur pas prêt */ }
+    }, 250);
+    return () => { clearInterval(id); try { player.pause(); } catch {} };
+  }, [player, videoUrl, rangeStart, rangeEnd]);
+  function togglePlay() {
+    try {
+      if (player.playing) { player.pause(); return; }
+      if (player.currentTime < rangeStart || player.currentTime >= rangeEnd - 0.2) player.currentTime = rangeStart;
+      player.play();
+    } catch { /* lecteur pas prêt */ }
+  }
   const photoList = isPhotos ? (() => { try { return JSON.parse(String(rawPhotos || '[]')); } catch { return []; } })() : [];
   const videoSecs = Math.round(Number(dur) || 0);
 
@@ -71,11 +97,20 @@ export default function ReelFinaliser() {
   return (
     <View style={s.root}>
       <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => null }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
         {/* 2) Aperçu de ce qui va être publié */}
-        <View style={s.preview}>
+        <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {isPhotos && photoList[0] ? (
             <Image source={{ uri: photoList[0].uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : videoUrl && box.w > 0 ? (
+            <>
+              <VideoView player={player} style={rotStyle(Number(rotate) || 0, box.w, box.h)} contentFit="contain" nativeControls={false} />
+              <Pressable style={StyleSheet.absoluteFill} onPress={togglePlay} accessibilityLabel={ar ? 'تشغيل' : 'Lire'}>
+                <View style={s.playWrap}>
+                  {playing ? <Pause size={30} color="#fff" fill="#fff" /> : <Play size={30} color="#fff" fill="#fff" />}
+                </View>
+              </Pressable>
+            </>
           ) : (
             <View style={s.previewDark}><Clapperboard size={34} color="#fff" /></View>
           )}
@@ -137,23 +172,24 @@ export default function ReelFinaliser() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  label: { fontWeight: '700', color: colors.text },
+  label: { fontWeight: '800', color: colors.text, textAlign: 'center', fontSize: 15 },
   muted: { color: colors.muted },
-  input: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, minHeight: 60, textAlignVertical: 'top', fontSize: 15 },
-  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  input: { backgroundColor: colors.white, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, minHeight: 60, textAlignVertical: 'top', textAlign: 'center', fontSize: 15 },
+  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, maxWidth: 220 },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { color: colors.text, fontWeight: '600' },
   chipTxtOn: { color: '#fff' },
   btn: { backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
-  preview: { height: 180, borderRadius: radius.l, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'flex-end' },
+  preview: { height: 240, borderRadius: radius.l, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'flex-end' },
+  playWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.15)' },
   previewDark: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1f2937' },
   previewTxt: { position: 'absolute', left: 12, right: 12, top: '40%', color: '#fff', fontSize: 18, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
-  previewBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, margin: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  previewBadge: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 5, margin: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   previewBadgeTxt: { color: '#fff', fontWeight: '700', fontSize: 12 },
-  card: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10 },
-  emptyLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 },
-  emptyLinkTxt: { color: colors.primary, fontWeight: '700' },
+  card: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 12 },
+  emptyLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 },
+  emptyLinkTxt: { color: colors.primary, fontWeight: '700', textAlign: 'center' },
   footer: { padding: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   btnTxt: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });
