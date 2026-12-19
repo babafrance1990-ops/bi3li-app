@@ -116,7 +116,7 @@ export default function Connexion() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.white }}>
       {/* Défilement : quand le clavier est ouvert, on peut toujours atteindre le bouton et les messages */}
       <KeyboardScroll ref={scrollRef} style={{ flex: 1 }} keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1 }}>
@@ -225,7 +225,7 @@ export default function Connexion() {
       </View>
       </TouchableWithoutFeedback>
       </KeyboardScroll>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
