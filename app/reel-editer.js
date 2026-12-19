@@ -36,6 +36,16 @@ export default function ReelEditer() {
   const [tlW, setTlW] = useState(0);
 
   const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+  // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
+  const [videoReady, setVideoReady] = useState(false);
+  useEffect(() => {
+    setVideoReady(false);
+    const ok = () => setVideoReady(true);
+    if (player.status === 'readyToPlay') ok();
+    const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay' || status === 'error') ok(); });
+    const t = setTimeout(ok, 1500); // secours si l'événement ne vient pas
+    return () => { sub.remove(); clearTimeout(t); };
+  }, [player]);
 
   // Lecture seulement sur le montage choisi : on revient au début quand on sort de la plage
   const playerRef = useRef(player); playerRef.current = player;
@@ -133,7 +143,7 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        {box.w > 0 && <VideoView player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
+        {box.w > 0 && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
