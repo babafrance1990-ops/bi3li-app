@@ -33,4 +33,5 @@ jobs:
       - name: Publier la mise à jour de test
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+          EXPO_PUBLIC_API_URL: https://souki-test.expoparis-shop.workers.dev
         run: npx --yes eas-cli@latest update --branch test --non-interactive --message "$MESSAGE"
