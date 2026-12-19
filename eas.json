@@ -21,6 +21,10 @@
         "buildType": "app-bundle"
       },
       "channel": "production"
+    },
+    "test-ios": {
+      "distribution": "internal",
+      "channel": "test"
     }
   },
   "submit": {

@@ -1,0 +1,36 @@
+# Mise à jour de test : chaque modification poussée sur « reels-test » part sur le canal « test ».
+# Les téléphones installés avec le build « test-ios » la reçoivent (fermer puis rouvrir l'appli).
+# N'affecte jamais la branche « production » ni les téléphones de la version publiée.
+name: Mise à jour test
+
+on:
+  push:
+    branches: [reels-test]
+    paths-ignore: ['app.json', 'LISEZMOI.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-a-jour-test
+  cancel-in-progress: false
+
+jobs:
+  mise-a-jour-test:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Publier la mise à jour de test
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: npx --yes eas-cli@latest update --branch test --non-interactive --message "$MESSAGE"
