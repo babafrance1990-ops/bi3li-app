@@ -52,7 +52,7 @@
       ]
     },
     "ios": {
-      "bundleIdentifier": "net.bi3li.app",
+      "bundleIdentifier": "net.bi3li.app.test",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
