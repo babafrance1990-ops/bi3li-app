@@ -1,11 +1,11 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { uploadVideo } from '../src/media';
 import { mediaUrl } from '../src/api';
@@ -27,6 +27,7 @@ export default function ReelEditer() {
   const total = Math.max(MIN_SEC, Math.round(Number(dur) || 60));
 
   const [overlay, setOverlay] = useState('');
+  const [textSize, setTextSize] = useState(1); // taille du texte (× 28 px)
   const [editing, setEditing] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [color, setColor] = useState(COLORS[0]);
@@ -156,7 +157,7 @@ export default function ReelEditer() {
       pathname: '/reel-finaliser',
       params: {
         uri: String(uri), remote: String(remote), dur: String(len), start: String(start),
-        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), rotate: String(rot),
+        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), rotate: String(rot),
         draw: JSON.stringify(draw),
       },
     });
@@ -188,7 +189,7 @@ export default function ReelEditer() {
 
         {hasText && box.w > 0 && !drawing && (
           <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
-            <Text style={s.overlay}>{overlay}</Text>
+            <Text style={[s.overlay, { fontSize: 28 * textSize }]}>{overlay}</Text>
           </View>
         )}
       </View>
@@ -213,10 +214,23 @@ export default function ReelEditer() {
 
       {/* Saisie du texte */}
       {editing && (
-        <View style={[s.panel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-          <TextInput style={s.input} value={overlay} onChangeText={setOverlay} maxLength={120} autoFocus
-            placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
-          <Pressable style={s.ok} onPress={() => setEditing(false)}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
+        <View style={[s.textPanel, { top: insets.top + 64 }]}>
+          <View style={s.textRow}>
+            <TextInput style={s.textInput} value={overlay} onChangeText={setOverlay} maxLength={120} autoFocus multiline
+              placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
+          </View>
+          <View style={s.textTools}>
+            <Pressable style={s.toolBtn} onPress={() => setTextSize((v) => Math.max(0.6, +(v - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
+              <Text style={s.toolTxt}>A−</Text>
+            </Pressable>
+            <Pressable style={s.toolBtn} onPress={() => setTextSize((v) => Math.min(2.2, +(v + 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تكبير' : 'Plus grand'}>
+              <Text style={s.toolTxt}>A+</Text>
+            </Pressable>
+            <Pressable style={s.toolBtn} onPress={() => Keyboard.dismiss()} accessibilityLabel={ar ? 'إخفاء لوحة المفاتيح' : 'Fermer le clavier'}>
+              <ChevronDown size={22} color="#fff" />
+            </Pressable>
+            <Pressable style={s.ok} onPress={() => { Keyboard.dismiss(); setEditing(false); }}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
+          </View>
         </View>
       )}
 
@@ -271,13 +285,19 @@ const s = StyleSheet.create({
   preview: { flex: 1, backgroundColor: '#000' }, // hauteur 0 avant (aperçu noir)
   upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  textPanel: { position: 'absolute', left: 16, right: 16, gap: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.75)' },
+  textRow: { flexDirection: 'row' },
+  textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
+  textTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  toolTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   overlay: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   topRight: { flexDirection: 'row', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: colors.primary },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
   timelineWrap: { gap: 4 },
   timeLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   timeTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
@@ -287,7 +307,7 @@ const s = StyleSheet.create({
   handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#facc15', borderRadius: 6 },
   handleEnd: { left: undefined, right: -14 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  hint: { flex: 1, color: '#fff', fontSize: 13, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
+  hint: { flex: 1, color: '#fff', fontSize: 13, fontWeight: '600', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
   send: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(0,0,0,0.7)' },
   input: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16 },

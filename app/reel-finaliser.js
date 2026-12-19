@@ -23,7 +23,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, remote: remoteParam, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
+  const { uri, remote: remoteParam, overlaySize, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -123,7 +123,7 @@ export default function ReelFinaliser() {
               )}
               {!!overlay && (
                 <View pointerEvents="none" style={[s.textOver, { width: box.w * 0.8, left: (Number(textPos.x) || 0.5) * box.w - box.w * 0.4, top: (Number(textPos.y) || 0.5) * box.h - 18 }]}>
-                  <Text style={s.overTxt}>{String(overlay)}</Text>
+                  <Text style={[s.overTxt, { fontSize: 15 * (Number(overlaySize) || 1) }]}>{String(overlay)}</Text>
                 </View>
               )}
               <Pressable style={StyleSheet.absoluteFill} onPress={togglePlay} accessibilityLabel={ar ? 'تشغيل' : 'Lire'}>
