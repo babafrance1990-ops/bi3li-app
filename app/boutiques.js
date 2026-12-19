@@ -1,7 +1,8 @@
 // Les boutiques : tous les vendeurs qui ont une boutique, avec recherche (comme le site).
 // Regroupement fait à partir des annonces en ligne (même logique que le site : une boutique = un vendeur).
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { SlidersHorizontal } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useFocusEffect } from 'expo-router';
@@ -18,11 +19,15 @@ const T = {
   fr: {
     title: 'Boutiques', search: 'Chercher une boutique', none: 'Aucune boutique pour le moment. Soyez le premier !',
     ctaT: 'Vous êtes commerçant ?', ctaP: 'Ouvrez votre boutique sur Bi3li : une page avec tous vos produits, le badge « Boutique vérifiée » et l’ajout de plusieurs produits d’un coup.',
+    filters: 'Filtres', fTitle: 'Filtrer les boutiques', fCity: 'Ville', fAll: 'Toutes', fVerif: 'Vérifiées seulement', fSort: 'Trier par',
+    sVerif: 'Vérifiées d’abord', sAds: 'Plus d’annonces', sRecent: 'Plus récentes', fShow: 'Voir les boutiques', fReset: 'Réinitialiser', fClose: 'Fermer',
     ctaB: 'Ouvrir ma boutique', myB: 'Ma boutique', n: '{n} produits', n1: '1 produit', verified: 'Boutique vérifiée ✓', agency: 'Agence immobilière',
   },
   ar: {
     title: 'المتاجر', search: 'ابحث عن متجر', none: 'لا توجد متاجر حالياً. كن الأول!',
     ctaT: 'أنت تاجر؟', ctaP: 'افتح متجرك على بيعلي: صفحة فيها كل منتجاتك، وشارة «متجر موثّق»، وإضافة عدة منتجات دفعة واحدة.',
+    filters: 'تصفية', fTitle: 'تصفية المتاجر', fCity: 'المدينة', fAll: 'الكل', fVerif: 'موثّقة فقط', fSort: 'ترتيب حسب',
+    sVerif: 'الموثّقة أولاً', sAds: 'أكثر إعلانات', sRecent: 'الأحدث', fShow: 'عرض المتاجر', fReset: 'إعادة الضبط', fClose: 'إغلاق',
     ctaB: 'افتح متجري', myB: 'متجري', n: '{n} منتجات', n1: 'منتج واحد', verified: 'متجر موثّق ✓', agency: 'وكالة عقارية',
   },
 };
@@ -37,6 +42,17 @@ export default function Boutiques() {
   const [all, setAll] = useState(null);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('all'); // filtre par type de boutique ; 'all' = tous
+  // filtres de la feuille : ville, vérifiées seulement, tri (valeurs par défaut = la maquette)
+  const [fOpen, setFOpen] = useState(false);
+  const [city, setCity] = useState('all');
+  const [verifOnly, setVerifOnly] = useState(false);
+  const [sort, setSort] = useState('verif'); // verif | ads | recent
+  const [draft, setDraft] = useState({ city: 'all', verifOnly: false, sort: 'verif' });
+  const cities = useMemo(() => [...new Set((all || []).map((a) => a.shop?.name && a.city).filter(Boolean))], [all]);
+  const activeF = (city !== 'all' ? 1 : 0) + (verifOnly ? 1 : 0) + (sort !== 'verif' ? 1 : 0);
+  const openF = () => { setDraft({ city, verifOnly, sort }); setFOpen(true); };
+  const applyF = () => { setCity(draft.city); setVerifOnly(draft.verifOnly); setSort(draft.sort); setFOpen(false); };
+  const resetF = () => setDraft({ city: 'all', verifOnly: false, sort: 'verif' });
 
   const load = useCallback(() => { getAllAds().then(setAll).catch(() => setAll([])); }, []);
   useFocusEffect(load);
@@ -55,7 +71,11 @@ export default function Boutiques() {
   }, [all]);
 
   const nq = norm(q);
-  const list = shops.filter((x) => (kind === 'all' || x.type === kind) && (!nq || norm(x.name + ' ' + x.market + ' ' + (x.city || '')).indexOf(nq) > -1));
+  const list = shops
+    .filter((x) => (kind === 'all' || x.type === kind) && (city === 'all' || x.city === city) && (!verifOnly || x.verified))
+    .filter((x) => !nq || norm(x.name + ' ' + x.market + ' ' + (x.city || '')).indexOf(nq) > -1)
+    .sort((x, y) => sort === 'verif' ? ((y.verified - x.verified) || (y.ads.length - x.ads.length))
+      : sort === 'ads' ? (y.ads.length - x.ads.length) : (y.t - x.t));
   const typeName = (v) => (lang === 'ar' ? typeInfo(v).ar : typeInfo(v).fr);
   const mine = user?.shop ? user : null;
 
@@ -124,12 +144,48 @@ export default function Boutiques() {
                     </Pressable>
                   );
                 })}
+                <Pressable onPress={openF} style={[s.kind, activeF > 0 && s.kindOn, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <SlidersHorizontal size={14} color={activeF > 0 ? colors.primaryDark : colors.text} strokeWidth={2} />
+                  <Text style={[s.kindTxt, activeF > 0 && s.kindTxtOn]}>{t('filters')}{activeF > 0 ? ' (' + activeF + ')' : ''}</Text>
+                </Pressable>
               </View>
             </View>
           }
           ListEmptyComponent={<Text style={[s.empty]}>{t('none')}</Text>}
         />
       )}
+
+      <Modal visible={fOpen} transparent animationType="fade" onRequestClose={() => setFOpen(false)}>
+        <Pressable style={s.overlay} onPress={() => setFOpen(false)}>
+          <Pressable style={s.sheet} onPress={() => {}}>
+            <Text style={[s.sheetT, al]}>{t('fTitle')}</Text>
+            <Text style={[s.lbl, al]}>{t('fCity')}</Text>
+            <View style={[s.kinds, rtl && { flexDirection: 'row-reverse' }]}>
+              {[{ v: 'all', n: t('fAll') }, ...cities.map((c) => ({ v: c, n: cityName(c, lang) }))].map((c) => {
+                const on = draft.city === c.v;
+                return (
+                  <Pressable key={c.v} onPress={() => setDraft({ ...draft, city: c.v })} style={[s.kind, on && s.kindOn]}>
+                    <Text style={[s.kindTxt, on && s.kindTxtOn]}>{c.n}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={[s.switchRow, row]}>
+              <Text style={[s.kindTxt, { flex: 1 }, al]}>{t('fVerif')}</Text>
+              <Switch value={draft.verifOnly} onValueChange={(v) => setDraft({ ...draft, verifOnly: v })} trackColor={{ true: colors.primary }} />
+            </View>
+            <Text style={[s.lbl, al]}>{t('fSort')}</Text>
+            {[{ v: 'verif', l: t('sVerif') }, { v: 'ads', l: t('sAds') }, { v: 'recent', l: t('sRecent') }].map((o) => (
+              <Pressable key={o.v} onPress={() => setDraft({ ...draft, sort: o.v })} style={[s.switchRow, row]}>
+                <View style={[s.radio, draft.sort === o.v && s.radioOn]} />
+                <Text style={[s.kindTxt, { flex: 1 }, al]}>{o.l}</Text>
+              </Pressable>
+            ))}
+            <Pressable style={s.btn} onPress={applyF}><Text style={s.btnTxt}>{t('fShow')}</Text></Pressable>
+            <Pressable style={[s.btn, s.btnLight]} onPress={resetF}><Text style={[s.btnTxt, { color: colors.primaryDark }]}>{t('fReset')}</Text></Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -154,4 +210,12 @@ const s = StyleSheet.create({
   badge: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
   meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 40, fontSize: 15 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: colors.white, borderTopLeftRadius: radius.l, borderTopRightRadius: radius.l, padding: 18, gap: 12 },
+  sheetT: { fontSize: 18, fontWeight: '800', color: colors.text },
+  lbl: { fontSize: 13, color: colors.muted, fontWeight: '700', marginTop: 4 },
+  switchRow: { alignItems: 'center', gap: 12, paddingVertical: 6 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border },
+  radioOn: { borderColor: colors.primary, backgroundColor: colors.primary },
+  btnLight: { backgroundColor: '#EEF5F0' },
 });
