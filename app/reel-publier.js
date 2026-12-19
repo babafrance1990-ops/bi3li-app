@@ -16,6 +16,7 @@ export default function ReelChoisir() {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const [mode, setMode] = useState('video'); // video | photos
+  const SHOW_PHOTOS_MODE = false; // mode « Photos et texte » masqué pour l'instant (code conservé)
   const [busy, setBusy] = useState(false);
   const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
@@ -61,9 +62,11 @@ export default function ReelChoisir() {
         <Pressable style={[s.segBtn, mode === 'video' && s.segOn]} onPress={() => setMode('video')}>
           <Text style={[s.segTxt, mode === 'video' && s.segTxtOn]}>{ar ? 'فيديو' : 'Vidéo'}</Text>
         </Pressable>
-        <Pressable style={[s.segBtn, mode === 'photos' && s.segOn]} onPress={() => setMode('photos')}>
-          <Text style={[s.segTxt, mode === 'photos' && s.segTxtOn]}>{ar ? 'صور ونص' : 'Photos et texte'}</Text>
-        </Pressable>
+        {SHOW_PHOTOS_MODE && (
+          <Pressable style={[s.segBtn, mode === 'photos' && s.segOn]} onPress={() => setMode('photos')}>
+            <Text style={[s.segTxt, mode === 'photos' && s.segTxtOn]}>{ar ? 'صور ونص' : 'Photos et texte'}</Text>
+          </Pressable>
+        )}
       </View>
       {mode === 'video' ? (
         <>
