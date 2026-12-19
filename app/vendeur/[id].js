@@ -44,7 +44,7 @@ const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 
 
 export default function Vendeur() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
-  const { id } = useLocalSearchParams();
+  const { id, tab: startTab } = useLocalSearchParams();
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -61,7 +61,7 @@ export default function Vendeur() {
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
   const [contactOpen, setContactOpen] = useState(false);
-  const [tab, setTab] = useState('ads'); // onglets de la boutique : Annonces | Reels
+  const [tab, setTab] = useState(startTab === 'reels' ? 'reels' : 'ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
@@ -295,7 +295,8 @@ export default function Vendeur() {
       <Stack.Screen options={{ title: name }} />
       <FlatList
         data={tab === 'ads' ? (ads || []) : (reels || [])}
-        numColumns={2}
+        key={tab}
+        numColumns={tab === 'ads' ? 2 : 3}
         keyExtractor={(a) => a.id}
         renderItem={({ item, index }) => tab === 'ads'
           ? <AdCard ad={item} list={ads} compact />
@@ -367,7 +368,7 @@ const s = StyleSheet.create({
   tabOn: { backgroundColor: colors.primary },
   tabTxt: { fontWeight: '800', color: colors.text, fontSize: 14 },
   tabTxtOn: { color: '#fff' },
-  reelTile: { flex: 1, margin: 3, aspectRatio: 9 / 12, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'center', alignItems: 'center' },
+  reelTile: { flex: 1, margin: 1, aspectRatio: 9 / 16, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'center', alignItems: 'center' },
   reelShade: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   reelCap: { position: 'absolute', left: 6, right: 6, bottom: 6, color: '#fff', fontSize: 12, fontWeight: '700' },
   btnS: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
