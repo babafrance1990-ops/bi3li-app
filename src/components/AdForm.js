@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKbHeight } from '../useKbPad';
 import { Ionicons } from './Ion';
+import ShareArrow from './ShareArrow';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { adCache, api, mediaUrl, priceText } from '../api';
@@ -667,7 +668,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
           </Pressable>
         </View>
         <Pressable style={[s.okBtn, s.okOutline]} onPress={() => Share.share({ message: msg }).catch(() => {})}>
-          <Ionicons name="share-social-outline" size={20} color={colors.text} />
+          <ShareArrow size={20} color={colors.text} />
           <Text style={[s.okBtnTxt, { color: colors.text, fontSize: 15, fontWeight: '700' }]}>{t('shareMore')}</Text>
         </Pressable>
       </>

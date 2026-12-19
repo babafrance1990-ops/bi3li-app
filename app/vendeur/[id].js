@@ -16,8 +16,9 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { BadgeCheck, Bell, Play, Share2, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
 import ReelsScreen from '../../src/components/ReelsScreen';
+import ShareArrow from '../../src/components/ShareArrow';
 import { IconText } from '../../src/components/Icon';
 
 const T = {
@@ -152,7 +153,7 @@ export default function Vendeur() {
             )}
             {shareLink && (
               <Pressable hitSlop={8} accessibilityLabel={t('share')} style={s.iconBtn} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}>
-                <Share2 size={19} color={colors.primaryDark} strokeWidth={2} />
+                <ShareArrow size={20} color={colors.primaryDark} />
               </Pressable>
             )}
           </View>
