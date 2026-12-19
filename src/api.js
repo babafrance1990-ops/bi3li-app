@@ -60,7 +60,9 @@ export const api = {
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
   // Reels : liste, publication, signalement, suppression
-  reels: () => request('/api/reels'),
+  reels: (only) => request('/api/reels' + (only === 'follow' ? '?only=follow' : '')),
+  reelLike: (id, on) => request('/api/reels/' + id + '/like', { method: 'POST', body: { on } }),
+  reelSave: (id, on) => request('/api/reels/' + id + '/save', { method: 'POST', body: { on } }),
   reelAdd: (body) => request('/api/reels', { method: 'POST', body }),
   reelReport: (id, reason) => request('/api/reels/' + id + '/report', { method: 'POST', body: { reason } }),
   reelDelete: (id) => request('/api/reels/' + id, { method: 'DELETE' }),

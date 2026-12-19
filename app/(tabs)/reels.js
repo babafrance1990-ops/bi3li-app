@@ -1,25 +1,25 @@
 // Reels : vidéos courtes en plein écran, à faire défiler vers le haut ou le bas.
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { rotStyle } from '../../src/reelRot';
+import { ActivityIndicator, Alert, FlatList, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clapperboard, Flag, Plus, Trash2 } from 'lucide-react-native';
+import { Clapperboard, Flag, Heart, MessageCircle, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
 import { api, mediaUrl } from '../../src/api';
+import { rotStyle } from '../../src/reelRot';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors } from '../../src/theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, ar }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
   const { width: winW } = useWindowDimensions();
   const player = useVideoPlayer(mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
   useEffect(() => {
     if (!active) { player.pause(); return; }
-    const start = reel.start || 0, end = start + (reel.dur || 45);
+    const start = reel.start || 0, end = start + (reel.dur || 60);
     player.currentTime = start;
     player.play();
     // Bouclage sur la partie choisie
@@ -32,18 +32,42 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, ar }) {
       <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
       <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
       {!!reel.overlay && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>}
-      <View style={s.bottom} pointerEvents="none">
-        <Text style={s.seller}>{reel.seller?.name || ''}</Text>
+      <View style={s.bottom}>
+        <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
       </View>
-      <View style={s.side}>
+      <View style={s.rail}>
+        {!mine && (
+          <Pressable style={s.railBtn} onPress={() => onFollow(reel)}>
+            <View style={[s.avatar, reel.followed && s.avatarOn]}>
+              <Text style={s.avatarTxt}>{reel.seller?.name?.[0] || '?'}</Text>
+            </View>
+            {!reel.followed && <View style={s.plus}><Plus size={12} color="#fff" /></View>}
+          </Pressable>
+        )}
+        <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
+          <Heart size={28} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
+          <Text style={s.railTxt}>{reel.likes || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
+          <MessageCircle size={28} color="#fff" />
+          <Text style={s.railTxt}>{reel.comments || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
+          <Star size={28} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
+          <Text style={s.railTxt}>{reel.saves || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
+          <Share2 size={26} color="#fff" />
+          <Text style={s.railTxt}>{ar ? 'مشاركة' : 'Partager'}</Text>
+        </Pressable>
         {mine ? (
-          <Pressable style={s.sideBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={24} color="#fff" />
+          <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
+            <Trash2 size={26} color="#fff" />
           </Pressable>
         ) : (
-          <Pressable style={s.sideBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={24} color="#fff" />
+          <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
+            <Flag size={26} color="#fff" />
           </Pressable>
         )}
       </View>
@@ -56,16 +80,44 @@ export default function Reels() {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState('pour'); // pour | abo
   const [list, setList] = useState(null);
   const [height, setHeight] = useState(0);
   const [idx, setIdx] = useState(0);
 
-  const load = useCallback(() => {
-    api.reels().then((d) => setList(d.reels || [])).catch(() => setList([]));
+  const load = useCallback((which) => {
+    api.reels(which === 'abo' ? 'follow' : undefined).then((d) => setList(d.reels || [])).catch(() => setList([]));
   }, []);
-  useEffect(() => { if (ready && user) { setList(null); load(); } }, [ready, user, load]);
+  useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
+
+  // Met à jour un reel dans la liste (sans recharger)
+  function patch(id, change) {
+    setList((l) => l && l.map((r) => (r.id === id ? { ...r, ...change(r) } : r)));
+  }
+  function like(reel) {
+    const on = !reel.liked;
+    patch(reel.id, (r) => ({ liked: on, likes: Math.max(0, (r.likes || 0) + (on ? 1 : -1)) }));
+    api.reelLike(reel.id, on).catch(() => patch(reel.id, (r) => ({ liked: !on, likes: Math.max(0, (r.likes || 0) + (on ? -1 : 1)) })));
+  }
+  function save(reel) {
+    const on = !reel.saved;
+    patch(reel.id, (r) => ({ saved: on, saves: Math.max(0, (r.saves || 0) + (on ? 1 : -1)) }));
+    api.reelSave(reel.id, on).catch(() => patch(reel.id, (r) => ({ saved: !on, saves: Math.max(0, (r.saves || 0) + (on ? -1 : 1)) })));
+  }
+  function follow(reel) {
+    if (!user) return router.push('/connexion');
+    const on = !reel.followed;
+    patch(reel.id, () => ({ followed: on }));
+    api.follow(reel.seller.id, on).catch(() => patch(reel.id, () => ({ followed: !on })));
+  }
+  function share(reel) {
+    Share.share({ message: (reel.caption || reel.seller?.name || 'Bi3li') + '\nhttps://bi3li.net' }).catch(() => {});
+  }
+  function comment() {
+    Alert.alert(ar ? 'قريباً' : 'Bientôt', ar ? 'التعليقات على الريلز ستتوفر قريباً.' : 'Les commentaires arriveront bientôt.');
+  }
 
   function report(reel) {
     Alert.alert(ar ? 'إبلاغ عن هذا الريل' : 'Signaler ce reel', ar ? 'اختر السبب' : 'Choisissez la raison', [
@@ -92,7 +144,7 @@ export default function Reels() {
   else if (!list.length) body = (
     <View style={s.center}>
       <Clapperboard size={48} color="#fff" />
-      <Text style={s.empty}>{ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment'}</Text>
+      <Text style={s.empty}>{tab === 'abo' ? (ar ? 'لا توجد ريلز من البائعين الذين تتابعهم' : 'Aucun reel de vendeurs que tu suis') : (ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment')}</Text>
     </View>
   );
   else body = (
@@ -100,7 +152,8 @@ export default function Reels() {
       data={list}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
-        <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine} onReport={report} onDelete={remove} ar={ar} />
+        <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
+          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
       )}
       pagingEnabled
       snapToInterval={height}
@@ -117,6 +170,12 @@ export default function Reels() {
     <View style={s.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
       {user && (
+        <View style={[s.tabs, { top: insets.top + 8 }]}>
+          <Pressable onPress={() => setTab('abo')}><Text style={[s.tabTxt, tab === 'abo' && s.tabOn]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text></Pressable>
+          <Pressable onPress={() => setTab('pour')}><Text style={[s.tabTxt, tab === 'pour' && s.tabOn]}>{ar ? 'لك' : 'Pour toi'}</Text></Pressable>
+        </View>
+      )}
+      {user && (
         <Pressable style={[s.publish, { top: insets.top + 8 }]} onPress={() => router.push('/reel-publier')}>
           <Plus size={18} color="#fff" />
           <Text style={s.publishText}>{ar ? 'نشر ريل' : 'Publier un reel'}</Text>
@@ -129,15 +188,23 @@ export default function Reels() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
-  bottom: { position: 'absolute', left: 16, right: 80, bottom: 24 },
-  seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
-  side: { position: 'absolute', right: 12, bottom: 24, gap: 18 },
-  sideBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  publishText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  bottom: { position: 'absolute', left: 16, right: 84, bottom: 24 },
+  seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  rail: { position: 'absolute', right: 10, bottom: 24, alignItems: 'center', gap: 16 },
+  railBtn: { alignItems: 'center', gap: 2 },
+  railTxt: { color: '#fff', fontSize: 12, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#64748b', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  avatarOn: { borderColor: colors.primary },
+  avatarTxt: { color: '#fff', fontWeight: '700', fontSize: 18 },
+  plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
+  tabs: { position: 'absolute', left: 0, right: 150, zIndex: 5, flexDirection: 'row', justifyContent: 'center', gap: 18, paddingLeft: 12 },
+  tabTxt: { color: '#fff', opacity: 0.6, fontWeight: '600', fontSize: 15 },
+  tabOn: { opacity: 1, textDecorationLine: 'underline' },
+  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   empty: { color: '#fff', fontSize: 16, textAlign: 'center' },
   btn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 10 },
