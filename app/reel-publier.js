@@ -70,18 +70,18 @@ export default function ReelChoisir() {
           <Text style={s.title}>{ar ? 'اختر الفيديو' : 'Choisir la vidéo'}</Text>
           <Text style={s.sub}>{ar ? `${REEL_MAX_SEC} ثانية كحد أقصى` : `${REEL_MAX_SEC} secondes maximum`}</Text>
           <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
-            <View style={s.ico}><Camera size={26} color={colors.primary} /></View>
+            <View style={s.ico}><Camera size={28} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'تصوير' : 'Filmer'}</Text>
           </Pressable>
           <Pressable style={s.bigBtn} onPress={() => take('library')} disabled={busy}>
-            <View style={s.ico}><Images size={26} color={colors.primary} /></View>
+            <View style={s.ico}><Images size={28} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'من المعرض' : 'Depuis la galerie'}</Text>
           </Pressable>
           {/* 3) Aide courte : ce qui est accepté et ce qui se passe ensuite */}
           <View style={s.tips}>
-            <Text style={s.tip}>{ar ? '• الصيغة العمودية (9:16) تُعرض أفضل' : '• Le format vertical (9:16) s’affiche le mieux'}</Text>
-            <Text style={s.tip}>{ar ? '• يمكنك قص الفيديو وإضافة نص في الخطوة التالية' : '• Vous pourrez couper la vidéo et ajouter un texte à l’étape suivante'}</Text>
-            <Text style={s.tip}>{ar ? '• فيديو من iCloud؟ افتحه أولاً في تطبيق الصور' : '• Vidéo dans iCloud ? Ouvrez-la d’abord dans Photos'}</Text>
+            <Text style={s.tip}>{ar ? 'الصيغة العمودية (9:16) تُعرض أفضل' : 'Le format vertical (9:16) s’affiche le mieux'}</Text>
+            <Text style={s.tip}>{ar ? 'يمكنك قص الفيديو وإضافة نص في الخطوة التالية' : 'Vous pourrez couper la vidéo et ajouter un texte à l’étape suivante'}</Text>
+            <Text style={s.tip}>{ar ? 'فيديو من iCloud؟ افتحه أولاً في تطبيق الصور' : 'Vidéo dans iCloud ? Ouvrez-la d’abord dans Photos'}</Text>
           </View>
         </>
       ) : (
@@ -89,11 +89,11 @@ export default function ReelChoisir() {
           <Text style={s.title}>{ar ? 'اختر الصور' : 'Choisir les photos'}</Text>
           <Text style={s.sub}>{ar ? `من 1 إلى ${PHOTO_MAX} صور، ${6} ثوانٍ لكل صورة` : `De 1 à ${PHOTO_MAX} photos, 6 secondes chacune`}</Text>
           <Pressable style={s.bigBtn} onPress={pickPhotos} disabled={busy}>
-            <View style={s.ico}><Images size={26} color={colors.primary} /></View>
+            <View style={s.ico}><Images size={28} color={colors.primary} /></View>
             <Text style={s.bigTxt}>{ar ? 'اختيار من المعرض' : 'Choisir dans la galerie'}</Text>
           </Pressable>
           <View style={s.tips}>
-            <Text style={s.tip}>{ar ? '• ستظهر كل صورة 6 ثوانٍ، مع نص اختياري' : '• Chaque photo reste 6 secondes, avec un texte facultatif'}</Text>
+            <Text style={s.tip}>{ar ? 'ستظهر كل صورة 6 ثوانٍ، مع نص اختياري' : 'Chaque photo reste 6 secondes, avec un texte facultatif'}</Text>
           </View>
         </>
       )}
@@ -102,7 +102,7 @@ export default function ReelChoisir() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 },
+  root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, alignItems: 'stretch' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
   seg: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 4 },
@@ -112,9 +112,9 @@ const s = StyleSheet.create({
   segTxtOn: { color: '#fff' },
   title: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: 12 },
   sub: { alignSelf: 'center', color: colors.text, fontWeight: '600', fontSize: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden', marginBottom: 8 },
-  bigBtn: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 18, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  ico: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
-  bigTxt: { color: colors.primary, fontWeight: '700', fontSize: 17, flex: 1 },
-  tips: { marginTop: 6, gap: 8, paddingHorizontal: 4 },
-  tip: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  bigBtn: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 22, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  ico: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
+  bigTxt: { color: colors.primary, fontWeight: '800', fontSize: 17, textAlign: 'center' },
+  tips: { marginTop: 4, gap: 6, padding: 14, alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border },
+  tip: { color: colors.muted, fontSize: 14, lineHeight: 21, textAlign: 'center' },
 });
