@@ -7,6 +7,7 @@ import LaunchSplash from '../src/components/LaunchSplash';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import BackButton from '../src/components/BackButton';
 import HomeButton from '../src/components/HomeButton';
 import DialogHost from '../src/components/DialogHost';
@@ -97,6 +98,7 @@ export default function RootLayout() {
   const [splash, setSplash] = useState(true); // animation du logo à l'ouverture, une fois par lancement
   return (
     <SafeAreaProvider>
+      <KeyboardProvider>
       <LangProvider>
         <AuthProvider>
           <StatusBar style="dark" />
@@ -106,6 +108,7 @@ export default function RootLayout() {
           {splash && <LaunchSplash onDone={() => setSplash(false)} />}
         </AuthProvider>
       </LangProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

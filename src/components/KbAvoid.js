@@ -1,13 +1,10 @@
 // Fond d'une fenêtre (Modal) qui contient un champ : son contenu remonte au-dessus du clavier,
-// sur iPhone (KeyboardAvoidingView) et sur Android (l'écran ne se réduit pas : on ajoute la hauteur du clavier).
-import { KeyboardAvoidingView, Platform } from 'react-native';
-import { useKbHeight } from '../useKbPad';
+// sur iPhone et Android (bibliothèque react-native-keyboard-controller).
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 export default function KbAvoid({ style, children }) {
-  const kbA = useKbHeight();
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[style, Platform.OS === 'android' && kbA > 0 && { paddingBottom: kbA + 12, justifyContent: 'flex-end' }]}>
+    <KeyboardAvoidingView behavior="padding" style={style}>
       {children}
     </KeyboardAvoidingView>
   );
