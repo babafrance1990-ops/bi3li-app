@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import Svg, { Path } from 'react-native-svg';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -58,6 +59,9 @@ export default function ReelFinaliser() {
       player.play();
     } catch { /* lecteur pas prêt */ }
   }
+  // Texte et dessin posés dans l'éditeur (mêmes positions, en fractions de l'écran)
+  const textPos = (() => { try { return overlayPos ? JSON.parse(String(overlayPos)) : { x: 0.5, y: 0.5 }; } catch { return { x: 0.5, y: 0.5 }; } })();
+  const strokes = (() => { try { return draw ? JSON.parse(String(draw)) : []; } catch { return []; } })();
   const photoList = isPhotos ? (() => { try { return JSON.parse(String(rawPhotos || '[]')); } catch { return []; } })() : [];
   const videoSecs = Math.round(Number(dur) || 0);
 
@@ -105,6 +109,18 @@ export default function ReelFinaliser() {
           ) : videoUrl && box.w > 0 ? (
             <>
               <VideoView player={player} style={rotStyle(Number(rotate) || 0, box.w, box.h)} contentFit="contain" nativeControls={false} />
+              {strokes.length > 0 && (
+                <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
+                  {strokes.map((st, i) => (
+                    <Path key={i} d={st.p.map((q, j) => (j ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ')} stroke={st.c} strokeWidth={st.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  ))}
+                </Svg>
+              )}
+              {!!overlay && (
+                <View pointerEvents="none" style={[s.textOver, { width: box.w * 0.8, left: (Number(textPos.x) || 0.5) * box.w - box.w * 0.4, top: (Number(textPos.y) || 0.5) * box.h - 18 }]}>
+                  <Text style={s.overTxt}>{String(overlay)}</Text>
+                </View>
+              )}
               <Pressable style={StyleSheet.absoluteFill} onPress={togglePlay} accessibilityLabel={ar ? 'تشغيل' : 'Lire'}>
                 <View style={s.playWrap}>
                   {playing ? <Pause size={30} color="#fff" fill="#fff" /> : <Play size={30} color="#fff" fill="#fff" />}
@@ -114,7 +130,6 @@ export default function ReelFinaliser() {
           ) : (
             <View style={s.previewDark}><Clapperboard size={34} color="#fff" /></View>
           )}
-          {!!(overlay && !isPhotos) && <Text style={s.previewTxt} numberOfLines={2}>{String(overlay)}</Text>}
           <View style={s.previewBadge}>
             {isPhotos
               ? <><Images size={13} color="#fff" /><Text style={s.previewBadgeTxt}>{ar ? `${photoList.length} صور` : `${photoList.length} photo(s)`}</Text></>
@@ -182,6 +197,8 @@ const s = StyleSheet.create({
   chipTxtOn: { color: '#fff' },
   btn: { backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
   preview: { height: 240, borderRadius: radius.l, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'flex-end' },
+  textOver: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  overTxt: { color: '#fff', fontSize: 15, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
   playWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.15)' },
   previewDark: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1f2937' },
   previewTxt: { position: 'absolute', left: 12, right: 12, top: '40%', color: '#fff', fontSize: 18, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
