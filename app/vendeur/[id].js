@@ -23,6 +23,7 @@ import { IconText } from '../../src/components/Icon';
 const T = {
   fr: {
     since: 'Membre depuis {d}', contactWa: 'Contacter sur WhatsApp', mapsBtn: 'Itinéraire', verified: 'Numéro vérifié ✓', shopOk: 'Boutique vérifiée ✓', agency: 'Agence immobilière', reactive: 'Répond vite',
+    contactT: 'Contacter {n}', contactB: 'Contacter', msgB: 'Envoyer un message', callB: 'Appeler', noMsg: 'Pas d’annonce en ligne : ouvrez une annonce pour écrire.',
     followers: '{n} abonné(s)', follow: '+ Suivre', following: '✓ Abonné', ads: 'Annonces ({n})', noAds: 'Aucune annonce en ligne.', reelsT: 'Reels ({n})', noReels: 'Aucun reel publié.',
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
@@ -31,6 +32,7 @@ const T = {
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
+    contactT: 'تواصل مع {n}', contactB: 'تواصل', msgB: 'أرسل رسالة', callB: 'اتصال', noMsg: 'لا يوجد إعلان منشور: افتح إعلاناً لتكتب.',
     followers: 'المتابعون: {n}', follow: '+ متابعة', following: '✓ تتابعه', ads: 'الإعلانات ({n})', noAds: 'لا توجد إعلانات منشورة.', reelsT: 'ريلز ({n})', noReels: 'لا توجد ريلز منشورة.',
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
@@ -58,6 +60,7 @@ export default function Vendeur() {
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
+  const [contactOpen, setContactOpen] = useState(false);
   const [tab, setTab] = useState('ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
@@ -70,6 +73,25 @@ export default function Vendeur() {
   useEffect(() => { load(); }, [load]);
 
   if (u === false) return <Text style={{ padding: 20 }}>{T[lang].err}</Text>;
+
+  // Contacter : message (via une annonce du vendeur) ou appel (numéro de l'annonce), comme la fiche annonce
+  const contactAd = (ads || [])[0];
+  const contactPhone = String(contactAd?.phone || '').replace(/[^0-9]/g, '');
+  async function sendMsg() {
+    setContactOpen(false);
+    if (!user) { router.push('/connexion'); return; }
+    if (!contactAd) { notify(t('noMsg')); return; }
+    try {
+      const r = await api.openConv(contactAd.id);
+      router.push({ pathname: '/conversation/[id]', params: { id: r.id, adId: contactAd.id } });
+    } catch (e) { notify(e.code === 'own_ad' ? (lang === 'ar' ? 'هذا إعلانك.' : 'C’est votre annonce.') : t('err')); }
+  }
+  function callSeller() {
+    setContactOpen(false);
+    if (!contactPhone) return;
+    api.contact(contactAd.id, 'call').catch(() => {});
+    Linking.openURL('tel:+222' + contactPhone).catch(() => {});
+  }
   if (!u) return <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />;
 
   const shop = u.shop;
@@ -185,6 +207,11 @@ export default function Vendeur() {
                 <Text style={[s.btnTxtS, u.following && { color: colors.primaryDark }]}>{u.following ? t('following') : t('follow')}</Text>
               </Pressable>
             )}
+            {!me && (
+              <Pressable style={[s.btnS, s.btnLight, { flex: 1 }]} onPress={() => setContactOpen(true)}>
+                <Text style={[s.btnTxtS, { color: colors.primaryDark }]}>{t('contactB')}</Text>
+              </Pressable>
+            )}
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
             {/* Équipe : créer la boutique de ce vendeur s'il n'en a pas encore (même formulaire que pour une boutique existante) */}
             {(u.teamPost || u.shopOk) && !shop && u.phone && (
@@ -288,6 +315,20 @@ export default function Vendeur() {
       {/* Reels de la boutique, en plein écran : défilement comme l'onglet Reels */}
       <Modal visible={reelsOpen !== false} animationType="slide" onRequestClose={() => setReelsOpen(false)}>
         {reelsOpen !== false && <ReelsScreen sellerId={id} startAt={reelsOpen} onBack={() => setReelsOpen(false)} />}
+      </Modal>
+
+      {/* Feuille Contacter : message ou appel */}
+      <Modal visible={contactOpen} transparent animationType="fade" onRequestClose={() => setContactOpen(false)}>
+        <Pressable style={s.overlay} onPress={() => setContactOpen(false)}>
+          <Pressable style={s.sheet} onPress={() => {}}>
+            <Text style={s.sheetT}>{t('contactT', { n: name })}</Text>
+            <Pressable style={[s.btn, s.btnMain]} onPress={sendMsg}><Text style={s.btnTxt}>{t('msgB')}</Text></Pressable>
+            {!!contactPhone && (
+              <Pressable style={[s.btn, s.btnMain]} onPress={callSeller}><Text style={s.btnTxt}>{t('callB')}</Text></Pressable>
+            )}
+            <Pressable style={[s.btn, s.btnLight]} onPress={() => setContactOpen(false)}><Text style={[s.btnTxt, { color: colors.primaryDark }]}>{t('cancel')}</Text></Pressable>
+          </Pressable>
+        </Pressable>
       </Modal>
 
       {/* Écrire un avis */}
