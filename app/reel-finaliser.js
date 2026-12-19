@@ -1,9 +1,9 @@
 // Reel, étape 3 : légende, annonce liée (facultatif), durée de visibilité, puis envoi.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import Svg, { Path } from 'react-native-svg';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Clapperboard, Images, Pause, Play, Plus } from 'lucide-react-native';
@@ -39,18 +39,23 @@ export default function ReelFinaliser() {
   const videoUrl = !isPhotos && remoteParam ? mediaUrl(String(remoteParam)) : null;
   const player = useVideoPlayer(videoUrl, (p) => { p.loop = false; p.muted = false; });
   const [playing, setPlaying] = useState(false);
+  useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   const [box, setBox] = useState({ w: 0, h: 0 });
   const rangeStart = Number(start) || 0;
   const rangeEnd = rangeStart + (Number(dur) || 60);
   useEffect(() => {
     if (!videoUrl) return;
+    // Première image visible : lecture très courte en silence, puis retour au début (sinon l'aperçu reste noir)
+    const prime = () => { try { player.muted = true; player.currentTime = rangeStart; player.play(); setTimeout(() => { try { player.pause(); player.currentTime = rangeStart; player.muted = false; } catch {} }, 250); } catch {} };
+    const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay') prime(); });
+    if (player.status === 'readyToPlay') prime();
     const id = setInterval(() => {
       try {
         if (player.playing && player.currentTime >= rangeEnd - 0.2) { player.currentTime = rangeStart; }
         setPlaying(player.playing);
       } catch { /* lecteur pas prêt */ }
     }, 250);
-    return () => { clearInterval(id); try { player.pause(); } catch {} };
+    return () => { clearInterval(id); sub.remove(); try { player.pause(); } catch {} };
   }, [player, videoUrl, rangeStart, rangeEnd]);
   function togglePlay() {
     try {

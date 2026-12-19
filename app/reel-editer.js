@@ -1,8 +1,8 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ArrowRight, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
@@ -63,6 +63,8 @@ export default function ReelEditer() {
     return () => { alive = false; };
   }, [uri]);
   const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+  // Quitter l'éditeur (étape suivante, retour) : la vidéo s'arrête, sinon elle continue en arrière-plan
+  useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
   useEffect(() => {
