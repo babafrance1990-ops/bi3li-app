@@ -364,7 +364,7 @@ const s = StyleSheet.create({
   tabTxt: { color: '#fff', fontWeight: '700', fontSize: 16, paddingBottom: 4, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
   tabOff: { opacity: 0.8 },
   tabOn: { opacity: 1, borderBottomWidth: 2, borderBottomColor: '#fff' },
-  camBtn: { position: 'absolute', right: 112, zIndex: 5, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  camBtn: { position: 'absolute', left: 60, zIndex: 5, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
