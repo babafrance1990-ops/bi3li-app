@@ -160,7 +160,7 @@ export default function Connexion() {
             onChangeText={(v) => { setCode(v); if (v.length === 4) confirmRef.current?.focus(); }} />
           <Text style={[s.label, rtl && s.labelRtl]}>{L.code2}</Text>
           <PinField inputRef={confirmRef} style={[input, s.pin]} value={code2}
-            onChangeText={(v) => { setCode2(v); if (v.length === 4) toEnd(); }} />
+            onChangeText={(v) => setCode2(v)} />
           {code2.length === 4 && code !== code2 && <Text style={s.err}>{t('errSame')}</Text>}
           <View style={[s.termsRow, rtl && { flexDirection: 'row-reverse' }]}>
             <Pressable onPress={() => { setTerms(!terms); setErr(''); }} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: terms }}
