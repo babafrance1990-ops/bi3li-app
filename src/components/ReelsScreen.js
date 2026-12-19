@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platfo
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Clapperboard, Flag, Heart, MessageCircle, Plus, Search, Share2, Star, Trash2, X } from 'lucide-react-native';
+import { Bookmark, ChevronLeft, Clapperboard, Flag, Forward, Heart, MessageCircleMore, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
@@ -79,19 +79,19 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
-          <Heart size={46} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
+          <Heart size={46} color={reel.liked ? '#fe2c55' : '#fff'} fill={reel.liked ? '#fe2c55' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircle size={46} color="#fff" />
+          <MessageCircleMore size={46} color="#fff" strokeWidth={2} />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
-          <Star size={46} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
+          <Bookmark size={46} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <Share2 size={44} color="#fff" />
+          <Forward size={46} color="#fff" strokeWidth={2} />
         </Pressable>
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
