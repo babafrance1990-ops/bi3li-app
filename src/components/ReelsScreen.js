@@ -79,19 +79,19 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
-          <Heart size={46} color={reel.liked ? '#fe2c55' : '#fff'} fill={reel.liked ? '#fe2c55' : '#fff'} strokeWidth={2} />
+          <Heart size={30} color={reel.liked ? '#fe2c55' : '#fff'} fill={reel.liked ? '#fe2c55' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircleMore size={46} color="#fff" strokeWidth={2} />
+          <MessageCircleMore size={30} color="#fff" strokeWidth={2} />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
-          <Bookmark size={46} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : '#fff'} strokeWidth={2} />
+          <Bookmark size={30} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <Forward size={46} color="#fff" strokeWidth={2} />
+          <Forward size={30} color="#fff" strokeWidth={2} />
         </Pressable>
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
@@ -332,9 +332,9 @@ const s = StyleSheet.create({
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
   search: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  rail: { position: 'absolute', right: 6, bottom: 96, alignItems: 'center', gap: 22 },
-  railBtn: { width: 80, alignItems: 'center', gap: 6 },
-  railTxt: { color: '#fff', fontSize: 17, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
+  rail: { position: 'absolute', right: 6, bottom: 96, alignItems: 'center', gap: 16 },
+  railBtn: { width: 60, alignItems: 'center', gap: 2 },
+  railTxt: { color: '#fff', fontSize: 13, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
   avatar: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   avatarOn: { borderColor: colors.primary },
   avatarTxt: { color: '#fff', fontWeight: '800', fontSize: 28 },
