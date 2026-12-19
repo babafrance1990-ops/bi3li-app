@@ -2,6 +2,7 @@
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
+import Svg, { Path } from 'react-native-svg';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
@@ -54,6 +55,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+          {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
           {!!reel.overlay && (reel.overlayPos ? (
             <View pointerEvents="none" style={[s.overlayAt, { left: (reel.overlayPos.x * 100) + '%', top: (reel.overlayPos.y * 100) + '%' }]}>
               <Text style={s.overlay}>{reel.overlay}</Text>
@@ -100,6 +102,17 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         )}
       </View>
     </View>
+  );
+}
+
+// Dessin enregistré avec le reel (coordonnées 0..1 de l'écran)
+function DrawLayer({ strokes }) {
+  return (
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
+      {strokes.map((st, i) => (
+        <Path key={i} d={st.p.map((q, j) => (j ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ')} stroke={st.c} strokeWidth={st.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </Svg>
   );
 }
 

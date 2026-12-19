@@ -1,67 +1,152 @@
-// Reel, étape 2 : vidéo plein écran, texte à placer au doigt (glisser), rotation.
-// Barre du haut comme WhatsApp : fermer à gauche ; tourner et texte à droite. Envoi à l'étape suivante.
-import { useMemo, useRef, useState } from 'react';
+// Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
+// Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowRight, RotateCw, Type, X } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
+import { ArrowRight, Pencil, RotateCw, Type, Undo2, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
 
+const MIN_SEC = 1;
+const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
 const clamp = (v) => Math.min(0.95, Math.max(0.05, v));
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const fmt = (s) => { const x = Math.round(s); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
 
 export default function ReelEditer() {
   const { uri, dur } = useLocalSearchParams();
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
+  const total = Math.max(MIN_SEC, Math.round(Number(dur) || 60));
+
   const [overlay, setOverlay] = useState('');
   const [editing, setEditing] = useState(false);
-  const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // position du texte, en fraction de la vidéo
+  const [drawing, setDrawing] = useState(false);
+  const [color, setColor] = useState(COLORS[0]);
+  const [strokes, setStrokes] = useState([]);
+  const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
   const [rot, setRot] = useState(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = true; p.muted = false; p.play(); });
+  const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
+  const [tlW, setTlW] = useState(0);
 
-  // Glisser le texte au doigt : on part de la position courante et on ajoute le déplacement
-  const start = useRef(pos);
-  const boxRef = useRef(box);
-  boxRef.current = box;
-  const pan = useMemo(() => PanResponder.create({
+  const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+
+  // Lecture seulement sur le montage choisi : on revient au début quand on sort de la plage
+  const playerRef = useRef(player); playerRef.current = player;
+  const rRef = useRef(range); rRef.current = range;
+  useEffect(() => {
+    const id = setInterval(() => {
+      const p = playerRef.current;
+      if (!p) return;
+      const r = rRef.current;
+      if (p.currentTime >= r.end - 0.1 || p.currentTime < r.start - 0.3) {
+        p.currentTime = r.start;
+        p.play();
+      }
+    }, 150);
+    return () => clearInterval(id);
+  }, []);
+
+  // Poignées du montage : on part de la plage courante et on ajoute le glissement
+  const grab = useRef(null);
+  const tlRef = useRef(0); tlRef.current = tlW;
+  function handle(which) {
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => { grab.current = { ...rRef.current }; },
+      onPanResponderMove: (_, g) => {
+        if (!tlRef.current) return;
+        const d = (g.dx / tlRef.current) * total;
+        const g0 = grab.current;
+        if (!g0) return;
+        setRange(which === 'start'
+          ? { start: Math.min(Math.max(0, g0.start + d), g0.end - MIN_SEC), end: g0.end }
+          : { start: g0.start, end: Math.max(Math.min(total, g0.end + d), g0.start + MIN_SEC) });
+      },
+    });
+  }
+  const startPan = useMemo(() => handle('start'), [total]);
+  const endPan = useMemo(() => handle('end'), [total]);
+
+  // Texte à glisser sur l'écran
+  const textStart = useRef(pos);
+  const boxRef = useRef(box); boxRef.current = box;
+  const textPan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { start.current = pos; },
+    onPanResponderGrant: () => { textStart.current = pos; },
     onPanResponderMove: (_, g) => {
       const b = boxRef.current;
       if (!b.w || !b.h) return;
-      setPos({ x: clamp(start.current.x + g.dx / b.w), y: clamp(start.current.y + g.dy / b.h) });
+      setPos({ x: clamp(textStart.current.x + g.dx / b.w), y: clamp(textStart.current.y + g.dy / b.h) });
     },
   }), [pos]);
 
+  // Dessin au doigt : coordonnées normalisées (0..1) sur l'écran
+  const colorRef = useRef(color); colorRef.current = color;
+  const current = useRef(null);
+  const norm = (e) => [clamp01(e.nativeEvent.locationX / boxRef.current.w), clamp01(e.nativeEvent.locationY / boxRef.current.h)];
+  const drawPan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (e) => {
+      current.current = { c: colorRef.current, w: 0.012, p: [norm(e)] };
+      setStrokes((a) => [...a, current.current]);
+    },
+    onPanResponderMove: (e) => {
+      if (!current.current) return;
+      current.current = { ...current.current, p: [...current.current.p, norm(e)] };
+      const next = current.current;
+      setStrokes((a) => [...a.slice(0, -1), next]);
+    },
+    onPanResponderRelease: () => { current.current = null; },
+  }), []);
+
   function next() {
+    const start = Math.round(range.start);
+    const len = Math.max(MIN_SEC, Math.round(range.end - range.start));
+    const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     router.push({
       pathname: '/reel-finaliser',
-      params: { uri: String(uri), dur: String(dur), overlay: overlay.trim(), overlayPos: JSON.stringify(pos), rotate: String(rot) },
+      params: {
+        uri: String(uri), dur: String(len), start: String(start),
+        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), rotate: String(rot),
+        draw: JSON.stringify(draw),
+      },
     });
   }
 
   const hasText = !!overlay.trim();
+  const dw = range.end - range.start;
+  const left = total ? (range.start / total) * tlW : 0;
+  const width = total ? (dw / total) * tlW : 0;
 
   return (
     <View style={s.root}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* Vidéo plein écran */}
+      {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {box.w > 0 && <VideoView player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
 
-        {/* Texte déplaçable */}
-        {hasText && box.w > 0 && (
-          <View
-            {...pan.panHandlers}
-            style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}
-          >
+        {strokes.length > 0 && (
+          <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
+            {strokes.map((st, i) => (
+              <Path key={i} d={st.p.map((q, j) => (j ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ')} stroke={st.c} strokeWidth={st.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+          </Svg>
+        )}
+
+        {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
+
+        {hasText && box.w > 0 && !drawing && (
+          <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
             <Text style={s.overlay}>{overlay}</Text>
           </View>
         )}
@@ -76,7 +161,10 @@ export default function ReelEditer() {
           <Pressable style={s.round} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
             <RotateCw size={20} color="#fff" />
           </Pressable>
-          <Pressable style={[s.round, editing && s.roundOn]} onPress={() => setEditing((e) => !e)} accessibilityLabel={ar ? 'نص' : 'Texte'}>
+          <Pressable style={[s.round, drawing && s.roundOn]} onPress={() => { setDrawing((d) => !d); setEditing(false); }} accessibilityLabel={ar ? 'رسم' : 'Dessiner'}>
+            <Pencil size={20} color="#fff" />
+          </Pressable>
+          <Pressable style={[s.round, editing && s.roundOn]} onPress={() => { setEditing((e) => !e); setDrawing(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
             <Type size={22} color="#fff" />
           </Pressable>
         </View>
@@ -84,31 +172,53 @@ export default function ReelEditer() {
 
       {/* Saisie du texte */}
       {editing && (
-        <View style={[s.textPanel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-          <TextInput
-            style={s.input}
-            value={overlay}
-            onChangeText={setOverlay}
-            maxLength={120}
-            autoFocus
-            placeholderTextColor="#9ca3af"
-            placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'}
-          />
-          <Pressable style={s.ok} onPress={() => setEditing(false)}>
-            <Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text>
-          </Pressable>
+        <View style={[s.panel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <TextInput style={s.input} value={overlay} onChangeText={setOverlay} maxLength={120} autoFocus
+            placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
+          <Pressable style={s.ok} onPress={() => setEditing(false)}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
         </View>
       )}
 
-      {/* Bas : aide et envoi */}
-      {!editing && (
-        <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-          <Text style={s.hint}>
-            {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اضغط على T لإضافة نص' : 'Touchez T pour ajouter un texte')}
-          </Text>
-          <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
-            <ArrowRight size={26} color="#fff" />
+      {/* Mode dessin : couleurs et annulation */}
+      {drawing && (
+        <View style={[s.panel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={s.swatches}>
+            {COLORS.map((c) => (
+              <Pressable key={c} onPress={() => setColor(c)} style={[s.swatch, { backgroundColor: c }, color === c && s.swatchOn]} />
+            ))}
+          </View>
+          <Pressable style={s.round} onPress={() => setStrokes((a) => a.slice(0, -1))} accessibilityLabel={ar ? 'تراجع' : 'Annuler le trait'}>
+            <Undo2 size={20} color="#fff" />
           </Pressable>
+          <Pressable style={s.ok} onPress={() => setDrawing(false)}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
+        </View>
+      )}
+
+      {/* Bas : montage et envoi */}
+      {!editing && !drawing && (
+        <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={s.timelineWrap}>
+            <View style={s.timeLabels}>
+              <Text style={s.timeTxt}>{fmt(range.start)}</Text>
+              <Text style={s.timeTxt}>{ar ? `${Math.round(dw)} ث` : `${Math.round(dw)} s`}</Text>
+              <Text style={s.timeTxt}>{fmt(range.end)}</Text>
+            </View>
+            <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
+              <View style={s.tlDim} />
+              <View style={[s.tlSel, { left, width: Math.max(14, width) }]}>
+                <View style={s.handle} {...startPan.panHandlers} />
+                <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers} />
+              </View>
+            </View>
+          </View>
+          <View style={s.row}>
+            <Text style={s.hint} numberOfLines={2}>
+              {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Glissez les poignées pour couper la vidéo')}
+            </Text>
+            <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
+              <ArrowRight size={26} color="#fff" />
+            </Pressable>
+          </View>
         </View>
       )}
     </View>
@@ -124,11 +234,23 @@ const s = StyleSheet.create({
   topRight: { flexDirection: 'row', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: colors.primary },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  hint: { flex: 1, color: '#fff', fontSize: 14, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
+  timelineWrap: { gap: 4 },
+  timeLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  timeTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  timeline: { height: 44, borderRadius: 8, backgroundColor: '#1f2937', overflow: 'hidden', justifyContent: 'center' },
+  tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)' },
+  tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#facc15', borderRadius: 6, backgroundColor: 'rgba(250,204,21,0.15)' },
+  handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#facc15', borderRadius: 6 },
+  handleEnd: { left: undefined, right: -14 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  hint: { flex: 1, color: '#fff', fontSize: 13, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
   send: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  textPanel: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(0,0,0,0.7)' },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(0,0,0,0.7)' },
   input: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16 },
+  swatches: { flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center' },
+  swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
+  swatchOn: { borderColor: '#fff' },
   ok: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 },
   okTxt: { color: '#fff', fontWeight: '800' },
 });
