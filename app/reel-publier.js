@@ -30,6 +30,8 @@ export default function ReelChoisir() {
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
       router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر تحميل الفيديو' : 'Vidéo non chargée', ar ? 'إذا كانت الفيديو في iCloud، افتحها أولاً في تطبيق الصور وانتظر تحميلها، ثم أعد المحاولة.' : 'Si la vidéo est dans iCloud, ouvrez-la d’abord dans Photos, attendez son téléchargement, puis réessayez.');
     } finally { setBusy(false); }
   }
 
@@ -43,6 +45,8 @@ export default function ReelChoisir() {
       if (r.canceled || !r.assets?.length) return;
       const photos = r.assets.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
       router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify(photos) } });
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر تحميل الصور' : 'Photos non chargées', ar ? 'إذا كانت الصور في iCloud، افتحها أولاً في تطبيق الصور ثم أعد المحاولة.' : 'Si les photos sont dans iCloud, ouvrez-les d’abord dans Photos, puis réessayez.');
     } finally { setBusy(false); }
   }
 
@@ -77,6 +81,7 @@ export default function ReelChoisir() {
           <View style={s.tips}>
             <Text style={s.tip}>{ar ? '• الصيغة العمودية (9:16) تُعرض أفضل' : '• Le format vertical (9:16) s’affiche le mieux'}</Text>
             <Text style={s.tip}>{ar ? '• يمكنك قص الفيديو وإضافة نص في الخطوة التالية' : '• Vous pourrez couper la vidéo et ajouter un texte à l’étape suivante'}</Text>
+            <Text style={s.tip}>{ar ? '• فيديو من iCloud؟ افتحه أولاً في تطبيق الصور' : '• Vidéo dans iCloud ? Ouvrez-la d’abord dans Photos'}</Text>
           </View>
         </>
       ) : (
