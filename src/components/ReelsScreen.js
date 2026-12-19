@@ -7,11 +7,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platfo
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-(m, names) => {
-    const list = names.split(',').map((x) => x.trim()).filter(Boolean);
-    for (const n of ['Search', 'X']) if (!list.includes(n)) list.push(n);
-    return "import { " + list.join(', ') + " } from 'lucide-react-native';";
-  }
+import { Search, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
