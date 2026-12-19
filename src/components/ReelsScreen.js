@@ -71,28 +71,27 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
-          <Heart size={28} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
+          <Heart size={30} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircle size={28} color="#fff" />
+          <MessageCircle size={30} color="#fff" />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
-          <Star size={28} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
+          <Star size={30} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <Share2 size={26} color="#fff" />
-          <Text style={s.railTxt}>{ar ? 'مشاركة' : 'Partager'}</Text>
+          <Share2 size={28} color="#fff" />
         </Pressable>
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={26} color="#fff" />
+            <Trash2 size={28} color="#fff" />
           </Pressable>
         ) : (
           <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={26} color="#fff" />
+            <Flag size={28} color="#fff" />
           </Pressable>
         )}
       </View>
@@ -252,23 +251,29 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </KeyboardAvoidingView>
         </View>
       </Modal>
-      {sellerId && (
-        <Pressable style={[s.back, { top: insets.top + 8 }]} onPress={onBack} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
-          <ChevronLeft size={24} color="#fff" />
-        </Pressable>
-      )}
-      {user && !sellerId && (
-        <View style={[s.tabs, { top: insets.top + 8 }]}>
-          <Pressable onPress={() => setTab('abo')}><Text style={[s.tabTxt, tab === 'abo' && s.tabOn]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text></Pressable>
-          <Pressable onPress={() => setTab('pour')}><Text style={[s.tabTxt, tab === 'pour' && s.tabOn]}>{ar ? 'لك' : 'Pour toi'}</Text></Pressable>
-        </View>
-      )}
-      {user && !sellerId && (
-        <Pressable style={[s.publish, { top: insets.top + 8 }]} onPress={() => router.push('/reel-publier')}>
-          <Plus size={18} color="#fff" />
-          <Text style={s.publishText}>{ar ? 'نشر ريل' : 'Publier un reel'}</Text>
-        </Pressable>
-      )}
+      <View style={[s.topBar, { top: insets.top + 6 }]}>
+        {sellerId && (
+          <Pressable style={s.back} onPress={onBack} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+            <ChevronLeft size={24} color="#fff" />
+          </Pressable>
+        )}
+        {user && !sellerId && (
+          <View style={s.tabs}>
+            <Pressable onPress={() => setTab('abo')} hitSlop={8}>
+              <Text style={[s.tabTxt, tab === 'abo' ? s.tabOn : s.tabOff]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text>
+            </Pressable>
+            <Pressable onPress={() => setTab('pour')} hitSlop={8}>
+              <Text style={[s.tabTxt, tab === 'pour' ? s.tabOn : s.tabOff]}>{ar ? 'لك' : 'Pour toi'}</Text>
+            </Pressable>
+          </View>
+        )}
+        {user && !sellerId && (
+          <Pressable style={s.publish} onPress={() => router.push('/reel-publier')}>
+            <Plus size={16} color="#fff" />
+            <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -285,16 +290,18 @@ const s = StyleSheet.create({
   seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   rail: { position: 'absolute', right: 10, bottom: 24, alignItems: 'center', gap: 16 },
-  railBtn: { alignItems: 'center', gap: 2 },
-  railTxt: { color: '#fff', fontSize: 12, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  railBtn: { width: 56, alignItems: 'center', gap: 4 },
+  railTxt: { color: '#fff', fontSize: 13, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
   avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#64748b', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   avatarOn: { borderColor: colors.primary },
   avatarTxt: { color: '#fff', fontWeight: '700', fontSize: 18 },
   plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
-  back: { position: 'absolute', left: 12, zIndex: 6, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  tabs: { position: 'absolute', left: 0, right: 150, zIndex: 5, flexDirection: 'row', justifyContent: 'center', gap: 18, paddingLeft: 12 },
-  tabTxt: { color: '#fff', opacity: 0.6, fontWeight: '600', fontSize: 15 },
-  tabOn: { opacity: 1, textDecorationLine: 'underline' },
+  topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 },
+  tabTxt: { color: '#fff', fontWeight: '700', fontSize: 16, paddingBottom: 4, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
+  tabOff: { opacity: 0.8 },
+  tabOn: { opacity: 1, borderBottomWidth: 2, borderBottomColor: '#fff' },
   publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
