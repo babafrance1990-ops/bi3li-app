@@ -43,7 +43,16 @@ export default function ReelEditer() {
   useEffect(() => {
     let alive = true;
     if (!uri) return;
-    uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); })
+    // Le téléphone peut encore copier la vidéo : on réessaie jusqu'à 3 fois avant d'afficher une erreur
+    const sendOnce = async (tries) => {
+      try { return await uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); }); }
+      catch (e) {
+        if (e.code === 'big' || tries >= 3) throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        return sendOnce(tries + 1);
+      }
+    };
+    sendOnce(1)
       .then((u) => { if (alive) setRemote(u); })
       .catch((e) => {
         if (!alive) return;
