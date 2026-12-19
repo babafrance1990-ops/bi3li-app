@@ -121,7 +121,6 @@ export default function Connexion() {
       <KeyboardScroll ref={scrollRef} style={{ flex: 1 }} keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1 }}>
       {/* Toucher une zone vide ferme le clavier ; les champs et boutons restent cliquables */}
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={[s.wrap, { flex: 1, paddingTop: insets.top + (step === 'phone' ? 56 : 88), paddingBottom: insets.bottom + 40 }]}>
       {/* Retour : flèche à droite en arabe (vers la droite), à gauche en français */}
       <View style={[s.top, rtl && { flexDirection: 'row-reverse' }, { position: 'absolute', top: insets.top + 8, left: 24, right: 24, zIndex: 1 }]}>
@@ -223,7 +222,6 @@ export default function Connexion() {
         </Pressable>
       )}
       </View>
-      </TouchableWithoutFeedback>
       </KeyboardScroll>
     </View>
   );
