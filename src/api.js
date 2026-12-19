@@ -62,6 +62,9 @@ export const api = {
   // Reels : liste, publication, signalement, suppression
   reels: (only) => request('/api/reels' + (only === 'follow' ? '?only=follow' : '')),
   reelLike: (id, on) => request('/api/reels/' + id + '/like', { method: 'POST', body: { on } }),
+  reelComments: (id) => request('/api/reels/' + id + '/comments'),
+  reelComment: (id, text) => request('/api/reels/' + id + '/comments', { method: 'POST', body: { text } }),
+  reelCommentDelete: (id, cid) => request('/api/reels/' + id + '/comments/' + cid, { method: 'DELETE' }),
   reelSave: (id, on) => request('/api/reels/' + id + '/save', { method: 'POST', body: { on } }),
   reelAdd: (body) => request('/api/reels', { method: 'POST', body }),
   reelReport: (id, reason) => request('/api/reels/' + id + '/report', { method: 'POST', body: { reason } }),

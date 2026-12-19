@@ -1,11 +1,11 @@
 // Reels : vidéos courtes en plein écran, à faire défiler vers le haut ou le bas.
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clapperboard, Flag, Heart, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
+import { Clapperboard, Flag, Heart, MessageCircle, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
 import { api, mediaUrl } from '../../src/api';
 import { rotStyle } from '../../src/reelRot';
 import { useAuth } from '../../src/auth';
@@ -14,7 +14,7 @@ import { colors } from '../../src/theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, ar }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
   const { width: winW } = useWindowDimensions();
   const player = useVideoPlayer(mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
   useEffect(() => {
@@ -48,6 +48,10 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
           <Heart size={28} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
+        </Pressable>
+        <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
+          <MessageCircle size={28} color="#fff" />
+          <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
           <Star size={28} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
@@ -108,6 +112,35 @@ export default function Reels() {
     patch(reel.id, () => ({ followed: on }));
     api.follow(reel.seller.id, on).catch(() => patch(reel.id, () => ({ followed: !on })));
   }
+  // Commentaires : feuille qui affiche la liste et permet d'écrire
+  const [open, setOpen] = useState(null);   // reel dont on lit les commentaires
+  const [comments, setComments] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  function comment(reel) {
+    if (!user) return router.push('/connexion');
+    setOpen(reel); setComments([]); setDraft('');
+    api.reelComments(reel.id).then((d) => setComments(d.comments || [])).catch(() => setComments([]));
+  }
+  function sendComment() {
+    const text = draft.trim();
+    if (!text || !open || sending) return;
+    setSending(true);
+    api.reelComment(open.id, text)
+      .then((d) => {
+        setComments((l) => [{ id: d.id, text, created: Date.now(), mine: true, user: { id: user.id, name: user.name, avatar: user.avatar } }, ...l]);
+        patch(open.id, (r) => ({ comments: (r.comments || 0) + 1 }));
+        setDraft('');
+      })
+      .catch(() => Alert.alert(ar ? 'تعذّر الإرسال' : 'Envoi impossible'))
+      .finally(() => setSending(false));
+  }
+  function delComment(c) {
+    api.reelCommentDelete(open.id, c.id).then(() => {
+      setComments((l) => l.filter((x) => x.id !== c.id));
+      patch(open.id, (r) => ({ comments: Math.max(0, (r.comments || 0) - 1) }));
+    }).catch(() => {});
+  }
   function share(reel) {
     Share.share({ message: (reel.caption || reel.seller?.name || 'Bi3li') + '\nhttps://bi3li.net' }).catch(() => {});
   }
@@ -145,7 +178,7 @@ export default function Reels() {
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={index === idx && height > 0} mine={item.mine}
-          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} ar={ar} />
+          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
       )}
       pagingEnabled
       snapToInterval={height}
@@ -161,6 +194,38 @@ export default function Reels() {
   return (
     <View style={s.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
+      <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
+        <View style={s.sheetBg}>
+          <Pressable style={{ flex: 1 }} onPress={() => setOpen(null)} />
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+            <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
+            <FlatList
+              data={comments}
+              keyExtractor={(c) => c.id}
+              ListEmptyComponent={<Text style={s.sheetEmpty}>{ar ? 'لا توجد تعليقات بعد' : 'Aucun commentaire pour le moment'}</Text>}
+              renderItem={({ item }) => (
+                <View style={s.cRow}>
+                  <View style={s.cAv}><Text style={s.cAvTxt}>{item.user?.name?.[0] || '?'}</Text></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.cName}>{item.user?.name || ''}</Text>
+                    <Text style={s.cText}>{item.text}</Text>
+                  </View>
+                  {item.mine || open?.mine ? (
+                    <Pressable onPress={() => delComment(item)} hitSlop={8}><Trash2 size={18} color={colors.muted} /></Pressable>
+                  ) : null}
+                </View>
+              )}
+            />
+            <View style={s.inRow}>
+              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline
+                placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
+              <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
+                <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
+              </Pressable>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
       {user && (
         <View style={[s.tabs, { top: insets.top + 8 }]}>
           <Pressable onPress={() => setTab('abo')}><Text style={[s.tabTxt, tab === 'abo' && s.tabOn]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text></Pressable>
@@ -197,6 +262,19 @@ const s = StyleSheet.create({
   tabOn: { opacity: 1, textDecorationLine: 'underline' },
   publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '70%', paddingBottom: 12 },
+  sheetTitle: { fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
+  cRow: { flexDirection: 'row', gap: 10, padding: 12, alignItems: 'flex-start' },
+  cAv: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#64748b', alignItems: 'center', justifyContent: 'center' },
+  cAvTxt: { color: '#fff', fontWeight: '700' },
+  cName: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  cText: { color: colors.text, fontSize: 15, marginTop: 2 },
+  inRow: { flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'flex-end' },
+  inInput: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, maxHeight: 90 },
+  inBtn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  inBtnTxt: { color: '#fff', fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   empty: { color: '#fff', fontSize: 16, textAlign: 'center' },
   btn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 10 },
