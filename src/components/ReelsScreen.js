@@ -7,7 +7,11 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platfo
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Clapperboard, Flag, Heart, MessageCircle, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
+(m, names) => {
+    const list = names.split(',').map((x) => x.trim()).filter(Boolean);
+    for (const n of ['Search', 'X']) if (!list.includes(n)) list.push(n);
+    return "import { " + list.join(', ') + " } from 'lucide-react-native';";
+  }
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
@@ -64,7 +68,9 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         </>
       )}
       <View style={s.bottom}>
-        <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
+        <Pressable style={s.sellerRow} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
+          <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
+        </Pressable>
         {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
       </View>
       <View style={s.rail}>
@@ -77,27 +83,27 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
-          <Heart size={30} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
+          <Heart size={38} color={reel.liked ? '#e11d48' : '#fff'} fill={reel.liked ? '#e11d48' : 'none'} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircle size={30} color="#fff" />
+          <MessageCircle size={38} color="#fff" />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
-          <Star size={30} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
+          <Star size={38} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : 'none'} />
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <Share2 size={28} color="#fff" />
+          <Share2 size={36} color="#fff" />
         </Pressable>
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={28} color="#fff" />
+            <Trash2 size={36} color="#fff" />
           </Pressable>
         ) : (
           <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={28} color="#fff" />
+            <Flag size={36} color="#fff" />
           </Pressable>
         )}
       </View>
@@ -125,10 +131,13 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [list, setList] = useState(null);
   const [height, setHeight] = useState(0);
   const [idx, setIdx] = useState(0);
+  const [searching, setSearching] = useState(false);
+  const [qInput, setQInput] = useState('');
+  const [q, setQ] = useState('');
 
   const load = useCallback((which) => {
-    api.reels(which === 'abo' && !sellerId ? 'follow' : undefined, sellerId).then((d) => setList(d.reels || [])).catch(() => setList([]));
-  }, [sellerId]);
+    api.reels(which === 'abo' && !sellerId ? 'follow' : undefined, sellerId, q).then((d) => setList(d.reels || [])).catch(() => setList([]));
+  }, [sellerId, q]);
   useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
@@ -274,7 +283,22 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
             <ChevronLeft size={24} color="#fff" />
           </Pressable>
         )}
-        {user && !sellerId && (
+        {user && !sellerId && searching && (
+          <View style={s.searchRow}>
+            <TextInput style={s.searchIn} value={qInput} onChangeText={setQInput} autoFocus returnKeyType="search"
+              onSubmitEditing={() => setQ(qInput.trim())} placeholderTextColor="#9ca3af"
+              placeholder={ar ? 'ابحث في الريلز' : 'Rechercher dans les reels'} />
+            <Pressable style={s.searchX} onPress={() => { setSearching(false); setQInput(''); setQ(''); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
+              <X size={18} color="#fff" />
+            </Pressable>
+          </View>
+        )}
+        {user && !sellerId && !searching && (
+          <Pressable style={s.search} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
+            <Search size={20} color="#fff" />
+          </Pressable>
+        )}
+        {user && !sellerId && !searching && (
           <View style={s.tabs}>
             <Pressable onPress={() => setTab('abo')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'abo' ? s.tabOn : s.tabOff]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text>
@@ -305,14 +329,19 @@ const s = StyleSheet.create({
   overlayAt: { position: 'absolute', width: '80%', marginLeft: '-40%', marginTop: -28, alignItems: 'center' },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   bottom: { position: 'absolute', left: 16, right: 84, bottom: 24 },
-  seller: { color: '#fff', fontWeight: '700', fontSize: 16, marginBottom: 6, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  seller: { color: '#fff', fontSize: 17, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
+  sellerRow: { alignSelf: 'flex-start' },
+  searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
+  searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', paddingHorizontal: 16, fontSize: 15 },
+  searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  search: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  rail: { position: 'absolute', right: 10, bottom: 24, alignItems: 'center', gap: 16 },
-  railBtn: { width: 56, alignItems: 'center', gap: 4 },
-  railTxt: { color: '#fff', fontSize: 13, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#64748b', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  rail: { position: 'absolute', right: 8, bottom: 24, alignItems: 'center', gap: 20 },
+  railBtn: { width: 70, alignItems: 'center', gap: 4 },
+  railTxt: { color: '#fff', fontSize: 15, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
+  avatar: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   avatarOn: { borderColor: colors.primary },
-  avatarTxt: { color: '#fff', fontWeight: '700', fontSize: 18 },
+  avatarTxt: { color: '#fff', fontWeight: '800', fontSize: 24 },
   plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
