@@ -10,8 +10,8 @@ export function backOnlyHeader(rtl) {
   const sysRtl = Platform.OS === 'ios' && /^(ar|he|fa|ur)/.test(String(NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] || ''));
   const onRight = rtl !== sysRtl;
   return onRight
-    ? { headerLeft: () => null, headerRight: () => <BackButton /> }
-    : { headerLeft: () => <BackButton />, headerRight: () => null };
+    ? { headerBackVisible: false, headerLeft: () => null, headerRight: () => <BackButton /> }
+    : { headerBackVisible: false, headerLeft: () => <BackButton />, headerRight: () => null };
 }
 
 // ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
