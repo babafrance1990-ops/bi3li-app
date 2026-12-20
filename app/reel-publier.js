@@ -105,9 +105,9 @@ export default function ReelChoisir() {
         ].map(({ key, label, Icon, act }) => {
           const on = mode === key;
           return (
-            <Pressable key={key} style={[s.modeCard, on && s.modeCardOn]} onPress={act} disabled={busy} accessibilityLabel={label} accessibilityState={{ selected: on }}>
-              <View style={[s.modeIco, on && s.modeIcoOn]}><Icon size={22} color={on ? '#fff' : colors.primary} strokeWidth={2} /></View>
-              <Text style={[s.modeTxt, on && s.modeTxtOn]}>{label}</Text>
+            <Pressable key={key} style={s.bigBtn} onPress={act} disabled={busy} accessibilityLabel={label}>
+              <View style={s.ico}><Icon size={28} color={colors.primary} strokeWidth={2} /></View>
+              <Text style={s.bigTxt}>{label}</Text>
             </Pressable>
           );
         })}
@@ -162,13 +162,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, alignItems: 'stretch' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
-  modes: { flexDirection: 'row', gap: 10 },
-  modeCard: { flex: 1, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 14, alignItems: 'center', gap: 8 },
-  modeCardOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  modeIco: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
-  modeIcoOn: { backgroundColor: 'rgba(255,255,255,0.2)' },
-  modeTxt: { color: colors.text, fontWeight: '700', fontSize: 14 },
-  modeTxtOn: { color: '#fff' },
+  modes: { flexDirection: 'column', gap: 14 },
   seg: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 4 },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
   segOn: { backgroundColor: colors.primary },
