@@ -36,7 +36,8 @@ function Library() {
     try {
       const data = await musicDataUrl(file.uri, file.mime);
       // Titre facultatif : à défaut, le nom du fichier sans son extension
-      await api.musicAdd({ ...f, title: f.title.trim() || file.name.replace(/\.[^.]+$/, ''), audio: data });
+      // Licence et preuve facultatives : « Non renseigné » tant que le serveur les exige (compatible avec l'ancien serveur)
+      await api.musicAdd({ ...f, title: f.title.trim() || file.name.replace(/\.[^.]+$/, ''), licence: f.licence.trim() || 'Non renseigné', proof: f.proof.trim() || 'Non renseigné', audio: data });
       setF({ title: '', artist: '', licence: '', proof: '' });
       setFile(null);
       load();
