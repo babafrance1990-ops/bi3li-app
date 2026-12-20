@@ -5,7 +5,11 @@ import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text,
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ImagePlus, Pause, Pencil, Play, Plus, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
+import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
+import { useAudioPlayer } from 'expo-audio';
+import MusicSheet from '../src/components/MusicSheet';
+import { mediaUrl } from '../src/api';
+import { setMusic } from '../src/reelDraft';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
 import { useLang } from '../src/i18n';
@@ -61,6 +65,14 @@ export default function ReelPhotos() {
   const initial = (() => { try { return JSON.parse(String(raw || '[]')); } catch (e) { return []; } })();
   const [items, setItems] = useState(() => initial.map((p, i) => ({ ...p, id: 'p' + i, text: '', dur: 3, draw: [], stickers: [] })));
   const [drawing, setDrawing] = useState(false);
+  const [music, setMusicState] = useState(null); // { uri, name, id } : morceau de la bibliothèque
+  const [libOpen, setLibOpen] = useState(false);
+  const musicPlayer = useAudioPlayer(music ? music.uri : null);
+  useEffect(() => { setMusic(null); }, []);
+  useEffect(() => {
+    if (!musicPlayer) return;
+    try { musicPlayer.loop = true; if (playing && music) musicPlayer.play(); else musicPlayer.pause(); } catch {}
+  }, [musicPlayer, playing, music]);
   const [color, setColor] = useState(DRAW_COLORS[2]);
   const [selSticker, setSelSticker] = useState(null);
   const [cur, setCur] = useState(0);
@@ -153,6 +165,13 @@ export default function ReelPhotos() {
     }
   }
 
+  function pickTrack(t) {
+    const m = { uri: mediaUrl(t.url), name: t.title, id: t.id };
+    setMusicState(m);
+    setMusic(m);
+    setLibOpen(false);
+  }
+  function removeMusic() { setMusicState(null); setMusic(null); }
   function next() {
     router.push({
       pathname: '/reel-finaliser',
@@ -248,6 +267,9 @@ export default function ReelPhotos() {
               <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
                 <Trash2 size={20} color="#fff" />
               </Pressable>
+              <Pressable style={[s.railBtn, music && s.railOn]} onPress={() => setLibOpen(true)} accessibilityLabel={ar ? 'موسيقى' : 'Musique'}>
+                <Music size={20} color="#fff" />
+              </Pressable>
               <Pressable style={s.railBtn} onPress={addSticker} accessibilityLabel={ar ? 'صورة' : 'Autocollant'}>
                 <ImagePlus size={20} color="#fff" />
               </Pressable>
@@ -289,6 +311,16 @@ export default function ReelPhotos() {
         />
       )}
 
+      {music && (
+        <View style={s.musicChip}>
+          <Music size={16} color={colors.primaryDark} />
+          <Text style={s.musicTxt} numberOfLines={1}>{music.name}</Text>
+          <Pressable onPress={removeMusic} hitSlop={10} accessibilityLabel={ar ? 'retirer la musique' : 'Retirer la musique'}>
+            <X size={16} color={colors.muted} />
+          </Pressable>
+        </View>
+      )}
+
       {/* Grille de vignettes : glisser pour réordonner */}
       <View style={{ width: GRID_W, height: rows * ROW, alignSelf: 'center' }}>
         {items.map((p, i) => {
@@ -321,6 +353,8 @@ export default function ReelPhotos() {
         )}
       </View>
 
+      <MusicSheet visible={libOpen} onClose={() => setLibOpen(false)} onPick={pickTrack} ar={ar} />
+
       <Pressable style={[s.btn, !n && { opacity: 0.5 }]} onPress={next} disabled={!n}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>
       </Pressable>
@@ -346,6 +380,8 @@ const s = StyleSheet.create({
   swatchOn: { borderColor: colors.primaryDark },
   okBtn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   okTxt: { color: '#fff', fontWeight: '800' },
+  musicChip: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', maxWidth: '90%', backgroundColor: colors.white, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 7, paddingHorizontal: 14 },
+  musicTxt: { color: colors.text, fontWeight: '700', fontSize: 13, flexShrink: 1 },
   counter: { position: 'absolute', right: 12, bottom: 14, color: '#fff', fontSize: 12, fontWeight: '700' },
   tile: { position: 'absolute', width: TILE_W, height: TILE_H, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
   thumb: { width: '100%', height: '100%' },
