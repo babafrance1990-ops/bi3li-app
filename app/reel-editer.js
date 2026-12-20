@@ -112,6 +112,8 @@ export default function ReelEditer() {
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
+  const [frameReady, setFrameReady] = useState(false); // première image affichée
+  useEffect(() => { setFrameReady(false); }, [uri]);
   useEffect(() => {
     setVideoReady(false);
     const ok = () => setVideoReady(true);
@@ -308,7 +310,8 @@ export default function ReelEditer() {
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {!remote && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
-        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} />}
+        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
+        {box.w > 0 && remote && !frameReady && <View style={[StyleSheet.absoluteFill, s.loadBg]} pointerEvents="none"><ActivityIndicator color="#fff" /></View>}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
@@ -521,6 +524,7 @@ const s = StyleSheet.create({
   textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
+  loadBg: { backgroundColor: '#0b0f0d', alignItems: 'center', justifyContent: 'center' },
   musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 18, paddingHorizontal: 14, height: 36, maxWidth: '75%', zIndex: 5 },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   libHandle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#d6d0c4', marginBottom: 14 },
