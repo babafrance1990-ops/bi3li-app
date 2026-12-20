@@ -2,7 +2,7 @@
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, useFocusEffect } from 'expo-router';
@@ -65,6 +65,15 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           ) : <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>)}
         </>
       )}
+      <Svg style={s.shade} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
+        <Defs>
+          <LinearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#000" stopOpacity="0" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0.7" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
+      </Svg>
       <View style={s.bottom}>
         <Pressable style={s.sellerRow} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
@@ -349,7 +358,8 @@ const s = StyleSheet.create({
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
   overlayAt: { position: 'absolute', width: '80%', marginLeft: '-40%', marginTop: -28, alignItems: 'center' },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
-  bottom: { position: 'absolute', left: 16, right: 92, bottom: 96 },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 280 },
+  bottom: { position: 'absolute', left: 16, right: 92, bottom: 28 },
   seller: { color: '#fff', fontSize: 19, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   sellerRow: { alignSelf: 'flex-start' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
@@ -357,7 +367,7 @@ const s = StyleSheet.create({
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
   search: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  rail: { position: 'absolute', right: 6, bottom: 96, alignItems: 'center', gap: 16 },
+  rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 16 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
   railTxt: { color: '#fff', fontSize: 13, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
