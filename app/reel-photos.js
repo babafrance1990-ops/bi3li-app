@@ -170,44 +170,32 @@ export default function ReelPhotos() {
             </Pressable>
           )}
           {n > 0 && <Text style={s.counter}>{idx + 1}/{n}</Text>}
+          {n > 0 && (
+            <View style={s.rail}>
+              <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
+                <Type size={20} color="#fff" />
+              </Pressable>
+              <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
+                <Trash2 size={20} color="#fff" />
+              </Pressable>
+              <Pressable style={s.railBtn} onPress={() => patch({ dur: DURS[(DURS.indexOf(item.dur) + 1) % DURS.length] })} accessibilityLabel={ar ? 'مدة' : 'Durée'}>
+                <Text style={s.railDur}>{item.dur}s</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       </View>
 
-      {/* Outils de la photo choisie */}
-      {n > 0 && (
-        <View style={s.tools}>
-          <View style={s.toolRow}>
-            <Pressable style={[s.tool, showText && s.toolOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }}>
-              <Type size={20} color={showText ? '#fff' : colors.primaryDark} />
-              <Text style={[s.toolTxt, showText && s.toolTxtOn]}>{ar ? 'نص' : 'Texte'}</Text>
-            </Pressable>
-            <Pressable style={[s.tool, n <= 1 && s.toolOff]} onPress={() => removeAt(idx)} disabled={n <= 1}>
-              <Trash2 size={20} color={colors.primaryDark} />
-              <Text style={s.toolTxt}>{ar ? 'حذف' : 'Supprimer'}</Text>
-            </Pressable>
-          </View>
-
-          {showText && (
-            <TextInput
-              style={s.input}
-              value={item ? item.text : ''}
-              onChangeText={(v) => patch({ text: v })}
-              onFocus={() => setPlaying(false)}
-              maxLength={120}
-              autoFocus
-              placeholder={ar ? 'نص على هذه الصورة (اختياري)' : 'Texte sur cette photo (facultatif)'}
-            />
-          )}
-
-          <Text style={s.label}>{ar ? 'مدة الصورة' : 'Durée de la photo'}</Text>
-          <View style={s.seg}>
-            {DURS.map((d) => (
-              <Pressable key={d} style={[s.segBtn, item && item.dur === d && s.segOn]} onPress={() => patch({ dur: d })}>
-                <Text style={[s.segTxt, item && item.dur === d && s.segTxtOn]}>{d}s</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+      {n > 0 && showText && (
+        <TextInput
+          style={s.input}
+          value={item ? item.text : ''}
+          onChangeText={(v) => patch({ text: v })}
+          onFocus={() => setPlaying(false)}
+          maxLength={120}
+          autoFocus
+          placeholder={ar ? 'نص على هذه الصورة (اختياري)' : 'Texte sur cette photo (facultatif)'}
+        />
       )}
 
       {/* Grille de vignettes : glisser pour réordonner */}
@@ -257,6 +245,11 @@ const s = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 12 },
   overlayTxt: { color: '#fff', fontWeight: '800', fontSize: 20, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
   playBtn: { position: 'absolute', left: 10, bottom: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  rail: { position: 'absolute', right: 10, top: 12, gap: 10, alignItems: 'center' },
+  railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  railOn: { backgroundColor: colors.primary },
+  railOff: { opacity: 0.35 },
+  railDur: { color: '#fff', fontWeight: '800', fontSize: 13 },
   counter: { position: 'absolute', right: 12, bottom: 14, color: '#fff', fontSize: 12, fontWeight: '700' },
   tile: { position: 'absolute', width: TILE_W, height: TILE_H, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
   thumb: { width: '100%', height: '100%' },
