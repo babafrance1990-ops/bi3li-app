@@ -146,7 +146,7 @@ export default function ReelFinaliser() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => <BackButton /> }} />
+      <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier' }} />
       <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 18 }}>
         {/* 2) Aperçu de ce qui va être publié */}
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>

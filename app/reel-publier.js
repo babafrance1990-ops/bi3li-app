@@ -79,7 +79,7 @@ export default function ReelChoisir() {
 
   if (cameraMode) return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra', headerLeft: () => <BackButton /> }} />
+      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra' }} />
       <Text style={s.title}>{ar ? 'ماذا تريد أن تلتقط؟' : 'Que voulez-vous capturer ?'}</Text>
       <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
         <View style={s.ico}><Camera size={28} color={colors.primary} /></View>
@@ -97,7 +97,7 @@ export default function ReelChoisir() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => <BackButton /> }} />
+      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel' }} />
       <View style={s.modes}>
         {[
           { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard, act: () => take('library') },
