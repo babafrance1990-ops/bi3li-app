@@ -375,7 +375,7 @@ export default function ReelEditer() {
                 <Text style={[s.libTabTxt, s.libTabOn]}>{ar ? 'المكتبة' : 'Bibliothèque'}</Text>
                 <View style={s.libTabLine} />
               </View>
-              <Pressable style={s.libTab} onPress={() => { closeLib(); addMusic(); }}>
+              <Pressable style={s.libTab} onPress={() => { closeLib(); setTimeout(addMusic, 500); }}>
                 <Text style={s.libTabTxt}>{ar ? 'من الجهاز' : "Depuis l'appareil"}</Text>
               </Pressable>
             </View>
@@ -402,7 +402,7 @@ export default function ReelEditer() {
         </View>
       )}
 
-      {!libOpen && !pendingMusic && !editing && !drawing && (
+      {music && !libOpen && !pendingMusic && !editing && !drawing && (
         <Pressable style={[s.musicChip, { top: insets.top + 64 }]} onPress={openLib} accessibilityLabel={ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}>
           <Music size={15} color="#fff" />
           <Text style={s.musicTxt} numberOfLines={1}>{music ? music.name : (ar ? 'إضافة موسيقى' : 'Ajouter de la musique')}</Text>
@@ -425,6 +425,9 @@ export default function ReelEditer() {
           </Pressable>
           <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
             <Repeat size={20} color="#fff" />
+          </Pressable>
+          <Pressable style={[s.round, !!music && s.roundOn]} onPress={openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
+            <Music size={20} color="#fff" />
           </Pressable>
           <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
             <ImagePlus size={20} color="#fff" />
