@@ -1,7 +1,7 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Keyboard, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../src/photos';
@@ -50,6 +50,9 @@ export default function ReelEditer() {
   const [stkSel, setStkSel] = useState(null);
   const [pendingMusic, setPendingMusic] = useState(null); // { uri, name, data } : à écouter avant de choisir
   const [previewOn, setPreviewOn] = useState(false);
+  const [libOpen, setLibOpen] = useState(false);
+  const [lib, setLib] = useState(null); // morceaux de la bibliothèque
+  const [playingId, setPlayingId] = useState(null);
   const [music, setMusicState] = useState(null); // { uri, name } ; le fichier est gardé dans le brouillon
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
@@ -238,6 +241,17 @@ export default function ReelEditer() {
       Alert.alert(ar ? 'تعذّر إضافة الموسيقى' : 'Musique impossible à ajouter', ar ? 'اختر ملفاً أقصر (حوالي دقيقة).' : 'Choisis un fichier plus court (environ une minute).');
     }
   }
+  function openLib() {
+    setLibOpen(true);
+    setPlayingId(null);
+    if (!lib) api.musicList().then((d) => setLib(d.tracks || [])).catch(() => setLib([]));
+  }
+  function pickTrack(t) {
+    setMusic({ uri: mediaUrl(t.url), name: t.title, id: t.id });
+    setMusicState({ uri: mediaUrl(t.url), name: t.title });
+    setLibOpen(false);
+    setPlayingId(null);
+  }
   function removeMusic() { setMusic(null); setMusicState(null); }
   function confirmMusic() {
     if (!pendingMusic) return;
@@ -338,6 +352,25 @@ export default function ReelEditer() {
         </View>
       </View>
 
+      {libOpen && (
+        <View style={s.libWrap} pointerEvents="box-none">
+          <View style={[s.libSheet, { top: insets.top + 60 }]}>
+            <View style={s.libHead}>
+              <Text style={s.libTitle}>{ar ? 'مكتبة الموسيقى' : 'Bibliothèque musicale'}</Text>
+              <Pressable onPress={() => { setLibOpen(false); setPlayingId(null); }} hitSlop={10}><X size={20} color="#fff" /></Pressable>
+            </View>
+            <Pressable style={s.libFile} onPress={() => { setLibOpen(false); addMusic(); }}>
+              <Text style={s.previewTxt}>{ar ? 'اختيار ملف من الهاتف' : 'Fichier du téléphone'}</Text>
+            </Pressable>
+            <ScrollView style={{ maxHeight: 420 }}>
+              {lib === null ? <ActivityIndicator color="#fff" /> : !lib.length ? <Text style={s.libEmpty}>{ar ? 'لا توجد موسيقى بعد' : 'Aucun morceau pour le moment'}</Text> : lib.map((t) => (
+                <TrackRow key={t.id} t={t} ar={ar} playing={playingId === t.id} onPlay={() => setPlayingId(playingId === t.id ? null : t.id)} onUse={() => pickTrack(t)} />
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      )}
+
       {pendingMusic && (
         <View style={[s.previewBar, { top: insets.top + 110 }]}>
           <Text style={s.musicTxt} numberOfLines={1}>{pendingMusic.name}</Text>
@@ -370,7 +403,7 @@ export default function ReelEditer() {
           <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
             <Repeat size={20} color="#fff" />
           </Pressable>
-          <Pressable style={[s.round, !!music && s.roundOn]} onPress={music ? removeMusic : addMusic} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
+          <Pressable style={[s.round, !!music && s.roundOn]} onPress={music ? removeMusic : openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
             <Music size={20} color="#fff" />
           </Pressable>
           <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
@@ -467,6 +500,15 @@ const s = StyleSheet.create({
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
   musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '70%' },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  libWrap: { ...StyleSheet.absoluteFillObject, zIndex: 10 },
+  libSheet: { position: 'absolute', left: 12, right: 12, backgroundColor: 'rgba(0,0,0,0.88)', borderRadius: 16, padding: 14, gap: 10 },
+  libHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  libTitle: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  libFile: { height: 44, borderRadius: 22, backgroundColor: '#2f7d4f', alignItems: 'center', justifyContent: 'center' },
+  libEmpty: { color: '#fff', opacity: 0.7, textAlign: 'center', paddingVertical: 16 },
+  trackRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  trackTitle: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  trackSub: { color: '#fff', opacity: 0.7, fontSize: 12 },
   previewBar: { position: 'absolute', alignSelf: 'center', width: '86%', backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 16, padding: 14, gap: 10, zIndex: 9 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   previewBtn: { flex: 1, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
@@ -542,6 +584,28 @@ function StickerView({ st, box, selected, onSelect, onMove, onResize, onRemove }
       {selected && (
         <View {...resize.panHandlers} hitSlop={10} style={{ position: 'absolute', bottom: -12, right: -12, width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', borderWidth: 2, borderColor: '#2f7d4f' }} />
       )}
+    </View>
+  );
+}
+
+// Morceau de la bibliothèque : écouter (lecture en boucle) ou utiliser
+function TrackRow({ t, ar, playing, onPlay, onUse }) {
+  const p = useAudioPlayer(mediaUrl(t.url));
+  useEffect(() => {
+    try { if (playing) { p.loop = true; p.play(); } else p.pause(); } catch {}
+  }, [playing, p]);
+  return (
+    <View style={s.trackRow}>
+      <Pressable style={s.round} onPress={onPlay} accessibilityLabel={ar ? 'استماع' : 'Écouter'}>
+        {playing ? <Pause size={20} color="#fff" /> : <Play size={20} color="#fff" />}
+      </Pressable>
+      <View style={{ flex: 1 }}>
+        <Text style={s.trackTitle} numberOfLines={1}>{t.title}</Text>
+        <Text style={s.trackSub} numberOfLines={1}>{[t.artist, t.licence].filter(Boolean).join(' · ')}</Text>
+      </View>
+      <Pressable style={[s.previewBtn, s.previewOk, { flex: 0, paddingHorizontal: 14 }]} onPress={onUse}>
+        <Text style={s.previewTxt}>{ar ? 'استخدام' : 'Utiliser'}</Text>
+      </Pressable>
     </View>
   );
 }

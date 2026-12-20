@@ -1,3 +1,4 @@
+import { Music as MusicIcon } from 'lucide-react-native';
 // Administration : tableau de bord et accès aux pages (signalements, utilisateurs, boutiques)
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -40,6 +41,7 @@ export default function Admin() {
     { label: t('recruitBtn'), path: '/admin/recruit', icon: Handshake },
     { label: t('publishBtn'), path: '/admin/publish', icon: FilePenLine },
     { label: 'Marketing (agent IA)', path: '/admin/marketing', icon: Megaphone },
+    { label: 'Musique (bibliothèque)', path: '/admin/musique', icon: MusicIcon },
   ];
 
   return (

@@ -67,6 +67,9 @@ export const api = {
   reelCommentDelete: (id, cid) => request('/api/reels/' + id + '/comments/' + cid, { method: 'DELETE' }),
   reelSave: (id, on) => request('/api/reels/' + id + '/save', { method: 'POST', body: { on } }),
   reelAdd: (body) => request('/api/reels', { method: 'POST', body }),
+  musicList: () => request('/api/music'),
+  musicAdd: (body) => request('/api/music', { method: 'POST', body }),
+  musicDelete: (id) => request('/api/music/' + id, { method: 'DELETE' }),
   reelReport: (id, reason) => request('/api/reels/' + id + '/report', { method: 'POST', body: { reason } }),
   reelDelete: (id) => request('/api/reels/' + id, { method: 'DELETE' }),
 
