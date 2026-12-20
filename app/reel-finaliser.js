@@ -35,6 +35,7 @@ export default function ReelFinaliser() {
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
+  const scrollRef = useRef(null); // remonte la page quand on écrit la description
   const [cur, setCur] = useState(0); // position dans le montage, en secondes
   const [trackW, setTrackW] = useState(0);
   const insets = useSafeAreaInsets();
@@ -128,7 +129,7 @@ export default function ReelFinaliser() {
   return (
     <KbAvoid style={s.root}>
       <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => null }} />
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
         {/* 2) Aperçu de ce qui va être publié */}
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {isPhotos && photoList[0] ? (
@@ -181,6 +182,7 @@ export default function ReelFinaliser() {
         )}
         <Text style={s.label}>{ar ? 'الوصف' : 'Légende'}</Text>
         <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
+          onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
           placeholder={ar ? 'اكتب وصفاً قصيراً' : 'Un petit texte pour accompagner le reel'} />
 
         {/* 3) Pas d'annonce : lien direct pour en déposer une, au lieu d'un simple message */}
