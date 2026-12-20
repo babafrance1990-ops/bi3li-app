@@ -139,13 +139,22 @@ export default function ReelEditer() {
   const playerRef = useRef(player); playerRef.current = player;
   const rRef = useRef(range); rRef.current = range;
   const cueRef = useRef(cueC); cueRef.current = cueC;
+  // Fin du fichier ou arrêt inattendu : on revient au curseur et on repart (la pause volontaire reste respectée)
+  useEffect(() => {
+    const sub = player.addListener('playToEnd', () => {
+      if (pausedRef.current) return;
+      try { player.currentTime = cueRef.current; player.play(); } catch {}
+    });
+    return () => sub.remove();
+  }, [player]);
   useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
       if (!p || pausedRef.current) return;
       const r = rRef.current;
       const c = cueRef.current;
-      if (p.currentTime >= r.end - 0.1 || p.currentTime < c - 0.3) {
+      const stopped = p.status === 'readyToPlay' && !p.playing;
+      if (p.currentTime >= r.end - 0.1 || p.currentTime < c - 0.3 || stopped) {
         p.currentTime = c;
         p.play();
       }
