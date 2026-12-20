@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
@@ -155,7 +155,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState('pour'); // pour | abo
+  const [tab, setTab] = useState('pour'); // pour | abo | saved
   const [list, setList] = useState(null);
   const [reloadN, setReloadN] = useState(0); // +1 après une publication
   useFocusEffect(useCallback(() => { if (takeStale()) setReloadN((n) => n + 1); }, []));
@@ -166,7 +166,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [q, setQ] = useState('');
 
   const load = useCallback((which) => {
-    api.reels(which === 'abo' && !sellerId ? 'follow' : undefined, sellerId, q).then((d) => setList(d.reels || [])).catch(() => setList([]));
+    api.reels(which === 'abo' && !sellerId ? 'follow' : which === 'saved' && !sellerId ? 'saved' : undefined, sellerId, q).then((d) => setList(d.reels || [])).catch(() => setList([]));
   }, [sellerId, q, reloadN]);
   useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
@@ -249,7 +249,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   else if (!list.length) body = (
     <View style={s.center}>
       <Clapperboard size={48} color="#fff" />
-      <Text style={s.empty}>{tab === 'abo' ? (ar ? 'لا توجد ريلز من البائعين الذين تتابعهم' : 'Aucun reel de vendeurs que tu suis') : (ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment')}</Text>
+      <Text style={s.empty}>{tab === 'abo' ? (ar ? 'لا توجد ريلز من البائعين الذين تتابعهم' : 'Aucun reel de vendeurs que tu suis') : tab === 'saved' ? (ar ? 'لم تحفظ أي ريل بعد' : 'Aucun reel enregistré pour le moment') : (ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment')}</Text>
     </View>
   );
   else body = (
@@ -329,14 +329,17 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </Pressable>
         )}
         {user && !sellerId && !searching && (
-          <View style={s.tabs}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={s.tabs}>
             <Pressable onPress={() => setTab('abo')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'abo' ? s.tabOn : s.tabOff]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text>
             </Pressable>
             <Pressable onPress={() => setTab('pour')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'pour' ? s.tabOn : s.tabOff]}>{ar ? 'لك' : 'Pour toi'}</Text>
             </Pressable>
-          </View>
+            <Pressable onPress={() => setTab('saved')} hitSlop={8}>
+              <Text style={[s.tabTxt, tab === 'saved' ? s.tabOn : s.tabOff]}>{ar ? 'المحفوظات' : 'Enregistrés'}</Text>
+            </Pressable>
+          </ScrollView>
         )}
         {user && !sellerId && (
           <Pressable style={s.camBtn} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
@@ -387,7 +390,8 @@ const s = StyleSheet.create({
   plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 },
+  tabsWrap: { position: 'absolute', left: 108, right: 140, height: 40, flexGrow: 0 },
+  tabs: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingHorizontal: 6 },
   tabTxt: { color: '#fff', fontWeight: '700', fontSize: 16, paddingBottom: 4, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
   tabOff: { opacity: 0.8 },
   tabOn: { opacity: 1, borderBottomWidth: 2, borderBottomColor: '#fff' },
