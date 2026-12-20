@@ -232,6 +232,7 @@ export default function ReelPhotos() {
         durations: JSON.stringify(items.map((p) => p.dur)),
         draws: JSON.stringify(items.map((p) => p.draw)),
         pstickers: JSON.stringify(items.map((p) => p.stickers)),
+        tstyles: JSON.stringify(items.map((p) => ({ tpos: p.tpos || { x: 0.5, y: 0.38, s: 1 }, tfont: p.tfont, tcolor: p.tcolor, talign: p.talign, tbg: !!p.tbg }))),
       },
     });
   }

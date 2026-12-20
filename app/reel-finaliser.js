@@ -12,6 +12,8 @@ import { rotStyle } from '../src/reelRot';
 import { api, mediaUrl } from '../src/api';
 import { uploadVideo } from '../src/media';
 import { uploadPhoto } from '../src/photos';
+import { StrokesLayer } from '../src/overlays';
+import { textStyleOf } from '../src/textMode';
 import { getAllAds } from '../src/store';
 import { notify } from '../src/notify';
 import { markStale } from '../src/reelsFresh';
@@ -30,7 +32,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, durations: rawDurations, draws: rawDraws, pstickers: rawPStk, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
+  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, durations: rawDurations, draws: rawDraws, pstickers: rawPStk, tstyles: rawTStyles, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -55,10 +57,13 @@ export default function ReelFinaliser() {
     try { player.muted = muted === '1' || !!musicUri; player.playbackRate = Number(speed) || 1; player.loop = repeat !== '0'; } catch {}
   }, [player, muted, speed, repeat, musicUri]);
   const [playing, setPlaying] = useState(false);
+  const [pIdx, setPIdx] = useState(0); // diaporama : photo affichée
+  const [pPlaying, setPPlaying] = useState(true); // diaporama : lecture en cours
+  const isPlaying = isPhotos ? pPlaying : playing;
   useEffect(() => {
     if (!musicPlayer) return;
-    try { musicPlayer.loop = true; if (playing) musicPlayer.play(); else musicPlayer.pause(); } catch {}
-  }, [musicPlayer, playing]);
+    try { musicPlayer.loop = true; if (isPlaying) musicPlayer.play(); else musicPlayer.pause(); } catch {}
+  }, [musicPlayer, isPlaying]);
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   const [box, setBox] = useState({ w: 0, h: 0 });
   const rangeStart = Number(start) || 0;
@@ -108,6 +113,18 @@ export default function ReelFinaliser() {
   const strokes = (() => { try { return draw ? JSON.parse(String(draw)) : []; } catch { return []; } })();
   const photoList = isPhotos ? (() => { try { return JSON.parse(String(rawPhotos || '[]')); } catch { return []; } })() : [];
   const videoSecs = Math.round(Number(dur) || 0);
+  // Diaporama : dessins, autocollants, textes et durées de chaque photo, comme dans l'éditeur
+  const parseList = (raw) => { try { return JSON.parse(String(raw || '[]')); } catch { return []; } };
+  const pDrawList = isPhotos ? parseList(rawDraws) : [];
+  const pStkList = isPhotos ? parseList(rawPStk) : [];
+  const pTexts = isPhotos ? parseList(rawOverlays) : [];
+  const pTStyles = isPhotos ? parseList(rawTStyles) : [];
+  const pDurs = isPhotos ? parseList(rawDurations) : [];
+  useEffect(() => {
+    if (!isPhotos || !pPlaying || photoList.length < 1) return;
+    const t = setTimeout(() => setPIdx((i) => (i + 1) % photoList.length), (Number(pDurs[pIdx]) || 3) * 1000);
+    return () => clearTimeout(t);
+  }, [isPhotos, pPlaying, pIdx, photoList.length, pDurs[pIdx]]);
 
   useEffect(() => {
     if (!user) return;
@@ -151,8 +168,26 @@ export default function ReelFinaliser() {
       <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 18 }}>
         {/* 2) Aperçu de ce qui va être publié */}
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-          {isPhotos && photoList[0] ? (
-            <Image source={{ uri: photoList[0].uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {isPhotos && photoList[pIdx] ? (
+            <>
+              <Image source={{ uri: photoList[pIdx].uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <StrokesLayer strokes={pDrawList[pIdx] || []} />
+              {(pStkList[pIdx] || []).map((st, i) => (
+                <View key={i} pointerEvents="none" style={{ position: 'absolute', left: st.x * box.w - (st.s * box.w) / 2, top: st.y * box.h - (st.s * box.w) / 2, width: st.s * box.w, height: st.s * box.w }}>
+                  <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+                </View>
+              ))}
+              {!!(pTexts[pIdx] || '').trim() && box.w > 0 && (() => {
+                const ts = pTStyles[pIdx] || {};
+                const tp = ts.tpos || { x: 0.5, y: 0.38, s: 1 };
+                const k = box.w / 390; // l'éditeur utilise une largeur de référence de 390 pt
+                return (
+                  <View pointerEvents="none" style={{ position: 'absolute', left: 0, width: box.w, top: tp.y * box.h, alignItems: 'center', transform: [{ translateX: (tp.x - 0.5) * box.w }] }}>
+                    <Text style={textStyleOf(ts.tfont, 20 * tp.s * k, ts.tcolor, ts.talign, ts.tbg)}>{pTexts[pIdx].trim()}</Text>
+                  </View>
+                );
+              })()}
+            </>
           ) : videoUrl && box.w > 0 ? (
             <>
               <VideoView player={player} style={rotStyle(Number(rotate) || 0, box.w, box.h)} contentFit="contain" nativeControls={false} />
@@ -188,6 +223,25 @@ export default function ReelFinaliser() {
               : <Text style={s.previewBadgeTxt}>{ar ? `فيديو · ${videoSecs} ث` : `Vidéo · ${videoSecs} s`}</Text>}
           </View>
         </View>
+
+        {isPhotos && photoList.length > 0 && (
+          <View style={s.scrubRow}>
+            <Pressable style={s.jumpBtn} onPress={() => setPIdx((i) => (i - 1 + photoList.length) % photoList.length)} accessibilityLabel={ar ? 'الصورة السابقة' : 'Photo précédente'}>
+              <Text style={s.jumpTxt}>‹</Text>
+            </Pressable>
+            <Pressable style={s.jumpBtn} onPress={() => setPPlaying((p) => !p)} accessibilityLabel={pPlaying ? (ar ? 'إيقاف' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+              {pPlaying ? <Pause size={16} color={colors.text} fill={colors.text} /> : <Play size={16} color={colors.text} fill={colors.text} />}
+            </Pressable>
+            <Pressable style={s.jumpBtn} onPress={() => setPIdx((i) => (i + 1) % photoList.length)} accessibilityLabel={ar ? 'الصورة التالية' : 'Photo suivante'}>
+              <Text style={s.jumpTxt}>›</Text>
+            </Pressable>
+            <View style={s.segRow}>
+              {photoList.map((_, i) => (
+                <Pressable key={i} style={[s.seg, i === pIdx && s.segOn]} onPress={() => setPIdx(i)} hitSlop={6} accessibilityLabel={(ar ? 'صورة ' : 'Photo ') + (i + 1)} />
+              ))}
+            </View>
+          </View>
+        )}
 
         {videoUrl && (
           <View style={s.scrubRow}>
@@ -279,6 +333,9 @@ const s = StyleSheet.create({
   scrubRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   jumpBtn: { paddingHorizontal: 12, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, justifyContent: 'center' },
   jumpTxt: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  segRow: { flex: 1, flexDirection: 'row', gap: 4 },
+  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  segOn: { backgroundColor: colors.primary },
   scrubTrack: { flex: 1, height: 32, justifyContent: 'center' },
   scrubBase: { position: 'absolute', left: 0, right: 0, top: 13, height: 6, borderRadius: 3, backgroundColor: colors.border },
   scrubFill: { position: 'absolute', left: 0, top: 13, height: 6, borderRadius: 3, backgroundColor: colors.primary },
