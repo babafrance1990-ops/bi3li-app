@@ -205,6 +205,7 @@ export default function ReelEditer() {
   }), []);
 
   const moveSticker = useCallback((id, p) => setStickers((l) => l.map((x) => (x.id === id ? { ...x, x: p.x, y: p.y } : x))), []);
+  const resizeSticker = useCallback((id, sz) => setStickers((l) => l.map((x) => (x.id === id ? { ...x, s: sz } : x))), []);
   const removeSticker = (id) => { setStickers((l) => l.filter((x) => x.id !== id)); setStkSel(null); };
   async function addImage() {
     if (stickers.length >= 5) return;
@@ -267,7 +268,7 @@ export default function ReelEditer() {
         )}
 
         {box.w > 0 && !drawing && stickers.map((st) => (
-          <StickerView key={st.id} st={st} box={box} selected={stkSel === st.id} onSelect={setStkSel} onMove={moveSticker} onRemove={removeSticker} />
+          <StickerView key={st.id} st={st} box={box} selected={stkSel === st.id} onSelect={setStkSel} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
         ))}
 
         {hasText && box.w > 0 && !drawing && (
@@ -431,7 +432,7 @@ const s = StyleSheet.create({
 });
 
 // Image posée sur la vidéo : glissable, sélectionnable (croix pour la retirer)
-function StickerView({ st, box, selected, onSelect, onMove, onRemove }) {
+function StickerView({ st, box, selected, onSelect, onMove, onResize, onRemove }) {
   const latest = useRef(st);
   latest.current = st;
   const boxRef = useRef(box);
@@ -447,6 +448,16 @@ function StickerView({ st, box, selected, onSelect, onMove, onRemove }) {
       onMove(latest.current.id, { x: c(origin.current.x + g.dx / b.w), y: c(origin.current.y + g.dy / b.h) });
     },
   })).current;
+  const sOrigin = useRef(st.s);
+  const resize = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { sOrigin.current = latest.current.s; },
+    onPanResponderMove: (_, g) => {
+      const b = boxRef.current;
+      if (!b.w) return;
+      onResize(latest.current.id, Math.min(0.8, Math.max(0.1, sOrigin.current + (g.dx + g.dy) / 2 / b.w)));
+    },
+  })).current;
   const w = box.w * st.s;
   return (
     <View {...pan.panHandlers} style={{ position: 'absolute', left: st.x * box.w - w / 2, top: st.y * box.h - w / 2, width: w, height: w, borderWidth: selected ? 1 : 0, borderColor: '#fff', borderRadius: 6 }}>
@@ -455,6 +466,9 @@ function StickerView({ st, box, selected, onSelect, onMove, onRemove }) {
         <Pressable onPress={() => onRemove(st.id)} hitSlop={8} style={{ position: 'absolute', top: -10, right: -10, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
           <X size={14} color="#fff" />
         </Pressable>
+      )}
+      {selected && (
+        <View {...resize.panHandlers} hitSlop={10} style={{ position: 'absolute', bottom: -12, right: -12, width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', borderWidth: 2, borderColor: '#2f7d4f' }} />
       )}
     </View>
   );
