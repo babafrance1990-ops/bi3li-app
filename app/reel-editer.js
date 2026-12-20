@@ -46,6 +46,7 @@ export default function ReelEditer() {
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(true);
   const pausedRef = useRef(false); // pause demandée par l'utilisateur : la boucle ne relance pas la vidéo
+  const focusedRef = useRef(true); // écran visible : hors écran (aperçu), la boucle ne relance plus rien
   const [speed, setSpeed] = useState(1);
   const [repeat, setRepeat] = useState(true);
   const [stickers, setStickers] = useState([]); // images posées : { id, u, x, y, s }
@@ -122,7 +123,10 @@ export default function ReelEditer() {
     } catch {}
   }
   // Quitter l'éditeur (étape suivante, retour) : la vidéo s'arrête, sinon elle continue en arrière-plan
-  useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
+  useFocusEffect(useCallback(() => {
+    focusedRef.current = true;
+    return () => { focusedRef.current = false; try { player.pause(); } catch {} };
+  }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
   const [frameReady, setFrameReady] = useState(false); // première image affichée
@@ -143,7 +147,7 @@ export default function ReelEditer() {
   // Fin du fichier ou arrêt inattendu : on revient au curseur et on repart (la pause volontaire reste respectée)
   useEffect(() => {
     const sub = player.addListener('playToEnd', () => {
-      if (pausedRef.current) return;
+      if (pausedRef.current || !focusedRef.current) return;
       try { player.currentTime = cueRef.current; player.play(); } catch {}
     });
     return () => sub.remove();
@@ -151,7 +155,7 @@ export default function ReelEditer() {
   useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
-      if (!p || pausedRef.current) return;
+      if (!p || pausedRef.current || !focusedRef.current) return;
       const r = rRef.current;
       const c = cueRef.current;
       const stopped = p.status === 'readyToPlay' && !p.playing;
