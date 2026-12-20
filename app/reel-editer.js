@@ -117,11 +117,12 @@ export default function ReelEditer() {
 
   // Texte à glisser sur l'écran
   const textStart = useRef(pos);
+  const posRef = useRef(pos); posRef.current = pos; // lu au moment du geste : le geste garde le même gestionnaire
   const boxRef = useRef(box); boxRef.current = box;
   const textPan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { textStart.current = pos; setDragging(true); },
+    onPanResponderGrant: () => { textStart.current = posRef.current; setDragging(true); },
     onPanResponderMove: (_, g) => {
       const b = boxRef.current;
       if (!b.w || !b.h) return;
@@ -136,7 +137,7 @@ export default function ReelEditer() {
       if (b.h && cy > b.h - 240 && Math.abs(cx - b.w / 2) < 60) { setOverlay(''); setEditing(false); }
     },
     onPanResponderTerminate: () => setDragging(false),
-  }), [pos]);
+  }), []);
 
   // Dessin au doigt : coordonnées normalisées (0..1) sur l'écran
   const colorRef = useRef(color); colorRef.current = color;
@@ -186,7 +187,7 @@ export default function ReelEditer() {
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {!remote && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
-        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="contain" nativeControls={false} />}
+        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} />}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
