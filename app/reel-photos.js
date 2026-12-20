@@ -161,6 +161,8 @@ export default function ReelPhotos() {
         photos: JSON.stringify(items.map((p) => ({ uri: p.uri, width: p.width, height: p.height }))),
         overlays: JSON.stringify(items.map((p) => p.text.trim())),
         durations: JSON.stringify(items.map((p) => p.dur)),
+        draws: JSON.stringify(items.map((p) => p.draw)),
+        pstickers: JSON.stringify(items.map((p) => p.stickers)),
       },
     });
   }

@@ -30,7 +30,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
+  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, durations: rawDurations, draws: rawDraws, pstickers: rawPStk, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -126,7 +126,7 @@ export default function ReelFinaliser() {
           urls.push(await uploadPhoto(list[i]));
           setPct(Math.round(((i + 1) / list.length) * 100));
         }
-        await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), caption: caption.trim(), ad_id: adId, visible });
+        await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), durations: JSON.parse(String(rawDurations || '[]')), photo_draw: JSON.parse(String(rawDraws || '[]')), photo_stickers: JSON.parse(String(rawPStk || '[]')), caption: caption.trim(), ad_id: adId, visible });
       } else {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
