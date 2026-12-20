@@ -1,15 +1,17 @@
 import KeyboardScroll from '../src/components/KeyboardScroll';
-// Reel en diaporama (style TikTok) : aperçu animé, bande de vignettes en bas, durée et texte par photo.
+// Diaporama (style TikTok) : aperçu animé, bande de vignettes (retirer, ajouter), outils (avant, après, texte, supprimer).
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, Dimensions, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, Pause, Play, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Pause, Play, Plus, Trash2, Type, X } from 'lucide-react-native';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
 
 const DURS = [2, 3, 4, 6];
+const PHOTO_MAX = 10;
 const PREV_W = Math.min(Dimensions.get('window').width - 32, 300);
 const PREV_H = Math.round(PREV_W * 16 / 9 * 0.8);
 
@@ -21,6 +23,7 @@ export default function ReelPhotos() {
   const [items, setItems] = useState(() => initial.map((p) => ({ ...p, text: '', dur: 3 })));
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [showText, setShowText] = useState(false);
   const fade = useRef(new Animated.Value(1)).current;
   const n = items.length;
   const idx = n ? Math.min(cur, n - 1) : 0;
@@ -45,13 +48,29 @@ export default function ReelPhotos() {
     setItems((l) => { const c = [...l]; [c[idx], c[j]] = [c[j], c[idx]]; return c; });
     setCur(j);
   }
-  function remove() {
-    if (n <= 1) return;
-    setItems((l) => l.filter((_, i) => i !== idx));
-    setCur(Math.max(0, idx - 1));
+  function removeAt(i) {
+    if (n <= 1) return Alert.alert(ar ? 'صورة واحدة على الأقل' : 'Il faut garder une photo', ar ? 'أضف صورة أخرى قبل الحذف.' : 'Ajoutez une autre photo avant de supprimer celle-ci.');
+    setItems((l) => l.filter((_, k) => k !== i));
+    setCur((c) => (i < c ? c - 1 : Math.min(c, n - 2)));
   }
   function patch(fields) {
     setItems((l) => l.map((x, i) => (i === idx ? { ...x, ...fields } : x)));
+  }
+  async function addPhotos() {
+    const left = PHOTO_MAX - n;
+    if (left <= 0) return Alert.alert(ar ? 'الحد الأقصى' : 'Maximum atteint', ar ? `${PHOTO_MAX} صور كحد أقصى.` : `${PHOTO_MAX} photos maximum.`);
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الصور.' : 'Autorisez l’accès aux photos dans les réglages.');
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: left, quality: 1 });
+      if (r.canceled || !r.assets?.length) return;
+      const add = r.assets.map((a) => ({ uri: a.uri, width: a.width, height: a.height, text: '', dur: 3 }));
+      setItems((l) => [...l, ...add]);
+      setPlaying(false);
+      setCur(n);
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر تحميل الصور' : 'Photos non chargées', ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
+    }
   }
   function next() {
     router.push({
@@ -91,14 +110,24 @@ export default function ReelPhotos() {
         </View>
       </View>
 
-      {/* Bande de vignettes */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 2 }}>
+      {/* Bande de vignettes : croix pour retirer, + pour ajouter */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 4, paddingTop: 8 }}>
         {items.map((p, i) => (
-          <Pressable key={i} onPress={() => { setPlaying(false); setCur(i); }} style={[s.thumbWrap, i === idx && s.thumbOn]}>
-            <Image source={{ uri: p.uri }} style={s.thumb} contentFit="cover" />
-            <View style={s.thumbDur}><Text style={s.thumbDurTxt}>{p.dur}s</Text></View>
-          </Pressable>
+          <View key={i} style={s.thumbBox}>
+            <Pressable onPress={() => { setPlaying(false); setCur(i); }} style={[s.thumbWrap, i === idx && s.thumbOn]}>
+              <Image source={{ uri: p.uri }} style={s.thumb} contentFit="cover" />
+              <View style={s.thumbDur}><Text style={s.thumbDurTxt}>{p.dur}s</Text></View>
+            </Pressable>
+            <Pressable style={s.thumbX} onPress={() => removeAt(i)} hitSlop={8} accessibilityLabel={ar ? 'حذف الصورة' : 'Retirer la photo'}>
+              <X size={12} color="#fff" strokeWidth={3} />
+            </Pressable>
+          </View>
         ))}
+        {n < PHOTO_MAX && (
+          <Pressable style={s.addTile} onPress={addPhotos} accessibilityLabel={ar ? 'إضافة صور' : 'Ajouter des photos'}>
+            <Plus size={26} color={colors.primary} />
+          </Pressable>
+        )}
       </ScrollView>
 
       {/* Outils de la photo choisie */}
@@ -113,11 +142,27 @@ export default function ReelPhotos() {
               <ChevronRight size={20} color={colors.primaryDark} />
               <Text style={s.toolTxt}>{ar ? 'بعد' : 'Après'}</Text>
             </Pressable>
-            <Pressable style={[s.tool, n <= 1 && s.toolOff]} onPress={remove} disabled={n <= 1}>
+            <Pressable style={[s.tool, showText && s.toolOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }}>
+              <Type size={20} color={showText ? '#fff' : colors.primaryDark} />
+              <Text style={[s.toolTxt, showText && s.toolTxtOn]}>{ar ? 'نص' : 'Texte'}</Text>
+            </Pressable>
+            <Pressable style={[s.tool, n <= 1 && s.toolOff]} onPress={() => removeAt(idx)} disabled={n <= 1}>
               <Trash2 size={20} color={colors.primaryDark} />
-              <Text style={s.toolTxt}>{ar ? 'حذف' : 'Retirer'}</Text>
+              <Text style={s.toolTxt}>{ar ? 'حذف' : 'Supprimer'}</Text>
             </Pressable>
           </View>
+
+          {showText && (
+            <TextInput
+              style={s.input}
+              value={item ? item.text : ''}
+              onChangeText={(v) => patch({ text: v })}
+              onFocus={() => setPlaying(false)}
+              maxLength={120}
+              autoFocus
+              placeholder={ar ? 'نص على هذه الصورة (اختياري)' : 'Texte sur cette photo (facultatif)'}
+            />
+          )}
 
           <Text style={s.label}>{ar ? 'مدة الصورة' : 'Durée de la photo'}</Text>
           <View style={s.seg}>
@@ -127,15 +172,6 @@ export default function ReelPhotos() {
               </Pressable>
             ))}
           </View>
-
-          <TextInput
-            style={s.input}
-            value={item ? item.text : ''}
-            onChangeText={(v) => patch({ text: v })}
-            onFocus={() => setPlaying(false)}
-            maxLength={120}
-            placeholder={ar ? 'نص على هذه الصورة (اختياري)' : 'Texte sur cette photo (facultatif)'}
-          />
         </View>
       )}
 
@@ -155,16 +191,21 @@ const s = StyleSheet.create({
   overlayTxt: { color: '#fff', fontWeight: '800', fontSize: 20, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
   playBtn: { position: 'absolute', left: 10, bottom: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   counter: { position: 'absolute', right: 12, bottom: 14, color: '#fff', fontSize: 12, fontWeight: '700' },
+  thumbBox: { width: 60, height: 84 },
   thumbWrap: { width: 60, height: 84, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000', borderWidth: 2, borderColor: 'transparent' },
   thumbOn: { borderColor: colors.primary },
   thumb: { width: '100%', height: '100%' },
   thumbDur: { position: 'absolute', left: 3, bottom: 3, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
   thumbDurTxt: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  thumbX: { position: 'absolute', right: -4, top: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: '#111', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  addTile: { width: 60, height: 84, borderRadius: 8, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
   tools: { gap: 10, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 12 },
-  toolRow: { flexDirection: 'row', gap: 8 },
+  toolRow: { flexDirection: 'row', gap: 6 },
   tool: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.bg },
+  toolOn: { backgroundColor: colors.primary },
   toolOff: { opacity: 0.35 },
   toolTxt: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  toolTxtOn: { color: '#fff' },
   label: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   seg: { flexDirection: 'row', borderRadius: 10, borderWidth: 1, borderColor: colors.border, padding: 3 },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
