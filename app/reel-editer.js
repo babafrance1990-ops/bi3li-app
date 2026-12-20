@@ -396,11 +396,16 @@ export default function ReelEditer() {
         </View>
       )}
 
-      {music && (
-        <View style={[s.musicChip, { top: insets.top + 64 }]} pointerEvents="none">
-          <Music size={14} color="#fff" />
-          <Text style={s.musicTxt} numberOfLines={1}>{music.name}</Text>
-        </View>
+      {!libOpen && !pendingMusic && !editing && !drawing && (
+        <Pressable style={[s.musicChip, { top: insets.top + 64 }]} onPress={openLib} accessibilityLabel={ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}>
+          <Music size={15} color="#fff" />
+          <Text style={s.musicTxt} numberOfLines={1}>{music ? music.name : (ar ? 'إضافة موسيقى' : 'Ajouter de la musique')}</Text>
+          {!!music && (
+            <Pressable onPress={removeMusic} hitSlop={10} accessibilityLabel={ar ? 'إزالة الموسيقى' : 'Retirer la musique'}>
+              <X size={15} color="#fff" />
+            </Pressable>
+          )}
+        </Pressable>
       )}
 
       {/* Outils latéraux (style Snap) */}
@@ -414,9 +419,6 @@ export default function ReelEditer() {
           </Pressable>
           <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
             <Repeat size={20} color="#fff" />
-          </Pressable>
-          <Pressable style={[s.round, !!music && s.roundOn]} onPress={music ? removeMusic : openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
-            <Music size={20} color="#fff" />
           </Pressable>
           <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
             <ImagePlus size={20} color="#fff" />
@@ -510,7 +512,7 @@ const s = StyleSheet.create({
   textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
-  musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '70%' },
+  musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 18, paddingHorizontal: 14, height: 36, maxWidth: '75%', zIndex: 5 },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   libWrap: { ...StyleSheet.absoluteFillObject, zIndex: 10 },
   libScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)' },
