@@ -41,7 +41,7 @@ function Nav() {
   const headerExtra = rtl
     ? (sysRtl
       ? { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> }
-      : { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> })
+      : { headerLeft: () => <HomeButton />, headerRight: () => <BackButton /> })
     : (sysRtl
       ? { headerBackVisible: false, headerLeft: () => <HomeButton />, headerRight: () => <BackButton ltr /> }
       : { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> });
