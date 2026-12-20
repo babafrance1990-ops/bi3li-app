@@ -1,6 +1,6 @@
 // Reel, étape 3 : légende, annonce liée (facultatif), durée de visibilité, puis envoi.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import Svg, { Path } from 'react-native-svg';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -15,7 +15,7 @@ import { getAllAds } from '../src/store';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
-import KbAvoid from '../src/components/KbAvoid';
+import KeyboardScroll from '../src/components/KeyboardScroll';
 
 const VISIBILITY = [
   { key: '24h', fr: '24 heures', ar: '24 ساعة' },
@@ -35,7 +35,6 @@ export default function ReelFinaliser() {
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
-  const scrollRef = useRef(null); // remonte la page quand on écrit la description
   const [cur, setCur] = useState(0); // position dans le montage, en secondes
   const [trackW, setTrackW] = useState(0);
   const insets = useSafeAreaInsets();
@@ -127,9 +126,9 @@ export default function ReelFinaliser() {
   }
 
   return (
-    <KbAvoid style={s.root}>
+    <View style={s.root}>
       <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => null }} />
-      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 18 }}>
         {/* 2) Aperçu de ce qui va être publié */}
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {isPhotos && photoList[0] ? (
@@ -182,7 +181,6 @@ export default function ReelFinaliser() {
         )}
         <Text style={s.label}>{ar ? 'الوصف' : 'Légende'}</Text>
         <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
-          onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)}
           placeholder={ar ? 'اكتب وصفاً قصيراً' : 'Un petit texte pour accompagner le reel'} />
 
         {/* 3) Pas d'annonce : lien direct pour en déposer une, au lieu d'un simple message */}
@@ -216,7 +214,7 @@ export default function ReelFinaliser() {
             ))}
           </View>
         </View>
-      </ScrollView>
+      </KeyboardScroll>
 
       {/* Bouton toujours visible, au-dessus de la zone du téléphone */}
       <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -225,7 +223,7 @@ export default function ReelFinaliser() {
           {busy ? <Text style={s.btnTxt}>{ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`}</Text> : <Text style={s.btnTxt}>{ar ? 'نشر الريل' : 'Publier le reel'}</Text>}
         </Pressable>
       </View>
-    </KbAvoid>
+    </View>
   );
 }
 
