@@ -243,6 +243,7 @@ export default function ReelEditer() {
       Alert.alert(ar ? 'تعذّر إضافة الموسيقى' : 'Musique impossible à ajouter', ar ? 'اختر ملفاً أقصر (حوالي دقيقة).' : 'Choisis un fichier plus court (environ une minute).');
     }
   }
+  function closeLib() { setLibOpen(false); setPlayingId(null); }
   function openLib() {
     setLibOpen(true);
     setPlayingId(null);
@@ -354,12 +355,17 @@ export default function ReelEditer() {
         </View>
       </View>
 
-      <Modal visible={libOpen} transparent animationType="slide" onRequestClose={() => { setLibOpen(false); setPlayingId(null); }}>
-        <View style={s.libWrap}>
-          <Pressable style={s.libScrim} onPress={() => { setLibOpen(false); setPlayingId(null); }} />
+      <Modal visible={libOpen} transparent animationType="slide" onRequestClose={closeLib}>
+        <View style={s.libBackdrop}>
+          <Pressable style={s.libScrimFill} onPress={closeLib} />
           <View style={s.libSheet}>
             <View style={s.libHandle} />
-            <Text style={s.libTitle}>{ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}</Text>
+            <View style={s.libHead}>
+              <Text style={s.libTitle}>{ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}</Text>
+              <Pressable onPress={closeLib} hitSlop={12} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
+                <X size={22} color="#1d2b24" />
+              </Pressable>
+            </View>
             <View style={s.libSearch}>
               <Search size={18} color="#6b7a72" />
               <TextInput style={s.libSearchIn} placeholder={ar ? 'بحث' : 'Rechercher…'} placeholderTextColor="#6b7a72" value={libQ} onChangeText={setLibQ} />
@@ -369,7 +375,7 @@ export default function ReelEditer() {
                 <Text style={[s.libTabTxt, s.libTabOn]}>{ar ? 'المكتبة' : 'Bibliothèque'}</Text>
                 <View style={s.libTabLine} />
               </View>
-              <Pressable style={s.libTab} onPress={() => { setLibOpen(false); setPlayingId(null); addMusic(); }}>
+              <Pressable style={s.libTab} onPress={() => { closeLib(); addMusic(); }}>
                 <Text style={s.libTabTxt}>{ar ? 'من الجهاز' : "Depuis l'appareil"}</Text>
               </Pressable>
             </View>
@@ -514,10 +520,11 @@ const s = StyleSheet.create({
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
   musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 18, paddingHorizontal: 14, height: 36, maxWidth: '75%', zIndex: 5 },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  libWrap: { ...StyleSheet.absoluteFillObject, zIndex: 10 },
-  libScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)' },
-  libSheet: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '74%', backgroundColor: '#faf6ee', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10 },
   libHandle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#d6d0c4', marginBottom: 14 },
+  libBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
+  libScrimFill: { flex: 1 },
+  libSheet: { height: '74%', backgroundColor: '#faf6ee', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10 },
+  libHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   libTitle: { fontSize: 24, fontWeight: '800', color: '#1d2b24', marginBottom: 14 },
   libSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ece6d8', borderRadius: 22, paddingHorizontal: 14, height: 44, marginBottom: 14 },
   libSearchIn: { flex: 1, fontSize: 15, color: '#1d2b24' },
