@@ -49,7 +49,7 @@ export default function ReelPhotos() {
           placeholder={ar ? 'النص فوق كل الصور (اختياري)' : 'Texte affiché sur toutes les photos (facultatif)'} />
       ) : (
         photos.map((_, i) => (
-          <TextInput key={i} style={s.input} maxLength={120} placeholder={ar ? `نص الصورة ${i + 1} (اختياري)` : `Texte de la photo ${i + 1} (facultatif)`}
+          <TextInput returnKeyType="done" key={i} style={s.input} maxLength={120} placeholder={ar ? `نص الصورة ${i + 1} (اختياري)` : `Texte de la photo ${i + 1} (facultatif)`}
             value={each[i]} onChangeText={(v) => setEach((l) => l.map((x, j) => (j === i ? v : x)))} />
         ))
       )}

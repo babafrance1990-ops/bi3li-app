@@ -421,11 +421,11 @@ export default function Recruit() {
         {editing ? (
           <View style={{ gap: 6 }}>
             <Text style={[s.label, al]}>{t('name')}</Text>
-            <TextInput value={ed.name} onChangeText={(v) => setEd({ ...ed, name: v })} maxLength={30} style={[s.input, al]} />
+            <TextInput returnKeyType="done" value={ed.name} onChangeText={(v) => setEd({ ...ed, name: v })} maxLength={30} style={[s.input, al]} />
             <Text style={[s.label, al]}>{t('phone')}</Text>
             <TextInput value={ed.phone} onChangeText={(v) => setEd({ ...ed, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} style={[s.input, { textAlign: 'left' }]} />
             <Text style={[s.label, al]}>{t('adTitle')}</Text>
-            <TextInput value={ed.title} onChangeText={(v) => setEd({ ...ed, title: v })} maxLength={70} style={[s.input, al]} />
+            <TextInput returnKeyType="done" value={ed.title} onChangeText={(v) => setEd({ ...ed, title: v })} maxLength={70} style={[s.input, al]} />
             <Text style={[s.label, al]}>{t('price')}</Text>
             <TextInput value={ed.price} onChangeText={(v) => setEd({ ...ed, price: v.replace(/\D/g, '') })} keyboardType="number-pad" style={[s.input, { textAlign: 'left' }]} />
             <Text style={[s.label, al]}>{t('desc')}</Text>
@@ -523,7 +523,7 @@ export default function Recruit() {
                 <Text style={[s.muted, al]}>{t('editHint')}</Text>
               </View>
               <Text style={[s.label, al]}>{t('adTitle')}</Text>
-              <TextInput value={form.item.title || ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, title: v } })} maxLength={70} style={[s.input, al]} />
+              <TextInput returnKeyType="done" value={form.item.title || ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, title: v } })} maxLength={70} style={[s.input, al]} />
               <Text style={[s.label, al]}>{t('price')}</Text>
               <TextInput value={form.item.price ? String(form.item.price) : ''} onChangeText={(v) => setForm({ ...form, item: { ...form.item, price: +v.replace(/\D/g, '') || 0 } })} keyboardType="number-pad" style={[s.input, { textAlign: 'left' }]} />
               <Text style={[s.label, al]}>{t('desc')}</Text>
@@ -551,7 +551,7 @@ export default function Recruit() {
           <Text style={[s.label, al]}>{t('phone')}</Text>
           <TextInput value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v.replace(/\D/g, '').slice(0, 8) })} keyboardType="number-pad" maxLength={8} placeholder="XX XX XX XX" placeholderTextColor={colors.muted} style={[s.input, { textAlign: 'left' }]} />
           <Text style={[s.label, al]}>{t('name')}</Text>
-          <TextInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v, _autoName: false })} maxLength={30} style={[s.input, al]} />
+          <TextInput returnKeyType="done" value={form.name} onChangeText={(v) => setForm({ ...form, name: v, _autoName: false })} maxLength={30} style={[s.input, al]} />
           <View style={[s.between, row, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={[s.label, al]}>{t('srcLbl')}</Text>
@@ -565,7 +565,7 @@ export default function Recruit() {
             </View>
           </View>
           <Text style={[s.label, al]}>{t('note')}</Text>
-          <TextInput value={form.note} onChangeText={(v) => setForm({ ...form, note: v, _autoNote: false })} maxLength={300} style={[s.input, al]} />
+          <TextInput returnKeyType="done" value={form.note} onChangeText={(v) => setForm({ ...form, note: v, _autoNote: false })} maxLength={300} style={[s.input, al]} />
           <Pressable disabled={busy} style={[s.bigBtn, busy && { opacity: 0.5 }]} onPress={save}>
             <IconText icon={Check} rtl={rtl} center size={18} style={s.onTxt} text={t('save')} />
           </Pressable>
@@ -608,7 +608,7 @@ export default function Recruit() {
           })}
         </View>
         {rows.length > 5 && (
-          <TextInput value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
+          <TextInput returnKeyType="done" value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
         )}
 
         {!list && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />}

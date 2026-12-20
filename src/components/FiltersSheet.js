@@ -99,7 +99,7 @@ function Box({ label, value, onChangeText, placeholder, numeric, rtl, full }) {
   return (
     <View style={full ? s.cellFull : s.cell}>
       {!!label && <Text style={[s.lbl, al]} numberOfLines={1}>{label}</Text>}
-      <TextInput style={[s.box, al]} value={value} onChangeText={onChangeText} placeholder={placeholder}
+      <TextInput returnKeyType="done" style={[s.box, al]} value={value} onChangeText={onChangeText} placeholder={placeholder}
         keyboardType={numeric ? 'number-pad' : 'default'} placeholderTextColor={colors.muted} maxFontSizeMultiplier={1.3} />
     </View>
   );

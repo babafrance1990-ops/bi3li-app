@@ -133,7 +133,7 @@ export default function Boutiques() {
             <View style={{ gap: 12, marginBottom: 12 }}>
               <Cta />
               {shops.length > 3 && (
-                <TextInput value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
+                <TextInput returnKeyType="done" value={q} onChangeText={setQ} placeholder={t('search')} placeholderTextColor={colors.muted} style={[s.input, al]} />
               )}
               <View style={[s.kinds, rtl && { flexDirection: 'row-reverse' }]}>
                 {[{ v: 'all', fr: 'Tous', ar: 'الكل' }, ...SHOP_TYPES].map((x) => {

@@ -604,7 +604,7 @@ export default function Recherche() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.dim}>
           <View style={[s.sheet, { gap: 12, paddingBottom: 16 + bottomPad }]}>
             <Text style={[s.sortTxt, { fontWeight: '800', textAlign: rtl ? 'right' : 'left' }]}>{rtl ? 'اسم عملية البحث' : 'Nom de la recherche'}</Text>
-            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} />
+            <TextInput returnKeyType="done" style={[s.nameInput, al]} value={nameTxt} onChangeText={(v) => setNameTxt(v.slice(0, 60))} placeholder={suggestName()} placeholderTextColor={colors.muted} />
             <View style={[row, { gap: 10 }]}>
               <Pressable style={[s.nameBtn, { backgroundColor: colors.border }]} onPress={() => setNameOpen(false)}>
                 <Text style={[s.bTxt, { color: colors.text }]}>{rtl ? 'إلغاء' : 'Annuler'}</Text>

@@ -408,7 +408,7 @@ function VideoPicked({ loading, uri, rtl, row, t, onDel }) {
 // Chaque champ prévient le formulaire quand on le touche (pour le faire remonter au-dessus du clavier,
 // même quand le clavier est déjà ouvert et qu'on passe d'un champ des détails à l'autre)
 let onAnyFieldFocus = null;
-const Field = forwardRef(({ rtl, style, onFocus, ...props }, ref) => <TextInput ref={ref} placeholderTextColor={colors.muted} {...props}
+const Field = forwardRef(({ rtl, style, onFocus, ...props }, ref) => <TextInput returnKeyType="done" ref={ref} placeholderTextColor={colors.muted} {...props}
   onFocus={(e) => { onFocus?.(e); onAnyFieldFocus?.(); }} style={[s.input, alignOf(rtl), style]} />);
 // Choix à cocher : un cadre avec la case et le libellé
 const Toggle = ({ label, icon, iconColor = colors.whatsapp, value, onChange, rtl }) => (

@@ -78,7 +78,7 @@ export default function Profil() {
       </View>
 
       <Text style={[s.label, al]}>{t('name')}</Text>
-      <TextInput style={[s.input, al]} value={name} onChangeText={setName} maxLength={30} placeholderTextColor={colors.muted} />
+      <TextInput returnKeyType="done" style={[s.input, al]} value={name} onChangeText={setName} maxLength={30} placeholderTextColor={colors.muted} />
 
       <Text style={[s.label, al]}>{t('city')}</Text>
       <PickSheet value={city} options={CITY_OPTS} placeholder={t('noCity')} title={t('city')} rtl={rtl} ar={lang === 'ar'}

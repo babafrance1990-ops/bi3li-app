@@ -387,7 +387,7 @@ export default function Boutique() {
                   })}
                 </View>
                 <Text style={[s.label, al]}>{t('name')}</Text>
-                <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
+                <TextInput returnKeyType="done" style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
               </>
             )}
 
@@ -401,7 +401,7 @@ export default function Boutique() {
                   <TextInput style={[s.input, { flex: 1, textAlign: 'left', writingDirection: 'ltr' }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
                 </View>
                 <Text style={[s.label, al]}>{t('addr')}</Text>
-                <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
+                <TextInput returnKeyType="done" style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
                 <Text style={[s.label, al]}>{t('hours')}</Text>
                 <View style={[s.pair, row]}>
                   <View style={s.half}><PickSheet value={hm.d1} options={DAY_OPTS} placeholder={lang === 'ar' ? 'اختر' : 'Choisir'} title={t('hoursFrom')} rtl={rtl} ar={lang === 'ar'} onPick={(v) => setHours({ d1: v })} /></View>
@@ -432,7 +432,7 @@ export default function Boutique() {
                   <Switch value={f.deliv} onValueChange={(v) => set({ deliv: v })} trackColor={{ true: colors.primary }} />
                 </View>
                 {f.deliv && (
-                  <TextInput style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
+                  <TextInput returnKeyType="done" style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
                 )}
               </>
             )}
@@ -558,7 +558,7 @@ export default function Boutique() {
 
       {on(1) && (<>
       <Text style={[s.label, al]}>{t('name')}</Text>
-      <TextInput style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
+      <TextInput returnKeyType="done" style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
       <Text style={[s.help, al]}>{t('nameHelp')}</Text>
       {renamed && <IconText icon={TriangleAlert} rtl={rtl} size={16} style={s.warn} text={t('rename')} />}
       </>)}
@@ -576,7 +576,7 @@ export default function Boutique() {
       ) : (
         <>
           <Text style={[s.label, al]}>{t('hood')}</Text>
-          <TextInput style={[s.input, al]} value={f.hood} onChangeText={(v) => set({ hood: v })} maxLength={40} />
+          <TextInput returnKeyType="done" style={[s.input, al]} value={f.hood} onChangeText={(v) => set({ hood: v })} maxLength={40} />
         </>
       )}
 
@@ -585,7 +585,7 @@ export default function Boutique() {
 
       {on(3) && (<>
       <Text style={[s.label, al]}>{t('market')}</Text>
-      <TextInput style={[s.input, al]} value={f.market} onChangeText={(v) => set({ market: v })} placeholder={t('marketPh')} placeholderTextColor={colors.muted} maxLength={100} />
+      <TextInput returnKeyType="done" style={[s.input, al]} value={f.market} onChangeText={(v) => set({ market: v })} placeholder={t('marketPh')} placeholderTextColor={colors.muted} maxLength={100} />
 
       <View {...at('desc')}>
         <Text style={[s.label, al]}>{t('desc')}</Text>
@@ -597,11 +597,11 @@ export default function Boutique() {
       {on(2) && (<>
       <View {...at('addr')}>
         <Text style={[s.label, al]}>{t('addr')}</Text>
-        <TextInput style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
+        <TextInput returnKeyType="done" style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
       </View>
 
       <Text style={[s.label, al]}>{t('maps')}</Text>
-      <TextInput style={[s.input, al]} value={f.maps} onChangeText={(v) => set({ maps: v })} placeholder={t('mapsPh')} placeholderTextColor={colors.muted}
+      <TextInput returnKeyType="done" style={[s.input, al]} value={f.maps} onChangeText={(v) => set({ maps: v })} placeholder={t('mapsPh')} placeholderTextColor={colors.muted}
         autoCapitalize="none" keyboardType="url" maxLength={300} />
       <Text style={[s.help, al]}>{t('mapsHelp')}</Text>
 
@@ -638,7 +638,7 @@ export default function Boutique() {
           </View>
         ) : (
           <View style={{ gap: 4 }}>
-            <TextInput style={[s.input, al]} value={f.hours} onChangeText={(v) => set({ hours: v })} placeholder={t('hoursPh')} placeholderTextColor={colors.muted} maxLength={80} />
+            <TextInput returnKeyType="done" style={[s.input, al]} value={f.hours} onChangeText={(v) => set({ hours: v })} placeholder={t('hoursPh')} placeholderTextColor={colors.muted} maxLength={80} />
             <Pressable onPress={() => setHoursSel(true)}><Text style={s.link}>{t('hoursSel')}</Text></Pressable>
           </View>
         )}
@@ -663,7 +663,7 @@ export default function Boutique() {
       </View>
       <Text style={[s.help, al]}>{t('delivHelp')}</Text>
       {f.deliv && (
-        <TextInput style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
+        <TextInput returnKeyType="done" style={[s.input, al]} value={f.delivNote} onChangeText={(v) => set({ delivNote: v })} placeholder={t('delivPh')} placeholderTextColor={colors.muted} maxLength={120} />
       )}
       </>)}
 

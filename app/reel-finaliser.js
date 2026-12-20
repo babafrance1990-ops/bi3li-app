@@ -12,6 +12,8 @@ import { api, mediaUrl } from '../src/api';
 import { uploadVideo } from '../src/media';
 import { uploadPhoto } from '../src/photos';
 import { getAllAds } from '../src/store';
+import { notify } from '../src/notify';
+import { markStale } from '../src/reelsFresh';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
@@ -117,6 +119,8 @@ export default function ReelFinaliser() {
           caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
+      markStale();
+      notify(ar ? 'تم نشر الريل ✓' : 'Reel publié ✓');
       router.dismissAll();
       router.replace('/(tabs)/reels');
     } catch (e) {

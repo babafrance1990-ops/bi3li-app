@@ -211,7 +211,7 @@ export default function Publish() {
             <View style={s.card}>
               <Text style={[s.muted, al]}>{t('noAcc')}</Text>
               <Text style={[s.label, al]}>{t('name')}</Text>
-              <TextInput value={name} onChangeText={setName} maxLength={30} style={[s.input, al]} />
+              <TextInput returnKeyType="done" value={name} onChangeText={setName} maxLength={30} style={[s.input, al]} />
               {boss && (
                 <Pressable style={[s.checkRow, row]} onPress={() => setVerify(!verify)}>
                   {verify ? <SquareCheck size={22} color={colors.primary} strokeWidth={2.2} /> : <Square size={22} color={colors.muted} strokeWidth={2} />}

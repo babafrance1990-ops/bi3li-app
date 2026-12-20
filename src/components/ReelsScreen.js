@@ -12,6 +12,7 @@ import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircle
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
+import { takeStale } from '../reelsFresh';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 
@@ -148,6 +149,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState('pour'); // pour | abo
   const [list, setList] = useState(null);
+  const [reloadN, setReloadN] = useState(0); // +1 après une publication
+  useFocusEffect(useCallback(() => { if (takeStale()) setReloadN((n) => n + 1); }, []));
   const [height, setHeight] = useState(0);
   const [idx, setIdx] = useState(0);
   const [searching, setSearching] = useState(false);
@@ -156,7 +159,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
 
   const load = useCallback((which) => {
     api.reels(which === 'abo' && !sellerId ? 'follow' : undefined, sellerId, q).then((d) => setList(d.reels || [])).catch(() => setList([]));
-  }, [sellerId, q]);
+  }, [sellerId, q, reloadN]);
   useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;

@@ -169,7 +169,7 @@ export default function Alertes({ embedded = false } = {}) {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setRenaming(null)} />
           <View style={s.renameBox}>
             <Text style={[s.sheetT, al]}>{t('renameT')}</Text>
-            <TextInput style={[s.nameInput, al]} value={nameTxt} onChangeText={setNameTxt} placeholder={t('namePh')} maxLength={40} autoFocus />
+            <TextInput returnKeyType="done" style={[s.nameInput, al]} value={nameTxt} onChangeText={setNameTxt} placeholder={t('namePh')} maxLength={40} autoFocus />
             <View style={[s.renameBtns, row]}>
               <Pressable style={s.renameCancel} onPress={() => setRenaming(null)}><Text style={s.sheetCloseTxt}>{t('cancel')}</Text></Pressable>
               <Pressable style={s.renameOk} onPress={saveName}><Text style={s.renameOkTxt}>{t('save')}</Text></Pressable>

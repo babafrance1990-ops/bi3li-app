@@ -291,7 +291,7 @@ export default function Vendeur() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }}>
             <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 18, gap: 12 }}>
               <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center' }}>{lang === 'ar' ? 'تعديل اسم البائع' : 'Modifier le nom du vendeur'}</Text>
-              <TextInput value={newName} onChangeText={setNewName} maxLength={30} autoFocus
+              <TextInput returnKeyType="done" value={newName} onChangeText={setNewName} maxLength={30} autoFocus
                 style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text, textAlign: lang === 'ar' ? 'right' : 'left' }} />
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <Pressable style={[s.btn, s.btnLight, { flex: 1 }]} onPress={() => setRenameOpen(false)}><Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>

@@ -27,7 +27,7 @@ export default function CityPicker({ visible, value, onPick, onClose, onAll }) {
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[s.wrap, { paddingTop: insets.top + 8 }]}>
         <View style={[s.top, rtl && { flexDirection: 'row-reverse' }]}>
-          <TextInput style={[s.search, align]} value={q} onChangeText={setQ} placeholder={lang === 'ar' ? 'ابحث عن مدينة' : 'Chercher une ville'} />
+          <TextInput returnKeyType="done" style={[s.search, align]} value={q} onChangeText={setQ} placeholder={lang === 'ar' ? 'ابحث عن مدينة' : 'Chercher une ville'} />
           <Pressable onPress={onClose} hitSlop={10}><X size={24} color={colors.text} strokeWidth={1.9} /></Pressable>
         </View>
         {onAll && (

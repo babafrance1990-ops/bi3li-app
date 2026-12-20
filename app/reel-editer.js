@@ -15,6 +15,7 @@ import { colors } from '../src/theme';
 
 const MIN_SEC = 1;
 const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
+const TEXT_COLORS = ['#ffffff', '#000000', '#e11d48', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
 const clamp = (v) => Math.min(0.95, Math.max(0.05, v));
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const fmt = (s) => { const x = Math.round(s); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
@@ -272,7 +273,7 @@ export default function ReelEditer() {
               placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
           </View>
           <View style={s.textSwatches}>
-            {COLORS.map((c) => (
+            {TEXT_COLORS.map((c) => (
               <Pressable key={c} onPress={() => setTextColor(c)} style={[s.swatch, { backgroundColor: c }, textColor === c && s.swatchOn]} accessibilityLabel={c} />
             ))}
           </View>
@@ -347,7 +348,7 @@ const s = StyleSheet.create({
   trash: { position: 'absolute', bottom: 230, left: '50%', marginLeft: -32, width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(225,29,72,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 30 },
   textPanel: { position: 'absolute', left: 16, right: 16, gap: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.75)' },
   textRow: { flexDirection: 'row' },
-  textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
+  textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   textTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },

@@ -23,7 +23,7 @@ export default function HomeHeader({ city, onCity, collapsed = false }) {
         {/* Zone de recherche : ouvre la recherche rapide (clavier ouvert, idées, catégories) */}
         <Pressable onPress={() => router.navigate('/recherche-accueil')} style={[s.search, dir]}>
           <Ionicons name="search-outline" size={18} color={colors.muted} />
-          <TextInput
+          <TextInput returnKeyType="done"
             style={[s.input, rtl && { textAlign: 'right' }]}
             placeholder={lang === 'ar' ? 'عمّا تبحث؟' : 'Rechercher'}
             placeholderTextColor={colors.muted}
