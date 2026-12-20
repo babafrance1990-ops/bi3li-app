@@ -16,7 +16,8 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, Star, Store, Truck, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ReelsScreen from '../../src/components/ReelsScreen';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import ShareArrow from '../../src/components/ShareArrow';
@@ -30,7 +31,7 @@ const T = {
     reviews: 'Avis ({n})', noRev: 'Pas encore d’avis.', more: 'Voir tous les avis', less: 'Réduire', rate: 'Laisser un avis', myRate: 'Modifier mon avis',
     rateT: 'Votre avis sur {n}', ratePh: 'Votre commentaire (facultatif)', send: 'Envoyer', cancel: 'Annuler', thanks: 'Merci pour votre avis !',
     noContact: 'Vous pouvez donner un avis après avoir échangé des messages avec ce vendeur.', err: 'Action impossible. Vérifiez votre connexion.',
-    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', notif: 'Alertes des nouvelles annonces', shopVerify: 'Vérifier la boutique', shopUnverify: 'Retirer la coche', waShort: 'WhatsApp', shopDetails: 'Détails du magasin', createShop: 'Créer la boutique',
+    wa: 'WhatsApp de la boutique', addr: 'Adresse', hours: 'Horaires', market: 'Marché', deliv: 'Livraison possible', share: 'Partager la boutique', seeMore: 'Voir plus', infos: 'Voir les infos', notif: 'Alertes des nouvelles annonces', shopVerify: 'Vérifier la boutique', shopUnverify: 'Retirer la coche', waShort: 'WhatsApp', followShort: 'Suivre', followingShort: 'Abonné', msgShort: 'Message', shareShort: 'Partager', shopDetails: 'Détails du magasin', createShop: 'Créer la boutique',
   },
   ar: {
     since: 'عضو منذ {d}', contactWa: 'راسل المتجر على واتساب', mapsBtn: 'الطريق', verified: 'رقم مؤكَّد ✓', shopOk: 'متجر موثّق ✓', agency: 'وكالة عقارية', reactive: 'يرد بسرعة',
@@ -39,10 +40,23 @@ const T = {
     reviews: 'التقييمات ({n})', noRev: 'لا توجد تقييمات بعد.', more: 'عرض كل التقييمات', less: 'إخفاء', rate: 'قيّم هذا البائع', myRate: 'تعديل تقييمي',
     rateT: 'تقييمك لـ {n}', ratePh: 'تعليقك (اختياري)', send: 'إرسال', cancel: 'إلغاء', thanks: 'شكراً على تقييمك!',
     noContact: 'يمكنك التقييم بعد تبادل الرسائل مع هذا البائع.', err: 'تعذّر تنفيذ العملية. تحقق من الاتصال.',
-    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', notif: 'تنبيه بالإعلانات الجديدة', shopVerify: 'توثيق المتجر', shopUnverify: 'إلغاء توثيق المتجر', waShort: 'واتساب', shopDetails: 'تفاصيل المتجر', createShop: 'إنشاء المتجر',
+    wa: 'واتساب المتجر', addr: 'العنوان', hours: 'أوقات العمل', market: 'السوق', deliv: 'التوصيل ممكن', share: 'مشاركة المتجر', seeMore: 'عرض المزيد', infos: 'عرض التفاصيل', notif: 'تنبيه بالإعلانات الجديدة', shopVerify: 'توثيق المتجر', shopUnverify: 'إلغاء توثيق المتجر', waShort: 'واتساب', followShort: 'متابعة', followingShort: 'متابَع', msgShort: 'رسالة', shareShort: 'مشاركة', shopDetails: 'تفاصيل المتجر', createShop: 'إنشاء المتجر',
   },
 };
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
+
+// Nombre de vues en court : 1,2k
+const fmtViews = (n) => (n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n || 0));
+
+// Bouton rond d'action (style Snapchat) : icône, libellé dessous
+function ActBtn({ label, onPress, bg = '#EEF5F0', children }) {
+  return (
+    <Pressable style={s.actItem} onPress={onPress} accessibilityLabel={label}>
+      <View style={[s.actCircle, { backgroundColor: bg }]}>{children}</View>
+      <Text style={s.actLbl} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
 
 // Vignette d'un reel : photo, ou première image de la vidéo (lecture coupée, son coupé)
 function ReelTile({ item, onPress, s }) {
@@ -53,7 +67,7 @@ function ReelTile({ item, onPress, s }) {
       {isPhotos
         ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
         : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} pointerEvents="none" />}
-      <View style={s.reelShade}><Play size={22} color="#fff" fill="#fff" /></View>
+      <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>
       {!!item.caption && <Text style={s.reelCap} numberOfLines={2}>{item.caption}</Text>}
     </Pressable>
   );
@@ -167,11 +181,6 @@ export default function Vendeur() {
                 <Bell size={19} color={u.followNotify ? colors.primary : colors.muted} fill={u.followNotify ? colors.primary : 'none'} strokeWidth={2} />
               </Pressable>
             )}
-            {shareLink && (
-              <Pressable hitSlop={8} accessibilityLabel={t('share')} style={s.iconBtn} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}>
-                <ShareArrow size={20} color={colors.primaryDark} />
-              </Pressable>
-            )}
           </View>
           {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
@@ -191,7 +200,11 @@ export default function Vendeur() {
         </View>
         {shop && (
           <View style={{ gap: 6 }}>
-            {!!shop.desc && <Text style={[s.text, al]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>}
+            {!!shop.desc && (
+              <Pressable onPress={() => setDescOpen(!descOpen)}>
+                <Text style={[s.text, al]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>
+              </Pressable>
+            )}
             {descOpen && (
               <View style={s.infoBox}>
                 <IconText icon={Clock} rtl={rtl} size={13} iconColor={colors.muted} style={s.muted} text={t('since', { d: new Date(u.since).toLocaleDateString(lang === 'ar' ? 'ar' : 'fr-FR', { month: 'long', year: 'numeric' }) })} />
@@ -207,28 +220,37 @@ export default function Vendeur() {
                 )}
               </View>
             )}
-            <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}>
-              <Text style={[s.link, al]}>{descOpen ? t('less') : t('seeMore')}</Text>
-            </Pressable>
+            {!shop.desc && (
+              <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}>
+                <Text style={[s.link, al]}>{descOpen ? t('less') : t('seeMore')}</Text>
+              </Pressable>
+            )}
           </View>
         )}
-        {((shop && !!shop.wa) || shareLink || !me || u.teamPost || u.shopOk) && (
+        <View style={s.actRow}>
+          {!me && (
+            <ActBtn label={u.following ? t('followingShort') : t('followShort')} bg={u.following ? '#EEF5F0' : colors.primary} onPress={follow}>
+              {u.following ? <UserCheck size={22} color={colors.primaryDark} /> : <UserPlus size={22} color="#fff" />}
+            </ActBtn>
+          )}
+          {!me && (
+            <ActBtn label={t('msgShort')} onPress={() => setContactOpen(true)}>
+              <MessageCircle size={22} color={colors.primaryDark} />
+            </ActBtn>
+          )}
+          {shop && !!shop.wa && (
+            <ActBtn label={t('waShort')} bg={colors.whatsapp} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
+              <Ionicons name="logo-whatsapp" size={24} color="#fff" />
+            </ActBtn>
+          )}
+          {shareLink && (
+            <ActBtn label={t('shareShort')} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}>
+              <ShareArrow size={22} color={colors.primaryDark} />
+            </ActBtn>
+          )}
+        </View>
+        {(u.teamPost || u.shopOk) && (
           <View style={[row, { gap: 6 }]}>
-            {shop && !!shop.wa && (
-              <Pressable style={[s.btnS, { flex: 1.5, backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
-                <WaLabel style={s.btnTxtS}>{t('waShort')}</WaLabel>
-              </Pressable>
-            )}
-            {!me && (
-              <Pressable style={[s.btnS, u.following ? s.btnLight : s.btnMain, { flex: 1 }]} onPress={follow}>
-                <Text style={[s.btnTxtS, u.following && { color: colors.primaryDark }]}>{u.following ? t('following') : t('follow')}</Text>
-              </Pressable>
-            )}
-            {!me && (
-              <Pressable style={[s.btnS, s.btnLight, { flex: 1 }]} onPress={() => setContactOpen(true)}>
-                <Text style={[s.btnTxtS, { color: colors.primaryDark }]}>{t('contactB')}</Text>
-              </Pressable>
-            )}
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
             {/* Équipe : créer la boutique de ce vendeur s'il n'en a pas encore (même formulaire que pour une boutique existante) */}
             {(u.teamPost || u.shopOk) && !shop && u.phone && (
@@ -373,6 +395,12 @@ export default function Vendeur() {
 }
 
 const s = StyleSheet.create({
+  actRow: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 4 },
+  actItem: { alignItems: 'center', gap: 6, minWidth: 66 },
+  actCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  actLbl: { fontSize: 12, fontWeight: '700', color: colors.text },
+  reelViews: { position: 'absolute', left: 6, top: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
+  reelViewsTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   card: { backgroundColor: colors.white, borderRadius: radius.l, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.border },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
