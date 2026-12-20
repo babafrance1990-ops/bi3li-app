@@ -21,7 +21,7 @@ import { colors } from '../theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0 }) {
   const { width: winW } = useWindowDimensions();
   const isPhotos = reel.kind === 'photos';
   const [slide, setSlide] = useState(0);
@@ -111,13 +111,13 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={s.bottom}>
+      <View style={[s.bottom, { bottom: 28 + tabPad }]}>
         <Pressable style={s.sellerRow} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={s.seller}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text style={s.caption}>{reel.caption}</Text>}
       </View>
-      <View style={s.rail}>
+      <View style={[s.rail, { bottom: 28 + tabPad }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
@@ -311,7 +311,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
-        <ReelItem reel={item} height={height} active={screenFocus && index === idx && height > 0} mine={item.mine}
+        <ReelItem reel={item} height={height} active={screenFocus && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
           onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
       )}
       pagingEnabled
