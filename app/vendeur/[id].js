@@ -420,8 +420,8 @@ export default function Vendeur() {
 }
 
 const s = StyleSheet.create({
-  actRow: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 4 },
-  actItem: { alignItems: 'center', gap: 6, minWidth: 66 },
+  actRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 4 },
+  actItem: { alignItems: 'center', gap: 6, width: 60 },
   actCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   actLbl: { fontSize: 12, fontWeight: '700', color: colors.text },
   actStrong: { width: 64, height: 64, borderRadius: 32, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
