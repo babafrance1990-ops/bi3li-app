@@ -15,6 +15,7 @@ import { getAllAds } from '../src/store';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
+import KbAvoid from '../src/components/KbAvoid';
 
 const VISIBILITY = [
   { key: '24h', fr: '24 heures', ar: '24 ساعة' },
@@ -125,7 +126,7 @@ export default function ReelFinaliser() {
   }
 
   return (
-    <View style={s.root}>
+    <KbAvoid style={s.root}>
       <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => null }} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
         {/* 2) Aperçu de ce qui va être publié */}
@@ -222,7 +223,7 @@ export default function ReelFinaliser() {
           {busy ? <Text style={s.btnTxt}>{ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`}</Text> : <Text style={s.btnTxt}>{ar ? 'نشر الريل' : 'Publier le reel'}</Text>}
         </Pressable>
       </View>
-    </View>
+    </KbAvoid>
   );
 }
 
