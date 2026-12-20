@@ -46,14 +46,15 @@ const T = {
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
 
 // Nombre de vues en court : 1,2k
+const VIEWS_MIN = 100; // compteur de vues affiché seulement à partir de ce nombre
 const fmtViews = (n) => (n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n || 0));
 
 // Bouton rond d'action (style Snapchat) : icône, libellé dessous
-function ActBtn({ label, onPress, bg = '#EEF5F0', children }) {
+function ActBtn({ label, onPress, bg = '#EEF5F0', strong = false, children }) {
   return (
     <Pressable style={s.actItem} onPress={onPress} accessibilityLabel={label}>
-      <View style={[s.actCircle, { backgroundColor: bg }]}>{children}</View>
-      <Text style={s.actLbl} numberOfLines={1}>{label}</Text>
+      <View style={[s.actCircle, strong && s.actStrong, { backgroundColor: bg }]}>{children}</View>
+      <Text style={[s.actLbl, strong && s.actLblStrong]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -87,7 +88,7 @@ function ReelTile({ item, onPress, s }) {
         : still
           ? <Image source={still} style={StyleSheet.absoluteFill} contentFit="cover" />
           : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1f2937' }]} />}
-      <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>
+      {(item.views || 0) >= VIEWS_MIN && <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>}
     </Pressable>
   );
 }
@@ -248,7 +249,7 @@ export default function Vendeur() {
         )}
         <View style={s.actRow}>
           {!me && (
-            <ActBtn label={u.following ? t('followingShort') : t('followShort')} bg={u.following ? '#EEF5F0' : colors.primary} onPress={follow}>
+            <ActBtn label={u.following ? t('followingShort') : t('followShort')} bg={u.following ? '#EEF5F0' : colors.primary} strong={!u.following} onPress={follow}>
               {u.following ? <UserCheck size={22} color={colors.primaryDark} /> : <UserPlus size={22} color="#fff" />}
             </ActBtn>
           )}
@@ -355,7 +356,7 @@ export default function Vendeur() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: name }} />
+      <Stack.Screen options={{ title: '' }} />
       <FlatList
         data={tab === 'ads' ? (ads || []) : (reels || [])}
         key={tab}
@@ -423,6 +424,8 @@ const s = StyleSheet.create({
   actItem: { alignItems: 'center', gap: 6, minWidth: 66 },
   actCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   actLbl: { fontSize: 12, fontWeight: '700', color: colors.text },
+  actStrong: { width: 64, height: 64, borderRadius: 32, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  actLblStrong: { color: colors.primaryDark, fontWeight: '800', fontSize: 13 },
   reelViews: { position: 'absolute', left: 6, top: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
   reelViewsTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   card: { backgroundColor: colors.white, borderRadius: radius.l, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.border },
