@@ -5,7 +5,8 @@ import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text,
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Pause, Play, Plus, Trash2, Type, X } from 'lucide-react-native';
+import { Pause, Play, Plus, RotateCw, Trash2, Type, X } from 'lucide-react-native';
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
@@ -59,6 +60,7 @@ export default function ReelPhotos() {
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [showText, setShowText] = useState(false);
+  const [rotBusy, setRotBusy] = useState(false);
   const [drag, setDrag] = useState(null); // { id, start, dx, dy }
   const fade = useRef(new Animated.Value(1)).current;
   const nextId = useRef(0);
@@ -83,6 +85,17 @@ export default function ReelPhotos() {
     if (n <= 1) return Alert.alert(ar ? 'صورة واحدة على الأقل' : 'Il faut garder une photo', ar ? 'أضف صورة أخرى قبل الحذف.' : 'Ajoutez une autre photo avant de supprimer celle-ci.');
     setItems((l) => l.filter((_, k) => k !== i));
     setCur((c) => (i < c ? c - 1 : Math.min(c, n - 2)));
+  }
+  // Rotation de 90° : la photo est réenregistrée dans le sens voulu
+  async function rotate() {
+    if (!item || rotBusy) return;
+    setRotBusy(true);
+    try {
+      const r = await manipulateAsync(item.uri, [{ rotate: 90 }], { compress: 1, format: SaveFormat.JPEG });
+      setItems((l) => l.map((x, i) => (i === idx ? { ...x, uri: r.uri, width: r.width, height: r.height } : x)));
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر التدوير' : 'Rotation impossible', ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
+    } finally { setRotBusy(false); }
   }
   function patch(fields) {
     setItems((l) => l.map((x, i) => (i === idx ? { ...x, ...fields } : x)));
@@ -177,6 +190,9 @@ export default function ReelPhotos() {
               </Pressable>
               <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
                 <Trash2 size={20} color="#fff" />
+              </Pressable>
+              <Pressable style={[s.railBtn, rotBusy && s.railOff]} onPress={rotate} disabled={rotBusy} accessibilityLabel={ar ? 'تدوير' : 'Rotation'}>
+                <RotateCw size={20} color="#fff" />
               </Pressable>
               <Pressable style={s.railBtn} onPress={() => patch({ dur: DURS[(DURS.indexOf(item.dur) + 1) % DURS.length] })} accessibilityLabel={ar ? 'مدة' : 'Durée'}>
                 <Text style={s.railDur}>{item.dur}s</Text>
