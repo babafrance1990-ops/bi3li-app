@@ -89,7 +89,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
-          {!isPhotos && !ready && (<View style={[StyleSheet.absoluteFill, { backgroundColor: '#0b0f0d', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#fff" /></View>)}
+          {!isPhotos && !ready && (<View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
           {!!reel.overlay && (reel.overlayPos ? (
             <View pointerEvents="none" style={[s.overlayAt, { left: (reel.overlayPos.x * 100) + '%', top: (reel.overlayPos.y * 100) + '%' }]}>
               <Text style={[s.overlay, { fontSize: 26 * (reel.overlaySize || 1), color: reel.overlayColor || '#fff' }]}>{reel.overlay}</Text>
