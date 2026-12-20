@@ -19,6 +19,7 @@ import { api, mediaUrl } from '../src/api';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
+import { StickerView } from '../src/overlays';
 
 const MIN_SEC = 1;
 const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
@@ -613,49 +614,6 @@ const s = StyleSheet.create({
   ok: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 },
   okTxt: { color: '#fff', fontWeight: '800' },
 });
-
-// Image posée sur la vidéo : glissable, sélectionnable (croix pour la retirer)
-function StickerView({ st, box, selected, onSelect, onMove, onResize, onRemove }) {
-  const latest = useRef(st);
-  latest.current = st;
-  const boxRef = useRef(box);
-  boxRef.current = box;
-  const origin = useRef({ x: st.x, y: st.y });
-  const pan = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { origin.current = { x: latest.current.x, y: latest.current.y }; onSelect(latest.current.id); },
-    onPanResponderMove: (_, g) => {
-      const b = boxRef.current;
-      if (!b.w || !b.h) return;
-      const c = (v) => Math.min(1, Math.max(0, v));
-      onMove(latest.current.id, { x: c(origin.current.x + g.dx / b.w), y: c(origin.current.y + g.dy / b.h) });
-    },
-  })).current;
-  const sOrigin = useRef(st.s);
-  const resize = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { sOrigin.current = latest.current.s; },
-    onPanResponderMove: (_, g) => {
-      const b = boxRef.current;
-      if (!b.w) return;
-      onResize(latest.current.id, Math.min(0.8, Math.max(0.1, sOrigin.current + (g.dx + g.dy) / 2 / b.w)));
-    },
-  })).current;
-  const w = box.w * st.s;
-  return (
-    <View {...pan.panHandlers} style={{ position: 'absolute', left: st.x * box.w - w / 2, top: st.y * box.h - w / 2, width: w, height: w, borderWidth: selected ? 1 : 0, borderColor: '#fff', borderRadius: 6 }}>
-      <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
-      {selected && (
-        <Pressable onPress={() => onRemove(st.id)} hitSlop={8} style={{ position: 'absolute', top: -10, right: -10, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
-          <X size={14} color="#fff" />
-        </Pressable>
-      )}
-      {selected && (
-        <View {...resize.panHandlers} hitSlop={10} style={{ position: 'absolute', bottom: -12, right: -12, width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', borderWidth: 2, borderColor: '#2f7d4f' }} />
-      )}
-    </View>
-  );
-}
 
 // Morceau de la bibliothèque : vignette, titre, écouter (lecture en boucle) et « Utiliser »
 function TrackRow({ t, ar, playing, onPlay, onUse }) {
