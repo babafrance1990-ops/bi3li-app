@@ -157,6 +157,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState('pour'); // pour | abo | saved
   const [list, setList] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreBusy, setMoreBusy] = useState(false);
   const [reloadN, setReloadN] = useState(0); // +1 après une publication
   useFocusEffect(useCallback(() => { if (takeStale()) setReloadN((n) => n + 1); }, []));
   const [height, setHeight] = useState(0);
@@ -166,8 +168,17 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [q, setQ] = useState('');
 
   const load = useCallback((which) => {
-    api.reels(which === 'abo' && !sellerId ? 'follow' : which === 'saved' && !sellerId ? 'saved' : undefined, sellerId, q).then((d) => setList(d.reels || [])).catch(() => setList([]));
+    api.reels(which === 'abo' && !sellerId ? 'follow' : which === 'saved' && !sellerId ? 'saved' : undefined, sellerId, q).then((d) => { const r = d.reels || []; setList(r); setHasMore(r.length >= 30); }).catch(() => setList([]));
   }, [sellerId, q, reloadN]);
+  const loadMore = useCallback(() => {
+    if (!hasMore || moreBusy || !list || !list.length || !list[list.length - 1].created) return;
+    setMoreBusy(true);
+    const last = list[list.length - 1].created;
+    api.reels(tab === 'abo' && !sellerId ? 'follow' : tab === 'saved' && !sellerId ? 'saved' : undefined, sellerId, q, last)
+      .then((d) => { const r = d.reels || []; setList((l) => [...(l || []), ...r.filter((x) => !(l || []).some((y) => y.id === x.id))]); setHasMore(r.length >= 30); })
+      .catch(() => {})
+      .finally(() => setMoreBusy(false));
+  }, [hasMore, moreBusy, list, tab, sellerId, q]);
   useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
@@ -255,6 +266,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   else body = (
     <FlatList
       data={list}
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.6}
       initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (

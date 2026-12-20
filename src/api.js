@@ -60,7 +60,7 @@ export const api = {
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
   // Reels : liste, publication, signalement, suppression
-  reels: (only, seller, text) => { const q = [only ? 'only=' + only : '', seller ? 'seller=' + encodeURIComponent(seller) : '', text ? 'q=' + encodeURIComponent(text) : ''].filter(Boolean).join('&'); return request('/api/reels' + (q ? '?' + q : '')); },
+  reels: (only, seller, text, before) => { const q = [only ? 'only=' + only : '', seller ? 'seller=' + encodeURIComponent(seller) : '', text ? 'q=' + encodeURIComponent(text) : '', before ? 'before=' + before : ''].filter(Boolean).join('&'); return request('/api/reels' + (q ? '?' + q : '')); },
   reelLike: (id, on) => request('/api/reels/' + id + '/like', { method: 'POST', body: { on } }),
   reelComments: (id) => request('/api/reels/' + id + '/comments'),
   reelComment: (id, text) => request('/api/reels/' + id + '/comments', { method: 'POST', body: { text } }),
