@@ -20,6 +20,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
 import { StickerView } from '../src/overlays';
+import { TextModeBar, textStyleOf, useKeyboardHeight } from '../src/textMode';
 
 const MIN_SEC = 1;
 const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
@@ -41,6 +42,10 @@ export default function ReelEditer() {
   const [drawing, setDrawing] = useState(false);
   const [color, setColor] = useState(COLORS[0]);
   const [textColor, setTextColor] = useState('#ffffff'); // couleur du texte
+  const [textFont, setTextFont] = useState('classic');
+  const [textAlign, setTextAlign] = useState('center');
+  const [textBg, setTextBg] = useState(false);
+  const kb = useKeyboardHeight();
   const [strokes, setStrokes] = useState([]);
   const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
   const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
@@ -363,7 +368,7 @@ export default function ReelEditer() {
 
         {hasText && box.w > 0 && !drawing && (
           <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
-            <Text style={[s.overlay, { fontSize: 28 * textSize, color: textColor }]}>{overlay}</Text>
+            <Text style={textStyleOf(textFont, 28 * textSize, textColor, textAlign, textBg)}>{overlay}</Text>
           </View>
         )}
       </View>
@@ -462,31 +467,29 @@ export default function ReelEditer() {
         </View>
       )}
 
-      {/* Saisie du texte */}
+      {/* Saisie du texte : barre façon TikTok au-dessus du clavier */}
       {editing && (
-        <View style={[s.textPanel, { top: insets.top + 64 }]}>
-          <View style={s.textRow}>
-            <TextInput style={s.textInput} value={overlay} onChangeText={setOverlay} maxLength={120} autoFocus multiline
-              placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
-          </View>
-          <View style={s.textSwatches}>
-            {TEXT_COLORS.map((c) => (
-              <Pressable key={c} onPress={() => setTextColor(c)} style={[s.swatch, { backgroundColor: c }, textColor === c && s.swatchOn]} accessibilityLabel={c} />
-            ))}
-          </View>
-          <View style={s.textTools}>
-            <Pressable style={s.toolBtn} onPress={() => setTextSize((v) => Math.max(0.6, +(v - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
-              <Text style={s.toolTxt}>A−</Text>
-            </Pressable>
-            <Pressable style={s.toolBtn} onPress={() => setTextSize((v) => Math.min(2.2, +(v + 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تكبير' : 'Plus grand'}>
-              <Text style={s.toolTxt}>A+</Text>
-            </Pressable>
-            <Pressable style={s.toolBtn} onPress={() => Keyboard.dismiss()} accessibilityLabel={ar ? 'إخفاء لوحة المفاتيح' : 'Fermer le clavier'}>
-              <ChevronDown size={22} color="#fff" />
-            </Pressable>
-            <Pressable style={s.ok} onPress={() => { Keyboard.dismiss(); setEditing(false); }}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
-          </View>
-        </View>
+        <>
+          <TextInput
+            style={[s.textEdit, { top: pos.y * box.h - 28 }, textStyleOf(textFont, 28 * textSize, textColor, textAlign, textBg)]}
+            value={overlay}
+            onChangeText={setOverlay}
+            maxLength={120}
+            autoFocus
+            multiline
+            placeholderTextColor="rgba(255,255,255,0.6)"
+            placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'}
+          />
+          <TextModeBar
+            ar={ar} top={insets.top + 8} kb={kb}
+            font={textFont} onFont={setTextFont}
+            color={textColor} onColor={setTextColor}
+            align={textAlign} onAlign={setTextAlign}
+            bg={textBg} onBg={setTextBg}
+            size={textSize} onSize={setTextSize}
+            onDone={() => setEditing(false)}
+          />
+        </>
       )}
 
       {/* Mode dessin : couleurs et annulation */}
@@ -543,6 +546,7 @@ const s = StyleSheet.create({
   preview: { flex: 1, backgroundColor: '#000' }, // hauteur 0 avant (aperçu noir)
   upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  textEdit: { position: 'absolute', left: 16, right: 16, color: '#fff', fontWeight: '800', textAlign: 'center', backgroundColor: 'transparent', padding: 0 },
   textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center', padding: 16 },
   trash: { position: 'absolute', bottom: 230, left: '50%', marginLeft: -32, width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(225,29,72,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 30 },
   textPanel: { position: 'absolute', left: 16, right: 16, gap: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.75)' },

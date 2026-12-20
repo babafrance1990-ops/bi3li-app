@@ -12,6 +12,7 @@ import { mediaUrl } from '../src/api';
 import { setMusic } from '../src/reelDraft';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
+import { TextModeBar, textStyleOf, useKeyboardHeight } from '../src/textMode';
 import { useLang } from '../src/i18n';
 import BackButton from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
@@ -60,7 +61,7 @@ function Thumb({ id, uri, dur, x, y, tx, ty, dragging, onGrab, onMove, onRelease
 
 const DEF_TPOS = { x: 0.5, y: 0.38, s: 1 };
 // Texte de la photo : centré par défaut, déplaçable, agrandissable, supprimable
-function TextOverlay({ text, tpos, box, selected, onSelect, onMove, onResize, onDelete }) {
+function TextOverlay({ text, ts, tpos, box, selected, onSelect, onMove, onResize, onDelete }) {
   const latest = useRef(tpos);
   latest.current = tpos;
   const boxRef = useRef(box);
@@ -88,7 +89,7 @@ function TextOverlay({ text, tpos, box, selected, onSelect, onMove, onResize, on
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, width: box.w, top: tpos.y * box.h, alignItems: 'center', transform: [{ translateX: (tpos.x - 0.5) * box.w }] }}>
       <View {...pan.panHandlers} style={{ paddingHorizontal: 10, paddingVertical: 4, maxWidth: box.w * 0.9, borderWidth: selected ? 1 : 0, borderStyle: 'dashed', borderColor: '#fff', borderRadius: 6 }}>
-        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 * tpos.s, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 }}>{text}</Text>
+        <Text style={textStyleOf(ts.tfont, 20 * tpos.s, ts.tcolor, ts.talign, ts.tbg)}>{text}</Text>
         {selected && (
           <Pressable onPress={onDelete} hitSlop={8} style={{ position: 'absolute', top: -12, right: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
             <X size={14} color="#fff" />
@@ -111,6 +112,7 @@ export default function ReelPhotos() {
   const [drawing, setDrawing] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 }); // zone de l'aperçu plein écran, mesurée
   const insets = useSafeAreaInsets();
+  const kb = useKeyboardHeight();
   const [music, setMusicState] = useState(null); // { uri, name, id } : morceau de la bibliothèque
   const [libOpen, setLibOpen] = useState(false);
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
@@ -285,7 +287,7 @@ export default function ReelPhotos() {
       <Stack.Screen options={{ headerShown: false }} />
 
       {/* Retour : pastille par-dessus la photo, à droite en arabe */}
-      <View style={[s.back, ar ? { right: 12, top: insets.top + 8 } : { left: 12, top: insets.top + 8 }]}>
+      <View style={[s.back, showText && { display: 'none' }, ar ? { right: 12, top: insets.top + 8 } : { left: 12, top: insets.top + 8 }]}>
         <BackButton />
       </View>
 
@@ -299,6 +301,7 @@ export default function ReelPhotos() {
               {!!item.text.trim() && !showText && (
                 <TextOverlay
                   text={item.text.trim()}
+                  ts={item}
                   tpos={tp}
                   box={box}
                   selected={textSel}
@@ -324,7 +327,7 @@ export default function ReelPhotos() {
           {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
           {item && showText && (
             <TextInput
-              style={[s.textEdit, { top: tp.y * box.h, fontSize: 20 * tp.s, lineHeight: 24 * tp.s }]}
+              style={[s.textEdit, { top: tp.y * box.h }, textStyleOf(item.tfont, 20 * tp.s, item.tcolor, item.talign, item.tbg)]}
               value={item.text}
               onChangeText={(v) => patch({ text: v })}
               onFocus={() => setPlaying(false)}
@@ -335,7 +338,18 @@ export default function ReelPhotos() {
               placeholder={ar ? 'اكتب هنا' : 'Écris ici'}
             />
           )}
-          {n > 0 && (
+          {item && showText && (
+            <TextModeBar
+              ar={ar} top={insets.top + 8} kb={kb}
+              font={item.tfont || 'classic'} onFont={(v) => patch({ tfont: v })}
+              color={item.tcolor || '#ffffff'} onColor={(v) => patch({ tcolor: v })}
+              align={item.talign || 'center'} onAlign={(v) => patch({ talign: v })}
+              bg={!!item.tbg} onBg={(v) => patch({ tbg: v })}
+              size={tp.s} onSize={(v) => patch({ tpos: { ...tp, s: v } })}
+              onDone={() => { setShowText(false); setTextSel(false); }}
+            />
+          )}
+          {n > 0 && !showText && (
             <View style={[s.rail, { top: insets.top + 64 }]}>
               <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setTextSel(true); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
                 <Type size={24} color="#fff" strokeWidth={2.6} />
@@ -384,7 +398,7 @@ export default function ReelPhotos() {
       )}
 
       {/* Grille de vignettes : glisser pour réordonner */}
-      <View style={{ position: 'absolute', left: 16, right: 16, bottom: 84 + insets.bottom, height: rows * ROW }}>
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: 84 + insets.bottom, height: rows * ROW, display: showText ? 'none' : 'flex' }}>
         {items.map((p, i) => {
           const here = pos(i);
           const tx = drag && drag.id === p.id && dragStart ? drag.dx - (here.x - dragStart.x) : 0;
@@ -417,7 +431,7 @@ export default function ReelPhotos() {
 
       <MusicSheet visible={libOpen} onClose={() => setLibOpen(false)} onPick={pickTrack} ar={ar} />
 
-      <Pressable style={[s.btn, { bottom: insets.bottom + 12 }, !n && { opacity: 0.5 }]} onPress={next} disabled={!n}>
+      <Pressable style={[s.btn, { bottom: insets.bottom + 12 }, !n && { opacity: 0.5 }, showText && { display: 'none' }]} onPress={next} disabled={!n}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>
       </Pressable>
     </View>
