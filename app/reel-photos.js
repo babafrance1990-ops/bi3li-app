@@ -1,17 +1,20 @@
 import KeyboardScroll from '../src/components/KeyboardScroll';
 // Diaporama (style TikTok) : aperçu animé, grille de vignettes (glisser pour réordonner, croix pour retirer, + pour ajouter), outils.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Pause, Play, Plus, RotateCw, Trash2, Type, X } from 'lucide-react-native';
+import { ImagePlus, Pause, Pencil, Play, Plus, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
 
 const DURS = [2, 3, 4, 6];
+const DRAW_COLORS = ['#ffffff', '#000000', '#e11d48', '#f59e0b', '#22c55e', '#3b82f6'];
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const PHOTO_MAX = 10;
 const SCREEN_W = Dimensions.get('window').width;
 const PREV_W = Math.min(SCREEN_W - 32, 300);
@@ -56,7 +59,10 @@ export default function ReelPhotos() {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const initial = (() => { try { return JSON.parse(String(raw || '[]')); } catch (e) { return []; } })();
-  const [items, setItems] = useState(() => initial.map((p, i) => ({ ...p, id: 'p' + i, text: '', dur: 3 })));
+  const [items, setItems] = useState(() => initial.map((p, i) => ({ ...p, id: 'p' + i, text: '', dur: 3, draw: [], stickers: [] })));
+  const [drawing, setDrawing] = useState(false);
+  const [color, setColor] = useState(DRAW_COLORS[2]);
+  const [selSticker, setSelSticker] = useState(null);
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [showText, setShowText] = useState(false);
@@ -138,7 +144,7 @@ export default function ReelPhotos() {
     try {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: left, quality: 1 });
       if (r.canceled || !r.assets?.length) return;
-      const add = r.assets.map((a) => ({ id: 'n' + (nextId.current++), uri: a.uri, width: a.width, height: a.height, text: '', dur: 3 }));
+      const add = r.assets.map((a) => ({ id: 'n' + (nextId.current++), uri: a.uri, width: a.width, height: a.height, text: '', dur: 3, draw: [], stickers: [] }));
       setItems((l) => [...l, ...add]);
       setPlaying(false);
       setCur(n);
@@ -159,6 +165,48 @@ export default function ReelPhotos() {
     });
   }
 
+  // Dessin au doigt sur l'aperçu de la photo choisie
+  const idxRef = useRef(idx); idxRef.current = idx;
+  const colorRef = useRef(color); colorRef.current = color;
+  const curStroke = useRef(null);
+  const norm = (e) => [clamp01(e.nativeEvent.locationX / PREV_W), clamp01(e.nativeEvent.locationY / PREV_H)];
+  const drawPan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (e) => {
+      const st = { c: colorRef.current, w: 0.012, p: [norm(e)] };
+      curStroke.current = st;
+      setItems((l) => l.map((x, i) => (i === idxRef.current ? { ...x, draw: [...x.draw, st] } : x)));
+    },
+    onPanResponderMove: (e) => {
+      if (!curStroke.current) return;
+      const st = { ...curStroke.current, p: [...curStroke.current.p, norm(e)] };
+      curStroke.current = st;
+      setItems((l) => l.map((x, i) => (i === idxRef.current ? { ...x, draw: [...x.draw.slice(0, -1), st] } : x)));
+    },
+    onPanResponderRelease: () => { curStroke.current = null; },
+    onPanResponderTerminate: () => { curStroke.current = null; },
+  })).current;
+  function undoStroke() {
+    setItems((l) => l.map((x, i) => (i === idx ? { ...x, draw: x.draw.slice(0, -1) } : x)));
+  }
+  function toggleDraw() {
+    setDrawing((d) => !d);
+    setPlaying(false);
+    setSelSticker(null);
+  }
+  async function addSticker() {
+    if (!item) return;
+    if (item.stickers.length >= 5) return Alert.alert(ar ? 'الحد الأقصى' : 'Maximum atteint', ar ? '5 صور مرسومة كحد أقصى.' : '5 autocollants maximum.');
+    const u = await pickStickerImage(ar);
+    if (!u) return;
+    setItems((l) => l.map((x, i) => (i === idx ? { ...x, stickers: [...x.stickers, { id: 's' + Date.now(), u, x: 0.5, y: 0.5, s: 0.35 }] } : x)));
+    setSelSticker(null);
+  }
+  const moveSticker = useCallback((id, p) => setItems((l) => l.map((x) => ({ ...x, stickers: x.stickers.map((t) => (t.id === id ? { ...t, x: p.x, y: p.y } : t)) }))), []);
+  const resizeSticker = useCallback((id, sz) => setItems((l) => l.map((x) => ({ ...x, stickers: x.stickers.map((t) => (t.id === id ? { ...t, s: sz } : t)) }))), []);
+  const removeSticker = useCallback((id) => { setItems((l) => l.map((x) => ({ ...x, stickers: x.stickers.filter((t) => t.id !== id) }))); setSelSticker(null); }, []);
+
   const rows = Math.max(1, Math.ceil((n + (n < PHOTO_MAX ? 1 : 0)) / COLS));
   const dragStart = drag ? pos(drag.start) : null;
 
@@ -172,6 +220,7 @@ export default function ReelPhotos() {
           {item ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
               <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <StrokesLayer strokes={item.draw} />
               {!!item.text.trim() && (
                 <View style={s.overlay} pointerEvents="none"><Text style={s.overlayTxt}>{item.text.trim()}</Text></View>
               )}
@@ -185,6 +234,10 @@ export default function ReelPhotos() {
             </Pressable>
           )}
           {n > 0 && <Text style={s.counter}>{idx + 1}/{n}</Text>}
+          {item && !drawing && item.stickers.map((st) => (
+            <StickerView key={st.id} st={st} box={{ w: PREV_W, h: PREV_H }} selected={selSticker === st.id} onSelect={setSelSticker} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
+          ))}
+          {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
           {n > 0 && (
             <View style={s.rail}>
               <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
@@ -192,6 +245,12 @@ export default function ReelPhotos() {
               </Pressable>
               <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
                 <Trash2 size={20} color="#fff" />
+              </Pressable>
+              <Pressable style={s.railBtn} onPress={addSticker} accessibilityLabel={ar ? 'صورة' : 'Autocollant'}>
+                <ImagePlus size={20} color="#fff" />
+              </Pressable>
+              <Pressable style={[s.railBtn, drawing && s.railOn]} onPress={toggleDraw} accessibilityLabel={ar ? 'رسم' : 'Dessin'}>
+                <Pencil size={20} color="#fff" />
               </Pressable>
               <Pressable style={[s.railBtn, rotBusy && s.railOff]} onPress={rotate} disabled={rotBusy} accessibilityLabel={ar ? 'تدوير' : 'Rotation'}>
                 <RotateCw size={20} color="#fff" />
@@ -203,6 +262,18 @@ export default function ReelPhotos() {
           )}
         </View>
       </View>
+
+      {drawing && (
+        <View style={s.drawBar}>
+          {DRAW_COLORS.map((c) => (
+            <Pressable key={c} onPress={() => setColor(c)} style={[s.swatch, { backgroundColor: c }, color === c && s.swatchOn]} />
+          ))}
+          <Pressable style={s.railBtn} onPress={undoStroke} accessibilityLabel={ar ? 'تراجع' : 'Annuler le trait'}>
+            <Undo2 size={20} color="#fff" />
+          </Pressable>
+          <Pressable style={s.okBtn} onPress={toggleDraw}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
+        </View>
+      )}
 
       {n > 0 && showText && (
         <TextInput
@@ -268,6 +339,11 @@ const s = StyleSheet.create({
   railOn: { backgroundColor: colors.primary },
   railOff: { opacity: 0.35 },
   railDur: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  drawBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 10 },
+  swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: 'transparent' },
+  swatchOn: { borderColor: colors.primaryDark },
+  okBtn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
+  okTxt: { color: '#fff', fontWeight: '800' },
   counter: { position: 'absolute', right: 12, bottom: 14, color: '#fff', fontSize: 12, fontWeight: '700' },
   tile: { position: 'absolute', width: TILE_W, height: TILE_H, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
   thumb: { width: '100%', height: '100%' },
