@@ -1,6 +1,6 @@
 // Reel, étape 3 : légende, annonce liée (facultatif), durée de visibilité, puis envoi.
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import Svg, { Path } from 'react-native-svg';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -23,7 +23,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, remote: remoteParam, overlaySize, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
+  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -34,6 +34,8 @@ export default function ReelFinaliser() {
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
+  const [cur, setCur] = useState(0); // position dans le montage, en secondes
+  const [trackW, setTrackW] = useState(0);
   const insets = useSafeAreaInsets();
   // Aperçu lisible : la copie envoyée à l'étape précédente, lue sur la plage choisie (touchez pour lire / pause)
   const videoUrl = !isPhotos && remoteParam ? mediaUrl(String(remoteParam)) : null;
@@ -53,6 +55,7 @@ export default function ReelFinaliser() {
       try {
         if (player.playing && player.currentTime >= rangeEnd - 0.2) { player.currentTime = rangeStart; }
         setPlaying(player.playing);
+        setCur(Math.max(0, player.currentTime - rangeStart));
       } catch { /* lecteur pas prêt */ }
     }, 250);
     return () => { clearInterval(id); sub.remove(); try { player.pause(); } catch {} };
@@ -64,6 +67,24 @@ export default function ReelFinaliser() {
       player.play();
     } catch { /* lecteur pas prêt */ }
   }
+  // Barre de défilement : avancer ou reculer dans le montage choisi
+  const scrubRef = useRef({}); scrubRef.current = { start: rangeStart, len: Math.max(1, rangeEnd - rangeStart), w: trackW, player };
+  const seekTo = (t) => {
+    const { start: st, len, player: pl } = scrubRef.current;
+    const c = Math.min(Math.max(0, t), len);
+    try { pl.currentTime = st + c; } catch { /* lecteur pas prêt */ }
+    setCur(c);
+  };
+  const seekX = (x) => { const { w, len } = scrubRef.current; if (w > 0) seekTo((x / w) * len); };
+  const scrubPan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (e) => seekX(e.nativeEvent.locationX),
+    onPanResponderMove: (e) => seekX(e.nativeEvent.locationX),
+  }), []);
+  const jump = (d) => { try { seekTo((player.currentTime - rangeStart) + d); } catch { /* lecteur pas prêt */ } };
+  const frac = Math.min(1, cur / Math.max(1, rangeEnd - rangeStart));
+
   // Texte et dessin posés dans l'éditeur (mêmes positions, en fractions de l'écran)
   const textPos = (() => { try { return overlayPos ? JSON.parse(String(overlayPos)) : { x: 0.5, y: 0.5 }; } catch { return { x: 0.5, y: 0.5 }; } })();
   const strokes = (() => { try { return draw ? JSON.parse(String(draw)) : []; } catch { return []; } })();
@@ -92,7 +113,7 @@ export default function ReelFinaliser() {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
-          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
       router.dismissAll();
@@ -123,7 +144,7 @@ export default function ReelFinaliser() {
               )}
               {!!overlay && (
                 <View pointerEvents="none" style={[s.textOver, { width: box.w * 0.8, left: (Number(textPos.x) || 0.5) * box.w - box.w * 0.4, top: (Number(textPos.y) || 0.5) * box.h - 18 }]}>
-                  <Text style={[s.overTxt, { fontSize: 15 * (Number(overlaySize) || 1) }]}>{String(overlay)}</Text>
+                  <Text style={[s.overTxt, { fontSize: 15 * (Number(overlaySize) || 1), color: overlayColor ? String(overlayColor) : '#fff' }]}>{String(overlay)}</Text>
                 </View>
               )}
               <Pressable style={StyleSheet.absoluteFill} onPress={togglePlay} accessibilityLabel={ar ? 'تشغيل' : 'Lire'}>
@@ -142,6 +163,21 @@ export default function ReelFinaliser() {
           </View>
         </View>
 
+        {videoUrl && (
+          <View style={s.scrubRow}>
+            <Pressable style={s.jumpBtn} onPress={() => jump(-5)} accessibilityLabel={ar ? 'رجوع 5 ثوان' : 'Reculer de 5 secondes'}>
+              <Text style={s.jumpTxt}>−5 s</Text>
+            </Pressable>
+            <View style={s.scrubTrack} onLayout={(e) => setTrackW(e.nativeEvent.layout.width)} {...scrubPan.panHandlers}>
+              <View style={s.scrubBase} pointerEvents="none" />
+              <View style={[s.scrubFill, { width: (frac * 100) + '%' }]} pointerEvents="none" />
+              <View style={[s.scrubKnob, { left: (frac * 100) + '%' }]} pointerEvents="none" />
+            </View>
+            <Pressable style={s.jumpBtn} onPress={() => jump(5)} accessibilityLabel={ar ? 'تقدم 5 ثوان' : 'Avancer de 5 secondes'}>
+              <Text style={s.jumpTxt}>+5 s</Text>
+            </Pressable>
+          </View>
+        )}
         <Text style={s.label}>{ar ? 'الوصف' : 'Légende'}</Text>
         <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
           placeholder={ar ? 'اكتب وصفاً قصيراً' : 'Un petit texte pour accompagner le reel'} />
@@ -214,4 +250,11 @@ const s = StyleSheet.create({
   emptyLinkTxt: { color: colors.primary, fontWeight: '700', textAlign: 'center' },
   footer: { padding: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   btnTxt: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  scrubRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  jumpBtn: { paddingHorizontal: 12, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, justifyContent: 'center' },
+  jumpTxt: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  scrubTrack: { flex: 1, height: 32, justifyContent: 'center' },
+  scrubBase: { position: 'absolute', left: 0, right: 0, top: 13, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  scrubFill: { position: 'absolute', left: 0, top: 13, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+  scrubKnob: { position: 'absolute', top: 8, width: 16, height: 16, borderRadius: 8, marginLeft: -8, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.white },
 });

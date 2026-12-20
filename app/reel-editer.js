@@ -31,6 +31,7 @@ export default function ReelEditer() {
   const [editing, setEditing] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [color, setColor] = useState(COLORS[0]);
+  const [textColor, setTextColor] = useState('#ffffff'); // couleur du texte
   const [strokes, setStrokes] = useState([]);
   const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
   const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
@@ -114,6 +115,20 @@ export default function ReelEditer() {
   }
   const startPan = useMemo(() => handle('start'), [total]);
   const endPan = useMemo(() => handle('end'), [total]);
+  // Zone jaune au milieu : on la déplace entière, sans changer sa durée (les poignées restent pour couper)
+  const midGrab = useRef(null);
+  const midPan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { midGrab.current = { ...rRef.current }; },
+    onPanResponderMove: (_, g) => {
+      const g0 = midGrab.current;
+      if (!g0 || !tlRef.current) return;
+      const len = g0.end - g0.start;
+      const st = Math.min(Math.max(0, g0.start + (g.dx / tlRef.current) * total), total - len);
+      setRange({ start: st, end: st + len });
+    },
+    onPanResponderRelease: () => { try { playerRef.current.currentTime = rRef.current.start; } catch { /* lecteur pas prêt */ } },
+  }), [total]);
 
   // Texte à glisser sur l'écran
   const textStart = useRef(pos);
@@ -168,7 +183,7 @@ export default function ReelEditer() {
       pathname: '/reel-finaliser',
       params: {
         uri: String(uri), remote: String(remote), dur: String(len), start: String(start),
-        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), rotate: String(rot),
+        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), overlayColor: textColor, rotate: String(rot),
         draw: JSON.stringify(draw),
       },
     });
@@ -207,7 +222,7 @@ export default function ReelEditer() {
 
         {hasText && box.w > 0 && !drawing && (
           <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
-            <Text style={[s.overlay, { fontSize: 28 * textSize }]}>{overlay}</Text>
+            <Text style={[s.overlay, { fontSize: 28 * textSize, color: textColor }]}>{overlay}</Text>
           </View>
         )}
       </View>
@@ -236,6 +251,11 @@ export default function ReelEditer() {
           <View style={s.textRow}>
             <TextInput style={s.textInput} value={overlay} onChangeText={setOverlay} maxLength={120} autoFocus multiline
               placeholderTextColor="#9ca3af" placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'} />
+          </View>
+          <View style={s.textSwatches}>
+            {COLORS.map((c) => (
+              <Pressable key={c} onPress={() => setTextColor(c)} style={[s.swatch, { backgroundColor: c }, textColor === c && s.swatchOn]} accessibilityLabel={c} />
+            ))}
           </View>
           <View style={s.textTools}>
             <Pressable style={s.toolBtn} onPress={() => setTextSize((v) => Math.max(0.6, +(v - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
@@ -278,7 +298,7 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
               <View style={s.tlDim} />
-              <View style={[s.tlSel, { left, width: Math.max(14, width) }]}>
+              <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
                 <View style={s.handle} {...startPan.panHandlers} />
                 <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers} />
               </View>
@@ -286,7 +306,7 @@ export default function ReelEditer() {
           </View>
           <View style={s.row}>
             <Text style={s.hint} numberOfLines={2}>
-              {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Glissez les poignées pour couper la vidéo')}
+              {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez la zone jaune ou tirez ses bords')}
             </Text>
             <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
               <ArrowRight size={26} color="#fff" />
@@ -307,6 +327,7 @@ const s = StyleSheet.create({
   trash: { position: 'absolute', bottom: 230, left: '50%', marginLeft: -32, width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(225,29,72,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 30 },
   textPanel: { position: 'absolute', left: 16, right: 16, gap: 10, padding: 12, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.75)' },
   textRow: { flexDirection: 'row' },
+  textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   textTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
