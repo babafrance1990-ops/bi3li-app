@@ -372,7 +372,7 @@ export default function ReelPhotos() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
-  previewWrap: StyleSheet.absoluteFillObject,
+  previewWrap: { flex: 1 },
   preview: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },
   empty: { color: '#fff', textAlign: 'center', marginTop: 200 },
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 12 },
