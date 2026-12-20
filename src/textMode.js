@@ -12,6 +12,9 @@ export const TEXT_FONTS = [
 ];
 export const TEXT_COLORS = ['#ffffff', '#000000', '#e11d48', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#a16207', '#94a3b8'];
 
+// Hauteur approximative de la barre d'outils du texte (pour que le champ reste au-dessus)
+export const TEXT_BAR_H = 180;
+
 // Style d'un texte selon la police choisie
 export function textStyleOf(font = 'classic', size = 20, color = '#ffffff', align = 'center', bg = false) {
   const base = {

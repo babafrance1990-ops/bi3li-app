@@ -20,7 +20,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
 import { StickerView } from '../src/overlays';
-import { TextModeBar, textStyleOf, useKeyboardHeight } from '../src/textMode';
+import { TextModeBar, TEXT_BAR_H, textStyleOf, useKeyboardHeight } from '../src/textMode';
 
 const MIN_SEC = 1;
 const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
@@ -375,7 +375,7 @@ export default function ReelEditer() {
       </View>
 
       {/* Barre du haut */}
-      <View style={[s.topBar, { top: insets.top + 8, justifyContent: ar ? 'flex-end' : 'flex-start' }]} pointerEvents="box-none">
+      <View style={[s.topBar, editing && { display: 'none' }, { top: insets.top + 8, justifyContent: ar ? 'flex-end' : 'flex-start' }]} pointerEvents="box-none">
         <BackButton />
       </View>
 
@@ -473,7 +473,7 @@ export default function ReelEditer() {
         <>
           <TextInput
             ref={inputRef}
-            style={[s.textEdit, { top: pos.y * box.h - 28 }, textStyleOf(textFont, 28 * textSize, textColor, textAlign, textBg)]}
+            style={[s.textEdit, { bottom: kb + TEXT_BAR_H + 12, maxHeight: box.h - kb - TEXT_BAR_H - insets.top - 16 }, textStyleOf(textFont, 28 * textSize, textColor, textAlign, textBg)]}
             value={overlay}
             onChangeText={setOverlay}
             maxLength={120}

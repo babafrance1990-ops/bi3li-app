@@ -12,7 +12,7 @@ import { mediaUrl } from '../src/api';
 import { setMusic } from '../src/reelDraft';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
-import { TextModeBar, textStyleOf, useKeyboardHeight } from '../src/textMode';
+import { TextModeBar, TEXT_BAR_H, textStyleOf, useKeyboardHeight } from '../src/textMode';
 import { useLang } from '../src/i18n';
 import BackButton from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
@@ -332,7 +332,7 @@ export default function ReelPhotos() {
           {item && showText && (
             <TextInput
               ref={inputRef}
-              style={[s.textEdit, { top: tp.y * box.h }, textStyleOf(item.tfont, 20 * tp.s, item.tcolor, item.talign, item.tbg)]}
+              style={[s.textEdit, { bottom: kb + TEXT_BAR_H + 12, maxHeight: box.h - kb - TEXT_BAR_H - insets.top - 16 }, textStyleOf(item.tfont, 20 * tp.s, item.tcolor, item.talign, item.tbg)]}
               value={item.text}
               onChangeText={(v) => patch({ text: v })}
               onFocus={() => setPlaying(false)}
