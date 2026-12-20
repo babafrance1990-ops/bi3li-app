@@ -387,8 +387,8 @@ export default function ReelEditer() {
             <View style={s.libHandle} />
             <View style={s.libHead}>
               <Text style={s.libTitle}>{ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}</Text>
-              <Pressable onPress={closeLib} hitSlop={12} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
-                <X size={22} color="#1d2b24" />
+              <Pressable style={s.libClose} onPress={closeLib} hitSlop={12} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
+                <X size={20} color="#1d2b24" />
               </Pressable>
             </View>
             <View style={s.libSearch}>
@@ -406,7 +406,7 @@ export default function ReelEditer() {
             </View>
             <Text style={s.libSection}>{ar ? 'رائج' : 'Tendance'}</Text>
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 30 }}>
-              {lib === null ? <ActivityIndicator color={colors.primary} /> : !shown.length ? <Text style={s.libEmpty}>{ar ? 'لا توجد موسيقى' : 'Aucun morceau trouvé'}</Text> : shown.map((t) => (
+              {lib === null ? <ActivityIndicator color={colors.primary} /> : !shown.length ? <View style={s.libEmptyWrap}><Music size={30} color="#9aa79f" /><Text style={s.libEmpty}>{ar ? 'لا توجد موسيقى' : 'Aucun morceau trouvé'}</Text></View> : shown.map((t) => (
                 <TrackRow key={t.id} t={t} ar={ar} playing={playingId === t.id} onPlay={() => setPlayingId(playingId === t.id ? null : t.id)} onUse={() => pickTrack(t)} />
               ))}
             </ScrollView>
@@ -555,17 +555,19 @@ const s = StyleSheet.create({
   libBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
   libScrimFill: { flex: 1 },
   libSheet: { height: '74%', backgroundColor: '#faf6ee', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10 },
-  libHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  libTitle: { fontSize: 24, fontWeight: '800', color: '#1d2b24', marginBottom: 14 },
+  libHead: { height: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  libTitle: { fontSize: 19, fontWeight: '800', color: '#1d2b24', textAlign: 'center' },
+  libClose: { position: 'absolute', right: 0, top: 6, width: 32, height: 32, borderRadius: 16, backgroundColor: '#ece6d8', alignItems: 'center', justifyContent: 'center' },
   libSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ece6d8', borderRadius: 22, paddingHorizontal: 14, height: 44, marginBottom: 14 },
   libSearchIn: { flex: 1, fontSize: 15, color: '#1d2b24' },
-  libTabs: { flexDirection: 'row', gap: 22, borderBottomWidth: 1, borderBottomColor: '#e2dccd', marginBottom: 6 },
+  libTabs: { flexDirection: 'row', justifyContent: 'center', gap: 36, borderBottomWidth: 1, borderBottomColor: '#e2dccd', marginBottom: 6 },
   libTab: { paddingBottom: 10 },
-  libTabTxt: { fontSize: 16, fontWeight: '700', color: '#6b7a72' },
+  libTabTxt: { fontSize: 16, fontWeight: '700', color: '#6b7a72', textAlign: 'center' },
   libTabOn: { color: '#1d2b24' },
   libTabLine: { height: 3, width: 40, borderRadius: 2, backgroundColor: colors.primary, marginTop: 8, alignSelf: 'center' },
-  libSection: { fontSize: 13, letterSpacing: 2, color: '#6b7a72', marginVertical: 10 },
-  libEmpty: { color: '#6b7a72', textAlign: 'center', paddingVertical: 20 },
+  libSection: { fontSize: 13, fontWeight: '700', letterSpacing: 1, color: '#6b7a72', marginVertical: 12, textAlign: 'center' },
+  libEmptyWrap: { alignItems: 'center', gap: 10, paddingVertical: 36 },
+  libEmpty: { color: '#6b7a72', textAlign: 'center', fontSize: 15 },
   trackRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   trackThumb: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#f6e3d8', alignItems: 'center', justifyContent: 'center' },
   trackTitle: { fontSize: 16, fontWeight: '700', color: '#1d2b24' },
