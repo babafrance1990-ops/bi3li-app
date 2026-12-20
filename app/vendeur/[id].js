@@ -71,7 +71,6 @@ function ReelTile({ item, onPress, s }) {
         ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
         : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} pointerEvents="none" />}
       <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>
-      {!!item.caption && <Text style={s.reelCap} numberOfLines={2}>{item.caption}</Text>}
     </Pressable>
   );
 }

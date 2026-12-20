@@ -119,11 +119,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         </Pressable>
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={36} color="#fff" />
+            <Trash2 size={30} color="#fff" strokeWidth={2} />
           </Pressable>
         ) : (
           <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={36} color="#fff" />
+            <Flag size={30} color="#fff" strokeWidth={2} />
           </Pressable>
         )}
       </View>
