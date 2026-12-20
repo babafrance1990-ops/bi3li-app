@@ -44,6 +44,8 @@ export default function ReelEditer() {
   const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
   const [rot, setRot] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const pausedRef = useRef(false); // pause demandée par l'utilisateur : la boucle ne relance pas la vidéo
   const [speed, setSpeed] = useState(1);
   const [repeat, setRepeat] = useState(true);
   const [stickers, setStickers] = useState([]); // images posées : { id, u, x, y, s }
@@ -91,6 +93,16 @@ export default function ReelEditer() {
   const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
   useEffect(() => { try { player.muted = muted || !!music; } catch {} }, [player, muted, music]);
   useEffect(() => { try { player.playbackRate = speed; } catch {} }, [player, speed]);
+  useEffect(() => {
+    const sub = player.addListener('playingChange', ({ isPlaying }) => setPlaying(isPlaying));
+    return () => sub.remove();
+  }, [player]);
+  function togglePlay() {
+    try {
+      if (playing) { pausedRef.current = true; player.pause(); setPlaying(false); }
+      else { pausedRef.current = false; player.play(); setPlaying(true); }
+    } catch {}
+  }
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
   useEffect(() => {
     if (!musicPlayer || !music) return undefined;
@@ -130,7 +142,7 @@ export default function ReelEditer() {
   useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
-      if (!p) return;
+      if (!p || pausedRef.current) return;
       const r = rRef.current;
       const c = cueRef.current;
       if (p.currentTime >= r.end - 0.1 || p.currentTime < c - 0.3) {
@@ -502,6 +514,9 @@ export default function ReelEditer() {
             <Text style={s.hint} numberOfLines={2}>
               {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez le curseur blanc pour choisir où commencer')}
             </Text>
+            <Pressable style={[s.round, s.playBtn]} onPress={togglePlay} accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+              {playing ? <Pause size={20} color="#fff" fill="#fff" /> : <Play size={20} color="#fff" fill="#fff" />}
+            </Pressable>
             <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
               <ArrowRight size={26} color="#fff" />
             </Pressable>
@@ -560,6 +575,7 @@ const s = StyleSheet.create({
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   topRight: { flexDirection: 'row', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  playBtn: { marginLeft: 0 },
   roundOn: { backgroundColor: colors.primary },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
   timelineWrap: { gap: 4 },
