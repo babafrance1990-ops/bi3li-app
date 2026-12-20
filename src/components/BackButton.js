@@ -1,9 +1,18 @@
 // Bouton retour : pastille verte avec le mot « Retour » (ou « رجوع » en arabe) et une flèche, partout dans l'appli
-import { Pressable, Text, View } from 'react-native';
+import { NativeModules, Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
+
+// En-tête avec le seul bouton retour (sans accueil), du bon côté selon la langue et le réglage iOS
+export function backOnlyHeader(rtl) {
+  const sysRtl = Platform.OS === 'ios' && /^(ar|he|fa|ur)/.test(String(NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] || ''));
+  const onRight = rtl !== sysRtl;
+  return onRight
+    ? { headerLeft: () => null, headerRight: () => <BackButton /> }
+    : { headerLeft: () => <BackButton />, headerRight: () => null };
+}
 
 // ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
 export default function BackButton() {

@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useLang } from '../src/i18n';
+import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
 
 export default function ReelPhotos() {
@@ -24,7 +25,7 @@ export default function ReelPhotos() {
 
   return (
     <KeyboardScroll style={s.root} contentContainerStyle={{ padding: 16, gap: 14 }}>
-      <Stack.Screen options={{ title: ar ? 'الصور' : 'Photos' }} />
+      <Stack.Screen options={{ title: ar ? 'الصور' : 'Photos', ...backOnlyHeader(ar) }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {photos.map((p, i) => (
           <View key={i} style={s.thumbWrap}>

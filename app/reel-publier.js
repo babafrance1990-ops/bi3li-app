@@ -7,6 +7,7 @@ import { Camera, Clapperboard, Image as ImageIcon, Images, Type } from 'lucide-r
 import { useAuth } from '../src/auth';
 import BackButton from '../src/components/BackButton';
 import { useLang } from '../src/i18n';
+import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
 
 const REEL_MAX_SEC = 60;
@@ -79,7 +80,7 @@ export default function ReelChoisir() {
 
   if (cameraMode) return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra' }} />
+      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra', ...backOnlyHeader(ar) }} />
       <Text style={s.title}>{ar ? 'ماذا تريد أن تلتقط؟' : 'Que voulez-vous capturer ?'}</Text>
       <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
         <View style={s.ico}><Camera size={28} color={colors.primary} /></View>
@@ -97,7 +98,7 @@ export default function ReelChoisir() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel' }} />
+      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', ...backOnlyHeader(ar) }} />
       <View style={s.modes}>
         {[
           { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard, act: () => take('library') },
