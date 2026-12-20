@@ -1,7 +1,7 @@
 // Page d'un vendeur ou d'une boutique : identité, note, abonnés, « répond vite », boutique (adresse, horaires),
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -60,10 +60,13 @@ function ActBtn({ label, onPress, bg = '#EEF5F0', children }) {
 
 // Vignette d'un reel : photo, ou première image de la vidéo (lecture coupée, son coupé)
 function ReelTile({ item, onPress, s }) {
+  // Largeur fixe : un tiers de l'écran (marges comprises), même sur la dernière ligne
+  const { width: winW } = useWindowDimensions();
+  const tileW = (winW - 10) / 3 - 2;
   const isPhotos = item.kind === 'photos' && item.photos?.[0];
   const player = useVideoPlayer(isPhotos ? null : mediaUrl(item.video), (p) => { p.muted = true; p.loop = false; p.pause(); });
   return (
-    <Pressable style={s.reelTile} onPress={onPress}>
+    <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress}>
       {isPhotos
         ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
         : <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} pointerEvents="none" />}
