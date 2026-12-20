@@ -53,13 +53,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     if (!reel.music || !music) return;
     try { if (active) { music.seekTo(reel.musicStart || 0); music.play(); } else music.pause(); } catch {}
   }, [music, active, reel.music, reel.musicStart]);
-  // Diaporama : chaque photo reste 6 secondes
+  // Diaporama : chaque photo reste sa durée (6 secondes par défaut pour les anciens reels)
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {
     if (!isPhotos || !active || !reel.photos?.length) return undefined;
-    const id = setInterval(() => setSlide((i) => (i + 1) % reel.photos.length), 6000);
-    return () => clearInterval(id);
-  }, [isPhotos, active, reel.photos]);
+    const ms = (reel.durations?.[slide] || 6) * 1000;
+    const id = setTimeout(() => setSlide((i) => (i + 1) % reel.photos.length), ms);
+    return () => clearTimeout(id);
+  }, [isPhotos, active, reel.photos, reel.durations, slide]);
   useEffect(() => () => { try { player.pause(); } catch {} }, [player]); // quitter l'écran coupe le son
   useEffect(() => {
     if (isPhotos) return;
@@ -77,8 +78,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
       {isPhotos ? (
         <>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setSlide((i) => (i + 1) % Math.max(1, reel.photos.length))}>
-            <Image source={{ uri: mediaUrl(reel.photos[slide]) }} style={StyleSheet.absoluteFill} contentFit="contain" />
+            <Image source={{ uri: mediaUrl(reel.photos[slide]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
           </Pressable>
+          {!!reel.photoDraw?.[slide]?.length && <DrawLayer strokes={reel.photoDraw[slide]} />}
+          {(reel.photoStickers?.[slide] || []).map((st, i) => (
+            <View key={i} pointerEvents="none" style={{ position: 'absolute', left: st.x * winW - (st.s * winW) / 2, top: st.y * height - (st.s * winW) / 2, width: st.s * winW, height: st.s * winW }}>
+              <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+            </View>
+          ))}
           <View style={s.dots} pointerEvents="none">
             {reel.photos.map((_, i) => <View key={i} style={[s.dot, i === slide && s.dotOn]} />)}
           </View>
