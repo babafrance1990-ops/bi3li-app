@@ -2,13 +2,16 @@
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Keyboard, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { preparePhoto } from '../src/photos';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, ChevronDown, Pencil, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, ImagePlus, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { uploadVideo } from '../src/media';
-import { mediaUrl } from '../src/api';
+import { api, mediaUrl } from '../src/api';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
@@ -37,6 +40,11 @@ export default function ReelEditer() {
   const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
   const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
   const [rot, setRot] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [repeat, setRepeat] = useState(true);
+  const [stickers, setStickers] = useState([]); // images posées : { id, u, x, y, s }
+  const [stkSel, setStkSel] = useState(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
   const [tlW, setTlW] = useState(0);
@@ -70,6 +78,8 @@ export default function ReelEditer() {
     return () => { alive = false; };
   }, [uri]);
   const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+  useEffect(() => { try { player.muted = muted; } catch {} }, [player, muted]);
+  useEffect(() => { try { player.playbackRate = speed; } catch {} }, [player, speed]);
   // Quitter l'éditeur (étape suivante, retour) : la vidéo s'arrête, sinon elle continue en arrière-plan
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
@@ -194,6 +204,20 @@ export default function ReelEditer() {
     onPanResponderRelease: () => { current.current = null; },
   }), []);
 
+  const moveSticker = useCallback((id, p) => setStickers((l) => l.map((x) => (x.id === id ? { ...x, x: p.x, y: p.y } : x))), []);
+  const removeSticker = (id) => { setStickers((l) => l.filter((x) => x.id !== id)); setStkSel(null); };
+  async function addImage() {
+    if (stickers.length >= 5) return;
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+      if (r.canceled || !r.assets?.[0]) return;
+      const data = await preparePhoto(r.assets[0], 720, 0.7);
+      const up = await api.uploadMedia(data);
+      if (!up?.url) throw new Error('no url');
+      setStickers((l) => [...l, { id: 's' + Date.now(), u: up.url, x: 0.5, y: 0.5, s: 0.35 }]);
+    } catch { Alert.alert(ar ? 'تعذّر إضافة الصورة' : "Impossible d'ajouter l'image"); }
+  }
+
   function next() {
     if (!remote) return; // attendre la fin de l'envoi
     const start = Math.round(cueC);
@@ -205,6 +229,8 @@ export default function ReelEditer() {
         uri: String(uri), remote: String(remote), dur: String(len), start: String(start),
         overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), overlayColor: textColor, rotate: String(rot),
         draw: JSON.stringify(draw),
+        muted: muted ? '1' : '0', speed: String(speed), repeat: repeat ? '1' : '0',
+        stickers: JSON.stringify(stickers.map((t) => ({ u: t.u, x: Math.round(t.x * 1000) / 1000, y: Math.round(t.y * 1000) / 1000, s: t.s }))),
       },
     });
   }
@@ -240,6 +266,10 @@ export default function ReelEditer() {
           </View>
         )}
 
+        {box.w > 0 && !drawing && stickers.map((st) => (
+          <StickerView key={st.id} st={st} box={box} selected={stkSel === st.id} onSelect={setStkSel} onMove={moveSticker} onRemove={removeSticker} />
+        ))}
+
         {hasText && box.w > 0 && !drawing && (
           <View {...textPan.panHandlers} style={[s.textBox, { width: box.w * 0.8, left: pos.x * box.w - box.w * 0.4, top: pos.y * box.h - 28 }]}>
             <Text style={[s.overlay, { fontSize: 28 * textSize, color: textColor }]}>{overlay}</Text>
@@ -264,6 +294,24 @@ export default function ReelEditer() {
           </Pressable>
         </View>
       </View>
+
+      {/* Outils latéraux (style Snap) */}
+      {!editing && !drawing && (
+        <View style={[s.sideTools, { top: insets.top + 72 }]} pointerEvents="box-none">
+          <Pressable style={[s.round, muted && s.roundOn]} onPress={() => setMuted((m) => !m)} accessibilityLabel={ar ? 'كتم الصوت' : 'Couper le son'}>
+            {muted ? <VolumeX size={20} color="#fff" /> : <Volume2 size={20} color="#fff" />}
+          </Pressable>
+          <Pressable style={s.round} onPress={() => setSpeed((v) => (v === 1 ? 0.5 : v === 0.5 ? 2 : 1))} accessibilityLabel={ar ? 'السرعة' : 'Vitesse'}>
+            <Text style={s.toolTxt}>{speed}×</Text>
+          </Pressable>
+          <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
+            <Repeat size={20} color="#fff" />
+          </Pressable>
+          <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
+            <ImagePlus size={20} color="#fff" />
+          </Pressable>
+        </View>
+      )}
 
       {/* Saisie du texte */}
       {editing && (
@@ -350,6 +398,7 @@ const s = StyleSheet.create({
   textRow: { flexDirection: 'row' },
   textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
+  sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
   textTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   toolTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
@@ -380,3 +429,33 @@ const s = StyleSheet.create({
   ok: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 },
   okTxt: { color: '#fff', fontWeight: '800' },
 });
+
+// Image posée sur la vidéo : glissable, sélectionnable (croix pour la retirer)
+function StickerView({ st, box, selected, onSelect, onMove, onRemove }) {
+  const latest = useRef(st);
+  latest.current = st;
+  const boxRef = useRef(box);
+  boxRef.current = box;
+  const origin = useRef({ x: st.x, y: st.y });
+  const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { origin.current = { x: latest.current.x, y: latest.current.y }; onSelect(latest.current.id); },
+    onPanResponderMove: (_, g) => {
+      const b = boxRef.current;
+      if (!b.w || !b.h) return;
+      const c = (v) => Math.min(1, Math.max(0, v));
+      onMove(latest.current.id, { x: c(origin.current.x + g.dx / b.w), y: c(origin.current.y + g.dy / b.h) });
+    },
+  })).current;
+  const w = box.w * st.s;
+  return (
+    <View {...pan.panHandlers} style={{ position: 'absolute', left: st.x * box.w - w / 2, top: st.y * box.h - w / 2, width: w, height: w, borderWidth: selected ? 1 : 0, borderColor: '#fff', borderRadius: 6 }}>
+      <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+      {selected && (
+        <Pressable onPress={() => onRemove(st.id)} hitSlop={8} style={{ position: 'absolute', top: -10, right: -10, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
+          <X size={14} color="#fff" />
+        </Pressable>
+      )}
+    </View>
+  );
+}

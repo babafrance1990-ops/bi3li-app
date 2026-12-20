@@ -30,7 +30,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     const t = setTimeout(() => { counted.current = true; api.reelView(reel.id).catch(() => {}); }, 2000);
     return () => clearTimeout(t);
   }, [active, reel.id]);
-  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
+  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted; p.playbackRate = reel.speed || 1; });
   // Diaporama : chaque photo reste 6 secondes
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {
@@ -72,6 +72,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
               <Text style={[s.overlay, { fontSize: 26 * (reel.overlaySize || 1), color: reel.overlayColor || '#fff' }]}>{reel.overlay}</Text>
             </View>
           ) : <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlay}</Text></View>)}
+          {(reel.stickers || []).map((st, i) => (
+            <View key={i} pointerEvents="none" style={{ position: 'absolute', left: st.x * winW - (st.s * winW) / 2, top: st.y * height - (st.s * winW) / 2, width: st.s * winW, height: st.s * winW }}>
+              <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+            </View>
+          ))}
         </>
       )}
       <Svg style={s.shade} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
