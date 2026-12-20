@@ -8,7 +8,7 @@ import { preparePhoto } from '../src/photos';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Search, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { musicDataUrl, uploadVideo } from '../src/media';
 import { clearDraft, setMusic } from '../src/reelDraft';
@@ -51,8 +51,10 @@ export default function ReelEditer() {
   const [pendingMusic, setPendingMusic] = useState(null); // { uri, name, data } : à écouter avant de choisir
   const [previewOn, setPreviewOn] = useState(false);
   const [libOpen, setLibOpen] = useState(false);
+  const [libQ, setLibQ] = useState('');
   const [lib, setLib] = useState(null); // morceaux de la bibliothèque
   const [playingId, setPlayingId] = useState(null);
+  const shown = (lib || []).filter((t) => !libQ.trim() || (t.title + ' ' + t.artist).toLowerCase().includes(libQ.trim().toLowerCase()));
   const [music, setMusicState] = useState(null); // { uri, name } ; le fichier est gardé dans le brouillon
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
@@ -353,17 +355,27 @@ export default function ReelEditer() {
       </View>
 
       {libOpen && (
-        <View style={s.libWrap} pointerEvents="box-none">
-          <View style={[s.libSheet, { top: insets.top + 60 }]}>
-            <View style={s.libHead}>
-              <Text style={s.libTitle}>{ar ? 'مكتبة الموسيقى' : 'Bibliothèque musicale'}</Text>
-              <Pressable onPress={() => { setLibOpen(false); setPlayingId(null); }} hitSlop={10}><X size={20} color="#fff" /></Pressable>
+        <View style={s.libWrap}>
+          <Pressable style={s.libScrim} onPress={() => { setLibOpen(false); setPlayingId(null); }} />
+          <View style={s.libSheet}>
+            <View style={s.libHandle} />
+            <Text style={s.libTitle}>{ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}</Text>
+            <View style={s.libSearch}>
+              <Search size={18} color="#6b7a72" />
+              <TextInput style={s.libSearchIn} placeholder={ar ? 'بحث' : 'Rechercher…'} placeholderTextColor="#6b7a72" value={libQ} onChangeText={setLibQ} />
             </View>
-            <Pressable style={s.libFile} onPress={() => { setLibOpen(false); addMusic(); }}>
-              <Text style={s.previewTxt}>{ar ? 'اختيار ملف من الهاتف' : 'Fichier du téléphone'}</Text>
-            </Pressable>
-            <ScrollView style={{ maxHeight: 420 }}>
-              {lib === null ? <ActivityIndicator color="#fff" /> : !lib.length ? <Text style={s.libEmpty}>{ar ? 'لا توجد موسيقى بعد' : 'Aucun morceau pour le moment'}</Text> : lib.map((t) => (
+            <View style={s.libTabs}>
+              <View style={s.libTab}>
+                <Text style={[s.libTabTxt, s.libTabOn]}>{ar ? 'المكتبة' : 'Bibliothèque'}</Text>
+                <View style={s.libTabLine} />
+              </View>
+              <Pressable style={s.libTab} onPress={() => { setLibOpen(false); setPlayingId(null); addMusic(); }}>
+                <Text style={s.libTabTxt}>{ar ? 'من الجهاز' : "Depuis l'appareil"}</Text>
+              </Pressable>
+            </View>
+            <Text style={s.libSection}>{ar ? 'رائج' : 'Tendance'}</Text>
+            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 30 }}>
+              {lib === null ? <ActivityIndicator color={colors.primary} /> : !shown.length ? <Text style={s.libEmpty}>{ar ? 'لا توجد موسيقى' : 'Aucun morceau trouvé'}</Text> : shown.map((t) => (
                 <TrackRow key={t.id} t={t} ar={ar} playing={playingId === t.id} onPlay={() => setPlayingId(playingId === t.id ? null : t.id)} onUse={() => pickTrack(t)} />
               ))}
             </ScrollView>
@@ -501,14 +513,25 @@ const s = StyleSheet.create({
   musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '70%' },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   libWrap: { ...StyleSheet.absoluteFillObject, zIndex: 10 },
-  libSheet: { position: 'absolute', left: 12, right: 12, backgroundColor: 'rgba(0,0,0,0.88)', borderRadius: 16, padding: 14, gap: 10 },
-  libHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  libTitle: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  libFile: { height: 44, borderRadius: 22, backgroundColor: '#2f7d4f', alignItems: 'center', justifyContent: 'center' },
-  libEmpty: { color: '#fff', opacity: 0.7, textAlign: 'center', paddingVertical: 16 },
-  trackRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  trackTitle: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  trackSub: { color: '#fff', opacity: 0.7, fontSize: 12 },
+  libScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.35)' },
+  libSheet: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '74%', backgroundColor: '#faf6ee', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10 },
+  libHandle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#d6d0c4', marginBottom: 14 },
+  libTitle: { fontSize: 24, fontWeight: '800', color: '#1d2b24', marginBottom: 14 },
+  libSearch: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ece6d8', borderRadius: 22, paddingHorizontal: 14, height: 44, marginBottom: 14 },
+  libSearchIn: { flex: 1, fontSize: 15, color: '#1d2b24' },
+  libTabs: { flexDirection: 'row', gap: 22, borderBottomWidth: 1, borderBottomColor: '#e2dccd', marginBottom: 6 },
+  libTab: { paddingBottom: 10 },
+  libTabTxt: { fontSize: 16, fontWeight: '700', color: '#6b7a72' },
+  libTabOn: { color: '#1d2b24' },
+  libTabLine: { height: 3, width: 40, borderRadius: 2, backgroundColor: colors.primary, marginTop: 8, alignSelf: 'center' },
+  libSection: { fontSize: 13, letterSpacing: 2, color: '#6b7a72', marginVertical: 10 },
+  libEmpty: { color: '#6b7a72', textAlign: 'center', paddingVertical: 20 },
+  trackRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  trackThumb: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#f6e3d8', alignItems: 'center', justifyContent: 'center' },
+  trackTitle: { fontSize: 16, fontWeight: '700', color: '#1d2b24' },
+  trackSub: { fontSize: 13, color: '#6b7a72', marginTop: 2 },
+  trackUse: { paddingHorizontal: 16, height: 34, borderRadius: 17, backgroundColor: '#e7ece8', alignItems: 'center', justifyContent: 'center' },
+  trackUseTxt: { fontWeight: '700', color: colors.primary, fontSize: 14 },
   previewBar: { position: 'absolute', alignSelf: 'center', width: '86%', backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 16, padding: 14, gap: 10, zIndex: 9 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   previewBtn: { flex: 1, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
@@ -588,7 +611,7 @@ function StickerView({ st, box, selected, onSelect, onMove, onResize, onRemove }
   );
 }
 
-// Morceau de la bibliothèque : écouter (lecture en boucle) ou utiliser
+// Morceau de la bibliothèque : vignette, titre, écouter (lecture en boucle) et « Utiliser »
 function TrackRow({ t, ar, playing, onPlay, onUse }) {
   const p = useAudioPlayer(mediaUrl(t.url));
   useEffect(() => {
@@ -596,15 +619,16 @@ function TrackRow({ t, ar, playing, onPlay, onUse }) {
   }, [playing, p]);
   return (
     <View style={s.trackRow}>
-      <Pressable style={s.round} onPress={onPlay} accessibilityLabel={ar ? 'استماع' : 'Écouter'}>
-        {playing ? <Pause size={20} color="#fff" /> : <Play size={20} color="#fff" />}
-      </Pressable>
+      <View style={s.trackThumb}><Music size={24} color="#c2785a" /></View>
       <View style={{ flex: 1 }}>
         <Text style={s.trackTitle} numberOfLines={1}>{t.title}</Text>
         <Text style={s.trackSub} numberOfLines={1}>{[t.artist, t.licence].filter(Boolean).join(' · ')}</Text>
       </View>
-      <Pressable style={[s.previewBtn, s.previewOk, { flex: 0, paddingHorizontal: 14 }]} onPress={onUse}>
-        <Text style={s.previewTxt}>{ar ? 'استخدام' : 'Utiliser'}</Text>
+      <Pressable onPress={onPlay} hitSlop={8} accessibilityLabel={ar ? 'استماع' : 'Écouter'}>
+        {playing ? <Pause size={22} color={colors.primary} /> : <Play size={22} color={colors.primary} fill={colors.primary} />}
+      </Pressable>
+      <Pressable style={s.trackUse} onPress={onUse}>
+        <Text style={s.trackUseTxt}>{ar ? 'استخدام' : 'Utiliser'}</Text>
       </Pressable>
     </View>
   );
