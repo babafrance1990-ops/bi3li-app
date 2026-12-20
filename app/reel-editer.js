@@ -46,6 +46,7 @@ export default function ReelEditer() {
   const [textAlign, setTextAlign] = useState('center');
   const [textBg, setTextBg] = useState(false);
   const kb = useKeyboardHeight();
+  const inputRef = useRef(null);
   const [strokes, setStrokes] = useState([]);
   const [pos, setPos] = useState({ x: 0.5, y: 0.5 }); // texte, en fraction de l'écran
   const [dragging, setDragging] = useState(false); // texte en train d'être déplacé : corbeille visible
@@ -471,6 +472,7 @@ export default function ReelEditer() {
       {editing && (
         <>
           <TextInput
+            ref={inputRef}
             style={[s.textEdit, { top: pos.y * box.h - 28 }, textStyleOf(textFont, 28 * textSize, textColor, textAlign, textBg)]}
             value={overlay}
             onChangeText={setOverlay}
@@ -481,7 +483,7 @@ export default function ReelEditer() {
             placeholder={ar ? 'اكتب النص هنا' : 'Écrivez votre texte'}
           />
           <TextModeBar
-            ar={ar} top={insets.top + 8} kb={kb}
+            ar={ar} top={insets.top + 8} kb={kb} inputRef={inputRef}
             font={textFont} onFont={setTextFont}
             color={textColor} onColor={setTextColor}
             align={textAlign} onAlign={setTextAlign}

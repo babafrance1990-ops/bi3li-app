@@ -113,6 +113,7 @@ export default function ReelPhotos() {
   const [box, setBox] = useState({ w: 0, h: 0 }); // zone de l'aperçu plein écran, mesurée
   const insets = useSafeAreaInsets();
   const kb = useKeyboardHeight();
+  const inputRef = useRef(null);
   const [music, setMusicState] = useState(null); // { uri, name, id } : morceau de la bibliothèque
   const [libOpen, setLibOpen] = useState(false);
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
@@ -294,6 +295,8 @@ export default function ReelPhotos() {
       {/* Aperçu animé */}
       <View style={s.previewWrap}>
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+          {/* Toucher la photo hors du texte enlève la sélection (croix et poignée) */}
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setTextSel(false)} />
           {item ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
               <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -327,6 +330,7 @@ export default function ReelPhotos() {
           {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
           {item && showText && (
             <TextInput
+              ref={inputRef}
               style={[s.textEdit, { top: tp.y * box.h }, textStyleOf(item.tfont, 20 * tp.s, item.tcolor, item.talign, item.tbg)]}
               value={item.text}
               onChangeText={(v) => patch({ text: v })}
@@ -340,7 +344,7 @@ export default function ReelPhotos() {
           )}
           {item && showText && (
             <TextModeBar
-              ar={ar} top={insets.top + 8} kb={kb}
+              ar={ar} top={insets.top + 8} kb={kb} inputRef={inputRef}
               font={item.tfont || 'classic'} onFont={(v) => patch({ tfont: v })}
               color={item.tcolor || '#ffffff'} onColor={(v) => patch({ tcolor: v })}
               align={item.talign || 'center'} onAlign={(v) => patch({ talign: v })}

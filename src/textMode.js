@@ -39,8 +39,14 @@ export function useKeyboardHeight() {
 }
 
 // Barre d'outils du texte, au-dessus du clavier, et bouton Terminé en haut à droite
-export function TextModeBar({ ar, top, kb, font, onFont, color, onColor, align, onAlign, bg, onBg, size, onSize, onDone }) {
+export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColor, align, onAlign, bg, onBg, size, onSize, onDone }) {
   const nextAlign = { left: 'center', center: 'right', right: 'left' };
+  // Un appui sur un outil ne doit pas fermer le clavier : on redonne le focus au champ
+  function keep(fn, v) {
+    fn(v);
+    const r = inputRef && inputRef.current;
+    if (r) setTimeout(() => r.focus(), 0);
+  }
   const AlignIcon = align === 'left' ? AlignLeft : align === 'right' ? AlignRight : AlignCenter;
   return (
     <>
@@ -50,27 +56,27 @@ export function TextModeBar({ ar, top, kb, font, onFont, color, onColor, align, 
       <View style={[s.bar, { bottom: kb, paddingBottom: kb ? 8 : 30 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
           {TEXT_FONTS.map((f) => (
-            <Pressable key={f.key} onPress={() => onFont(f.key)} style={[s.font, font === f.key && s.fontOn]}>
+            <Pressable key={f.key} onPress={() => keep(onFont, f.key)} style={[s.font, font === f.key && s.fontOn]}>
               <Text style={[textStyleOf(f.key, 16, '#ffffff'), { textShadowRadius: 0 }]}>{f.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
           {TEXT_COLORS.map((c) => (
-            <Pressable key={c} onPress={() => onColor(c)} style={[s.sw, { backgroundColor: c }, color === c && s.swOn]} accessibilityLabel={c} />
+            <Pressable key={c} onPress={() => keep(onColor, c)} style={[s.sw, { backgroundColor: c }, color === c && s.swOn]} accessibilityLabel={c} />
           ))}
         </ScrollView>
         <View style={s.tools}>
-          <Pressable style={s.tool} onPress={() => onAlign(nextAlign[align] || 'center')} accessibilityLabel={ar ? 'محاذاة' : 'Alignement'}>
+          <Pressable style={s.tool} onPress={() => keep(onAlign, nextAlign[align] || 'center')} accessibilityLabel={ar ? 'محاذاة' : 'Alignement'}>
             <AlignIcon size={22} color="#fff" />
           </Pressable>
-          <Pressable style={[s.tool, bg && s.toolOn]} onPress={() => onBg(!bg)} accessibilityLabel={ar ? 'خلفية' : 'Fond'}>
+          <Pressable style={[s.tool, bg && s.toolOn]} onPress={() => keep(onBg, !bg)} accessibilityLabel={ar ? 'خلفية' : 'Fond'}>
             <Square size={22} color="#fff" fill={bg ? '#fff' : 'transparent'} />
           </Pressable>
-          <Pressable style={s.tool} onPress={() => onSize(Math.max(0.6, +(size - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
+          <Pressable style={s.tool} onPress={() => keep(onSize, Math.max(0.6, +(size - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
             <Minus size={22} color="#fff" />
           </Pressable>
-          <Pressable style={s.tool} onPress={() => onSize(Math.min(3, +(size + 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تكبير' : 'Plus grand'}>
+          <Pressable style={s.tool} onPress={() => keep(onSize, Math.min(3, +(size + 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تكبير' : 'Plus grand'}>
             <Plus size={22} color="#fff" />
           </Pressable>
         </View>
