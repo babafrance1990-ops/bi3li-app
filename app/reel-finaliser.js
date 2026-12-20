@@ -64,7 +64,7 @@ export default function ReelFinaliser() {
   useEffect(() => {
     if (!videoUrl) return;
     // Première image visible : lecture très courte en silence, puis retour au début (sinon l'aperçu reste noir)
-    const prime = () => { try { player.muted = true; player.currentTime = rangeStart; player.play(); setTimeout(() => { try { player.pause(); player.currentTime = rangeStart; player.muted = false; } catch {} }, 250); } catch {} };
+    const prime = () => { try { player.muted = true; player.currentTime = rangeStart; player.play(); setTimeout(() => { try { player.pause(); player.currentTime = rangeStart; player.muted = muted === '1' || !!musicUri; } catch {} }, 250); } catch {} };
     const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay') prime(); });
     if (player.status === 'readyToPlay') prime();
     const id = setInterval(() => {
