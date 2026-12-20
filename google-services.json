@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "703534571208",
+    "project_id": "bi3li-6eb38",
+    "storage_bucket": "bi3li-6eb38.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:703534571208:android:88726193f36d6850a78ffd",
+        "android_client_info": {
+          "package_name": "net.bi3li.twa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbJIs95ubIVyW8UDFqtc1JR0VQSA88El8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
