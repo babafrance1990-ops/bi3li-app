@@ -15,6 +15,7 @@ import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
+import { takePrefetchedReels } from '../reelsPrefetch';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 
@@ -196,8 +197,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [q, setQ] = useState('');
 
   const load = useCallback((which) => {
+    // Première ouverture de « Pour toi » : on utilise la liste déjà chargée au lancement, si elle existe
+    const pre = which === 'pour' && !sellerId && !q && reloadN === 0 && user ? takePrefetchedReels(user.id) : null;
+    if (pre) { pre.then((r) => { if (r) { setList(r); setHasMore(r.length >= 30); } else { api.reels().then((d) => { const x = d.reels || []; setList(x); setHasMore(x.length >= 30); }).catch(() => setList([])); } }); return; }
     api.reels(which === 'abo' && !sellerId ? 'follow' : which === 'saved' && !sellerId ? 'saved' : undefined, sellerId, q).then((d) => { const r = d.reels || []; setList(r); setHasMore(r.length >= 30); }).catch(() => setList([]));
-  }, [sellerId, q, reloadN]);
+  }, [sellerId, q, reloadN, user]);
   const loadMore = useCallback(() => {
     if (!hasMore || moreBusy || !list || !list.length || !list[list.length - 1].created) return;
     setMoreBusy(true);
