@@ -4,7 +4,7 @@ import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text,
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
+import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Type, Undo2, X } from 'lucide-react-native';
 import { useAudioPlayer } from 'expo-audio';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MusicSheet from '../src/components/MusicSheet';
@@ -271,9 +271,6 @@ export default function ReelPhotos() {
             <View style={[s.rail, { top: insets.top + 64 }]}>
               <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
                 <Type size={24} color="#fff" strokeWidth={2.6} />
-              </Pressable>
-              <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-                <Trash2 size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, music && s.railOn]} onPress={() => setLibOpen(true)} accessibilityLabel={ar ? 'موسيقى' : 'Musique'}>
                 <Music size={24} color="#fff" strokeWidth={2.6} />
