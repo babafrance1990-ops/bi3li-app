@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Clapperboard, Images, Type } from 'lucide-react-native';
+import { Camera, Clapperboard, Image as ImageIcon, Images, Type } from 'lucide-react-native';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
@@ -18,7 +18,8 @@ export default function ReelChoisir() {
   const [mode, setMode] = useState('video'); // video | photos | text
   const [busy, setBusy] = useState(false);
   const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
-  const auto = autoSource === 'camera' || autoSource === 'library';
+  const auto = autoSource === 'library'; // Publier : galerie des vidéos ouverte directement
+  const cameraMode = autoSource === 'camera'; // icône caméra : choisir entre filmer et prendre une photo
   const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
   async function take(source) {
@@ -52,14 +53,48 @@ export default function ReelChoisir() {
     } finally { setBusy(false); }
   }
 
-  // Ouverture directe (depuis le fil) : le sélecteur s'ouvre au montage
-  useEffect(() => { if (auto && user) take(autoSource); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Caméra : une photo prise devient un reel de photos (une seule image, texte facultatif)
+  async function takePhoto() {
+    if (busy) return;
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الكاميرا من الإعدادات.' : 'Autorisez l’accès à la caméra dans les réglages.');
+    setBusy(true);
+    try {
+      const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+      if (r.canceled || !r.assets?.[0]) return;
+      const a = r.assets[0];
+      router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify([{ uri: a.uri, width: a.width, height: a.height }]) } });
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر التقاط الصورة' : 'Photo non prise', ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
+    } finally { setBusy(false); }
+  }
+
+  // Ouverture directe (depuis Publier) : la galerie des vidéos s'ouvre au montage
+  useEffect(() => { if (auto && user) take('library'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user) return (
     <View style={s.center}><Text style={s.hint}>{ar ? 'سجّل الدخول لنشر ريل' : 'Connecte-toi pour publier un reel'}</Text></View>
   );
 
   if (auto) return <View style={s.center}><ActivityIndicator color={colors.primary} /></View>;
+
+  if (cameraMode) return (
+    <View style={s.root}>
+      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra', headerLeft: () => null }} />
+      <Text style={s.title}>{ar ? 'ماذا تريد أن تلتقط؟' : 'Que voulez-vous capturer ?'}</Text>
+      <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
+        <View style={s.ico}><Camera size={28} color={colors.primary} /></View>
+        <Text style={s.bigTxt}>{ar ? 'تصوير فيديو' : 'Filmer une vidéo'}</Text>
+      </Pressable>
+      <Pressable style={s.bigBtn} onPress={takePhoto} disabled={busy}>
+        <View style={s.ico}><ImageIcon size={28} color={colors.primary} /></View>
+        <Text style={s.bigTxt}>{ar ? 'التقاط صورة' : 'Prendre une photo'}</Text>
+      </Pressable>
+      <View style={s.tips}>
+        <Text style={s.tip}>{ar ? 'الصورة تصبح ريلاً من صورة واحدة، مع نص اختياري' : 'Une photo devient un reel d’une image, avec un texte facultatif'}</Text>
+      </View>
+    </View>
+  );
 
   return (
     <View style={s.root}>
