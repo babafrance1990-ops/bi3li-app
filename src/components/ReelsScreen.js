@@ -319,15 +319,21 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </View>
         )}
         {user && !sellerId && (
-          <Pressable style={s.camBtn} onPress={() => goPublish('camera')} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
-            <Camera size={18} color="#fff" />
+          <Pressable style={s.camBtn} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
+            <Clapperboard size={18} color="#fff" />
           </Pressable>
         )}
         {user && !sellerId && (
-          <Pressable style={s.publish} onPress={() => goPublish('library')}>
-            <Plus size={16} color="#fff" />
-            <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
-          </Pressable>
+          <View style={s.publish}>
+            <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
+              <Camera size={18} color="#fff" />
+            </Pressable>
+            <View style={s.pubSep} />
+            <Pressable style={s.pubText} onPress={() => goPublish('library')}>
+              <Plus size={16} color="#fff" />
+              <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
+            </Pressable>
+          </View>
         )}
       </View>
     </View>
@@ -365,7 +371,10 @@ const s = StyleSheet.create({
   tabOff: { opacity: 0.8 },
   tabOn: { opacity: 1, borderBottomWidth: 2, borderBottomColor: '#fff' },
   camBtn: { position: 'absolute', left: 60, zIndex: 5, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
+  pubCam: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
+  pubSep: { width: 1, alignSelf: 'stretch', marginVertical: 7, backgroundColor: 'rgba(255,255,255,0.45)' },
+  pubText: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '70%', paddingBottom: 12 },
