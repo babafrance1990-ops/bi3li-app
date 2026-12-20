@@ -270,22 +270,22 @@ export default function ReelPhotos() {
           {n > 0 && (
             <View style={[s.rail, { top: insets.top + 64 }]}>
               <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
-                <Type size={20} color="#fff" />
+                <Type size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, n <= 1 && s.railOff]} onPress={() => removeAt(idx)} disabled={n <= 1} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-                <Trash2 size={20} color="#fff" />
+                <Trash2 size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, music && s.railOn]} onPress={() => setLibOpen(true)} accessibilityLabel={ar ? 'موسيقى' : 'Musique'}>
-                <Music size={20} color="#fff" />
+                <Music size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={s.railBtn} onPress={addSticker} accessibilityLabel={ar ? 'صورة' : 'Autocollant'}>
-                <ImagePlus size={20} color="#fff" />
+                <ImagePlus size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, drawing && s.railOn]} onPress={toggleDraw} accessibilityLabel={ar ? 'رسم' : 'Dessin'}>
-                <Pencil size={20} color="#fff" />
+                <Pencil size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, rotBusy && s.railOff]} onPress={rotate} disabled={rotBusy} accessibilityLabel={ar ? 'تدوير' : 'Rotation'}>
-                <RotateCw size={20} color="#fff" />
+                <RotateCw size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={s.railBtn} onPress={() => patch({ dur: DURS[(DURS.indexOf(item.dur) + 1) % DURS.length] })} accessibilityLabel={ar ? 'مدة' : 'Durée'}>
                 <Text style={s.railDur}>{item.dur}s</Text>
@@ -301,7 +301,7 @@ export default function ReelPhotos() {
             <Pressable key={c} onPress={() => setColor(c)} style={[s.swatch, { backgroundColor: c }, color === c && s.swatchOn]} />
           ))}
           <Pressable style={s.railBtn} onPress={undoStroke} accessibilityLabel={ar ? 'تراجع' : 'Annuler le trait'}>
-            <Undo2 size={20} color="#fff" />
+            <Undo2 size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
           <Pressable style={s.okBtn} onPress={toggleDraw}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
         </View>
@@ -383,7 +383,7 @@ const s = StyleSheet.create({
   railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   railOn: { backgroundColor: colors.primary },
   railOff: { opacity: 0.35 },
-  railDur: { color: '#fff', fontWeight: '800', fontSize: 13, textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
+  railDur: { color: '#fff', fontWeight: '900', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
   drawBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 10 },
   swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.primaryDark },

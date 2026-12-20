@@ -371,17 +371,6 @@ export default function ReelEditer() {
       {/* Barre du haut */}
       <View style={[s.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
         <BackButton />
-        <View style={s.topRight}>
-          <Pressable style={s.round} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
-            <RotateCw size={20} color="#fff" />
-          </Pressable>
-          <Pressable style={[s.round, drawing && s.roundOn]} onPress={() => { setDrawing((d) => !d); setEditing(false); }} accessibilityLabel={ar ? 'رسم' : 'Dessiner'}>
-            <Pencil size={20} color="#fff" />
-          </Pressable>
-          <Pressable style={[s.round, editing && s.roundOn]} onPress={() => { setEditing((e) => !e); setDrawing(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
-            <Type size={22} color="#fff" />
-          </Pressable>
-        </View>
       </View>
 
       <Modal visible={libOpen} transparent animationType="slide" onRequestClose={closeLib}>
@@ -423,7 +412,7 @@ export default function ReelEditer() {
           <Text style={s.musicTxt} numberOfLines={1}>{pendingMusic.name}</Text>
           <View style={s.previewRow}>
             <Pressable style={s.round} onPress={togglePreview} accessibilityLabel={ar ? 'استماع' : 'Écouter'}>
-              {previewOn ? <Pause size={20} color="#fff" /> : <Play size={20} color="#fff" />}
+              {previewOn ? <Pause size={24} color="#fff" strokeWidth={2.6} /> : <Play size={24} color="#fff" strokeWidth={2.6} />}
             </Pressable>
             <Pressable style={s.previewBtn} onPress={cancelMusic}><Text style={s.previewTxt}>{ar ? 'إلغاء' : 'Annuler'}</Text></Pressable>
             <Pressable style={[s.previewBtn, s.previewOk]} onPress={confirmMusic}><Text style={s.previewTxt}>{ar ? 'استخدام' : 'Utiliser'}</Text></Pressable>
@@ -446,20 +435,29 @@ export default function ReelEditer() {
       {/* Outils latéraux (style Snap) */}
       {!editing && !drawing && (
         <View style={[s.sideTools, { top: insets.top + 72 }]} pointerEvents="box-none">
+          <Pressable style={s.round} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
+            <RotateCw size={24} color="#fff" strokeWidth={2.6} />
+          </Pressable>
+          <Pressable style={[s.round, drawing && s.roundOn]} onPress={() => { setDrawing((d) => !d); setEditing(false); }} accessibilityLabel={ar ? 'رسم' : 'Dessiner'}>
+            <Pencil size={24} color="#fff" strokeWidth={2.6} />
+          </Pressable>
+          <Pressable style={[s.round, editing && s.roundOn]} onPress={() => { setEditing((e) => !e); setDrawing(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
+            <Type size={22} color="#fff" />
+          </Pressable>
           <Pressable style={[s.round, muted && s.roundOn]} onPress={() => setMuted((m) => !m)} accessibilityLabel={ar ? 'كتم الصوت' : 'Couper le son'}>
-            {muted ? <VolumeX size={20} color="#fff" /> : <Volume2 size={20} color="#fff" />}
+            {muted ? <VolumeX size={24} color="#fff" strokeWidth={2.6} /> : <Volume2 size={24} color="#fff" strokeWidth={2.6} />}
           </Pressable>
           <Pressable style={s.round} onPress={() => setSpeed((v) => (v === 1 ? 0.5 : v === 0.5 ? 2 : 1))} accessibilityLabel={ar ? 'السرعة' : 'Vitesse'}>
             <Text style={s.toolTxt}>{speed}×</Text>
           </Pressable>
           <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
-            <Repeat size={20} color="#fff" />
+            <Repeat size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
           <Pressable style={[s.round, !!music && s.roundOn]} onPress={openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
-            <Music size={20} color="#fff" />
+            <Music size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
           <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
-            <ImagePlus size={20} color="#fff" />
+            <ImagePlus size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
         </View>
       )}
@@ -500,7 +498,7 @@ export default function ReelEditer() {
             ))}
           </View>
           <Pressable style={s.round} onPress={() => setStrokes((a) => a.slice(0, -1))} accessibilityLabel={ar ? 'تراجع' : 'Annuler le trait'}>
-            <Undo2 size={20} color="#fff" />
+            <Undo2 size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
           <Pressable style={s.ok} onPress={() => setDrawing(false)}><Text style={s.okTxt}>{ar ? 'تم' : 'OK'}</Text></Pressable>
         </View>
@@ -589,7 +587,7 @@ const s = StyleSheet.create({
   overlay: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   topRight: { flexDirection: 'row', gap: 10 },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  round: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center' },
   midPlay: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: colors.primary },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
