@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Images } from 'lucide-react-native';
+import { Camera, Clapperboard, Images, Type } from 'lucide-react-native';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
@@ -15,8 +15,7 @@ export default function ReelChoisir() {
   const { user } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
-  const [mode, setMode] = useState('video'); // video | photos
-  const SHOW_PHOTOS_MODE = false; // mode « Photos et texte » masqué pour l'instant (code conservé)
+  const [mode, setMode] = useState('video'); // video | photos | text
   const [busy, setBusy] = useState(false);
   const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
   const auto = autoSource === 'camera' || autoSource === 'library';
@@ -65,15 +64,20 @@ export default function ReelChoisir() {
   return (
     <View style={s.root}>
       <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => null }} />
-      <View style={s.seg}>
-        <Pressable style={[s.segBtn, mode === 'video' && s.segOn]} onPress={() => setMode('video')}>
-          <Text style={[s.segTxt, mode === 'video' && s.segTxtOn]}>{ar ? 'فيديو' : 'Vidéo'}</Text>
-        </Pressable>
-        {SHOW_PHOTOS_MODE && (
-          <Pressable style={[s.segBtn, mode === 'photos' && s.segOn]} onPress={() => setMode('photos')}>
-            <Text style={[s.segTxt, mode === 'photos' && s.segTxtOn]}>{ar ? 'صور ونص' : 'Photos et texte'}</Text>
-          </Pressable>
-        )}
+      <View style={s.modes}>
+        {[
+          { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard },
+          { key: 'photos', label: ar ? 'صور' : 'Photos', Icon: Images },
+          { key: 'text', label: ar ? 'نص' : 'Texte', Icon: Type },
+        ].map(({ key, label, Icon }) => {
+          const on = mode === key;
+          return (
+            <Pressable key={key} style={[s.modeCard, on && s.modeCardOn]} onPress={() => setMode(key)} accessibilityLabel={label} accessibilityState={{ selected: on }}>
+              <View style={[s.modeIco, on && s.modeIcoOn]}><Icon size={22} color={on ? '#fff' : colors.primary} strokeWidth={2} /></View>
+              <Text style={[s.modeTxt, on && s.modeTxtOn]}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       {mode === 'video' ? (
         <>
@@ -94,7 +98,7 @@ export default function ReelChoisir() {
             <Text style={s.tip}>{ar ? 'فيديو من iCloud؟ افتحه أولاً في تطبيق الصور' : 'Vidéo dans iCloud ? Ouvrez-la d’abord dans Photos'}</Text>
           </View>
         </>
-      ) : (
+      ) : mode === 'photos' ? (
         <>
           <Text style={s.title}>{ar ? 'اختر الصور' : 'Choisir les photos'}</Text>
           <Text style={s.sub}>{ar ? `من 1 إلى ${PHOTO_MAX} صور، ${6} ثوانٍ لكل صورة` : `De 1 à ${PHOTO_MAX} photos, 6 secondes chacune`}</Text>
@@ -106,6 +110,13 @@ export default function ReelChoisir() {
             <Text style={s.tip}>{ar ? 'ستظهر كل صورة 6 ثوانٍ، مع نص اختياري' : 'Chaque photo reste 6 secondes, avec un texte facultatif'}</Text>
           </View>
         </>
+      ) : (
+        <>
+          <Text style={s.title}>{ar ? 'ريل نصي' : 'Reel texte'}</Text>
+          <View style={s.tips}>
+            <Text style={s.tip}>{ar ? 'سيكون النص على خلفية ملوّنة. هذه الميزة قادمة قريبًا.' : 'Un texte sur fond coloré. Cette option arrive bientôt.'}</Text>
+          </View>
+        </>
       )}
     </View>
   );
@@ -115,6 +126,13 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, alignItems: 'stretch' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
+  modes: { flexDirection: 'row', gap: 10 },
+  modeCard: { flex: 1, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, paddingVertical: 14, alignItems: 'center', gap: 8 },
+  modeCardOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  modeIco: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
+  modeIcoOn: { backgroundColor: 'rgba(255,255,255,0.2)' },
+  modeTxt: { color: colors.text, fontWeight: '700', fontSize: 14 },
+  modeTxtOn: { color: '#fff' },
   seg: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 4 },
   segBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
   segOn: { backgroundColor: colors.primary },
