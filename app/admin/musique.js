@@ -42,7 +42,9 @@ function Library() {
       setFile(null);
       load();
     } catch (e) {
-      Alert.alert('Ajout impossible', 'Fichier trop lourd (une minute maximum) ou connexion absente.');
+      // Le code exact de l'erreur est affiché pour savoir ce qui bloque
+      const code = (e && (e.code || e.message)) || 'inconnu';
+      Alert.alert('Ajout impossible', (code === 'musicBig' ? 'Fichier trop lourd (une minute maximum).' : 'Le serveur a refusé l’ajout ou la connexion a échoué.') + '\n\nCode : ' + code);
     } finally {
       setBusy(false);
     }
