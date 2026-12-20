@@ -156,6 +156,15 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState('pour'); // pour | abo | saved
+  const tabsRef = useRef(null);
+  const tabPos = useRef({});
+  const tabsW = useRef(0);
+  const centreTab = (k) => {
+    const p = tabPos.current[k];
+    if (!p || !tabsRef.current || !tabsW.current) return;
+    tabsRef.current.scrollTo({ x: Math.max(0, p.x + p.width / 2 - tabsW.current / 2), animated: true });
+  };
+  useEffect(() => { centreTab(tab); }, [tab]);
   const [list, setList] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [moreBusy, setMoreBusy] = useState(false);
@@ -342,14 +351,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </Pressable>
         )}
         {user && !sellerId && !searching && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={s.tabs}>
-            <Pressable onPress={() => setTab('abo')} hitSlop={8}>
+          <ScrollView ref={tabsRef} horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={s.tabs} onLayout={(e) => { tabsW.current = e.nativeEvent.layout.width; centreTab(tab); }}>
+            <Pressable onLayout={(e) => { tabPos.current.abo = e.nativeEvent.layout; }} onPress={() => setTab('abo')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'abo' ? s.tabOn : s.tabOff]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text>
             </Pressable>
-            <Pressable onPress={() => setTab('pour')} hitSlop={8}>
+            <Pressable onLayout={(e) => { tabPos.current.pour = e.nativeEvent.layout; if (tab === 'pour') centreTab('pour'); }} onPress={() => setTab('pour')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'pour' ? s.tabOn : s.tabOff]}>{ar ? 'لك' : 'Pour toi'}</Text>
             </Pressable>
-            <Pressable onPress={() => setTab('saved')} hitSlop={8}>
+            <Pressable onLayout={(e) => { tabPos.current.saved = e.nativeEvent.layout; }} onPress={() => setTab('saved')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'saved' ? s.tabOn : s.tabOff]}>{ar ? 'المحفوظات' : 'Enregistrés'}</Text>
             </Pressable>
           </ScrollView>
