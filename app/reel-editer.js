@@ -507,7 +507,9 @@ export default function ReelEditer() {
           <View style={s.timelineWrap}>
             <View style={s.timeLabels}>
               <Text style={s.timeTxt}>{fmt(range.start)}</Text>
-              <Text style={s.timeTxt}>{'▶ ' + fmt(cueC)}</Text>
+              <Pressable style={s.midPlay} onPress={togglePlay} accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')} hitSlop={10}>
+                {playing ? <Pause size={18} color="#fff" fill="#fff" /> : <Play size={18} color="#fff" fill="#fff" />}
+              </Pressable>
               <Text style={s.timeTxt}>{fmt(range.end)}</Text>
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
@@ -523,9 +525,6 @@ export default function ReelEditer() {
             <Text style={s.hint} numberOfLines={2}>
               {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez le curseur blanc pour choisir où commencer')}
             </Text>
-            <Pressable style={[s.round, s.playBtn]} onPress={togglePlay} accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
-              {playing ? <Pause size={20} color="#fff" fill="#fff" /> : <Play size={20} color="#fff" fill="#fff" />}
-            </Pressable>
             <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
               <ArrowRight size={26} color="#fff" />
             </Pressable>
@@ -584,7 +583,7 @@ const s = StyleSheet.create({
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   topRight: { flexDirection: 'row', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
-  playBtn: { marginLeft: 0 },
+  midPlay: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: colors.primary },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
   timelineWrap: { gap: 4 },
