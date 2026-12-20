@@ -5,7 +5,7 @@ import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text,
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, Trash2, Type, X } from 'lucide-react-native';
+import { Pause, Play, Plus, Trash2, Type, X } from 'lucide-react-native';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
@@ -79,12 +79,6 @@ export default function ReelPhotos() {
     Animated.timing(fade, { toValue: 1, duration: 300, useNativeDriver: true }).start();
   }, [idx]);
 
-  function move(dir) {
-    const j = idx + dir;
-    if (j < 0 || j >= n) return;
-    setItems((l) => { const c = [...l]; [c[idx], c[j]] = [c[j], c[idx]]; return c; });
-    setCur(j);
-  }
   function removeAt(i) {
     if (n <= 1) return Alert.alert(ar ? 'صورة واحدة على الأقل' : 'Il faut garder une photo', ar ? 'أضف صورة أخرى قبل الحذف.' : 'Ajoutez une autre photo avant de supprimer celle-ci.');
     setItems((l) => l.filter((_, k) => k !== i));
@@ -179,50 +173,10 @@ export default function ReelPhotos() {
         </View>
       </View>
 
-      {/* Grille de vignettes : glisser pour réordonner */}
-      <View style={{ width: GRID_W, height: rows * ROW, alignSelf: 'center' }}>
-        {items.map((p, i) => {
-          const here = pos(i);
-          const tx = drag && drag.id === p.id && dragStart ? drag.dx - (here.x - dragStart.x) : 0;
-          const ty = drag && drag.id === p.id && dragStart ? drag.dy - (here.y - dragStart.y) : 0;
-          return (
-            <Thumb
-              key={p.id}
-              id={p.id}
-              uri={p.uri}
-              dur={p.dur}
-              x={here.x}
-              y={here.y}
-              tx={tx}
-              ty={ty}
-              dragging={!!drag && drag.id === p.id}
-              onGrab={onGrab}
-              onMove={onMove}
-              onRelease={onRelease}
-              onTap={onTap}
-              onRemove={() => removeAt(i)}
-            />
-          );
-        })}
-        {n < PHOTO_MAX && (
-          <Pressable style={[s.addTile, { left: pos(n).x, top: pos(n).y }]} onPress={addPhotos} accessibilityLabel={ar ? 'إضافة صور' : 'Ajouter des photos'}>
-            <Plus size={24} color={colors.primary} />
-          </Pressable>
-        )}
-      </View>
-
       {/* Outils de la photo choisie */}
       {n > 0 && (
         <View style={s.tools}>
           <View style={s.toolRow}>
-            <Pressable style={[s.tool, idx === 0 && s.toolOff]} onPress={() => move(-1)} disabled={idx === 0}>
-              <ChevronLeft size={20} color={colors.primaryDark} />
-              <Text style={s.toolTxt}>{ar ? 'قبل' : 'Avant'}</Text>
-            </Pressable>
-            <Pressable style={[s.tool, idx === n - 1 && s.toolOff]} onPress={() => move(1)} disabled={idx === n - 1}>
-              <ChevronRight size={20} color={colors.primaryDark} />
-              <Text style={s.toolTxt}>{ar ? 'بعد' : 'Après'}</Text>
-            </Pressable>
             <Pressable style={[s.tool, showText && s.toolOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }}>
               <Type size={20} color={showText ? '#fff' : colors.primaryDark} />
               <Text style={[s.toolTxt, showText && s.toolTxtOn]}>{ar ? 'نص' : 'Texte'}</Text>
@@ -255,6 +209,38 @@ export default function ReelPhotos() {
           </View>
         </View>
       )}
+
+      {/* Grille de vignettes : glisser pour réordonner */}
+      <View style={{ width: GRID_W, height: rows * ROW, alignSelf: 'center' }}>
+        {items.map((p, i) => {
+          const here = pos(i);
+          const tx = drag && drag.id === p.id && dragStart ? drag.dx - (here.x - dragStart.x) : 0;
+          const ty = drag && drag.id === p.id && dragStart ? drag.dy - (here.y - dragStart.y) : 0;
+          return (
+            <Thumb
+              key={p.id}
+              id={p.id}
+              uri={p.uri}
+              dur={p.dur}
+              x={here.x}
+              y={here.y}
+              tx={tx}
+              ty={ty}
+              dragging={!!drag && drag.id === p.id}
+              onGrab={onGrab}
+              onMove={onMove}
+              onRelease={onRelease}
+              onTap={onTap}
+              onRemove={() => removeAt(i)}
+            />
+          );
+        })}
+        {n < PHOTO_MAX && (
+          <Pressable style={[s.addTile, { left: pos(n).x, top: pos(n).y }]} onPress={addPhotos} accessibilityLabel={ar ? 'إضافة صور' : 'Ajouter des photos'}>
+            <Plus size={24} color={colors.primary} />
+          </Pressable>
+        )}
+      </View>
 
       <Pressable style={[s.btn, !n && { opacity: 0.5 }]} onPress={next} disabled={!n}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>
