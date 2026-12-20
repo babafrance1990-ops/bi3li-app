@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platfo
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
+import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
@@ -106,7 +107,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <MessageCircleMore size={30} color="#fff" strokeWidth={2} />
+          <CommentIcon size={30} color="#fff" />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
@@ -369,7 +370,7 @@ const s = StyleSheet.create({
   overlayAt: { position: 'absolute', width: '80%', marginLeft: '-40%', marginTop: -28, alignItems: 'center' },
   overlay: { color: '#fff', fontSize: 26, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 280 },
-  bottom: { position: 'absolute', left: 16, right: 92, bottom: 28 },
+  bottom: { position: 'absolute', left: 16, right: 92, bottom: 28, gap: 10 },
   seller: { color: '#fff', fontSize: 19, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   sellerRow: { alignSelf: 'flex-start' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
