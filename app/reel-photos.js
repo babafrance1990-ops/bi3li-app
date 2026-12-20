@@ -58,6 +58,50 @@ function Thumb({ id, uri, dur, x, y, tx, ty, dragging, onGrab, onMove, onRelease
   );
 }
 
+const DEF_TPOS = { x: 0.5, y: 0.38, s: 1 };
+// Texte de la photo : centré par défaut, déplaçable, agrandissable, supprimable
+function TextOverlay({ text, tpos, box, selected, onSelect, onMove, onResize, onDelete }) {
+  const latest = useRef(tpos);
+  latest.current = tpos;
+  const boxRef = useRef(box);
+  boxRef.current = box;
+  const cb = useRef({});
+  cb.current = { onSelect, onMove, onResize };
+  const origin = useRef(tpos);
+  const sOrigin = useRef(tpos.s);
+  const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { origin.current = latest.current; cb.current.onSelect(); },
+    onPanResponderMove: (_, g) => {
+      const b = boxRef.current;
+      if (!b.w || !b.h) return;
+      cb.current.onMove({ x: clamp01(origin.current.x + g.dx / b.w), y: clamp01(origin.current.y + g.dy / b.h) });
+    },
+  })).current;
+  const resize = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { sOrigin.current = latest.current.s; },
+    onPanResponderMove: (_, g) => {
+      cb.current.onResize(Math.min(3, Math.max(0.6, sOrigin.current * (1 + (g.dx + g.dy) / 2 / 150))));
+    },
+  })).current;
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, width: box.w, top: tpos.y * box.h, alignItems: 'center', transform: [{ translateX: (tpos.x - 0.5) * box.w }] }}>
+      <View {...pan.panHandlers} style={{ paddingHorizontal: 10, paddingVertical: 4, maxWidth: box.w * 0.9, borderWidth: selected ? 1 : 0, borderStyle: 'dashed', borderColor: '#fff', borderRadius: 6 }}>
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 * tpos.s, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 }}>{text}</Text>
+        {selected && (
+          <Pressable onPress={onDelete} hitSlop={8} style={{ position: 'absolute', top: -12, right: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
+            <X size={14} color="#fff" />
+          </Pressable>
+        )}
+        {selected && (
+          <View {...resize.panHandlers} hitSlop={10} style={{ position: 'absolute', bottom: -12, right: -12, width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', borderWidth: 2, borderColor: '#2f7d4f' }} />
+        )}
+      </View>
+    </View>
+  );
+}
+
 export default function ReelPhotos() {
   const { photos: raw } = useLocalSearchParams();
   const { lang } = useLang();
@@ -80,6 +124,7 @@ export default function ReelPhotos() {
   const [cur, setCur] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [showText, setShowText] = useState(false);
+  const [textSel, setTextSel] = useState(false);
   const [rotBusy, setRotBusy] = useState(false);
   const [drag, setDrag] = useState(null); // { id, start, dx, dy }
   const fade = useRef(new Animated.Value(1)).current;
@@ -233,6 +278,7 @@ export default function ReelPhotos() {
 
   const rows = Math.max(1, Math.ceil((n + (n < PHOTO_MAX ? 1 : 0)) / COLS));
   const dragStart = drag ? pos(drag.start) : null;
+  const tp = (item && item.tpos) || DEF_TPOS;
 
   return (
     <View style={s.root}>
@@ -250,8 +296,17 @@ export default function ReelPhotos() {
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
               <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
               <StrokesLayer strokes={item.draw} />
-              {!!item.text.trim() && (
-                <View style={s.overlay} pointerEvents="none"><Text style={s.overlayTxt}>{item.text.trim()}</Text></View>
+              {!!item.text.trim() && !showText && (
+                <TextOverlay
+                  text={item.text.trim()}
+                  tpos={tp}
+                  box={box}
+                  selected={textSel}
+                  onSelect={() => setTextSel(true)}
+                  onMove={(p) => patch({ tpos: { ...tp, ...p } })}
+                  onResize={(sz) => patch({ tpos: { ...tp, s: sz } })}
+                  onDelete={() => { patch({ text: '' }); setTextSel(false); setShowText(false); }}
+                />
               )}
             </Animated.View>
           ) : (
@@ -267,9 +322,22 @@ export default function ReelPhotos() {
             <StickerView key={st.id} st={st} box={box} selected={selSticker === st.id} onSelect={setSelSticker} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
           ))}
           {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
+          {item && showText && (
+            <TextInput
+              style={[s.textEdit, { top: tp.y * box.h, fontSize: 20 * tp.s, lineHeight: 24 * tp.s }]}
+              value={item.text}
+              onChangeText={(v) => patch({ text: v })}
+              onFocus={() => setPlaying(false)}
+              maxLength={120}
+              multiline
+              autoFocus
+              placeholderTextColor="rgba(255,255,255,0.6)"
+              placeholder={ar ? 'اكتب هنا' : 'Écris ici'}
+            />
+          )}
           {n > 0 && (
             <View style={[s.rail, { top: insets.top + 64 }]}>
-              <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
+              <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setTextSel(true); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
                 <Type size={24} color="#fff" strokeWidth={2.6} />
               </Pressable>
               <Pressable style={[s.railBtn, music && s.railOn]} onPress={() => setLibOpen(true)} accessibilityLabel={ar ? 'موسيقى' : 'Musique'}>
@@ -304,17 +372,6 @@ export default function ReelPhotos() {
         </View>
       )}
 
-      {n > 0 && showText && (
-        <TextInput
-          style={[s.input, { bottom: 120 + insets.bottom + rows * ROW }]}
-          value={item ? item.text : ''}
-          onChangeText={(v) => patch({ text: v })}
-          onFocus={() => setPlaying(false)}
-          maxLength={120}
-          autoFocus
-          placeholder={ar ? 'نص على هذه الصورة (اختياري)' : 'Texte sur cette photo (facultatif)'}
-        />
-      )}
 
       {music && (
         <View style={[s.musicChip, { top: insets.top + 56 }]}>
@@ -408,7 +465,7 @@ const s = StyleSheet.create({
   segOn: { backgroundColor: colors.primary },
   segTxt: { color: colors.text, fontWeight: '600', fontSize: 13 },
   segTxtOn: { color: '#fff' },
-  input: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.bg, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, fontSize: 15, minHeight: 46 },
+  textEdit: { position: 'absolute', left: 16, right: 16, color: '#fff', fontWeight: '800', textAlign: 'center', backgroundColor: 'transparent', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4, padding: 0 },
   btn: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
   btnTxt: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });
