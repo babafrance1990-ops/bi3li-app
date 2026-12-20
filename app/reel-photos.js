@@ -13,7 +13,7 @@ import { setMusic } from '../src/reelDraft';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
 import { useLang } from '../src/i18n';
-import { backOnlyHeader } from '../src/components/BackButton';
+import BackButton from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
 
 const DURS = [2, 3, 4, 6];
@@ -236,7 +236,12 @@ export default function ReelPhotos() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'الصور' : 'Photos', ...backOnlyHeader(ar) }} />
+      <Stack.Screen options={{ headerShown: false }} />
+
+      {/* Retour : pastille par-dessus la photo, à droite en arabe */}
+      <View style={[s.back, ar ? { right: 12, top: insets.top + 8 } : { left: 12, top: insets.top + 8 }]}>
+        <BackButton />
+      </View>
 
       {/* Aperçu animé */}
       <View style={s.previewWrap}>
@@ -253,17 +258,17 @@ export default function ReelPhotos() {
             <Text style={s.empty}>{ar ? 'لا توجد صور' : 'Aucune photo'}</Text>
           )}
           {n > 0 && (
-            <Pressable style={s.playBtn} onPress={() => setPlaying((p) => !p)} accessibilityLabel={playing ? (ar ? 'إيقاف' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+            <Pressable style={[s.playBtn, { top: insets.top + 12 }]} onPress={() => setPlaying((p) => !p)} accessibilityLabel={playing ? (ar ? 'إيقاف' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
               {playing ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}
             </Pressable>
           )}
-          {n > 0 && <Text style={s.counter}>{idx + 1}/{n}</Text>}
+          {n > 0 && <Text style={[s.counter, { bottom: 92 + insets.bottom + rows * ROW }]}>{idx + 1}/{n}</Text>}
           {item && !drawing && item.stickers.map((st) => (
             <StickerView key={st.id} st={st} box={box} selected={selSticker === st.id} onSelect={setSelSticker} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
           ))}
           {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
           {n > 0 && (
-            <View style={s.rail}>
+            <View style={[s.rail, { top: insets.top + 64 }]}>
               <Pressable style={[s.railBtn, showText && s.railOn]} onPress={() => { setShowText((v) => !v); setPlaying(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
                 <Type size={20} color="#fff" />
               </Pressable>
@@ -315,7 +320,7 @@ export default function ReelPhotos() {
       )}
 
       {music && (
-        <View style={s.musicChip}>
+        <View style={[s.musicChip, { top: insets.top + 56 }]}>
           <Music size={16} color={colors.primaryDark} />
           <Text style={s.musicTxt} numberOfLines={1}>{music.name}</Text>
           <Pressable onPress={removeMusic} hitSlop={10} accessibilityLabel={ar ? 'retirer la musique' : 'Retirer la musique'}>
@@ -372,7 +377,8 @@ const s = StyleSheet.create({
   empty: { color: '#fff', textAlign: 'center', marginTop: 200 },
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 12 },
   overlayTxt: { color: '#fff', fontWeight: '800', fontSize: 20, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
-  playBtn: { position: 'absolute', left: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', zIndex: 20 },
+  playBtn: { position: 'absolute', left: '50%', marginLeft: -18, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   rail: { position: 'absolute', right: 10, top: 12, gap: 10, alignItems: 'center' },
   railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   railOn: { backgroundColor: colors.primary },
@@ -385,7 +391,7 @@ const s = StyleSheet.create({
   okTxt: { color: '#fff', fontWeight: '800' },
   musicChip: { position: 'absolute', top: 14, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', maxWidth: '90%', backgroundColor: colors.white, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 7, paddingHorizontal: 14 },
   musicTxt: { color: colors.text, fontWeight: '700', fontSize: 13, flexShrink: 1 },
-  counter: { position: 'absolute', left: 58, top: 22, color: '#fff', fontSize: 12, fontWeight: '700' },
+  counter: { position: 'absolute', right: 16, color: '#fff', fontSize: 12, fontWeight: '700' },
   tile: { position: 'absolute', width: TILE_W, height: TILE_H, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
   thumb: { width: '100%', height: '100%' },
   thumbDur: { position: 'absolute', left: 3, bottom: 3, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
