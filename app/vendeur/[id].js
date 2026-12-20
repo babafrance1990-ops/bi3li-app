@@ -16,7 +16,7 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Phone, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ReelsScreen from '../../src/components/ReelsScreen';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -236,6 +236,11 @@ export default function Vendeur() {
           {!me && (
             <ActBtn label={t('msgShort')} onPress={() => setContactOpen(true)}>
               <MessageCircle size={22} color={colors.primaryDark} />
+            </ActBtn>
+          )}
+          {!me && !!contactPhone && (
+            <ActBtn label={t('callB')} onPress={callSeller}>
+              <Phone size={22} color={colors.primaryDark} />
             </ActBtn>
           )}
           {shop && !!shop.wa && (
