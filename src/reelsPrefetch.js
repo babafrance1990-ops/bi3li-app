@@ -1,11 +1,29 @@
 // Préchargement de la première page des reels : demandée une fois l'accueil affiché,
 // gardée en mémoire et utilisée à l'ouverture de l'onglet Reels (une seule fois, pour l'onglet « Pour toi »).
 import { useEffect } from 'react';
-import { api } from './api';
+import { createVideoPlayer } from 'expo-video';
+import { api, mediaUrl } from './api';
 import { useAuth } from './auth';
 
 const MAX_AGE = 60 * 1000; // au-delà d'une minute, on refait la demande
 let cache = null; // { userId, at, promise }
+let warm = null; // { id, player } : première vidéo chargée d'avance, reprise par le premier reel affiché
+
+// Prépare la première vidéo (sans la lancer) : elle commence à se charger tout de suite
+function warmFirst(reel) {
+  if (!reel || !reel.video || reel.kind === 'photos') return;
+  if (warm && warm.id === reel.id) return;
+  try { if (warm) warm.player.release(); } catch {}
+  try { warm = { id: reel.id, player: createVideoPlayer(mediaUrl(reel.video)) }; } catch { warm = null; }
+}
+
+// Renvoie le lecteur préparé pour ce reel (une seule fois), ou null
+export function takeWarmPlayer(id) {
+  if (!warm || warm.id !== id) return null;
+  const p = warm.player;
+  warm = null;
+  return p;
+}
 
 export function prefetchReels(userId) {
   if (!userId) return;
@@ -13,7 +31,7 @@ export function prefetchReels(userId) {
   cache = {
     userId,
     at: Date.now(),
-    promise: api.reels().then((d) => d.reels || []).catch(() => null),
+    promise: api.reels().then((d) => { const r = d.reels || []; warmFirst(r[0]); return r; }).catch(() => null),
   };
 }
 

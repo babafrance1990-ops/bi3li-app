@@ -15,7 +15,7 @@ import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
-import { takePrefetchedReels } from '../reelsPrefetch';
+import { takePrefetchedReels, takeWarmPlayer } from '../reelsPrefetch';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 
@@ -32,7 +32,15 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     const t = setTimeout(() => { counted.current = true; api.reelView(reel.id).catch(() => {}); }, 2000);
     return () => clearTimeout(t);
   }, [active, reel.id]);
-  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted || !!reel.music; p.playbackRate = reel.speed || 1; });
+  // Première vidéo déjà chargée au lancement : on la reprend au lieu d'en créer une nouvelle
+  const [warm] = useState(() => (isPhotos ? null : takeWarmPlayer(reel.id)));
+  const ownPlayer = useVideoPlayer(isPhotos || warm ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted || !!reel.music; p.playbackRate = reel.speed || 1; });
+  const player = warm || ownPlayer;
+  useEffect(() => {
+    if (!warm) return undefined;
+    try { warm.loop = reel.repeat !== false; warm.muted = !!reel.muted || !!reel.music; warm.playbackRate = reel.speed || 1; } catch {}
+    return () => { try { warm.release(); } catch {} };
+  }, [warm]);
   // Musique choisie par l'auteur : jouée en boucle avec le reel (le son de la vidéo est coupé)
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(false); }, [reel.id]);
