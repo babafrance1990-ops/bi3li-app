@@ -369,7 +369,7 @@ export default function ReelEditer() {
       </View>
 
       {/* Barre du haut */}
-      <View style={[s.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
+      <View style={[s.topBar, { top: insets.top + 8, justifyContent: ar ? 'flex-end' : 'flex-start' }]} pointerEvents="box-none">
         <BackButton />
       </View>
 
