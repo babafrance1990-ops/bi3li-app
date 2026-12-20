@@ -1,7 +1,7 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../src/photos';
@@ -354,7 +354,7 @@ export default function ReelEditer() {
         </View>
       </View>
 
-      {libOpen && (
+      <Modal visible={libOpen} transparent animationType="slide" onRequestClose={() => { setLibOpen(false); setPlayingId(null); }}>
         <View style={s.libWrap}>
           <Pressable style={s.libScrim} onPress={() => { setLibOpen(false); setPlayingId(null); }} />
           <View style={s.libSheet}>
@@ -381,7 +381,7 @@ export default function ReelEditer() {
             </ScrollView>
           </View>
         </View>
-      )}
+      </Modal>
 
       {pendingMusic && (
         <View style={[s.previewBar, { top: insets.top + 110 }]}>
