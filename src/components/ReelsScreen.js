@@ -22,6 +22,13 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
   const { width: winW } = useWindowDimensions();
   const isPhotos = reel.kind === 'photos';
   const [slide, setSlide] = useState(0);
+  // Vue comptée une seule fois : le reel doit être affiché au moins 2 secondes
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!active || counted.current) return;
+    const t = setTimeout(() => { counted.current = true; api.reelView(reel.id).catch(() => {}); }, 2000);
+    return () => clearTimeout(t);
+  }, [active, reel.id]);
   const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = false; p.muted = false; });
   // Diaporama : chaque photo reste 6 secondes
   useEffect(() => { setSlide(0); }, [active, reel.id]);

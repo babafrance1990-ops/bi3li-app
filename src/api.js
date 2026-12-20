@@ -91,6 +91,7 @@ export const api = {
   ads: ({ limit = 40, before } = {}) => request('/api/ads?limit=' + limit + (before ? '&before=' + before : '')),
   ad: (id) => request('/api/ads/' + encodeURIComponent(id)), // → { ad }, une seule annonce
   view: (id) => request('/api/ads/' + id + '/view', { method: 'POST' }),
+  reelView: (id) => request('/api/reels/' + id + '/view', { method: 'POST' }), // compte une vue (une par personne et par jour)
   // Recherche faite par le serveur : une page de résultats (paramètres déjà nettoyés)
   searchAds: (params) => request('/api/ads/search?' + Object.entries(params).filter(([, v]) => v !== '' && v != null && v !== 0 && v !== false).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&')),
   contact: (id, kind) => request('/api/ads/' + id + '/contact', { method: 'POST', body: { kind } }), // wa | call | msg
