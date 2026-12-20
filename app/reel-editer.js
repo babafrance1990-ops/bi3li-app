@@ -39,6 +39,9 @@ export default function ReelEditer() {
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
   const [tlW, setTlW] = useState(0);
+  // Curseur blanc : point où la lecture commence, à l'intérieur de la zone jaune
+  const [cue, setCue] = useState(0);
+  const cueC = Math.min(Math.max(range.start, cue), Math.max(range.start, range.end - MIN_SEC));
 
   // La vidéo est envoyée au serveur dès le choix : l'aperçu se lit ensuite depuis le serveur (le fichier du téléphone restait noir)
   const [remote, setRemote] = useState(null); // adresse /api/videos/ID une fois envoyée
@@ -82,13 +85,15 @@ export default function ReelEditer() {
   // Lecture seulement sur le montage choisi : on revient au début quand on sort de la plage
   const playerRef = useRef(player); playerRef.current = player;
   const rRef = useRef(range); rRef.current = range;
+  const cueRef = useRef(cueC); cueRef.current = cueC;
   useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
       if (!p) return;
       const r = rRef.current;
-      if (p.currentTime >= r.end - 0.1 || p.currentTime < r.start - 0.3) {
-        p.currentTime = r.start;
+      const c = cueRef.current;
+      if (p.currentTime >= r.end - 0.1 || p.currentTime < c - 0.3) {
+        p.currentTime = c;
         p.play();
       }
     }, 150);
@@ -127,7 +132,21 @@ export default function ReelEditer() {
       const st = Math.min(Math.max(0, g0.start + (g.dx / tlRef.current) * total), total - len);
       setRange({ start: st, end: st + len });
     },
-    onPanResponderRelease: () => { try { playerRef.current.currentTime = rRef.current.start; } catch { /* lecteur pas prêt */ } },
+    onPanResponderRelease: () => { try { playerRef.current.currentTime = cueRef.current; } catch { /* lecteur pas prêt */ } },
+  }), [total]);
+
+  // Curseur : on choisit le point de départ de la lecture dans la zone jaune
+  const cueGrab = useRef(0);
+  const cuePan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { cueGrab.current = cueRef.current; },
+    onPanResponderMove: (_, g) => {
+      if (!tlRef.current) return;
+      const r = rRef.current;
+      const c = Math.min(Math.max(r.start, cueGrab.current + (g.dx / tlRef.current) * total), r.end - MIN_SEC);
+      setCue(c);
+      try { playerRef.current.currentTime = c; } catch { /* lecteur pas prêt */ }
+    },
   }), [total]);
 
   // Texte à glisser sur l'écran
@@ -149,7 +168,7 @@ export default function ReelEditer() {
       // lâché sur la corbeille (bas, au centre) : le texte est supprimé
       const cx = (textStart.current.x * b.w) + g.dx;
       const cy = (textStart.current.y * b.h) + g.dy;
-      if (b.h && cy > b.h - 240 && Math.abs(cx - b.w / 2) < 60) { setOverlay(''); setEditing(false); }
+      if (b.h && Math.hypot(cx - b.w / 2, cy - (b.h - 262)) < 90) { setOverlay(''); setEditing(false); }
     },
     onPanResponderTerminate: () => setDragging(false),
   }), []);
@@ -176,8 +195,8 @@ export default function ReelEditer() {
 
   function next() {
     if (!remote) return; // attendre la fin de l'envoi
-    const start = Math.round(range.start);
-    const len = Math.max(MIN_SEC, Math.round(range.end - range.start));
+    const start = Math.round(cueC);
+    const len = Math.max(MIN_SEC, Math.round(range.end - cueC));
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     router.push({
       pathname: '/reel-finaliser',
@@ -293,7 +312,7 @@ export default function ReelEditer() {
           <View style={s.timelineWrap}>
             <View style={s.timeLabels}>
               <Text style={s.timeTxt}>{fmt(range.start)}</Text>
-              <Text style={s.timeTxt}>{ar ? `${Math.round(dw)} ث` : `${Math.round(dw)} s`}</Text>
+              <Text style={s.timeTxt}>{'▶ ' + fmt(cueC)}</Text>
               <Text style={s.timeTxt}>{fmt(range.end)}</Text>
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
@@ -302,11 +321,12 @@ export default function ReelEditer() {
                 <View style={s.handle} {...startPan.panHandlers} />
                 <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers} />
               </View>
+              <View style={[s.cueHit, { left: tlW ? (cueC / total) * tlW - 18 : 0 }]} {...cuePan.panHandlers}><View style={s.cueLine} /></View>
             </View>
           </View>
           <View style={s.row}>
             <Text style={s.hint} numberOfLines={2}>
-              {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez la zone jaune ou tirez ses bords')}
+              {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez le curseur blanc pour choisir où commencer')}
             </Text>
             <Pressable style={s.send} onPress={next} accessibilityLabel={ar ? 'التالي' : 'Suivant'}>
               <ArrowRight size={26} color="#fff" />
@@ -346,6 +366,8 @@ const s = StyleSheet.create({
   tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#facc15', borderRadius: 6, backgroundColor: 'rgba(250,204,21,0.15)' },
   handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#facc15', borderRadius: 6 },
   handleEnd: { left: undefined, right: -14 },
+  cueHit: { position: 'absolute', top: 0, bottom: 0, width: 36, alignItems: 'center', justifyContent: 'center' },
+  cueLine: { width: 3, height: '70%', backgroundColor: '#fff', borderRadius: 2 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   hint: { flex: 1, color: '#fff', fontSize: 13, fontWeight: '600', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 4 },
   send: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
