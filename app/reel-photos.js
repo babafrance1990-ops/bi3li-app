@@ -1,3 +1,4 @@
+import KeyboardScroll from '../src/components/KeyboardScroll';
 // Reel en photos, étape 2 : un même texte pour toutes les photos, ou un texte par photo.
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -22,7 +23,7 @@ export default function ReelPhotos() {
   }
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+    <KeyboardScroll style={s.root} contentContainerStyle={{ padding: 16, gap: 14 }}>
       <Stack.Screen options={{ title: ar ? 'الصور' : 'Photos' }} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {photos.map((p, i) => (
@@ -56,7 +57,7 @@ export default function ReelPhotos() {
       <Pressable style={[s.btn, !photos.length && { opacity: 0.5 }]} onPress={next} disabled={!photos.length}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>
       </Pressable>
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 

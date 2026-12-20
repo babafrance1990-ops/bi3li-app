@@ -1,3 +1,4 @@
+import KeyboardScroll from '../../src/components/KeyboardScroll';
 // Marketing (agent IA) : brouillons de publications à relire, partager et publier à la main.
 // Rien n'est publié automatiquement. Les chiffres viennent du serveur (base de données).
 import { useCallback, useState } from 'react';
@@ -84,7 +85,7 @@ export default function Marketing() {
 
   return (
     <AdminGate title="Marketing (agent IA)">
-      <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
+      <KeyboardScroll style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 + bottomInset }}>
         {!!msg && <Text style={s.msg}>{msg}</Text>}
         {!data && <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} />}
 
@@ -150,7 +151,7 @@ export default function Marketing() {
             </View>
           </View>
         ))}
-      </ScrollView>
+      </KeyboardScroll>
     </AdminGate>
   );
 }
