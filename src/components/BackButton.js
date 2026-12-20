@@ -1,19 +1,26 @@
-// Bouton retour en arabe : à droite, flèche vers la droite (sens de lecture arabe)
-import { Pressable, Text } from 'react-native';
+// Bouton retour : pastille verte avec le mot « Retour » (ou « رجوع » en arabe) et une flèche, partout dans l'appli
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { useLang } from '../i18n';
 import { colors } from '../theme';
 
-// ltr : flèche vers la gauche (appli en français)
-export default function BackButton({ ltr }) {
+// ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
+export default function BackButton() {
+  const { rtl } = useLang();
+  const Arrow = rtl ? ChevronRight : ChevronLeft;
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
       hitSlop={12}
-      style={{ paddingHorizontal: 10 }}
+      style={{ marginHorizontal: 8 }}
       accessibilityRole="button"
-      accessibilityLabel="رجوع"
+      accessibilityLabel={rtl ? 'رجوع' : 'Retour'}
     >
-      <Text style={{ fontSize: 32, lineHeight: 34, color: colors.primaryDark, fontWeight: '600' }}>{ltr ? '‹' : '›'}</Text>
+      <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 4, borderWidth: 2, borderColor: colors.primary, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, backgroundColor: colors.white }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: colors.primaryDark }}>{rtl ? 'رجوع' : 'Retour'}</Text>
+        <Arrow size={16} color={colors.primaryDark} strokeWidth={2.5} />
+      </View>
     </Pressable>
   );
 }
