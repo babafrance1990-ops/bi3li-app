@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { useAudioPlayer } from 'expo-audio';
 import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
@@ -30,7 +31,17 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
     const t = setTimeout(() => { counted.current = true; api.reelView(reel.id).catch(() => {}); }, 2000);
     return () => clearTimeout(t);
   }, [active, reel.id]);
-  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted; p.playbackRate = reel.speed || 1; });
+  const player = useVideoPlayer(isPhotos ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted || !!reel.music; p.playbackRate = reel.speed || 1; });
+  // Musique choisie par l'auteur : jouée en boucle avec le reel (le son de la vidéo est coupé)
+  const music = useAudioPlayer(reel.music ? mediaUrl(reel.music) : null);
+  useEffect(() => {
+    if (!reel.music || !music) return;
+    try { music.loop = true; music.volume = reel.musicVol ?? 1; } catch {}
+  }, [music, reel.music, reel.musicVol]);
+  useEffect(() => {
+    if (!reel.music || !music) return;
+    try { if (active) { music.seekTo(reel.musicStart || 0); music.play(); } else music.pause(); } catch {}
+  }, [music, active, reel.music, reel.musicStart]);
   // Diaporama : chaque photo reste 6 secondes
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {

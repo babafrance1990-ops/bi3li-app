@@ -8,9 +8,12 @@ import { preparePhoto } from '../src/photos';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, ChevronDown, ImagePlus, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, ImagePlus, Music, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
-import { uploadVideo } from '../src/media';
+import { musicDataUrl, uploadVideo } from '../src/media';
+import { clearDraft, setMusic } from '../src/reelDraft';
+import * as DocumentPicker from 'expo-document-picker';
+import { useAudioPlayer } from 'expo-audio';
 import { api, mediaUrl } from '../src/api';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
@@ -45,6 +48,7 @@ export default function ReelEditer() {
   const [repeat, setRepeat] = useState(true);
   const [stickers, setStickers] = useState([]); // images posées : { id, u, x, y, s }
   const [stkSel, setStkSel] = useState(null);
+  const [music, setMusicState] = useState(null); // { uri, name } ; le fichier est gardé dans le brouillon
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
   const [tlW, setTlW] = useState(0);
@@ -78,8 +82,15 @@ export default function ReelEditer() {
     return () => { alive = false; };
   }, [uri]);
   const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
-  useEffect(() => { try { player.muted = muted; } catch {} }, [player, muted]);
+  useEffect(() => { try { player.muted = muted || !!music; } catch {} }, [player, muted, music]);
   useEffect(() => { try { player.playbackRate = speed; } catch {} }, [player, speed]);
+  const musicPlayer = useAudioPlayer(music ? music.uri : null);
+  useEffect(() => {
+    if (!musicPlayer || !music) return undefined;
+    try { musicPlayer.loop = true; musicPlayer.play(); } catch {}
+    return () => { try { musicPlayer.pause(); } catch {} };
+  }, [musicPlayer, music]);
+  useEffect(() => { clearDraft(); }, []);
   // Quitter l'éditeur (étape suivante, retour) : la vidéo s'arrête, sinon elle continue en arrière-plan
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
@@ -204,6 +215,19 @@ export default function ReelEditer() {
     onPanResponderRelease: () => { current.current = null; },
   }), []);
 
+  async function addMusic() {
+    try {
+      const r = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true });
+      if (r.canceled || !r.assets?.[0]) return;
+      const a = r.assets[0];
+      const data = await musicDataUrl(a.uri, a.mimeType);
+      setMusic({ uri: a.uri, data });
+      setMusicState({ uri: a.uri, name: a.name || 'Musique' });
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر إضافة الموسيقى' : 'Musique impossible à ajouter', ar ? 'اختر ملفاً أقصر (حوالي دقيقة).' : 'Choisis un fichier plus court (environ une minute).');
+    }
+  }
+  function removeMusic() { setMusic(null); setMusicState(null); }
   const moveSticker = useCallback((id, p) => setStickers((l) => l.map((x) => (x.id === id ? { ...x, x: p.x, y: p.y } : x))), []);
   const resizeSticker = useCallback((id, sz) => setStickers((l) => l.map((x) => (x.id === id ? { ...x, s: sz } : x))), []);
   const removeSticker = (id) => { setStickers((l) => l.filter((x) => x.id !== id)); setStkSel(null); };
@@ -296,6 +320,13 @@ export default function ReelEditer() {
         </View>
       </View>
 
+      {music && (
+        <View style={[s.musicChip, { top: insets.top + 64 }]} pointerEvents="none">
+          <Music size={14} color="#fff" />
+          <Text style={s.musicTxt} numberOfLines={1}>{music.name}</Text>
+        </View>
+      )}
+
       {/* Outils latéraux (style Snap) */}
       {!editing && !drawing && (
         <View style={[s.sideTools, { top: insets.top + 72 }]} pointerEvents="box-none">
@@ -307,6 +338,9 @@ export default function ReelEditer() {
           </Pressable>
           <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
             <Repeat size={20} color="#fff" />
+          </Pressable>
+          <Pressable style={[s.round, !!music && s.roundOn]} onPress={music ? removeMusic : addMusic} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
+            <Music size={20} color="#fff" />
           </Pressable>
           <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
             <ImagePlus size={20} color="#fff" />
@@ -400,6 +434,8 @@ const s = StyleSheet.create({
   textSwatches: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
+  musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '70%' },
+  musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   textTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   toolTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },

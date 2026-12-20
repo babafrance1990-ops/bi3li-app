@@ -47,3 +47,10 @@ export async function voiceDataUrl(uri) {
   if ((b64.length * 3) / 4 > MAX_VOICE_BYTES) throw codeErr('voiceBig');
   return 'data:audio/mp4;base64,' + b64;
 }
+
+// Musique choisie sur le téléphone → data URL audio (limite à peu près 1 minute en mp3)
+export async function musicDataUrl(uri, mime) {
+  const b64 = await readAsStringAsync(uri, { encoding: 'base64' });
+  if ((b64.length * 3) / 4 > 2200000) throw codeErr('musicBig');
+  return 'data:' + (mime || 'audio/mpeg') + ';base64,' + b64;
+}

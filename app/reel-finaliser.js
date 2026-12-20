@@ -14,6 +14,7 @@ import { uploadPhoto } from '../src/photos';
 import { getAllAds } from '../src/store';
 import { notify } from '../src/notify';
 import { markStale } from '../src/reelsFresh';
+import { clearDraft, getDraft } from '../src/reelDraft';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
@@ -116,9 +117,10 @@ export default function ReelFinaliser() {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
-          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music ? getDraft().music.data : '', music_start: 0, music_vol: 1, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
+      clearDraft();
       markStale();
       notify(ar ? 'تم نشر الريل ✓' : 'Reel publié ✓');
       router.dismissAll();
