@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pause, Play, Plus, RotateCw, Trash2, Type, X } from 'lucide-react-native';
-import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
@@ -91,7 +91,9 @@ export default function ReelPhotos() {
     if (!item || rotBusy) return;
     setRotBusy(true);
     try {
-      const r = await manipulateAsync(item.uri, [{ rotate: 90 }], { compress: 1, format: SaveFormat.JPEG });
+      const ctx = ImageManipulator.manipulate(item.uri).rotate(90);
+      const img = await ctx.renderAsync();
+      const r = await img.saveAsync({ compress: 1, format: SaveFormat.JPEG });
       setItems((l) => l.map((x, i) => (i === idx ? { ...x, uri: r.uri, width: r.width, height: r.height } : x)));
     } catch (e) {
       Alert.alert(ar ? 'تعذّر التدوير' : 'Rotation impossible', ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
