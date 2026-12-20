@@ -15,10 +15,10 @@ export default function ReelChoisir() {
   const { user } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
-  const [mode, setMode] = useState('video'); // video | photos | text
+  const [mode, setMode] = useState('home'); // home | text (les vidéos et photos s'ouvrent directement depuis les cartes)
   const [busy, setBusy] = useState(false);
   const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
-  const auto = autoSource === 'library'; // Publier : galerie des vidéos ouverte directement
+  const auto = false; // Publier affiche maintenant le choix vidéo / photos / texte
   const cameraMode = autoSource === 'camera'; // icône caméra : choisir entre filmer et prendre une photo
   const opts = { mediaTypes: ['videos'], videoMaxDuration: REEL_MAX_SEC, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
 
@@ -69,8 +69,6 @@ export default function ReelChoisir() {
     } finally { setBusy(false); }
   }
 
-  // Ouverture directe (depuis Publier) : la galerie des vidéos s'ouvre au montage
-  useEffect(() => { if (auto && user) take('library'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!user) return (
     <View style={s.center}><Text style={s.hint}>{ar ? 'سجّل الدخول لنشر ريل' : 'Connecte-toi pour publier un reel'}</Text></View>
@@ -101,13 +99,13 @@ export default function ReelChoisir() {
       <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => null }} />
       <View style={s.modes}>
         {[
-          { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard },
-          { key: 'photos', label: ar ? 'صور' : 'Photos', Icon: Images },
-          { key: 'text', label: ar ? 'نص' : 'Texte', Icon: Type },
-        ].map(({ key, label, Icon }) => {
+          { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard, act: () => take('library') },
+          { key: 'photos', label: ar ? 'صور' : 'Photos', Icon: Images, act: pickPhotos },
+          { key: 'text', label: ar ? 'نص' : 'Texte', Icon: Type, act: () => setMode('text') },
+        ].map(({ key, label, Icon, act }) => {
           const on = mode === key;
           return (
-            <Pressable key={key} style={[s.modeCard, on && s.modeCardOn]} onPress={() => setMode(key)} accessibilityLabel={label} accessibilityState={{ selected: on }}>
+            <Pressable key={key} style={[s.modeCard, on && s.modeCardOn]} onPress={act} disabled={busy} accessibilityLabel={label} accessibilityState={{ selected: on }}>
               <View style={[s.modeIco, on && s.modeIcoOn]}><Icon size={22} color={on ? '#fff' : colors.primary} strokeWidth={2} /></View>
               <Text style={[s.modeTxt, on && s.modeTxtOn]}>{label}</Text>
             </Pressable>
@@ -145,14 +143,17 @@ export default function ReelChoisir() {
             <Text style={s.tip}>{ar ? 'ستظهر كل صورة 6 ثوانٍ، مع نص اختياري' : 'Chaque photo reste 6 secondes, avec un texte facultatif'}</Text>
           </View>
         </>
-      ) : (
+      ) : mode === 'text' ? (
         <>
           <Text style={s.title}>{ar ? 'ريل نصي' : 'Reel texte'}</Text>
           <View style={s.tips}>
             <Text style={s.tip}>{ar ? 'سيكون النص على خلفية ملوّنة. هذه الميزة قادمة قريبًا.' : 'Un texte sur fond coloré. Cette option arrive bientôt.'}</Text>
           </View>
+          <Pressable style={s.bigBtn} onPress={() => setMode('home')}>
+            <Text style={s.bigTxt}>{ar ? 'رجوع' : 'Retour'}</Text>
+          </Pressable>
         </>
-      )}
+      ) : null}
     </View>
   );
 }
