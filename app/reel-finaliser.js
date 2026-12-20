@@ -17,6 +17,7 @@ import { notify } from '../src/notify';
 import { markStale } from '../src/reelsFresh';
 import { clearDraft, getDraft } from '../src/reelDraft';
 import { useAuth } from '../src/auth';
+import BackButton from '../src/components/BackButton';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
 import KeyboardScroll from '../src/components/KeyboardScroll';
@@ -145,7 +146,7 @@ export default function ReelFinaliser() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => null }} />
+      <Stack.Screen options={{ title: ar ? 'نشر' : 'Publier', headerLeft: () => <BackButton /> }} />
       <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 18 }}>
         {/* 2) Aperçu de ce qui va être publié */}
         <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>

@@ -12,6 +12,7 @@ import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Search, Pencil,
 import { rotStyle } from '../src/reelRot';
 import { musicDataUrl, uploadVideo } from '../src/media';
 import { clearDraft, setMusic } from '../src/reelDraft';
+import BackButton from '../src/components/BackButton';
 import * as DocumentPicker from 'expo-document-picker';
 import { useAudioPlayer } from 'expo-audio';
 import { api, mediaUrl } from '../src/api';
@@ -368,9 +369,7 @@ export default function ReelEditer() {
 
       {/* Barre du haut */}
       <View style={[s.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
-        <Pressable style={s.round} onPress={() => router.back()} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
-          <X size={22} color="#fff" />
-        </Pressable>
+        <BackButton />
         <View style={s.topRight}>
           <Pressable style={s.round} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
             <RotateCw size={20} color="#fff" />

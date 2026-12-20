@@ -5,6 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera, Clapperboard, Image as ImageIcon, Images, Type } from 'lucide-react-native';
 import { useAuth } from '../src/auth';
+import BackButton from '../src/components/BackButton';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
 
@@ -32,7 +33,7 @@ export default function ReelChoisir() {
       if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
-      router.replace({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
+      router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
     } catch (e) {
       Alert.alert(ar ? 'تعذّر تحميل الفيديو' : 'Vidéo non chargée', ar ? 'إذا كانت الفيديو في iCloud، افتحها أولاً في تطبيق الصور وانتظر تحميلها، ثم أعد المحاولة.' : 'Si la vidéo est dans iCloud, ouvrez-la d’abord dans Photos, attendez son téléchargement, puis réessayez.');
     } finally { setBusy(false); }
@@ -78,7 +79,7 @@ export default function ReelChoisir() {
 
   if (cameraMode) return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra', headerLeft: () => null }} />
+      <Stack.Screen options={{ title: ar ? 'كاميرا' : 'Caméra', headerLeft: () => <BackButton /> }} />
       <Text style={s.title}>{ar ? 'ماذا تريد أن تلتقط؟' : 'Que voulez-vous capturer ?'}</Text>
       <Pressable style={s.bigBtn} onPress={() => take('camera')} disabled={busy}>
         <View style={s.ico}><Camera size={28} color={colors.primary} /></View>
@@ -96,7 +97,7 @@ export default function ReelChoisir() {
 
   return (
     <View style={s.root}>
-      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => null }} />
+      <Stack.Screen options={{ title: ar ? 'ريل جديد' : 'Nouveau reel', headerLeft: () => <BackButton /> }} />
       <View style={s.modes}>
         {[
           { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard, act: () => take('library') },
