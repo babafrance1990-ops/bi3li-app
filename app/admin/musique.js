@@ -28,14 +28,15 @@ function Library() {
     setFile({ uri: r.assets[0].uri, name: r.assets[0].name, mime: r.assets[0].mimeType });
   }
   async function save() {
-    if (!file || !f.title.trim() || !f.licence.trim() || !f.proof.trim()) {
-      Alert.alert('Champs manquants', 'Indiquez le titre, la licence, la preuve d’autorisation et choisissez un fichier.');
+    if (!file) {
+      Alert.alert('Fichier manquant', 'Choisissez un fichier audio.');
       return;
     }
     setBusy(true);
     try {
       const data = await musicDataUrl(file.uri, file.mime);
-      await api.musicAdd({ ...f, audio: data });
+      // Titre facultatif : à défaut, le nom du fichier sans son extension
+      await api.musicAdd({ ...f, title: f.title.trim() || file.name.replace(/\.[^.]+$/, ''), audio: data });
       setF({ title: '', artist: '', licence: '', proof: '' });
       setFile(null);
       load();
@@ -57,10 +58,10 @@ function Library() {
       <Text style={s.h}>Bibliothèque de musique</Text>
       <Text style={s.note}>N’ajoutez que des morceaux dont vous avez le droit d’utilisation (licence libre ou autorisation écrite de l’artiste). Gardez la preuve.</Text>
 
-      <TextInput style={s.input} placeholder="Titre" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
+      <TextInput style={s.input} placeholder="Titre (facultatif)" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
       <TextInput style={s.input} placeholder="Artiste" value={f.artist} onChangeText={(v) => setF({ ...f, artist: v })} />
-      <TextInput style={s.input} placeholder="Licence (ex. CC BY 4.0, autorisation écrite)" value={f.licence} onChangeText={(v) => setF({ ...f, licence: v })} />
-      <TextInput style={[s.input, { height: 80 }]} multiline placeholder="Preuve (lien, date et référence de l’autorisation)" value={f.proof} onChangeText={(v) => setF({ ...f, proof: v })} />
+      <TextInput style={s.input} placeholder="Licence (facultatif, ex. CC BY 4.0)" value={f.licence} onChangeText={(v) => setF({ ...f, licence: v })} />
+      <TextInput style={[s.input, { height: 80 }]} multiline placeholder="Preuve (facultatif : lien, date, référence)" value={f.proof} onChangeText={(v) => setF({ ...f, proof: v })} />
 
       <Pressable style={s.btnAlt} onPress={pick}>
         <Text style={s.btnTxt}>{file ? 'Fichier : ' + file.name : 'Choisir le fichier audio'}</Text>
