@@ -104,11 +104,12 @@ export default function ReelEditer() {
     } catch {}
   }
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
-  useEffect(() => {
+  // La musique suit l'écran : elle s'arrête quand on passe à l'aperçu (l'éditeur reste monté en arrière-plan)
+  useFocusEffect(useCallback(() => {
     if (!musicPlayer || !music) return undefined;
     try { musicPlayer.loop = true; musicPlayer.play(); } catch {}
     return () => { try { musicPlayer.pause(); } catch {} };
-  }, [musicPlayer, music]);
+  }, [musicPlayer, music]));
   useEffect(() => { clearDraft(); }, []);
   const previewPlayer = useAudioPlayer(pendingMusic ? pendingMusic.uri : null);
   useEffect(() => {

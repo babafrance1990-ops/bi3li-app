@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { useAudioPlayer } from 'expo-audio';
 import Svg, { Path } from 'react-native-svg';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,7 +45,18 @@ export default function ReelFinaliser() {
   // Aperçu lisible : la copie envoyée à l'étape précédente, lue sur la plage choisie (touchez pour lire / pause)
   const videoUrl = !isPhotos && remoteParam ? mediaUrl(String(remoteParam)) : null;
   const player = useVideoPlayer(videoUrl, (p) => { p.loop = false; p.muted = false; });
+  // Réglages choisis à l'éditeur, appliqués à l'aperçu comme dans le fil
+  const musicUri = getDraft().music && getDraft().music.uri ? getDraft().music.uri : null;
+  const musicPlayer = useAudioPlayer(musicUri);
+  const previewStickers = useMemo(() => { try { return JSON.parse(String(rawStickers || '[]')); } catch { return []; } }, [rawStickers]);
+  useEffect(() => {
+    try { player.muted = muted === '1' || !!musicUri; player.playbackRate = Number(speed) || 1; player.loop = repeat !== '0'; } catch {}
+  }, [player, muted, speed, repeat, musicUri]);
   const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!musicPlayer) return;
+    try { musicPlayer.loop = true; if (playing) musicPlayer.play(); else musicPlayer.pause(); } catch {}
+  }, [musicPlayer, playing]);
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   const [box, setBox] = useState({ w: 0, h: 0 });
   const rangeStart = Number(start) || 0;
@@ -142,6 +154,11 @@ export default function ReelFinaliser() {
           ) : videoUrl && box.w > 0 ? (
             <>
               <VideoView player={player} style={rotStyle(Number(rotate) || 0, box.w, box.h)} contentFit="contain" nativeControls={false} />
+              {previewStickers.map((st, i) => (
+                <View key={i} pointerEvents="none" style={{ position: 'absolute', left: st.x * box.w - (st.s * box.w) / 2, top: st.y * box.h - (st.s * box.w) / 2, width: st.s * box.w, height: st.s * box.w }}>
+                  <Image source={{ uri: mediaUrl(st.u) }} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+                </View>
+              ))}
               {strokes.length > 0 && (
                 <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
                   {strokes.map((st, i) => (
