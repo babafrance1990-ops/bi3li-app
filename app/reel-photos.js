@@ -213,7 +213,7 @@ export default function ReelPhotos() {
   }
 
   function pickTrack(t) {
-    const m = { uri: mediaUrl(t.url), name: t.title, id: t.id };
+    const m = t.local ? { uri: t.uri, name: t.title, data: t.data } : { uri: mediaUrl(t.url), name: t.title, id: t.id };
     setMusicState(m);
     setMusic(m);
     setLibOpen(false);

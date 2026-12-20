@@ -126,7 +126,7 @@ export default function ReelFinaliser() {
           urls.push(await uploadPhoto(list[i]));
           setPct(Math.round(((i + 1) / list.length) * 100));
         }
-        await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), durations: JSON.parse(String(rawDurations || '[]')), photo_draw: JSON.parse(String(rawDraws || '[]')), photo_stickers: JSON.parse(String(rawPStk || '[]')), music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', caption: caption.trim(), ad_id: adId, visible });
+        await api.reelAdd({ kind: 'photos', photos: urls, overlays: JSON.parse(String(rawOverlays || '[]')), durations: JSON.parse(String(rawDurations || '[]')), photo_draw: JSON.parse(String(rawDraws || '[]')), photo_stickers: JSON.parse(String(rawPStk || '[]')), music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', caption: caption.trim(), ad_id: adId, visible });
       } else {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
