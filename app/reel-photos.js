@@ -1,4 +1,3 @@
-import KeyboardScroll from '../src/components/KeyboardScroll';
 // Diaporama (style TikTok) : aperçu animé, grille de vignettes (glisser pour réordonner, croix pour retirer, + pour ajouter), outils.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Trash2, Type, Undo2, X } from 'lucide-react-native';
 import { useAudioPlayer } from 'expo-audio';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MusicSheet from '../src/components/MusicSheet';
 import { mediaUrl } from '../src/api';
 import { setMusic } from '../src/reelDraft';
@@ -65,6 +65,8 @@ export default function ReelPhotos() {
   const initial = (() => { try { return JSON.parse(String(raw || '[]')); } catch (e) { return []; } })();
   const [items, setItems] = useState(() => initial.map((p, i) => ({ ...p, id: 'p' + i, text: '', dur: 3, draw: [], stickers: [] })));
   const [drawing, setDrawing] = useState(false);
+  const [box, setBox] = useState({ w: 0, h: 0 }); // zone de l'aperçu plein écran, mesurée
+  const insets = useSafeAreaInsets();
   const [music, setMusicState] = useState(null); // { uri, name, id } : morceau de la bibliothèque
   const [libOpen, setLibOpen] = useState(false);
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
@@ -190,7 +192,8 @@ export default function ReelPhotos() {
   const idxRef = useRef(idx); idxRef.current = idx;
   const colorRef = useRef(color); colorRef.current = color;
   const curStroke = useRef(null);
-  const norm = (e) => [clamp01(e.nativeEvent.locationX / PREV_W), clamp01(e.nativeEvent.locationY / PREV_H)];
+  const boxRef = useRef(box); boxRef.current = box;
+  const norm = (e) => [clamp01(e.nativeEvent.locationX / Math.max(1, boxRef.current.w)), clamp01(e.nativeEvent.locationY / Math.max(1, boxRef.current.h))];
   const drawPan = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
@@ -232,12 +235,12 @@ export default function ReelPhotos() {
   const dragStart = drag ? pos(drag.start) : null;
 
   return (
-    <KeyboardScroll style={s.root} contentContainerStyle={{ padding: 16, gap: 14 }}>
+    <View style={s.root}>
       <Stack.Screen options={{ title: ar ? 'الصور' : 'Photos', ...backOnlyHeader(ar) }} />
 
       {/* Aperçu animé */}
       <View style={s.previewWrap}>
-        <View style={s.preview}>
+        <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {item ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
               <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -256,7 +259,7 @@ export default function ReelPhotos() {
           )}
           {n > 0 && <Text style={s.counter}>{idx + 1}/{n}</Text>}
           {item && !drawing && item.stickers.map((st) => (
-            <StickerView key={st.id} st={st} box={{ w: PREV_W, h: PREV_H }} selected={selSticker === st.id} onSelect={setSelSticker} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
+            <StickerView key={st.id} st={st} box={box} selected={selSticker === st.id} onSelect={setSelSticker} onMove={moveSticker} onResize={resizeSticker} onRemove={removeSticker} />
           ))}
           {drawing && <View style={StyleSheet.absoluteFill} {...drawPan.panHandlers} />}
           {n > 0 && (
@@ -288,7 +291,7 @@ export default function ReelPhotos() {
       </View>
 
       {drawing && (
-        <View style={s.drawBar}>
+        <View style={[s.drawBar, { bottom: 110 + insets.bottom + rows * ROW }]}>
           {DRAW_COLORS.map((c) => (
             <Pressable key={c} onPress={() => setColor(c)} style={[s.swatch, { backgroundColor: c }, color === c && s.swatchOn]} />
           ))}
@@ -301,7 +304,7 @@ export default function ReelPhotos() {
 
       {n > 0 && showText && (
         <TextInput
-          style={s.input}
+          style={[s.input, { bottom: 120 + insets.bottom + rows * ROW }]}
           value={item ? item.text : ''}
           onChangeText={(v) => patch({ text: v })}
           onFocus={() => setPlaying(false)}
@@ -322,7 +325,7 @@ export default function ReelPhotos() {
       )}
 
       {/* Grille de vignettes : glisser pour réordonner */}
-      <View style={{ width: GRID_W, height: rows * ROW, alignSelf: 'center' }}>
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: 84 + insets.bottom, height: rows * ROW }}>
         {items.map((p, i) => {
           const here = pos(i);
           const tx = drag && drag.id === p.id && dragStart ? drag.dx - (here.x - dragStart.x) : 0;
@@ -355,34 +358,34 @@ export default function ReelPhotos() {
 
       <MusicSheet visible={libOpen} onClose={() => setLibOpen(false)} onPick={pickTrack} ar={ar} />
 
-      <Pressable style={[s.btn, !n && { opacity: 0.5 }]} onPress={next} disabled={!n}>
+      <Pressable style={[s.btn, { bottom: insets.bottom + 12 }, !n && { opacity: 0.5 }]} onPress={next} disabled={!n}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>
       </Pressable>
-    </KeyboardScroll>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  previewWrap: { alignItems: 'center' },
-  preview: { width: PREV_W, height: PREV_H, borderRadius: radius.l, overflow: 'hidden', backgroundColor: '#000' },
-  empty: { color: '#fff', textAlign: 'center', marginTop: PREV_H / 2 },
+  root: { flex: 1, backgroundColor: '#000' },
+  previewWrap: StyleSheet.absoluteFillObject,
+  preview: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },
+  empty: { color: '#fff', textAlign: 'center', marginTop: 200 },
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 12 },
   overlayTxt: { color: '#fff', fontWeight: '800', fontSize: 20, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
-  playBtn: { position: 'absolute', left: 10, bottom: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  playBtn: { position: 'absolute', left: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   rail: { position: 'absolute', right: 10, top: 12, gap: 10, alignItems: 'center' },
-  railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
   railOn: { backgroundColor: colors.primary },
   railOff: { opacity: 0.35 },
-  railDur: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  drawBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 10 },
+  railDur: { color: '#fff', fontWeight: '800', fontSize: 13, textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },
+  drawBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 10 },
   swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.primaryDark },
   okBtn: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   okTxt: { color: '#fff', fontWeight: '800' },
-  musicChip: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', maxWidth: '90%', backgroundColor: colors.white, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 7, paddingHorizontal: 14 },
+  musicChip: { position: 'absolute', top: 14, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', maxWidth: '90%', backgroundColor: colors.white, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 7, paddingHorizontal: 14 },
   musicTxt: { color: colors.text, fontWeight: '700', fontSize: 13, flexShrink: 1 },
-  counter: { position: 'absolute', right: 12, bottom: 14, color: '#fff', fontSize: 12, fontWeight: '700' },
+  counter: { position: 'absolute', left: 58, top: 22, color: '#fff', fontSize: 12, fontWeight: '700' },
   tile: { position: 'absolute', width: TILE_W, height: TILE_H, borderRadius: 8, overflow: 'hidden', backgroundColor: '#000' },
   thumb: { width: '100%', height: '100%' },
   thumbDur: { position: 'absolute', left: 3, bottom: 3, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
@@ -402,7 +405,7 @@ const s = StyleSheet.create({
   segOn: { backgroundColor: colors.primary },
   segTxt: { color: colors.text, fontWeight: '600', fontSize: 13 },
   segTxtOn: { color: '#fff' },
-  input: { backgroundColor: colors.bg, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, fontSize: 15, minHeight: 46 },
-  btn: { backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
+  input: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.bg, borderRadius: radius.m, borderWidth: 1, borderColor: colors.border, padding: 12, fontSize: 15, minHeight: 46 },
+  btn: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
   btnTxt: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });
