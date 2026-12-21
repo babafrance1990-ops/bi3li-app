@@ -34,12 +34,6 @@ export default function ReelChoisir() {
       const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
       if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
       const a = r.assets[0];
-      // Vérifié avant l'éditeur : une vidéo trop lourde est refusée tout de suite, sans attendre l'envoi
-      if (a.fileSize && a.fileSize > 20000000) {
-        const mo = (a.fileSize / 1000000).toFixed(0);
-        return Alert.alert(ar ? 'الفيديو ثقيل' : 'Vidéo trop lourde',
-          ar ? `حجم هذا الفيديو ${mo} ميغابايت (الحد 20 ميغابايت). اختر فيديو أقصر.` : `Cette vidéo fait ${mo} Mo (20 Mo maximum). Choisissez une vidéo plus courte.`);
-      }
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
       router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
     } catch (e) {
