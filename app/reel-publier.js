@@ -46,7 +46,7 @@ export default function ReelChoisir() {
     if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الصور.' : 'Autorisez l’accès aux photos dans les réglages.');
     setBusy(true);
     try {
-      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: PHOTO_MAX, quality: 1 });
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: PHOTO_MAX, quality: 1, preferredAssetRepresentationMode: 'compatible' });
       if (r.canceled || !r.assets?.length) return;
       const photos = r.assets.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
       router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify(photos) } });

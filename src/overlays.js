@@ -67,7 +67,7 @@ export function StrokesLayer({ strokes }) {
 // Choisit une image dans la galerie, la allège et l'envoie : renvoie son adresse (ou null)
 export async function pickStickerImage(ar) {
   try {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, preferredAssetRepresentationMode: 'compatible' });
     if (r.canceled || !r.assets?.[0]) return null;
     const data = await preparePhoto(r.assets[0], 720, 0.7);
     const up = await api.uploadMedia(data);

@@ -216,7 +216,7 @@ export default function ReelPhotos() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الصور.' : 'Autorisez l’accès aux photos dans les réglages.');
     try {
-      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: left, quality: 1 });
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: left, quality: 1, preferredAssetRepresentationMode: 'compatible' });
       if (r.canceled || !r.assets?.length) return;
       const add = r.assets.map((a) => ({ id: 'n' + (nextId.current++), uri: a.uri, width: a.width, height: a.height, text: '', dur: 3, draw: [], stickers: [] }));
       setItems((l) => [...l, ...add]);
