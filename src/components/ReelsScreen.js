@@ -38,6 +38,23 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   const [warm] = useState(() => (isPhotos ? null : takeWarmPlayer(reel.id)));
   const ownPlayer = useVideoPlayer(isPhotos || warm ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted; p.playbackRate = reel.speed || 1; });
   const player = warm || ownPlayer;
+  // DIAGNOSTIC TEMPORAIRE (test Android) : état de la lecture affiché sur le reel
+  const [diag, setDiag] = useState('');
+  const [hb, setHb] = useState('');
+  useEffect(() => {
+    if (!player || isPhotos) return undefined;
+    const subs = [];
+    try {
+      subs.push(player.addListener('statusChange', (e) => setDiag((d) => (d + ' | ' + e.status + (e.error ? ' ERR ' + (e.error.message || JSON.stringify(e.error)) : '')).slice(-300))));
+      subs.push(player.addListener('playingChange', (e) => setDiag((d) => (d + ' | ' + (e.isPlaying ? 'joue' : 'pause')).slice(-300))));
+    } catch {}
+    return () => subs.forEach((x) => { try { x.remove(); } catch {} });
+  }, [player]);
+  useEffect(() => {
+    if (!active || !player || isPhotos) return undefined;
+    const id = setInterval(() => setHb('t ' + Number(player.currentTime || 0).toFixed(1) + 's · tampon ' + Number(player.bufferedPosition || 0).toFixed(1) + 's · ' + (player.playing ? 'joue' : 'arrêt')), 1000);
+    return () => clearInterval(id);
+  }, [active, player]);
   useEffect(() => {
     if (!warm) return undefined;
     try { warm.loop = reel.repeat !== false; warm.muted = !!reel.muted; warm.playbackRate = reel.speed || 1; } catch {}
@@ -102,6 +119,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
       ) : (
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
+          {active && (<View style={{ position: 'absolute', top: 110, left: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.7)', padding: 6, zIndex: 50 }} pointerEvents="none"><Text style={{ color: '#fff', fontSize: 11 }}>{hb}</Text><Text style={{ color: '#fff', fontSize: 11 }}>{diag || 'aucun événement'}</Text></View>)}
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
           {!isPhotos && !ready && (<View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
