@@ -545,9 +545,9 @@ export default function ReelEditer() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
-  preview: { flex: 1, backgroundColor: '#000' }, // hauteur 0 avant (aperçu noir)
+  preview: { flex: 1, backgroundColor: '#fff' }, // hauteur 0 avant (aperçu blanc)
   upWait: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
-  upWaitTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  upWaitTxt: { color: '#111', fontWeight: '700', fontSize: 15 },
   textEdit: { position: 'absolute', left: 16, right: 16, color: '#fff', fontWeight: '800', textAlign: 'center', backgroundColor: 'transparent', padding: 0 },
   textBox: { position: 'absolute', alignItems: 'center', justifyContent: 'center', padding: 16 },
   trash: { position: 'absolute', bottom: 230, left: '50%', marginLeft: -32, width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(225,29,72,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 30 },
