@@ -3,6 +3,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
+import { Video } from 'react-native-compressor';
 import { api } from './api';
 
 export const MAX_VIDEO_SEC = 120;
@@ -30,8 +31,19 @@ export async function pickVideo(source) {
 }
 
 // Envoi de la vidéo par morceaux → renvoie l'adresse /api/videos/ID (code « big » si plus de 20 Mo)
+// Compression sur le téléphone avant l'envoi : 720p, débit modéré (60 s ≈ 13 Mo), sans métadonnées.
+// En cas d'échec, on envoie le fichier d'origine.
+export async function compressVideo(uri) {
+  try {
+    return await Video.compress(uri, { compressionMethod: 'manual', maxSize: 720, bitrate: 1800000, preserveMetadata: false });
+  } catch {
+    return uri;
+  }
+}
+
 export async function uploadVideo(uri, onProgress) {
-  const bytes = new Uint8Array(await new File(uri).arrayBuffer());
+  const small = await compressVideo(uri);
+  const bytes = new Uint8Array(await new File(small).arrayBuffer());
   if (bytes.byteLength > MAX_VIDEO_BYTES) throw codeErr('big');
   const d = await api.videoStart('video/mp4', bytes.byteLength);
   for (let i = 0; i < d.n; i++) {
