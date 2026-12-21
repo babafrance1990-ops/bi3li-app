@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Type, Undo2, X } from 'lucide-react-native';
 import { useAudioPlayer } from 'expo-audio';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -234,6 +234,8 @@ export default function ReelPhotos() {
     setLibOpen(false);
   }
   function removeMusic() { setMusicState(null); setMusic(null); }
+  // En quittant l'éditeur (vers l'aperçu ou en arrière), la lecture et la musique s'arrêtent
+  useFocusEffect(useCallback(() => () => { setPlaying(false); }, []));
   function next() {
     router.push({
       pathname: '/reel-finaliser',

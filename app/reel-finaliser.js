@@ -52,6 +52,8 @@ export default function ReelFinaliser() {
   // Réglages choisis à l'éditeur, appliqués à l'aperçu comme dans le fil
   const musicUri = getDraft().music && getDraft().music.uri ? getDraft().music.uri : null;
   const musicPlayer = useAudioPlayer(musicUri);
+  // En quittant l'aperçu, la musique s'arrête
+  useFocusEffect(useCallback(() => () => { try { musicPlayer && musicPlayer.pause(); } catch {} }, [musicPlayer]));
   const previewStickers = useMemo(() => { try { return JSON.parse(String(rawStickers || '[]')); } catch { return []; } }, [rawStickers]);
   useEffect(() => {
     try { player.muted = muted === '1' || !!musicUri; player.playbackRate = Number(speed) || 1; player.loop = repeat !== '0'; } catch {}
