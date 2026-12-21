@@ -72,6 +72,7 @@ export const api = {
   musicDelete: (id) => request('/api/music/' + id, { method: 'DELETE' }),
   reelReport: (id, reason) => request('/api/reels/' + id + '/report', { method: 'POST', body: { reason } }),
   reelDelete: (id) => request('/api/reels/' + id, { method: 'DELETE' }),
+  reelUpdate: (id, body) => request('/api/reels/' + id, { method: 'PUT', body }),
 
   // WhatsApp : l'utilisateur envoie lui-même un code au numéro de Bi3li, le serveur le reçoit et confirme
   // purpose : verify (vérifier mon numéro, connecté) | reset (code oublié, avec phone) | login

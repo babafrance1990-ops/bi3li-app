@@ -10,8 +10,9 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Pencil, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
+import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
@@ -22,7 +23,7 @@ import { colors } from '../theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0 }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0 }) {
   const { width: winW } = useWindowDimensions();
   const isPhotos = reel.kind === 'photos';
   const [slide, setSlide] = useState(0);
@@ -159,6 +160,12 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
             <Text style={s.railTxt}>{ar ? 'إعلان' : 'Annonce'}</Text>
           </Pressable>
         )}
+        {mine && (
+          <Pressable style={s.railBtn} onPress={() => onEdit(reel)} accessibilityLabel={ar ? 'تعديل' : 'Modifier'}>
+            <Pencil size={28} color="#fff" strokeWidth={2} />
+            <Text style={s.railTxt}>{ar ? 'تعديل' : 'Modifier'}</Text>
+          </Pressable>
+        )}
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
             <Trash2 size={30} color="#fff" strokeWidth={2} />
@@ -258,7 +265,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     api.follow(reel.seller.id, on).catch(() => patch(reel.id, () => ({ followed: !on })));
   }
   // Commentaires : feuille qui affiche la liste et permet d'écrire
-  const [open, setOpen] = useState(null);   // reel dont on lit les commentaires
+  const [open, setOpen] = useState(null);
+  const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -326,7 +334,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={screenFocus && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
-          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} ar={ar} />
+          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
       )}
       pagingEnabled
       snapToInterval={height}
@@ -374,6 +382,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </KeyboardAvoidingView>
         </View>
       </Modal>
+      {editReel && <EditSheet key={editReel.id} reel={editReel} ar={ar} onClose={() => setEditReel(null)} onSave={(c) => patch(editReel.id, () => c)} />}
       <View style={[s.topBar, { top: insets.top + 6 }]}>
         {sellerId && (
           ar ? (
@@ -435,6 +444,48 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
 }
 
+// Feuille de modification d'un reel publié : description, annonce liée, durée
+function EditSheet({ reel, ar, onClose, onSave }) {
+  const [caption, setCaption] = useState(reel.caption || '');
+  const [adId, setAdId] = useState(reel.adId || null);
+  const [visible, setVisible] = useState(null); // null = on garde la durée actuelle
+  const [ads, setAds] = useState([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { getAllAds().then((all) => setAds(all.filter((a) => a.owner === reel.seller?.id).slice(0, 40))).catch(() => setAds([])); }, [reel.seller?.id]);
+  function save() {
+    setBusy(true);
+    api.reelUpdate(reel.id, { caption: caption.trim(), ad_id: adId, visible }).then((r) => { onSave({ caption: r.caption, adId: r.adId || null }); onClose(); }).catch(() => { setBusy(false); Alert.alert(ar ? 'تعذر الحفظ' : 'Enregistrement impossible'); });
+  }
+  const DUR = [['24h', ar ? '24 ساعة' : '24 h'], ['7j', ar ? 'أسبوع' : 'Semaine'], ['toujours', ar ? 'دائماً' : 'Toujours']];
+  return (
+    <View style={s.sheetBg}>
+      <Pressable style={{ flex: 1 }} onPress={onClose} />
+      <View style={s.sheet}>
+        <Text style={s.sheetTitle}>{ar ? 'تعديل الريل' : 'Modifier le reel'}</Text>
+        <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
+          <Text style={s.eLabel}>{ar ? 'الوصف' : 'Description'}</Text>
+          <TextInput style={s.eInput} value={caption} onChangeText={setCaption} maxLength={200} multiline placeholder={ar ? 'اكتب وصفاً قصيراً' : 'Écris une courte description'} />
+          <Text style={s.eLabel}>{ar ? 'ربط بإعلان' : 'Annonce liée'}</Text>
+          <View style={s.eRow}>
+            <Pressable onPress={() => setAdId(null)} style={[s.eChip, !adId && s.eChipOn]}><Text style={[s.eChipTxt, !adId && s.eChipTxtOn]}>{ar ? 'بدون' : 'Aucune'}</Text></Pressable>
+            {ads.map((a) => (
+              <Pressable key={a.id} onPress={() => setAdId(a.id)} style={[s.eChip, adId === a.id && s.eChipOn]}><Text numberOfLines={1} style={[s.eChipTxt, adId === a.id && s.eChipTxtOn]}>{a.title || a.id}</Text></Pressable>
+            ))}
+          </View>
+          <Text style={s.eLabel}>{ar ? 'مدة الظهور' : "Durée d'affichage"}</Text>
+          <View style={s.eRow}>
+            {DUR.map(([k, l]) => (
+              <Pressable key={k} onPress={() => setVisible(visible === k ? null : k)} style={[s.eChip, visible === k && s.eChipOn]}><Text style={[s.eChipTxt, visible === k && s.eChipTxtOn]}>{l}</Text></Pressable>
+            ))}
+          </View>
+          <Text style={s.eHint}>{ar ? 'بدون اختيار، تبقى المدة الحالية.' : 'Sans choix, la durée actuelle est gardée.'}</Text>
+          <Pressable style={[s.eSave, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}><Text style={s.eSaveTxt}>{ar ? 'حفظ' : 'Enregistrer'}</Text></Pressable>
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
@@ -475,6 +526,16 @@ const s = StyleSheet.create({
   pubText: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  eLabel: { fontSize: 13, fontWeight: '700', color: colors.muted },
+  eInput: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10, minHeight: 60, fontSize: 15, color: colors.text, textAlignVertical: 'top' },
+  eRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  eChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, maxWidth: 180 },
+  eChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  eChipTxt: { fontSize: 13, fontWeight: '600', color: colors.text },
+  eChipTxtOn: { color: '#fff' },
+  eHint: { fontSize: 12, color: colors.muted },
+  eSave: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  eSaveTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '70%', paddingBottom: 12 },
   sheetTitle: { fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
