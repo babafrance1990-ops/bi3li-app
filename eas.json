@@ -28,6 +28,16 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://souki-test.expoparis-shop.workers.dev"
       }
+    },
+    "test-android": {
+      "distribution": "internal",
+      "channel": "test",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://souki-test.expoparis-shop.workers.dev"
+      }
     }
   },
   "submit": {
