@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Plus, Search, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
@@ -153,6 +153,12 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onLike, onSa
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
           <ShareArrow size={32} color="#fff" />
         </Pressable>
+        {!!reel.adId && (
+          <Pressable style={s.railBtn} onPress={() => router.push('/annonce/' + reel.adId)} accessibilityLabel={ar ? 'عرض الإعلان' : 'Voir l’annonce'}>
+            <Tag size={28} color="#fff" strokeWidth={2} />
+            <Text style={s.railTxt}>{ar ? 'إعلان' : 'Annonce'}</Text>
+          </Pressable>
+        )}
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
             <Trash2 size={30} color="#fff" strokeWidth={2} />
