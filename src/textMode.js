@@ -1,7 +1,7 @@
 // Mode texte façon TikTok : polices, couleurs, alignement, fond, taille et bouton Terminé. Partagé par le diaporama et la vidéo.
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AlignCenter, AlignLeft, AlignRight, Minus, Plus, Square } from 'lucide-react-native';
+import { AlignCenter, AlignLeft, AlignRight, Minus, Plus, Square, X } from 'lucide-react-native';
 
 export const TEXT_FONTS = [
   { key: 'classic', label: 'Classic' },
@@ -17,10 +17,12 @@ export const TEXT_BAR_H = 180;
 
 // Style d'un texte selon la police choisie
 export function textStyleOf(font = 'classic', size = 20, color = '#ffffff', align = 'center', bg = false) {
+  const hasBg = !!bg;
+  const bgColor = typeof bg === 'string' ? bg : 'rgba(0,0,0,0.55)';
   const base = {
     fontSize: size, color, textAlign: align, fontWeight: '800',
-    paddingHorizontal: bg ? 10 : 0, paddingVertical: bg ? 4 : 0, borderRadius: bg ? 8 : 0,
-    backgroundColor: bg ? 'rgba(0,0,0,0.55)' : 'transparent',
+    paddingHorizontal: hasBg ? 10 : 0, paddingVertical: hasBg ? 4 : 0, borderRadius: hasBg ? 8 : 0,
+    backgroundColor: hasBg ? bgColor : 'transparent',
     textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 0 },
   };
   if (font === 'elegant') return { ...base, fontWeight: '400', fontStyle: 'italic', fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' };
@@ -51,6 +53,7 @@ export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColo
     if (r) setTimeout(() => r.focus(), 0);
   }
   const AlignIcon = align === 'left' ? AlignLeft : align === 'right' ? AlignRight : AlignCenter;
+  const [pickBg, setPickBg] = useState(false); // la rangée montre les couleurs de fond au lieu des couleurs du texte
   return (
     <>
       <Pressable style={[s.done, { top }]} onPress={onDone} hitSlop={8}>
@@ -64,17 +67,28 @@ export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColo
             </Pressable>
           ))}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
-          {TEXT_COLORS.map((c) => (
-            <Pressable key={c} onPress={() => keep(onColor, c)} style={[s.sw, { backgroundColor: c }, color === c && s.swOn]} accessibilityLabel={c} />
-          ))}
-        </ScrollView>
+        {pickBg ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+            <Pressable onPress={() => keep(onBg, false)} style={[s.sw, s.none, !bg && s.swOn]} accessibilityLabel={ar ? 'بدون خلفية' : 'Sans fond'}>
+              <X size={14} color="#fff" />
+            </Pressable>
+            {TEXT_COLORS.map((c) => (
+              <Pressable key={c} onPress={() => keep(onBg, c)} style={[s.sw, { backgroundColor: c }, bg === c && s.swOn]} accessibilityLabel={c} />
+            ))}
+          </ScrollView>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+            {TEXT_COLORS.map((c) => (
+              <Pressable key={c} onPress={() => keep(onColor, c)} style={[s.sw, { backgroundColor: c }, color === c && s.swOn]} accessibilityLabel={c} />
+            ))}
+          </ScrollView>
+        )}
         <View style={s.tools}>
           <Pressable style={s.tool} onPress={() => keep(onAlign, nextAlign[align] || 'center')} accessibilityLabel={ar ? 'محاذاة' : 'Alignement'}>
             <AlignIcon size={22} color="#fff" />
           </Pressable>
-          <Pressable style={[s.tool, bg && s.toolOn]} onPress={() => keep(onBg, !bg)} accessibilityLabel={ar ? 'خلفية' : 'Fond'}>
-            <Square size={22} color="#fff" fill={bg ? '#fff' : 'transparent'} />
+          <Pressable style={[s.tool, (pickBg || !!bg) && s.toolOn]} onPress={() => setPickBg((v) => !v)} accessibilityLabel={ar ? 'خلفية' : 'Fond'}>
+            <Square size={22} color="#fff" fill={bg ? (typeof bg === 'string' ? bg : '#fff') : 'transparent'} />
           </Pressable>
           <Pressable style={s.tool} onPress={() => keep(onSize, Math.max(0.6, +(size - 0.2).toFixed(1)))} accessibilityLabel={ar ? 'تصغير' : 'Plus petit'}>
             <Minus size={22} color="#fff" />
@@ -95,7 +109,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
   font: { paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', justifyContent: 'center' },
   fontOn: { backgroundColor: '#fff', borderColor: '#fff' },
-  sw: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
+  sw: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  none: { backgroundColor: 'rgba(255,255,255,0.15)', borderColor: 'rgba(255,255,255,0.4)' },
   swOn: { borderColor: '#fff', transform: [{ scale: 1.15 }] },
   tools: { flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 14 },
   tool: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },

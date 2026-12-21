@@ -232,7 +232,7 @@ export default function ReelPhotos() {
         durations: JSON.stringify(items.map((p) => p.dur)),
         draws: JSON.stringify(items.map((p) => p.draw)),
         pstickers: JSON.stringify(items.map((p) => p.stickers)),
-        tstyles: JSON.stringify(items.map((p) => ({ tpos: p.tpos || { x: 0.5, y: 0.38, s: 1 }, tfont: p.tfont, tcolor: p.tcolor, talign: p.talign, tbg: !!p.tbg }))),
+        tstyles: JSON.stringify(items.map((p) => ({ tpos: p.tpos || { x: 0.5, y: 0.38, s: 1 }, tfont: p.tfont, tcolor: p.tcolor, talign: p.talign, tbg: p.tbg || false }))),
       },
     });
   }
@@ -349,7 +349,7 @@ export default function ReelPhotos() {
               font={item.tfont || 'classic'} onFont={(v) => patch({ tfont: v })}
               color={item.tcolor || '#ffffff'} onColor={(v) => patch({ tcolor: v })}
               align={item.talign || 'center'} onAlign={(v) => patch({ talign: v })}
-              bg={!!item.tbg} onBg={(v) => patch({ tbg: v })}
+              bg={item.tbg || false} onBg={(v) => patch({ tbg: v })}
               size={tp.s} onSize={(v) => patch({ tpos: { ...tp, s: v } })}
               onDone={() => { setShowText(false); setTextSel(false); }}
             />
