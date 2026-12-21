@@ -38,7 +38,7 @@ export default function ReelFinaliser() {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const [caption, setCaption] = useState('');
-  const [visible, setVisible] = useState('24h');
+  const [visible, setVisible] = useState('7j');
   const [ads, setAds] = useState([]);
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
