@@ -63,7 +63,7 @@ export default function ReelChoisir() {
       const photos = ok.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
       router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify(photos) } });
     } catch (e) {
-      Alert.alert(ar ? 'تعذّر تحميل الصور' : 'Photos non chargées', ar ? 'إذا كانت الصور في iCloud، افتحها أولاً في تطبيق الصور ثم أعد المحاولة.' : 'Si les photos sont dans iCloud, ouvrez-les d’abord dans Photos, puis réessayez.');
+      Alert.alert(ar ? 'تعذّر تحميل الصور' : 'Photos non chargées', ar ? 'إذا كانت الصور في iCloud، افتحها أولاً في تطبيق الصور ثم أعد المحاولة.' : 'Si les photos sont dans iCloud, ouvrez-les d’abord dans Photos, puis réessayez.' + '\n\n[debug] ' + String((e && e.message) || e));
     } finally { setBusy(false); }
   }
 
