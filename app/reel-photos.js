@@ -235,8 +235,10 @@ export default function ReelPhotos() {
   }
   function removeMusic() { setMusicState(null); setMusic(null); }
   // En quittant l'éditeur (vers l'aperçu ou en arrière), la lecture et la musique s'arrêtent
-  useFocusEffect(useCallback(() => () => { setPlaying(false); }, []));
+  useFocusEffect(useCallback(() => () => { setPlaying(false); try { musicPlayer.pause(); } catch {} }, [musicPlayer]));
   function next() {
+    // La musique de l'éditeur s'arrête avant l'aperçu, pour qu'une seule voix reste
+    try { musicPlayer.pause(); } catch {}
     router.push({
       pathname: '/reel-finaliser',
       params: {

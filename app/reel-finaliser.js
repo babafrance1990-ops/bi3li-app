@@ -233,7 +233,7 @@ export default function ReelFinaliser() {
             <Pressable style={s.jumpBtn} onPress={() => setPIdx((i) => (i - 1 + photoList.length) % photoList.length)} accessibilityLabel={ar ? 'الصورة السابقة' : 'Photo précédente'}>
               <Text style={s.jumpTxt}>‹</Text>
             </Pressable>
-            <Pressable style={s.jumpBtn} onPress={() => setPPlaying((p) => !p)} accessibilityLabel={pPlaying ? (ar ? 'إيقاف' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+            <Pressable style={s.jumpBtn} onPress={() => { const n = !pPlaying; setPPlaying(n); try { if (n) musicPlayer.play(); else musicPlayer.pause(); } catch {} }} accessibilityLabel={pPlaying ? (ar ? 'إيقاف' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
               {pPlaying ? <Pause size={16} color={colors.text} fill={colors.text} /> : <Play size={16} color={colors.text} fill={colors.text} />}
             </Pressable>
             <Pressable style={s.jumpBtn} onPress={() => setPIdx((i) => (i + 1) % photoList.length)} accessibilityLabel={ar ? 'الصورة التالية' : 'Photo suivante'}>
