@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import { getInfoAsync } from 'expo-file-system/legacy';
 import { Camera, Clapperboard, Image as ImageIcon, Images, Type } from 'lucide-react-native';
 import { useAuth } from '../src/auth';
 import BackButton from '../src/components/BackButton';
@@ -46,9 +47,20 @@ export default function ReelChoisir() {
     if (!perm.granted) return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول إلى الصور.' : 'Autorisez l’accès aux photos dans les réglages.');
     setBusy(true);
     try {
-      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: PHOTO_MAX, quality: 1, preferredAssetRepresentationMode: 'compatible' });
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: PHOTO_MAX, quality: 1 });
       if (r.canceled || !r.assets?.length) return;
-      const photos = r.assets.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
+      // On écarte les fichiers illisibles (au lieu d'annuler tout le choix) et on le signale
+      const ok = [];
+      let bad = 0;
+      for (const a of r.assets) {
+        try {
+          const info = await getInfoAsync(a.uri);
+          if (info.exists && (info.size || 0) > 0) ok.push(a); else bad++;
+        } catch (e) { bad++; }
+      }
+      if (bad) Alert.alert(ar ? 'بعض الصور لم تُحمّل' : 'Certaines photos ignorées', ar ? bad + ' صورة لم تُحمّل وتم تجاهلها.' : bad + ' photo(s) illisible(s), ignorée(s).');
+      if (!ok.length) return;
+      const photos = ok.map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
       router.push({ pathname: '/reel-photos', params: { photos: JSON.stringify(photos) } });
     } catch (e) {
       Alert.alert(ar ? 'تعذّر تحميل الصور' : 'Photos non chargées', ar ? 'إذا كانت الصور في iCloud، افتحها أولاً في تطبيق الصور ثم أعد المحاولة.' : 'Si les photos sont dans iCloud, ouvrez-les d’abord dans Photos, puis réessayez.');
