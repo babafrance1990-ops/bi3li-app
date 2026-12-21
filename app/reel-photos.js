@@ -309,9 +309,8 @@ export default function ReelPhotos() {
 
       {/* Aperçu animé */}
       <View style={s.previewWrap}>
-        <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-          {/* Toucher la photo hors du texte enlève la sélection (croix et poignée) */}
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setTextSel(false)} />
+        {/* Toucher la photo hors du texte enlève la sélection (croix et poignée) ; le texte garde son propre geste */}
+        <View style={s.preview} onStartShouldSetResponder={() => true} onResponderRelease={() => setTextSel(false)} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {item ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
               <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
