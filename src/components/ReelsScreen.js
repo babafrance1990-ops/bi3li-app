@@ -36,11 +36,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   }, [active, reel.id]);
   // Première vidéo déjà chargée au lancement : on la reprend au lieu d'en créer une nouvelle
   const [warm] = useState(() => (isPhotos ? null : takeWarmPlayer(reel.id)));
-  const ownPlayer = useVideoPlayer(isPhotos || warm ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted || !!reel.music; p.playbackRate = reel.speed || 1; });
+  const ownPlayer = useVideoPlayer(isPhotos || warm ? null : mediaUrl(reel.video), (p) => { p.loop = reel.repeat !== false; p.muted = !!reel.muted; p.playbackRate = reel.speed || 1; });
   const player = warm || ownPlayer;
   useEffect(() => {
     if (!warm) return undefined;
-    try { warm.loop = reel.repeat !== false; warm.muted = !!reel.muted || !!reel.music; warm.playbackRate = reel.speed || 1; } catch {}
+    try { warm.loop = reel.repeat !== false; warm.muted = !!reel.muted; warm.playbackRate = reel.speed || 1; } catch {}
     return () => { try { warm.release(); } catch {} };
   }, [warm]);
   // Musique choisie par l'auteur : jouée en boucle avec le reel (le son de la vidéo est coupé)
@@ -55,6 +55,12 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     if (!reel.music || !music) return;
     try { if (active) { music.seekTo(reel.musicStart || 0); music.play(); } else music.pause(); } catch {}
   }, [music, active, reel.music, reel.musicStart]);
+  // Portion choisie : on revient au début du passage quand on dépasse la fin
+  useEffect(() => {
+    if (!reel.music || !music || !(reel.musicEnd > 0)) return undefined;
+    const sub = music.addListener('playbackStatusUpdate', (st) => { if (st && st.playing && st.currentTime >= reel.musicEnd) { try { music.seekTo(reel.musicStart || 0); } catch {} } });
+    return () => sub.remove();
+  }, [music, reel.music, reel.musicEnd, reel.musicStart]);
   // Diaporama : chaque photo reste sa durée (6 secondes par défaut pour les anciens reels)
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {

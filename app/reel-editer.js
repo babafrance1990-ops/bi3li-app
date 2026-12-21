@@ -11,7 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Search, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
 import { musicDataUrl, uploadVideo } from '../src/media';
-import { clearDraft, setMusic } from '../src/reelDraft';
+import { clearDraft, getDraft, setMusic } from '../src/reelDraft';
 import BackButton from '../src/components/BackButton';
 import * as DocumentPicker from 'expo-document-picker';
 import { useAudioPlayer } from 'expo-audio';
@@ -100,7 +100,7 @@ export default function ReelEditer() {
     return () => { alive = false; };
   }, [uri]);
   const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
-  useEffect(() => { try { player.muted = muted || !!music; } catch {} }, [player, muted, music]);
+  useEffect(() => { try { player.muted = muted; } catch {} }, [player, muted]);
   useEffect(() => { try { player.playbackRate = speed; } catch {} }, [player, speed]);
   useEffect(() => {
     const sub = player.addListener('playingChange', ({ isPlaying }) => setPlaying(isPlaying));
@@ -109,14 +109,40 @@ export default function ReelEditer() {
   function togglePlay() {
     try {
       if (playing) { pausedRef.current = true; player.pause(); setPlaying(false); try { musicPlayer && musicPlayer.pause(); } catch {} }
-      else { pausedRef.current = false; player.play(); setPlaying(true); try { music && musicPlayer && musicPlayer.play(); } catch {} }
+      else { pausedRef.current = false; player.play(); setPlaying(true); try { if (music && musicPlayer && musicOn) { musicPlayer.seekTo(musicStartRef.current); musicPlayer.play(); } } catch {} }
     } catch {}
   }
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
+  const musicPlayerRef = useRef(musicPlayer); musicPlayerRef.current = musicPlayer;
+  // Réglages audio : musique coupée ou non, volume, portion choisie (début et fin, en secondes)
+  const [musicOn, setMusicOn] = useState(true);
+  const [musicVol, setMusicVol] = useState(1);
+  const [musicStart, setMusicStart] = useState(0);
+  const [musicEnd, setMusicEnd] = useState(0); // 0 = jusqu'à la fin du morceau
+  const [musicDur, setMusicDur] = useState(0);
+  const musicStartRef = useRef(0); musicStartRef.current = musicStart;
+  const musicEndRef = useRef(0); musicEndRef.current = musicEnd;
+  const musicOnRef = useRef(true); musicOnRef.current = musicOn;
+  useEffect(() => { try { if (musicPlayer) musicPlayer.volume = musicOn ? musicVol : 0; } catch {} }, [musicPlayer, musicOn, musicVol]);
+  // Fin de la portion : on revient au début ; la durée du morceau sert aux réglages
+  useEffect(() => {
+    if (!musicPlayer || !music) return undefined;
+    const sub = musicPlayer.addListener('playbackStatusUpdate', (st) => {
+      if (st && st.duration) setMusicDur(st.duration);
+      if (st && st.playing && musicEndRef.current > 0 && st.currentTime >= musicEndRef.current) { try { musicPlayer.seekTo(musicStartRef.current); } catch {} }
+    });
+    return () => sub.remove();
+  }, [musicPlayer, music]);
+  // Les réglages vont dans le brouillon : l'aperçu final les envoie avec le reel
+  useEffect(() => {
+    if (!music) return;
+    setMusic({ ...getDraft().music, start: musicStart, end: musicEnd, vol: musicOn ? musicVol : 0 });
+  }, [music, musicStart, musicEnd, musicVol, musicOn]);
+  function resetMusicCtl() { setMusicOn(true); setMusicVol(1); setMusicStart(0); setMusicEnd(0); setMuted(true); }
   // La musique suit l'écran et la vidéo : elle s'arrête quand on passe à l'aperçu, et ne repart au retour que si la vidéo tournait
   useFocusEffect(useCallback(() => {
     if (!musicPlayer || !music) return undefined;
-    try { musicPlayer.loop = true; if (player.playing && !pausedRef.current) musicPlayer.play(); } catch {}
+    try { musicPlayer.loop = true; if (player.playing && !pausedRef.current && musicOnRef.current) { musicPlayer.seekTo(musicStartRef.current); musicPlayer.play(); } } catch {}
     return () => { try { musicPlayer.pause(); } catch {} };
   }, [musicPlayer, music, player]));
   useEffect(() => { clearDraft(); }, []);
@@ -157,6 +183,7 @@ export default function ReelEditer() {
     const sub = player.addListener('playToEnd', () => {
       if (pausedRef.current || !focusedRef.current) return;
       try { player.currentTime = cueRef.current; player.play(); } catch {}
+      try { if (musicOnRef.current && musicPlayerRef.current) musicPlayerRef.current.seekTo(musicStartRef.current); } catch {}
     });
     return () => sub.remove();
   }, [player]);
@@ -288,6 +315,7 @@ export default function ReelEditer() {
   function pickTrack(t) {
     setMusic({ uri: mediaUrl(t.url), name: t.title, id: t.id });
     setMusicState({ uri: mediaUrl(t.url), name: t.title });
+    resetMusicCtl();
     setLibOpen(false);
     setPlayingId(null);
   }
@@ -296,6 +324,7 @@ export default function ReelEditer() {
     if (!pendingMusic) return;
     setMusic({ uri: pendingMusic.uri, data: pendingMusic.data });
     setMusicState({ uri: pendingMusic.uri, name: pendingMusic.name });
+    resetMusicCtl();
     setPendingMusic(null);
   }
   function cancelMusic() { setPendingMusic(null); }
@@ -529,6 +558,17 @@ export default function ReelEditer() {
               <View style={[s.cueHit, { left: tlW ? (cueC / total) * tlW - 18 : 0 }]} {...cuePan.panHandlers}><View style={s.cueLine} /></View>
             </View>
           </View>
+          {!!music && (
+            <View style={s.audioBar}>
+              <Pressable style={[s.audioOn, !musicOn && s.audioOff]} onPress={() => setMusicOn((v) => !v)} accessibilityLabel={musicOn ? (ar ? 'إيقاف الموسيقى' : 'Couper la musique') : (ar ? 'تشغيل الموسيقى' : 'Remettre la musique')}>
+                <Music size={15} color="#fff" />
+                <Text style={s.audioOnTxt}>{musicOn ? (ar ? 'الموسيقى' : 'Musique') : (ar ? 'مكتومة' : 'Coupée')}</Text>
+              </Pressable>
+              <Stepper label={ar ? 'الصوت' : 'Volume'} value={Math.round(musicVol * 100) + '%'} onMinus={() => setMusicVol((v) => Math.max(0, Math.round((v - 0.1) * 10) / 10))} onPlus={() => setMusicVol((v) => Math.min(1, Math.round((v + 0.1) * 10) / 10))} />
+              <Stepper label={ar ? 'البداية' : 'Début'} value={fmt(musicStart)} onMinus={() => setMusicStart((v) => Math.max(0, v - 1))} onPlus={() => setMusicStart((v) => Math.min(Math.max(0, (musicEnd || musicDur) - 1), v + 1))} />
+              <Stepper label={ar ? 'النهاية' : 'Fin'} value={musicEnd ? fmt(musicEnd) : (ar ? 'الآخر' : 'Auto')} onMinus={() => setMusicEnd((v) => { const cur = v || musicDur; if (!cur) return 0; return Math.max(musicStart + 1, cur - 1); })} onPlus={() => setMusicEnd((v) => { if (!v) return 0; const nv = v + 1; return musicDur && nv >= musicDur ? 0 : nv; })} />
+            </View>
+          )}
           <View style={s.row}>
             <Text style={s.hint} numberOfLines={2}>
               {hasText ? (ar ? 'اسحب النص لتحديد مكانه' : 'Glissez le texte pour le placer') : (ar ? 'اسحب الطرفين لتقطيع الفيديو' : 'Déplacez le curseur blanc pour choisir où commencer')}
@@ -557,6 +597,16 @@ const s = StyleSheet.create({
   textInput: { flex: 1, backgroundColor: '#1f2937', color: '#fff', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 18, textAlign: 'center', maxHeight: 120 },
   sideTools: { position: 'absolute', right: 10, gap: 12, alignItems: 'center' },
   loadBg: { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  audioBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
+  audioOn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.primary },
+  audioOff: { backgroundColor: 'rgba(255,255,255,0.2)' },
+  audioOnTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  stepper: { alignItems: 'center', gap: 2 },
+  stepLbl: { color: '#d1d5db', fontSize: 11, fontWeight: '600' },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  stepBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  stepBtnTxt: { color: '#fff', fontSize: 18, fontWeight: '700', lineHeight: 20 },
+  stepVal: { color: '#fff', fontSize: 12, fontWeight: '700', minWidth: 44, textAlign: 'center' },
   musicChip: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 18, paddingHorizontal: 14, height: 36, maxWidth: '75%', zIndex: 5 },
   musicTxt: { color: '#fff', fontWeight: '700', fontSize: 13 },
   libHandle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#d6d0c4', marginBottom: 14 },
@@ -620,6 +670,19 @@ const s = StyleSheet.create({
 });
 
 // Morceau de la bibliothèque : vignette, titre, écouter (lecture en boucle) et « Utiliser »
+function Stepper({ label, value, onMinus, onPlus }) {
+  return (
+    <View style={s.stepper}>
+      <Text style={s.stepLbl}>{label}</Text>
+      <View style={s.stepRow}>
+        <Pressable style={s.stepBtn} onPress={onMinus} hitSlop={6}><Text style={s.stepBtnTxt}>−</Text></Pressable>
+        <Text style={s.stepVal}>{value}</Text>
+        <Pressable style={s.stepBtn} onPress={onPlus} hitSlop={6}><Text style={s.stepBtnTxt}>+</Text></Pressable>
+      </View>
+    </View>
+  );
+}
+
 function TrackRow({ t, ar, playing, onPlay, onUse }) {
   const p = useAudioPlayer(mediaUrl(t.url));
   useEffect(() => {

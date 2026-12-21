@@ -51,12 +51,13 @@ export default function ReelFinaliser() {
   const player = useVideoPlayer(videoUrl, (p) => { p.loop = false; p.muted = false; });
   // Réglages choisis à l'éditeur, appliqués à l'aperçu comme dans le fil
   const musicUri = getDraft().music && getDraft().music.uri ? getDraft().music.uri : null;
+  const dm = getDraft().music || {};
   const musicPlayer = useAudioPlayer(musicUri);
   // En quittant l'aperçu, la musique s'arrête
   useFocusEffect(useCallback(() => () => { try { musicPlayer && musicPlayer.pause(); } catch {} }, [musicPlayer]));
   const previewStickers = useMemo(() => { try { return JSON.parse(String(rawStickers || '[]')); } catch { return []; } }, [rawStickers]);
   useEffect(() => {
-    try { player.muted = muted === '1' || !!musicUri; player.playbackRate = Number(speed) || 1; player.loop = repeat !== '0'; } catch {}
+    try { player.muted = muted === '1'; player.playbackRate = Number(speed) || 1; player.loop = repeat !== '0'; } catch {}
   }, [player, muted, speed, repeat, musicUri]);
   const [playing, setPlaying] = useState(false);
   const [pIdx, setPIdx] = useState(0); // diaporama : photo affichée
@@ -64,7 +65,7 @@ export default function ReelFinaliser() {
   const isPlaying = isPhotos ? pPlaying : playing;
   useEffect(() => {
     if (!musicPlayer) return;
-    try { musicPlayer.loop = true; if (isPlaying) musicPlayer.play(); else musicPlayer.pause(); } catch {}
+    try { musicPlayer.loop = true; musicPlayer.volume = dm.vol == null ? 1 : dm.vol; if (isPlaying) { musicPlayer.seekTo(Math.round(dm.start || 0)); musicPlayer.play(); } else musicPlayer.pause(); } catch {}
   }, [musicPlayer, isPlaying]);
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -73,7 +74,7 @@ export default function ReelFinaliser() {
   useEffect(() => {
     if (!videoUrl) return;
     // Première image visible : lecture très courte en silence, puis retour au début (sinon l'aperçu reste noir)
-    const prime = () => { try { player.muted = true; player.currentTime = rangeStart; player.play(); setTimeout(() => { try { player.pause(); player.currentTime = rangeStart; player.muted = muted === '1' || !!musicUri; } catch {} }, 250); } catch {} };
+    const prime = () => { try { player.muted = true; player.currentTime = rangeStart; player.play(); setTimeout(() => { try { player.pause(); player.currentTime = rangeStart; player.muted = muted === '1'; } catch {} }, 250); } catch {} };
     const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay') prime(); });
     if (player.status === 'readyToPlay') prime();
     const id = setInterval(() => {
@@ -150,7 +151,7 @@ export default function ReelFinaliser() {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
-          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music_start: 0, music_vol: 1, rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music_start: Math.round(dm.start || 0), music_end: Math.round(dm.end || 0), music_vol: dm.vol == null ? 1 : dm.vol, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }
       clearDraft();
