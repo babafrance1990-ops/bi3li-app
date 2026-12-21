@@ -118,7 +118,9 @@ export default function ReelEditer() {
   const [musicOn, setMusicOn] = useState(true);
   const [musicVol, setMusicVol] = useState(1);
   const [musicStart, setMusicStart] = useState(0);
-  const [musicEnd, setMusicEnd] = useState(0); // 0 = jusqu'à la fin du morceau
+  // La portion dure autant que la vidéo recadrée : la boucle du fil reste propre
+  const musicLen = Math.max(0, range.end - range.start);
+  const musicEnd = music && musicLen > 0 ? musicStart + musicLen : 0;
   const [musicDur, setMusicDur] = useState(0);
   const musicStartRef = useRef(0); musicStartRef.current = musicStart;
   const musicEndRef = useRef(0); musicEndRef.current = musicEnd;
@@ -138,7 +140,9 @@ export default function ReelEditer() {
     if (!music) return;
     setMusic({ ...getDraft().music, start: musicStart, end: musicEnd, vol: musicOn ? musicVol : 0 });
   }, [music, musicStart, musicEnd, musicVol, musicOn]);
-  function resetMusicCtl() { setMusicOn(true); setMusicVol(1); setMusicStart(0); setMusicEnd(0); setMuted(true); }
+  function resetMusicCtl() { setMusicOn(true); setMusicVol(1); setMusicStart(0); setMuted(true); }
+  // Changer le début : la musique repart de ce passage si elle joue
+  useEffect(() => { try { if (musicPlayer && music && playing && musicOnRef.current) musicPlayer.seekTo(musicStart); } catch {} }, [musicStart]);
   // La musique suit l'écran et la vidéo : elle s'arrête quand on passe à l'aperçu, et ne repart au retour que si la vidéo tournait
   useFocusEffect(useCallback(() => {
     if (!musicPlayer || !music) return undefined;
@@ -565,8 +569,7 @@ export default function ReelEditer() {
                 <Text style={s.audioOnTxt}>{musicOn ? (ar ? 'الموسيقى' : 'Musique') : (ar ? 'مكتومة' : 'Coupée')}</Text>
               </Pressable>
               <Stepper label={ar ? 'الصوت' : 'Volume'} value={Math.round(musicVol * 100) + '%'} onMinus={() => setMusicVol((v) => Math.max(0, Math.round((v - 0.1) * 10) / 10))} onPlus={() => setMusicVol((v) => Math.min(1, Math.round((v + 0.1) * 10) / 10))} />
-              <Stepper label={ar ? 'البداية' : 'Début'} value={fmt(musicStart)} onMinus={() => setMusicStart((v) => Math.max(0, v - 1))} onPlus={() => setMusicStart((v) => Math.min(Math.max(0, (musicEnd || musicDur) - 1), v + 1))} />
-              <Stepper label={ar ? 'النهاية' : 'Fin'} value={musicEnd ? fmt(musicEnd) : (ar ? 'الآخر' : 'Auto')} onMinus={() => setMusicEnd((v) => { const cur = v || musicDur; if (!cur) return 0; return Math.max(musicStart + 1, cur - 1); })} onPlus={() => setMusicEnd((v) => { if (!v) return 0; const nv = v + 1; return musicDur && nv >= musicDur ? 0 : nv; })} />
+              <Stepper label={ar ? 'البداية' : 'Début'} value={fmt(musicStart)} onMinus={() => setMusicStart((v) => Math.max(0, v - 1))} onPlus={() => setMusicStart((v) => (musicDur ? Math.min(Math.max(0, musicDur - musicLen), v + 1) : v + 1))} />
             </View>
           )}
           <View style={s.row}>
