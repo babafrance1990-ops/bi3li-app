@@ -64,8 +64,7 @@ export default function ReelFinaliser() {
   const isPlaying = isPhotos ? pPlaying : playing;
   useEffect(() => {
     if (!musicPlayer) return;
-    // Diaporama : la musique ne joue pas sur l'aperçu de publication
-    try { musicPlayer.loop = true; if (isPlaying && !isPhotos) musicPlayer.play(); else musicPlayer.pause(); } catch {}
+    try { musicPlayer.loop = true; if (isPlaying) musicPlayer.play(); else musicPlayer.pause(); } catch {}
   }, [musicPlayer, isPlaying]);
   useFocusEffect(useCallback(() => () => { try { player.pause(); } catch {} }, [player]));
   const [box, setBox] = useState({ w: 0, h: 0 });
