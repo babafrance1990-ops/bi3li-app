@@ -183,7 +183,9 @@ export default function ReelFinaliser() {
                 const k = box.w / 390; // l'éditeur utilise une largeur de référence de 390 pt
                 return (
                   <View pointerEvents="none" style={{ position: 'absolute', left: 0, width: box.w, top: tp.y * box.h, alignItems: 'center', transform: [{ translateX: (tp.x - 0.5) * box.w }] }}>
-                    <Text style={textStyleOf(ts.tfont, 20 * tp.s * k, ts.tcolor, ts.talign, ts.tbg)}>{pTexts[pIdx].trim()}</Text>
+                    <View style={{ transform: [{ rotate: (tp.r || 0) + 'deg' }] }}>
+                      <Text style={textStyleOf(ts.tfont, 20 * tp.s * k, ts.tcolor, ts.talign, ts.tbg)}>{pTexts[pIdx].trim()}</Text>
+                    </View>
                   </View>
                 );
               })()}

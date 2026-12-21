@@ -61,15 +61,22 @@ function Thumb({ id, uri, dur, x, y, tx, ty, dragging, onGrab, onMove, onRelease
 
 const DEF_TPOS = { x: 0.5, y: 0.38, s: 1 };
 // Texte de la photo : centré par défaut, déplaçable, agrandissable, supprimable
-function TextOverlay({ text, ts, tpos, box, selected, onSelect, onMove, onResize, onDelete }) {
+function TextOverlay({ text, ts, tpos, box, selected, onSelect, onMove, onResize, onRotate, onDelete }) {
   const latest = useRef(tpos);
   latest.current = tpos;
   const boxRef = useRef(box);
   boxRef.current = box;
   const cb = useRef({});
-  cb.current = { onSelect, onMove, onResize };
+  cb.current = { onSelect, onMove, onResize, onRotate };
   const origin = useRef(tpos);
   const sOrigin = useRef(tpos.s);
+  const rOrigin = useRef(tpos.r || 0);
+  // Poignée du haut : glisser à droite ou à gauche pour pivoter le texte
+  const rotate = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { rOrigin.current = latest.current.r || 0; },
+    onPanResponderMove: (_, g) => { cb.current.onRotate(Math.round(rOrigin.current + g.dx * 0.5)); },
+  })).current;
   const pan = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onPanResponderGrant: () => { origin.current = latest.current; cb.current.onSelect(); },
@@ -88,8 +95,13 @@ function TextOverlay({ text, ts, tpos, box, selected, onSelect, onMove, onResize
   })).current;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, width: box.w, top: tpos.y * box.h, alignItems: 'center', transform: [{ translateX: (tpos.x - 0.5) * box.w }] }}>
-      <View {...pan.panHandlers} style={{ paddingHorizontal: 10, paddingVertical: 4, maxWidth: box.w * 0.9, borderWidth: selected ? 1 : 0, borderStyle: 'dashed', borderColor: '#fff', borderRadius: 6 }}>
+      <View {...pan.panHandlers} style={{ paddingHorizontal: 10, paddingVertical: 4, maxWidth: box.w * 0.9, borderWidth: selected ? 1 : 0, borderStyle: 'dashed', borderColor: '#fff', borderRadius: 6, transform: [{ rotate: (tpos.r || 0) + 'deg' }] }}>
         <Text style={textStyleOf(ts.tfont, 20 * tpos.s, ts.tcolor, ts.talign, ts.tbg)}>{text}</Text>
+        {selected && (
+          <View {...rotate.panHandlers} hitSlop={10} style={{ position: 'absolute', top: -38, left: '50%', marginLeft: -13, width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', borderWidth: 2, borderColor: '#2f7d4f', alignItems: 'center', justifyContent: 'center' }}>
+            <RotateCw size={14} color="#2f7d4f" />
+          </View>
+        )}
         {selected && (
           <Pressable onPress={onDelete} hitSlop={8} style={{ position: 'absolute', top: -12, right: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' }}>
             <X size={14} color="#fff" />
@@ -312,6 +324,7 @@ export default function ReelPhotos() {
                   onSelect={() => setTextSel(true)}
                   onMove={(p) => patch({ tpos: { ...tp, ...p } })}
                   onResize={(sz) => patch({ tpos: { ...tp, s: sz } })}
+                  onRotate={(r) => patch({ tpos: { ...tp, r } })}
                   onDelete={() => { patch({ text: '' }); setTextSel(false); setShowText(false); }}
                 />
               )}
