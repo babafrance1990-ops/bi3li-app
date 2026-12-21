@@ -17,6 +17,7 @@ import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
 import { takePrefetchedReels, takeWarmPlayer } from '../reelsPrefetch';
 import { useLang } from '../i18n';
+import BackButton from './BackButton';
 import { colors } from '../theme';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
@@ -369,9 +370,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       </Modal>
       <View style={[s.topBar, { top: insets.top + 6 }]}>
         {sellerId && (
-          <Pressable style={s.back} onPress={onBack} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+          ar ? (
+            // En arabe : même bouton retour que dans l'appli, à droite
+            <View style={s.backAr}><BackButton /></View>
+          ) : (
+          <Pressable style={s.back} onPress={onBack} accessibilityLabel={'Retour'}>
             <ChevronLeft size={24} color="#fff" />
           </Pressable>
+          )
         )}
         {user && !sellerId && searching && (
           <View style={s.searchRow}>
@@ -450,6 +456,7 @@ const s = StyleSheet.create({
   plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  backAr: { position: 'absolute', right: 4, top: 0 },
   tabsWrap: { position: 'absolute', left: 108, right: 140, height: 40, flexGrow: 0 },
   tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, gap: 18, paddingHorizontal: 10 },
   tabTxt: { color: '#fff', fontWeight: '600', fontSize: 17, paddingVertical: 6, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
