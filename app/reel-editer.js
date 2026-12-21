@@ -23,6 +23,7 @@ import { StickerView } from '../src/overlays';
 import { TextModeBar, TEXT_BAR_H, textStyleOf, useKeyboardHeight } from '../src/textMode';
 
 const MIN_SEC = 1;
+const MAX_SEC = 60; // durée maximale d'un reel, poignées comprises
 const COLORS = ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#3b82f6'];
 const TEXT_COLORS = ['#ffffff', '#000000', '#e11d48', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
 const clamp = (v) => Math.min(0.95, Math.max(0.05, v));
@@ -68,7 +69,7 @@ export default function ReelEditer() {
   const shown = (lib || []).filter((t) => !libQ.trim() || (t.title + ' ' + t.artist).toLowerCase().includes(libQ.trim().toLowerCase()));
   const [music, setMusicState] = useState(null); // { uri, name } ; le fichier est gardé dans le brouillon
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [range, setRange] = useState({ start: 0, end: total }); // montage, en secondes
+  const [range, setRange] = useState({ start: 0, end: Math.min(total, MAX_SEC) }); // montage, en secondes (60 s au plus)
   const [tlW, setTlW] = useState(0);
   // Curseur blanc : point où la lecture commence, à l'intérieur de la zone jaune
   const [cue, setCue] = useState(0);
@@ -219,8 +220,8 @@ export default function ReelEditer() {
         const g0 = grab.current;
         if (!g0) return;
         setRange(which === 'start'
-          ? { start: Math.min(Math.max(0, g0.start + d), g0.end - MIN_SEC), end: g0.end }
-          : { start: g0.start, end: Math.max(Math.min(total, g0.end + d), g0.start + MIN_SEC) });
+          ? { start: Math.min(Math.max(0, g0.start + d, g0.end - MAX_SEC), g0.end - MIN_SEC), end: g0.end }
+          : { start: g0.start, end: Math.max(Math.min(total, g0.end + d, g0.start + MAX_SEC), g0.start + MIN_SEC) });
       },
     });
   }
