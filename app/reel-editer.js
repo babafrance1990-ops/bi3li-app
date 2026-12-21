@@ -108,17 +108,17 @@ export default function ReelEditer() {
   }, [player]);
   function togglePlay() {
     try {
-      if (playing) { pausedRef.current = true; player.pause(); setPlaying(false); }
-      else { pausedRef.current = false; player.play(); setPlaying(true); }
+      if (playing) { pausedRef.current = true; player.pause(); setPlaying(false); try { musicPlayer && musicPlayer.pause(); } catch {} }
+      else { pausedRef.current = false; player.play(); setPlaying(true); try { music && musicPlayer && musicPlayer.play(); } catch {} }
     } catch {}
   }
   const musicPlayer = useAudioPlayer(music ? music.uri : null);
-  // La musique suit l'écran : elle s'arrête quand on passe à l'aperçu (l'éditeur reste monté en arrière-plan)
+  // La musique suit l'écran et la vidéo : elle s'arrête quand on passe à l'aperçu, et ne repart au retour que si la vidéo tournait
   useFocusEffect(useCallback(() => {
     if (!musicPlayer || !music) return undefined;
-    try { musicPlayer.loop = true; musicPlayer.play(); } catch {}
+    try { musicPlayer.loop = true; if (player.playing && !pausedRef.current) musicPlayer.play(); } catch {}
     return () => { try { musicPlayer.pause(); } catch {} };
-  }, [musicPlayer, music]));
+  }, [musicPlayer, music, player]));
   useEffect(() => { clearDraft(); }, []);
   const previewPlayer = useAudioPlayer(pendingMusic ? pendingMusic.uri : null);
   useEffect(() => {
