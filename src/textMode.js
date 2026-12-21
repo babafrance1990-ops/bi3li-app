@@ -60,7 +60,7 @@ export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColo
         <Text style={s.doneTxt}>{ar ? 'إنهاء' : 'Terminé'}</Text>
       </Pressable>
       <View style={[s.bar, { bottom: kb, paddingBottom: kb ? 8 : 30 }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={s.row}>
           {TEXT_FONTS.map((f) => (
             <Pressable key={f.key} onPress={() => keep(onFont, f.key)} style={[s.font, font === f.key && s.fontOn]}>
               <Text style={[textStyleOf(f.key, 16, '#ffffff'), { textShadowRadius: 0 }]}>{f.label}</Text>
@@ -68,7 +68,7 @@ export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColo
           ))}
         </ScrollView>
         {pickBg ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={s.row}>
             <Pressable onPress={() => keep(onBg, false)} style={[s.sw, s.none, !bg && s.swOn]} accessibilityLabel={ar ? 'بدون خلفية' : 'Sans fond'}>
               <X size={14} color="#fff" />
             </Pressable>
@@ -77,7 +77,7 @@ export function TextModeBar({ ar, top, kb, inputRef, font, onFont, color, onColo
             ))}
           </ScrollView>
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={s.row}>
             {TEXT_COLORS.map((c) => (
               <Pressable key={c} onPress={() => keep(onColor, c)} style={[s.sw, { backgroundColor: c }, color === c && s.swOn]} accessibilityLabel={c} />
             ))}
