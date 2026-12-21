@@ -31,7 +31,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const fmt = (s) => { const x = Math.round(s); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
 
 export default function ReelEditer() {
-  const { uri, dur } = useLocalSearchParams();
+  const { uri, dur, full } = useLocalSearchParams();
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
@@ -83,7 +83,7 @@ export default function ReelEditer() {
     if (!uri) return;
     // Le téléphone peut encore copier la vidéo : on réessaie jusqu'à 3 fois avant d'afficher une erreur
     const sendOnce = async (tries) => {
-      try { return await uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); }); }
+      try { return await uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); }, Number(full) || 0); }
       catch (e) {
         if (e.code === 'big' || tries >= 3) throw e;
         await new Promise((r) => setTimeout(r, 1500));

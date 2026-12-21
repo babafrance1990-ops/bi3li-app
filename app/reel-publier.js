@@ -35,7 +35,7 @@ export default function ReelChoisir() {
       if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
-      router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))) } });
+      router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.min(REEL_MAX_SEC, Math.max(1, secs))), full: String(secs) } });
     } catch (e) {
       Alert.alert(ar ? 'تعذّر تحميل الفيديو' : 'Vidéo non chargée', ar ? 'إذا كانت الفيديو في iCloud، افتحها أولاً في تطبيق الصور وانتظر تحميلها، ثم أعد المحاولة.' : 'Si la vidéo est dans iCloud, ouvrez-la d’abord dans Photos, attendez son téléchargement, puis réessayez.');
     } finally { setBusy(false); }

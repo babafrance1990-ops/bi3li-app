@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { Video } from 'react-native-compressor';
+import { trim as trimVideo } from 'react-native-video-trim';
 import { api } from './api';
 
 export const MAX_VIDEO_SEC = 120;
@@ -41,8 +42,24 @@ export async function compressVideo(uri) {
   }
 }
 
-export async function uploadVideo(uri, onProgress) {
-  const small = await compressVideo(uri);
+// Vidéo plus longue que 60 s : on garde les 60 premières secondes (découpe sans réencodage, rapide)
+export const KEEP_SEC = 60;
+async function keepFirstSeconds(uri) {
+  try {
+    const t = await trimVideo(uri, {
+      startTime: 0, endTime: KEEP_SEC * 1000, type: 'video', outputExt: 'mp4',
+      saveToPhoto: false, removeAfterSavedToPhoto: false, removeAfterFailedToSavePhoto: false,
+      enablePreciseTrimming: false, removeAudio: false, speed: 1,
+    });
+    return t.outputPath.startsWith('file://') ? t.outputPath : 'file://' + t.outputPath;
+  } catch {
+    return uri; // découpe impossible : on envoie l'original (la limite de 20 Mo protège)
+  }
+}
+
+export async function uploadVideo(uri, onProgress, fullSec) {
+  const cut = fullSec > KEEP_SEC ? await keepFirstSeconds(uri) : uri;
+  const small = await compressVideo(cut);
   const bytes = new Uint8Array(await new File(small).arrayBuffer());
   if (bytes.byteLength > MAX_VIDEO_BYTES) throw codeErr('big');
   const d = await api.videoStart('video/mp4', bytes.byteLength);
