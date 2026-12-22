@@ -377,9 +377,9 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        {sending && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
         {box.w > 0 && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
         {box.w > 0 && !frameReady && <View style={[StyleSheet.absoluteFill, s.loadBg]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>}
+        {sending && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
