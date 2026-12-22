@@ -42,12 +42,12 @@ export async function compressVideo(uri) {
   }
 }
 
-// Vidéo plus longue que 60 s : on garde les 60 premières secondes (découpe sans réencodage, rapide)
+// Découpe de la fenêtre [start, end] choisie par l'utilisateur (sans réencodage, rapide)
 export const KEEP_SEC = 60;
-async function keepFirstSeconds(uri) {
+async function cutWindow(uri, startSec, endSec) {
   try {
     const t = await trimVideo(uri, {
-      startTime: 0, endTime: KEEP_SEC * 1000, type: 'video', outputExt: 'mp4',
+      startTime: startSec * 1000, endTime: endSec * 1000, type: 'video', outputExt: 'mp4',
       saveToPhoto: false, removeAfterSavedToPhoto: false, removeAfterFailedToSavePhoto: false,
       enablePreciseTrimming: false, removeAudio: false, speed: 1,
     });
@@ -57,8 +57,16 @@ async function keepFirstSeconds(uri) {
   }
 }
 
-export async function uploadVideo(uri, onProgress, fullSec) {
-  const cut = fullSec > KEEP_SEC ? await keepFirstSeconds(uri) : uri;
+// win = { start, end } : la minute choisie dans l'éditeur. Sans win, on garde les 60 premières secondes (annonces).
+export async function uploadVideo(uri, onProgress, fullSec, win) {
+  const full = Math.round(fullSec || 0);
+  let cut = uri;
+  if (win && win.end > win.start) {
+    const s = Math.round(win.start), e = Math.round(win.end);
+    if (s > 0 || e < full) cut = await cutWindow(uri, s, e);
+  } else if (full > KEEP_SEC) {
+    cut = await cutWindow(uri, 0, KEEP_SEC);
+  }
   const small = await compressVideo(cut);
   const bytes = new Uint8Array(await new File(small).arrayBuffer());
   if (bytes.byteLength > MAX_VIDEO_BYTES) throw codeErr('big');

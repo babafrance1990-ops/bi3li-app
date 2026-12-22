@@ -75,32 +75,10 @@ export default function ReelEditer() {
   const [cue, setCue] = useState(0);
   const cueC = Math.min(Math.max(range.start, cue), Math.max(range.start, range.end - MIN_SEC));
 
-  // La vidéo est envoyée au serveur dès le choix : l'aperçu se lit ensuite depuis le serveur (le fichier du téléphone restait noir)
-  const [remote, setRemote] = useState(null); // adresse /api/videos/ID une fois envoyée
+  // L'aperçu se lit dans le fichier du téléphone ; la minute choisie n'est envoyée qu'au bouton « Suivant »
+  const [sending, setSending] = useState(false);
   const [upPct, setUpPct] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    if (!uri) return;
-    // Le téléphone peut encore copier la vidéo : on réessaie jusqu'à 3 fois avant d'afficher une erreur
-    const sendOnce = async (tries) => {
-      try { return await uploadVideo(String(uri), (p) => { if (alive) setUpPct(p); }, Number(full) || 0); }
-      catch (e) {
-        if (e.code === 'big' || tries >= 3) throw e;
-        await new Promise((r) => setTimeout(r, 1500));
-        return sendOnce(tries + 1);
-      }
-    };
-    sendOnce(1)
-      .then((u) => { if (alive) setRemote(u); })
-      .catch((e) => {
-        if (!alive) return;
-        Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
-          e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(e.code || e.message || e).slice(0, 120) + ']',
-          [{ text: 'OK', onPress: () => router.back() }]);
-      });
-    return () => { alive = false; };
-  }, [uri]);
-  const player = useVideoPlayer(remote ? mediaUrl(remote) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
+  const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
   useEffect(() => { try { player.muted = muted; } catch {} }, [player, muted]);
   useEffect(() => { try { player.playbackRate = speed; } catch {} }, [player, speed]);
   useEffect(() => {
@@ -177,7 +155,7 @@ export default function ReelEditer() {
     const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay' || status === 'error') ok(); });
     const t = setTimeout(ok, 1500); // secours si l'événement ne vient pas
     return () => { sub.remove(); clearTimeout(t); };
-  }, [player, remote]);
+  }, [player, uri]);
 
   // Lecture seulement sur le montage choisi : on revient au début quand on sort de la plage
   const playerRef = useRef(player); playerRef.current = player;
@@ -348,10 +326,32 @@ export default function ReelEditer() {
     } catch { Alert.alert(ar ? 'تعذّر إضافة الصورة' : "Impossible d'ajouter l'image"); }
   }
 
-  function next() {
-    if (!remote) return; // attendre la fin de l'envoi
-    const start = Math.round(cueC);
+  // Envoi de la minute choisie (avec 3 essais) ; renvoie l'adresse /api/videos/ID
+  async function sendClip(src, s, e) {
+    for (let tries = 1; ; tries++) {
+      try { return await uploadVideo(src, (p) => setUpPct(p), Number(full) || total, { start: s, end: e }); }
+      catch (err) {
+        if (err.code === 'big' || tries >= 3) throw err;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+  }
+
+  async function next() {
+    if (sending) return;
+    const wStart = Math.round(range.start), wEnd = Math.round(range.end);
+    const start = Math.max(0, Math.round(cueC - wStart)); // position du début du reel dans la minute envoyée
     const len = Math.max(MIN_SEC, Math.round(range.end - cueC));
+    setSending(true); setUpPct(0);
+    let remote;
+    try { remote = await sendClip(String(uri), wStart, wEnd); }
+    catch (err) {
+      setSending(false);
+      Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
+        err.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(err.code || err.message || err).slice(0, 120) + ']');
+      return;
+    }
+    setSending(false);
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     router.push({
       pathname: '/reel-finaliser',
@@ -377,9 +377,9 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        {!remote && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
-        {box.w > 0 && remote && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
-        {box.w > 0 && remote && !frameReady && <View style={[StyleSheet.absoluteFill, s.loadBg]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>}
+        {sending && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
+        {box.w > 0 && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
+        {box.w > 0 && !frameReady && <View style={[StyleSheet.absoluteFill, s.loadBg]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>}
 
         {strokes.length > 0 && (
           <Svg style={StyleSheet.absoluteFill} viewBox="0 0 1 1" preserveAspectRatio="none" pointerEvents="none">
