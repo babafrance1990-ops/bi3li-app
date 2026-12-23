@@ -343,6 +343,7 @@ export default function ReelEditer() {
     const start = Math.max(0, Math.round(cueC - wStart)); // position du début du reel dans la minute envoyée
     const len = Math.max(MIN_SEC, Math.round(range.end - cueC));
     setSending(true); setUpPct(0);
+    try { player.pause(); } catch {} // libère la lecture de l'aperçu pendant l'envoi (mémoire du téléphone)
     let remote;
     try { remote = await sendClip(String(uri), wStart, wEnd); }
     catch (err) {
@@ -377,7 +378,7 @@ export default function ReelEditer() {
 
       {/* Vidéo plein écran, dessin et texte par-dessus */}
       <View style={s.preview} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-        {box.w > 0 && videoReady && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
+        {box.w > 0 && videoReady && !sending && <VideoView key={String(uri)} player={player} style={rotStyle(rot, box.w, box.h)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setFrameReady(true)} />}
         {box.w > 0 && !frameReady && <View style={[StyleSheet.absoluteFill, s.loadBg]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>}
         {sending && <View style={s.upWait} pointerEvents="none"><Text style={s.upWaitTxt}>{ar ? `جارٍ تحضير الفيديو ${upPct}%` : `Préparation de la vidéo ${upPct}%`}</Text></View>}
 
