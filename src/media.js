@@ -3,6 +3,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
+import { Platform } from 'react-native';
 import { Video } from 'react-native-compressor';
 import { trim as trimVideo } from 'react-native-video-trim';
 import { api } from './api';
@@ -67,7 +68,13 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
   } else if (full > KEEP_SEC) {
     cut = await cutWindow(uri, 0, KEEP_SEC);
   }
-  const small = await compressVideo(cut);
+  // Android : un clip de 60 s ou moins est envoyé sans compression (la compression plantait sur certains téléphones).
+  // Si le fichier découpé dépasse 20 Mo, on le compresse quand même.
+  const clipSec = win && win.end > win.start ? win.end - win.start : Math.min(full, KEEP_SEC);
+  let small = cut;
+  if (Platform.OS !== 'android' || clipSec > KEEP_SEC || !(Number(new File(cut).size) <= MAX_VIDEO_BYTES)) {
+    small = await compressVideo(cut);
+  }
   const bytes = new Uint8Array(await new File(small).arrayBuffer());
   if (bytes.byteLength > MAX_VIDEO_BYTES) throw codeErr('big');
   const d = await api.videoStart('video/mp4', bytes.byteLength);
