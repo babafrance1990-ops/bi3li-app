@@ -75,12 +75,19 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
   if (Platform.OS !== 'android' || clipSec > KEEP_SEC || !(Number(new File(cut).size) <= MAX_VIDEO_BYTES)) {
     small = await compressVideo(cut);
   }
-  const bytes = new Uint8Array(await new File(small).arrayBuffer());
-  if (bytes.byteLength > MAX_VIDEO_BYTES) throw codeErr('big');
-  const d = await api.videoStart('video/mp4', bytes.byteLength);
-  for (let i = 0; i < d.n; i++) {
-    onProgress?.(Math.round((i / d.n) * 100));
-    await api.videoChunk(d.id, i, bytes.slice(i * d.chunk, (i + 1) * d.chunk));
+  // Lecture morceau par morceau (le fichier entier n'est jamais chargé en mémoire : plantage Android au-delà de 80 %)
+  const src = new File(small);
+  const size = Number(src.size) || 0;
+  if (size > MAX_VIDEO_BYTES) throw codeErr('big');
+  const d = await api.videoStart('video/mp4', size);
+  const h = src.open();
+  try {
+    for (let i = 0; i < d.n; i++) {
+      onProgress?.(Math.round((i / d.n) * 100));
+      await api.videoChunk(d.id, i, await h.readBytes(d.chunk));
+    }
+  } finally {
+    try { h.close(); } catch {}
   }
   return '/api/videos/' + d.id;
 }
