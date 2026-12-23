@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Video } from 'react-native-compressor';
 import { trim as trimVideo } from 'react-native-video-trim';
 import { api } from './api';
@@ -58,8 +59,17 @@ async function cutWindow(uri, startSec, endSec) {
   }
 }
 
-// win = { start, end } : la minute choisie dans l'éditeur. Sans win, on garde les 60 premières secondes (annonces).
-export async function uploadVideo(uri, onProgress, fullSec, win) {
+// Clé de reprise : une vidéo envoyée à moitié peut repartir là où elle s'était arrêtée (après fermeture de l'appli)
+const UPL_TTL = 50 * 60 * 1000; // le serveur supprime les envois inachevés après 1 h
+async function loadUpl(key) {
+  try { return JSON.parse((await AsyncStorage.getItem(key)) || 'null'); } catch { return null; }
+}
+async function saveUpl(key, st) {
+  try { await AsyncStorage.setItem(key, JSON.stringify(st)); } catch {}
+}
+
+// Prépare le fichier à envoyer (découpe, compression) → chemin du fichier
+async function prepareUpload(uri, fullSec, win) {
   const full = Math.round(fullSec || 0);
   let cut = uri;
   if (win && win.end > win.start) {
@@ -68,28 +78,47 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
   } else if (full > KEEP_SEC) {
     cut = await cutWindow(uri, 0, KEEP_SEC);
   }
-  // Android : un clip de 60 s ou moins est envoyé sans compression (la compression plantait sur certains téléphones).
-  // Si le fichier découpé dépasse 20 Mo, on le compresse quand même.
+  // Android : un clip de 60 s ou moins est envoyé sans compression (sauf si plus de 20 Mo)
   const clipSec = win && win.end > win.start ? win.end - win.start : Math.min(full, KEEP_SEC);
-  let small = cut;
   if (Platform.OS !== 'android' || clipSec > KEEP_SEC || !(Number(new File(cut).size) <= MAX_VIDEO_BYTES)) {
-    small = await compressVideo(cut);
+    return compressVideo(cut);
   }
-  // Lecture morceau par morceau (le fichier entier n'est jamais chargé en mémoire : plantage Android au-delà de 80 %)
-  const src = new File(small);
-  const size = Number(src.size) || 0;
-  if (size > MAX_VIDEO_BYTES) throw codeErr('big');
-  const d = await api.videoStart('video/mp4', size);
-  const h = src.open();
+  return cut;
+}
+
+// win = { start, end } : la minute choisie dans l'éditeur. Sans win, on garde les 60 premières secondes (annonces).
+// Envoi par morceaux, reprise possible si l'appli a été fermée pendant l'envoi.
+export async function uploadVideo(uri, onProgress, fullSec, win) {
+  const key = 'bi3li_upl:' + String(uri) + ':' + (win ? Math.round(win.start) + '-' + Math.round(win.end) : 'def');
+  let st = await loadUpl(key);
+  const resumed = !!(st && Date.now() - st.at < UPL_TTL && new File(st.small).exists);
+  if (!resumed) {
+    const small = await prepareUpload(uri, fullSec, win);
+    const size = Number(new File(small).size) || 0;
+    if (size > MAX_VIDEO_BYTES) throw codeErr('big');
+    const d = await api.videoStart('video/mp4', size);
+    st = { id: d.id, n: d.n, chunk: d.chunk, small, sent: 0, at: Date.now() };
+    await saveUpl(key, st);
+  }
+  const h = new File(st.small).open();
   try {
-    for (let i = 0; i < d.n; i++) {
-      onProgress?.(Math.round((i / d.n) * 100));
-      await api.videoChunk(d.id, i, await h.readBytes(d.chunk));
+    h.offset = st.sent * st.chunk;
+    for (let i = st.sent; i < st.n; i++) {
+      onProgress?.(Math.round((i / st.n) * 100));
+      await api.videoChunk(st.id, i, await h.readBytes(st.chunk));
+      st.sent = i + 1;
+      await saveUpl(key, st);
     }
+  } catch (err) {
+    // Reprise impossible (envoi expiré côté serveur, par exemple) : on repartira de zéro à la prochaine tentative
+    if (resumed) { try { await AsyncStorage.removeItem(key); } catch {} }
+    throw err;
   } finally {
     try { h.close(); } catch {}
   }
-  return '/api/videos/' + d.id;
+  try { await AsyncStorage.removeItem(key); } catch {}
+  onProgress?.(100);
+  return '/api/videos/' + st.id;
 }
 
 // Message vocal enregistré sur le téléphone → data URL comme sur le site (code « voiceBig » si trop lourd)
