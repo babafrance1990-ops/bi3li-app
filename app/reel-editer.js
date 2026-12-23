@@ -343,11 +343,15 @@ export default function ReelEditer() {
     const start = Math.max(0, Math.round(cueC - wStart)); // position du début du reel dans la minute envoyée
     const len = Math.max(MIN_SEC, Math.round(range.end - cueC));
     setSending(true); setUpPct(0);
-    try { player.pause(); } catch {} // libère la lecture de l'aperçu pendant l'envoi (mémoire du téléphone)
+    // Pendant l'envoi : plus de lecture ni de son (vidéo et musique), sinon le son continue sans image
+    pausedRef.current = true;
+    try { player.pause(); player.muted = true; } catch {}
+    try { musicPlayer && musicPlayer.pause(); } catch {}
     let remote;
     try { remote = await sendClip(String(uri), wStart, wEnd); }
     catch (err) {
       setSending(false);
+      try { player.muted = muted; } catch {} // le son revient ; la lecture reprend au bouton Play
       Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
         err.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(err.code || err.message || err).slice(0, 120) + ']');
       return;
