@@ -1,7 +1,7 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -192,6 +192,17 @@ export default function ReelEditer() {
   const playerRef = useRef(player); playerRef.current = player;
   const rRef = useRef(range); rRef.current = range;
   const cueRef = useRef(cueC); cueRef.current = cueC;
+  // Curseur : suit la lecture (animé, sans re-rendre l'écran à chaque tick) ; l'heure n'est mise à jour qu'à la seconde
+  const headFrac = useRef(new Animated.Value(0)).current;
+  const [clock, setClock] = useState(0);
+  const clockRef = useRef(-1);
+  function showHead(sec) {
+    headFrac.setValue(Math.min(1, Math.max(0, sec / total)));
+    const whole = Math.floor(sec);
+    if (whole !== clockRef.current) { clockRef.current = whole; setClock(whole); }
+  }
+  useEffect(() => { showHead(cueC); }, [cueC]);
+  const headX = headFrac.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(1, tlW)] });
   // Fin du fichier ou arrêt inattendu : on revient au curseur et on repart (la pause volontaire reste respectée)
   useEffect(() => {
     const sub = player.addListener('playToEnd', () => {
@@ -204,6 +215,7 @@ export default function ReelEditer() {
   useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
+      if (p && p.playing && focusedRef.current) showHead(p.currentTime);
       if (!p || pausedRef.current || !focusedRef.current) return;
       const r = rRef.current;
       const c = cueRef.current;
@@ -261,6 +273,7 @@ export default function ReelEditer() {
       const r = rRef.current;
       const c = Math.min(Math.max(r.start, cueGrab.current + (g.dx / tlRef.current) * total), r.end - MIN_SEC);
       setCue(c);
+      showHead(c);
       try { playerRef.current.currentTime = c; } catch { /* lecteur pas prêt */ }
     },
   }), [total]);
@@ -581,6 +594,10 @@ export default function ReelEditer() {
               </Pressable>
               <Text style={s.timeTxt}>{fmt(range.end)}</Text>
             </View>
+            <View style={s.selLabels}>
+              <Text style={[s.selTxt, { left }]}>{fmt(range.start)}</Text>
+              <Text style={[s.selTxt, { left: left + width }]}>{fmt(range.end)}</Text>
+            </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
               <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', borderRadius: 8, overflow: 'hidden' }]} pointerEvents="none">
                 {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ flex: 1, height: '100%' }} contentFit="cover" />)}
@@ -590,7 +607,15 @@ export default function ReelEditer() {
                 <View style={s.handle} {...startPan.panHandlers} />
                 <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers} />
               </View>
-              <View style={[s.cueHit, { left: tlW ? (cueC / total) * tlW - 18 : 0 }]} {...cuePan.panHandlers}><View style={s.cueLine} /></View>
+              <Animated.View style={[s.cueHit, { transform: [{ translateX: Animated.add(headX, -18) }] }]} {...cuePan.panHandlers}>
+                <View style={s.cueLine} />
+                <View pointerEvents="none" style={s.headTagWrap}><View style={s.headTag}><Text style={s.headTagTxt}>{fmt(clock)}</Text></View></View>
+              </Animated.View>
+            </View>
+            <View style={s.ruler}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Text key={i} style={[s.rulerTxt, { left: (i / 4) * tlW }]}>{fmt((total * i) / 4)}</Text>
+              ))}
             </View>
           </View>
           {!!music && (
@@ -685,7 +710,14 @@ const s = StyleSheet.create({
   timelineWrap: { gap: 4 },
   timeLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   timeTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  timeline: { height: 44, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
+  selLabels: { height: 18, marginBottom: 4 },
+  selTxt: { position: 'absolute', top: 0, width: 60, marginLeft: -30, textAlign: 'center', color: '#fff', fontSize: 12, fontWeight: '700' },
+  ruler: { height: 16, marginTop: 4 },
+  rulerTxt: { position: 'absolute', top: 0, width: 44, marginLeft: -22, textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: 11 },
+  headTagWrap: { position: 'absolute', top: -24, left: 18, width: 0, alignItems: 'center' },
+  headTag: { backgroundColor: '#111', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  headTagTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
   tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8 },
   tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#facc15', borderRadius: 6, backgroundColor: 'rgba(250,204,21,0.15)' },
   handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#facc15', borderRadius: 6 },
