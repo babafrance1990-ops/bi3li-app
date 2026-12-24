@@ -21,6 +21,7 @@ import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
 import { StickerView } from '../src/overlays';
 import { TextModeBar, TEXT_BAR_H, textStyleOf, useKeyboardHeight } from '../src/textMode';
+import ReelPublishSheet from '../src/components/ReelPublishSheet';
 
 const MIN_SEC = 1;
 const MAX_SEC = 60; // durée maximale d'un reel, poignées comprises
@@ -345,6 +346,9 @@ export default function ReelEditer() {
     }
   }
 
+  // Feuille de publication (vidéo déjà envoyée) : ouverte dans l'éditeur, sans changer d'écran
+  const [pubData, setPubData] = useState(null);
+
   async function next() {
     if (sending) return;
     const wStart = Math.round(range.start), wEnd = Math.round(range.end);
@@ -368,15 +372,13 @@ export default function ReelEditer() {
     let poster = ''; try { poster = await makePoster(String(uri), cueC); } catch {} // image d'aperçu : sans elle, le reel reste sur la vignette actuelle
     setSending(false);
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
-    router.push({
-      pathname: '/reel-finaliser',
-      params: {
-        uri: String(uri), remote: String(remote), poster, dur: String(len), start: String(start),
-        overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), overlayColor: textColor, rotate: String(rot),
-        draw: JSON.stringify(draw),
-        muted: muted ? '1' : '0', speed: String(speed), repeat: repeat ? '1' : '0',
-        stickers: JSON.stringify(stickers.map((t) => ({ u: t.u, x: Math.round(t.x * 1000) / 1000, y: Math.round(t.y * 1000) / 1000, s: t.s }))),
-      },
+    // La vidéo reste à l'arrêt pendant le choix de la durée ; le bouton de la feuille la relance
+    try { player.replace(String(uri)); player.muted = !!muted; player.pause(); } catch {}
+    setPubData({
+      remote: String(remote), poster, dur: len, start,
+      overlay: overlay.trim(), overlayPos: pos, overlaySize: textSize, overlayColor: textColor, rotate: rot,
+      draw, muted: !!muted, speed, repeat: !!repeat,
+      stickers: stickers.map((t) => ({ u: t.u, x: Math.round(t.x * 1000) / 1000, y: Math.round(t.y * 1000) / 1000, s: t.s })),
     });
   }
 
@@ -598,6 +600,7 @@ export default function ReelEditer() {
           </View>
         </View>
       )}
+      <ReelPublishSheet data={pubData} player={player} onClose={() => setPubData(null)} />
     </View>
   );
 }
