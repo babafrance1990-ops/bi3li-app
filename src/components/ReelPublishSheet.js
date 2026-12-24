@@ -25,6 +25,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const ar = lang === 'ar';
   const [caption, setCaption] = useState('');
   const [visible, setVisible] = useState('7j');
+  const [audience, setAudience] = useState('all');
   const [ads, setAds] = useState([]);
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
         overlay_pos: data.overlayPos || null, draw: data.draw && data.draw.length ? data.draw : null,
         muted: !!data.muted, speed: Number(data.speed) || 1, repeat: data.repeat !== false, stickers: data.stickers || [],
         music: musicData, music_id: musicId, music_start: Math.round(m.start || 0), music_end: Math.round(m.end || 0), music_vol: m.vol == null ? 1 : m.vol,
-        rotate: Number(data.rotate) || 0, ad_id: adId, visible,
+        rotate: Number(data.rotate) || 0, ad_id: adId, visible, audience,
       });
       clearDraft();
       markStale();
@@ -92,6 +93,15 @@ export default function ReelPublishSheet({ data, player, onClose }) {
                   <Text style={[s.chipTxt, visible === v.key && s.chipTxtOn]}>{ar ? v.ar : v.fr}</Text>
                 </Pressable>
               ))}
+            </View>
+            <Text style={s.label}>{ar ? 'من يمكنه المشاهدة' : 'Qui peut voir'}</Text>
+            <View style={s.chips}>
+              <Pressable onPress={() => setAudience('all')} style={[s.chip, audience === 'all' && s.chipOn]}>
+                <Text style={[s.chipTxt, audience === 'all' && s.chipTxtOn]}>{ar ? 'الجميع' : 'Tout le monde'}</Text>
+              </Pressable>
+              <Pressable onPress={() => setAudience('followers')} style={[s.chip, audience === 'followers' && s.chipOn]}>
+                <Text style={[s.chipTxt, audience === 'followers' && s.chipTxtOn]}>{ar ? 'المتابعون فقط' : 'Abonnés seulement'}</Text>
+              </Pressable>
             </View>
             <Text style={s.label}>{ar ? 'ربط بإعلان (اختياري)' : 'Lier à une annonce (facultatif)'}</Text>
             {!user ? null : ads.length === 0 ? (
