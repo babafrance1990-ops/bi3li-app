@@ -71,8 +71,17 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   }, [user]);
 
   // L'aperçu reste à l'arrêt tant qu'on ne le relance pas ici
+  // Aperçu en boucle sur la plage choisie, jusqu'à l'arrêt
+  useEffect(() => {
+    if (!playing || !data || data.previewEnd == null) return undefined;
+    const id = setInterval(() => {
+      try { if (player.currentTime >= data.previewEnd - 0.15) player.currentTime = data.previewStart || 0; } catch {}
+    }, 100);
+    return () => clearInterval(id);
+  }, [playing, data, player]);
   function togglePlay() {
     try {
+      if (!playing && data && data.previewStart != null && (player.currentTime < data.previewStart || player.currentTime >= data.previewEnd)) player.currentTime = data.previewStart;
       if (playing) player.pause(); else player.play();
       setPlaying(!playing);
     } catch {}
@@ -155,7 +164,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
               <Pressable onPress={togglePlay} style={s.thumbWide} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
-                <View style={s.playCircle}>{playing ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}</View>
+                <View style={s.playCircle}>{playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}</View>
               </Pressable>
               <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
                 placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
@@ -228,8 +237,8 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
-  thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'center' },
-  playCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+  thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8 },
+  playCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e6e0d2', overflow: 'hidden' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14 },
   rowLine: { borderTopWidth: 1, borderTopColor: '#efe9dc' },

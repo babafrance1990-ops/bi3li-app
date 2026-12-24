@@ -192,14 +192,12 @@ export default function ReelEditer() {
   const playerRef = useRef(player); playerRef.current = player;
   const rRef = useRef(range); rRef.current = range;
   const cueRef = useRef(cueC); cueRef.current = cueC;
-  // Curseur : suit la lecture (animé, sans re-rendre l'écran à chaque tick) ; l'heure n'est mise à jour qu'à la seconde
+  // Curseur : suit la position du lecteur (événement timeUpdate), déplacement lissé
   const headFrac = useRef(new Animated.Value(0)).current;
-  const [clock, setClock] = useState(0);
-  const clockRef = useRef(-1);
-  function showHead(sec) {
-    headFrac.setValue(Math.min(1, Math.max(0, sec / total)));
-    const whole = Math.floor(sec);
-    if (whole !== clockRef.current) { clockRef.current = whole; setClock(whole); }
+  function showHead(sec, smooth) {
+    const v = Math.min(1, Math.max(0, sec / total));
+    if (smooth) Animated.timing(headFrac, { toValue: v, duration: 120, useNativeDriver: false }).start();
+    else headFrac.setValue(v);
   }
   useEffect(() => { showHead(cueC); }, [cueC]);
   const headX = headFrac.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(1, tlW)] });
@@ -213,9 +211,13 @@ export default function ReelEditer() {
     return () => sub.remove();
   }, [player]);
   useEffect(() => {
+    try { player.timeUpdateEventInterval = 0.1; } catch {}
+    const sub = player.addListener('timeUpdate', (ev) => { if (focusedRef.current && player.playing) showHead(ev.currentTime, true); });
+    return () => sub.remove();
+  }, [player]);
+  useEffect(() => {
     const id = setInterval(() => {
       const p = playerRef.current;
-      if (p && p.playing && focusedRef.current) showHead(p.currentTime);
       if (!p || pausedRef.current || !focusedRef.current) return;
       const r = rRef.current;
       const c = cueRef.current;
@@ -395,7 +397,7 @@ export default function ReelEditer() {
     try { musicPlayer && musicPlayer.pause(); } catch {}
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     setPubData({
-      uri: String(uri), remote: null,
+      uri: String(uri), remote: null, previewStart: wStart, previewEnd: wEnd,
       upload: (onPct) => sendClip(String(uri), wStart, wEnd, onPct),
       makePoster: () => makePoster(String(uri), cueC).catch(() => ''),
       dur: len, start,
@@ -609,7 +611,6 @@ export default function ReelEditer() {
               </View>
               <Animated.View style={[s.cueHit, { transform: [{ translateX: Animated.add(headX, -18) }] }]} {...cuePan.panHandlers}>
                 <View style={s.cueLine} />
-                <View pointerEvents="none" style={s.headTagWrap}><View style={s.headTag}><Text style={s.headTagTxt}>{fmt(clock)}</Text></View></View>
               </Animated.View>
             </View>
             <View style={s.ruler}>
@@ -714,9 +715,6 @@ const s = StyleSheet.create({
   selTxt: { position: 'absolute', top: 0, width: 60, marginLeft: -30, textAlign: 'center', color: '#fff', fontSize: 12, fontWeight: '700' },
   ruler: { height: 16, marginTop: 4 },
   rulerTxt: { position: 'absolute', top: 0, width: 44, marginLeft: -22, textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: 11 },
-  headTagWrap: { position: 'absolute', top: -24, left: 18, width: 0, alignItems: 'center' },
-  headTag: { backgroundColor: '#111', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  headTagTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
   tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8 },
   tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#facc15', borderRadius: 6, backgroundColor: 'rgba(250,204,21,0.15)' },
