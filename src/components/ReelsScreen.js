@@ -17,7 +17,6 @@ import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
 import { takePrefetchedReels, takeWarmPlayer } from '../reelsPrefetch';
-import { clearReel, lastReel, markReel } from '../reelDiag';
 import { useLang } from '../i18n';
 import BackButton from './BackButton';
 import { colors } from '../theme';
@@ -76,7 +75,6 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     if (!active) { player.pause(); return; }
     const start = reel.start || 0, end = start + (reel.dur || 60);
     if (player.currentTime < start - 0.3 || player.currentTime >= end - 0.2) player.currentTime = start;
-    markReel('lecture ' + reel.id);
     player.play();
     // Bouclage sur la partie choisie
     const id = setInterval(() => { if (player.currentTime >= end - 0.2) player.currentTime = start; }, 250);
@@ -103,7 +101,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </>
       ) : (
         <>
-          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => { markReel('image affichée ' + reel.id); setReady(true); }} />
+          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
           {!isPhotos && !ready && (reel.poster ? <Image source={{ uri: mediaUrl(reel.poster) }} style={StyleSheet.absoluteFill} contentFit="contain" pointerEvents="none" /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
@@ -209,14 +207,6 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [screenFocus, setScreenFocus] = useState(true);
   useFocusEffect(useCallback(() => { setScreenFocus(true); return () => setScreenFocus(false); }, []));
   const { user, ready } = useAuth();
-  // Diagnostic : si la note de l'écran précédent existe, l'appli a planté pendant la lecture
-  useEffect(() => {
-    lastReel().then((s) => {
-      if (s) Alert.alert('Plantage précédent', 'Dernière étape : ' + s);
-      clearReel();
-    });
-    return () => { clearReel(); };
-  }, []);
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
