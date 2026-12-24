@@ -32,7 +32,7 @@ const VISIBILITY = [
 ];
 
 export default function ReelFinaliser() {
-  const { uri, remote: remoteParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, durations: rawDurations, draws: rawDraws, pstickers: rawPStk, tstyles: rawTStyles, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
+  const { uri, remote: remoteParam, poster: posterParam, overlaySize, overlayColor, dur, start, overlay, overlayPos, rotate, draw, kind, photos: rawPhotos, overlays: rawOverlays, durations: rawDurations, draws: rawDraws, pstickers: rawPStk, tstyles: rawTStyles, muted, speed, repeat, stickers: rawStickers } = useLocalSearchParams();
   const isPhotos = kind === 'photos';
   const { user } = useAuth();
   const { lang } = useLang();
@@ -150,7 +150,7 @@ export default function ReelFinaliser() {
       } else {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
-          video_id: url.split('/').pop(), dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
+          video_id: url.split('/').pop(), poster: posterParam ? String(posterParam) : '', dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
           caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music_start: Math.round(dm.start || 0), music_end: Math.round(dm.end || 0), music_vol: dm.vol == null ? 1 : dm.vol, rotate: Number(rotate) || 0, ad_id: adId, visible,
         });
       }

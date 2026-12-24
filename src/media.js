@@ -7,6 +7,8 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Video } from 'react-native-compressor';
 import { trim as trimVideo } from 'react-native-video-trim';
+import { createVideoPlayer } from 'expo-video';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { api } from './api';
 
 export const MAX_VIDEO_SEC = 120;
@@ -119,6 +121,31 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
   try { await AsyncStorage.removeItem(key); } catch {}
   onProgress?.(100);
   return '/api/videos/' + st.id;
+}
+
+// Image d'aperçu du reel (une image prise à la seconde choisie, 480 px, JPEG) → adresse /api/media/ID, ou '' si échec
+export async function makePoster(uri, sec) {
+  const p = createVideoPlayer(uri);
+  try {
+    if (p.status !== 'readyToPlay') {
+      await new Promise((res, rej) => {
+        const t = setTimeout(() => rej(new Error('timeout')), 15000);
+        const sub = p.addListener('statusChange', ({ status }) => {
+          if (status === 'readyToPlay') { clearTimeout(t); sub.remove(); res(); }
+          else if (status === 'error') { clearTimeout(t); sub.remove(); rej(new Error('err')); }
+        });
+      });
+    }
+    const [thumb] = await p.generateThumbnailsAsync(Math.max(0, Number(sec) || 0));
+    const ctx = ImageManipulator.manipulate(thumb);
+    ctx.resize({ width: 480 });
+    const img = await ctx.renderAsync();
+    const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+    const r = await api.uploadMedia('data:image/jpeg;base64,' + out.base64);
+    return (r && r.url) || '';
+  } finally {
+    try { p.release?.(); } catch {}
+  }
 }
 
 // Message vocal enregistré sur le téléphone → data URL comme sur le site (code « voiceBig » si trop lourd)

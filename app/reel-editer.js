@@ -356,12 +356,13 @@ export default function ReelEditer() {
         err.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(err.code || err.message || err).slice(0, 120) + ']');
       return;
     }
+    let poster = ''; try { poster = await makePoster(String(uri), cueC); } catch {} // image d'aperçu : sans elle, le reel reste sur la vignette actuelle
     setSending(false);
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
     router.push({
       pathname: '/reel-finaliser',
       params: {
-        uri: String(uri), remote: String(remote), dur: String(len), start: String(start),
+        uri: String(uri), remote: String(remote), poster, dur: String(len), start: String(start),
         overlay: overlay.trim(), overlayPos: JSON.stringify(pos), overlaySize: String(textSize), overlayColor: textColor, rotate: String(rot),
         draw: JSON.stringify(draw),
         muted: muted ? '1' : '0', speed: String(speed), repeat: repeat ? '1' : '0',

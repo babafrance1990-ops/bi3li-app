@@ -65,11 +65,12 @@ function ReelTile({ item, onPress, s }) {
   const { width: winW } = useWindowDimensions();
   const tileW = (winW - 10) / 3 - 2;
   const isPhotos = item.kind === 'photos' && item.photos?.[0];
-  const player = useVideoPlayer(isPhotos ? null : mediaUrl(item.video), (p) => { p.muted = true; p.loop = false; p.pause(); });
+  const hasPoster = !!item.poster;
+  const player = useVideoPlayer(isPhotos || hasPoster ? null : mediaUrl(item.video), (p) => { p.muted = true; p.loop = false; p.pause(); });
   // Vignette fixe : une image extraite de la vidéo (pas de lecture dans le profil)
   const [still, setStill] = useState(null);
   useEffect(() => {
-    if (!player || isPhotos) return undefined;
+    if (!player || isPhotos || hasPoster) return undefined;
     let alive = true;
     let done = false;
     const go = () => {
@@ -80,11 +81,13 @@ function ReelTile({ item, onPress, s }) {
     if (player.status === 'readyToPlay') go();
     const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay') go(); });
     return () => { alive = false; sub.remove(); };
-  }, [player, isPhotos]);
+  }, [player, isPhotos, hasPoster]);
   return (
     <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress}>
       {isPhotos
         ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        : hasPoster
+          ? <Image source={{ uri: mediaUrl(item.poster) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
         : still
           ? <Image source={still} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
           : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
