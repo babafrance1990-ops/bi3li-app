@@ -19,7 +19,6 @@ import WaLabel from '../../src/components/WaLabel';
 import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Phone, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ReelsScreen from '../../src/components/ReelsScreen';
-import { VideoView, useVideoPlayer } from 'expo-video';
 import ShareArrow from '../../src/components/ShareArrow';
 import { IconText } from '../../src/components/Icon';
 import { warmFirst } from '../../src/reelsPrefetch';
@@ -60,38 +59,19 @@ function ActBtn({ label, onPress, bg = '#EEF5F0', strong = false, children }) {
   );
 }
 
-// Vignette d'un reel : photo, ou première image de la vidéo (lecture coupée, son coupé)
+// Vignette d'un reel : photo, ou image d'aperçu. Sans image, case grise avec l'icône de lecture
+// (pas de lecteur vidéo par vignette : sur téléphone modeste, plusieurs lecteurs faisaient planter l'appli)
 function ReelTile({ item, onPress, s }) {
   // Largeur fixe : un tiers de l'écran (marges comprises), même sur la dernière ligne
   const { width: winW } = useWindowDimensions();
   const tileW = (winW - 10) / 3 - 2;
   const isPhotos = item.kind === 'photos' && item.photos?.[0];
-  const hasPoster = !!item.poster;
-  const player = useVideoPlayer(isPhotos || hasPoster ? null : mediaUrl(item.video), (p) => { p.muted = true; p.loop = false; p.pause(); });
-  // Vignette fixe : une image extraite de la vidéo (pas de lecture dans le profil)
-  const [still, setStill] = useState(null);
-  useEffect(() => {
-    if (!player || isPhotos || hasPoster) return undefined;
-    let alive = true;
-    let done = false;
-    const go = () => {
-      if (done) return;
-      done = true;
-      player.generateThumbnailsAsync(0.1).then((t) => { if (alive && t && t[0]) setStill(t[0]); }).catch(() => { done = false; });
-    };
-    if (player.status === 'readyToPlay') go();
-    const sub = player.addListener('statusChange', ({ status }) => { if (status === 'readyToPlay') go(); });
-    return () => { alive = false; sub.remove(); };
-  }, [player, isPhotos, hasPoster]);
+  const src = isPhotos ? item.photos[0] : item.poster || '';
   return (
     <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress}>
-      {isPhotos
-        ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
-        : hasPoster
-          ? <Image source={{ uri: mediaUrl(item.poster) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-        : still
-          ? <Image source={still} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-          : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
+      {src
+        ? <Image source={{ uri: mediaUrl(src) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+        : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
       {(item.views || 0) >= VIEWS_MIN && <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>}
     </Pressable>
   );
