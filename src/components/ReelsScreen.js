@@ -264,7 +264,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       .catch(() => {})
       .finally(() => setMoreBusy(false));
   }, [hasMore, moreBusy, list, tab, sellerId, q]);
-  useEffect(() => { if (ready && user) { setList(null); load(tab); } }, [ready, user, tab, load]);
+  useEffect(() => { if (ready) { setList(null); load(tab); } }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
 
@@ -336,12 +336,6 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
 
   let body;
   if (!ready) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
-  else if (!user) body = (
-    <View style={s.center}>
-      <Text style={s.empty}>{ar ? 'سجّل الدخول لمشاهدة الريلز' : 'Connecte-toi pour voir les reels'}</Text>
-      <Pressable style={s.btn} onPress={() => router.push('/connexion')}><Text style={s.btnText}>{ar ? 'تسجيل الدخول' : 'Se connecter'}</Text></Pressable>
-    </View>
-  );
   else if (list === null) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
   else if (!list.length) body = (
     <View style={s.center}>
