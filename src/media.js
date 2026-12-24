@@ -142,6 +142,8 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
 
 // Image d'aperçu du reel (une image prise à la seconde choisie, 480 px, JPEG) → adresse /api/media/ID, ou '' si échec
 export async function makePoster(uri, sec) {
+  // Étape notée : si l'image d'aperçu échoue, elle reste affichée à la prochaine ouverture de l'éditeur
+  await setStep('image : lecture');
   const p = createVideoPlayer(uri);
   try {
     if (p.status !== 'readyToPlay') {
@@ -153,12 +155,15 @@ export async function makePoster(uri, sec) {
         });
       });
     }
+    await setStep('image : miniature');
     const [thumb] = await p.generateThumbnailsAsync(Math.max(0, Number(sec) || 0));
     const ctx = ImageManipulator.manipulate(thumb);
     ctx.resize({ width: 480 });
     const img = await ctx.renderAsync();
     const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+    await setStep('image : envoi');
     const r = await api.uploadMedia('data:image/jpeg;base64,' + out.base64);
+    await clearStep();
     return (r && r.url) || '';
   } finally {
     try { p.release?.(); } catch {}
