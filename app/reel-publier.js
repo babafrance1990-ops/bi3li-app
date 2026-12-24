@@ -10,6 +10,7 @@ import BackButton from '../src/components/BackButton';
 import { useLang } from '../src/i18n';
 import { backOnlyHeader } from '../src/components/BackButton';
 import { colors, radius } from '../src/theme';
+import { startTiming, mark } from '../src/timing';
 
 const REEL_MAX_SEC = 60;
 const PHOTO_MAX = 10;
@@ -32,7 +33,9 @@ export default function ReelChoisir() {
     if (!perm.granted) { if (auto) router.back(); return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول من الإعدادات.' : 'Autorisez l’accès dans les réglages.'); }
     setBusy(true);
     try {
+      startTiming(); // chronomètre : départ au moment où le sélecteur s'ouvre
       const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      mark('sélecteur rendu');
       if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;

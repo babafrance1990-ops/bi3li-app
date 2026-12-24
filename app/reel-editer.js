@@ -21,6 +21,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { useLang } from '../src/i18n';
 import { colors } from '../src/theme';
 import { StickerView } from '../src/overlays';
+import { mark, getMarks, SHOW_TIMING } from '../src/timing';
 import { TextModeBar, TEXT_BAR_H, textStyleOf, useKeyboardHeight } from '../src/textMode';
 import ReelPublishSheet from '../src/components/ReelPublishSheet';
 
@@ -179,6 +180,10 @@ export default function ReelEditer() {
   }, [videoReady, uri]);
   const [frameReady, setFrameReady] = useState(false); // première image affichée
   useEffect(() => { setFrameReady(false); }, [uri]);
+  useEffect(() => { mark('éditeur monté'); }, []);
+  useEffect(() => { if (videoReady) mark('lecteur prêt'); }, [videoReady]);
+  useEffect(() => { if (frameReady) mark('première image'); }, [frameReady]);
+  useEffect(() => { if (thumbs.length === 8) mark('miniatures prêtes'); }, [thumbs.length]);
   useEffect(() => {
     setVideoReady(false);
     const ok = () => setVideoReady(true);
@@ -453,6 +458,7 @@ export default function ReelEditer() {
       {/* Barre du haut */}
       <View style={[s.topBar, editing && { display: 'none' }, { top: insets.top + 8, justifyContent: ar ? 'flex-end' : 'flex-start' }]} pointerEvents="box-none">
         <BackButton />
+        {SHOW_TIMING ? <Text pointerEvents="none" style={s.timingTxt}>{getMarks()}</Text> : null}
       </View>
 
       <Modal visible={libOpen} transparent animationType="slide" onRequestClose={closeLib}>
@@ -702,6 +708,7 @@ const s = StyleSheet.create({
   toolBtn: { minWidth: 48, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   toolTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   overlay: { color: '#fff', fontSize: 28, fontWeight: '800', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
+  timingTxt: { position: 'absolute', top: 110, left: 12, right: 12, zIndex: 6, color: '#fff', fontSize: 11, backgroundColor: 'rgba(0,0,0,0.6)', padding: 6, borderRadius: 6 },
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   topRight: { flexDirection: 'row', gap: 10 },
   round: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center' },
