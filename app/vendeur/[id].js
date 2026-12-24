@@ -86,8 +86,8 @@ function ReelTile({ item, onPress, s }) {
       {isPhotos
         ? <Image source={{ uri: mediaUrl(item.photos[0]) }} style={StyleSheet.absoluteFill} contentFit="cover" />
         : still
-          ? <Image source={still} style={StyleSheet.absoluteFill} contentFit="cover" />
-          : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1f2937' }]} />}
+          ? <Image source={still} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+          : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
       {(item.views || 0) >= VIEWS_MIN && <View style={s.reelViews}><Play size={10} color="#fff" fill="#fff" /><Text style={s.reelViewsTxt}>{fmtViews(item.views)}</Text></View>}
     </Pressable>
   );
