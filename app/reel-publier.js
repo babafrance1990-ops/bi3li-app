@@ -23,7 +23,8 @@ export default function ReelChoisir() {
   const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
   const auto = false; // Publier affiche maintenant le choix vidéo / photos / texte
   const cameraMode = autoSource === 'camera'; // icône caméra : choisir entre filmer et prendre une photo
-  const opts = { mediaTypes: ['videos'], videoMaxDuration: 600, videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720 };
+  // Pas de conversion ici : la vidéo originale s'ouvre tout de suite dans l'éditeur (la compression se fait à la publication)
+  const opts = { mediaTypes: ['videos'], videoMaxDuration: 600 };
 
   async function take(source) {
     if (busy) return;
