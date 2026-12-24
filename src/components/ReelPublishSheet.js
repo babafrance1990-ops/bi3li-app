@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -35,6 +35,12 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
+  const [kb, setKb] = useState(0); // hauteur du clavier : la feuille remonte au-dessus
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', (e) => setKb(e.endCoordinates ? e.endCoordinates.height : 0));
+    const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
+    return () => { a.remove(); b.remove(); };
+  }, []);
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -135,7 +141,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </View>
           </View>
         ) : null}
-        <Animated.View style={[s.sheet, { transform: [{ translateY: dragY }] }]}>
+        <Animated.View style={[s.sheet, { transform: [{ translateY: dragY }], marginBottom: kb }]}>
           <View {...pan.panHandlers}>
           <View style={s.grab} />
           <View style={s.head}>
@@ -147,15 +153,13 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
-            <View style={s.top}>
-              <Pressable onPress={togglePlay} style={s.thumb} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
-                {playing ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}
+            <View style={{ marginBottom: 14 }}>
+              <Pressable onPress={togglePlay} style={s.thumbWide} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+                <View style={s.playCircle}>{playing ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}</View>
               </Pressable>
-              <View style={{ flex: 1 }}>
-                <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
-                  placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
-                <Text style={s.count}>{caption.length}/200</Text>
-              </View>
+              <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
+                placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
+              <Text style={s.count}>{caption.length}/200</Text>
             </View>
 
             <View style={s.card}>
@@ -224,8 +228,8 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
-  top: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 14 },
-  thumb: { width: 56, height: 96, borderRadius: 10, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'center' },
+  thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'center' },
+  playCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e6e0d2', overflow: 'hidden' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14 },
   rowLine: { borderTopWidth: 1, borderTopColor: '#efe9dc' },
