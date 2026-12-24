@@ -345,13 +345,13 @@ export default function ReelEditer() {
     setSending(true); setUpPct(0);
     // Pendant l'envoi : plus de lecture ni de son (vidéo et musique), sinon le son continue sans image
     pausedRef.current = true;
-    try { player.pause(); player.muted = true; } catch {}
+    try { player.pause(); player.muted = true; player.replace(null); } catch {} // vide le lecteur : moins de mémoire pendant l'envoi
     try { musicPlayer && musicPlayer.pause(); } catch {}
     let remote;
     try { remote = await sendClip(String(uri), wStart, wEnd); }
     catch (err) {
       setSending(false);
-      try { player.muted = muted; } catch {} // le son revient ; la lecture reprend au bouton Play
+      try { player.replace(String(uri)); player.muted = muted; } catch {} // l'aperçu revient ; la lecture reprend au bouton Play
       Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
         err.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(err.code || err.message || err).slice(0, 120) + ']');
       return;
