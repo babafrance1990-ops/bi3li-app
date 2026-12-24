@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -35,6 +35,8 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
+  const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
+  useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
   const [failed, setFailed] = useState(false);
   const remoteRef = useRef(null); // adresse de la vidéo déjà envoyée : un nouvel essai ne la renvoie pas
 
@@ -111,8 +113,10 @@ export default function ReelPublishSheet({ data, player, onClose }) {
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
           <View style={s.progWrap} pointerEvents="none">
-            <Text style={s.progTxt}>{pct > 0 ? (ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`) : (ar ? 'جارٍ تحضير الفيديو' : 'Préparation de la vidéo')}</Text>
-            <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
+            <Text style={s.progTxt} accessibilityLiveRegion="polite">{pct <= 0 ? (ar ? 'جارٍ تحضير الفيديو' : 'Préparation de la vidéo') : pct >= 100 ? (ar ? 'جارٍ النشر…' : 'Publication…') : (ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`)}</Text>
+            <View style={s.progBar}>
+              <Animated.View style={[s.progFill, { width: anim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} />
+            </View>
           </View>
         ) : null}
         <View style={s.sheet}>
@@ -212,7 +216,7 @@ const s = StyleSheet.create({
   summary: { fontSize: 12, color: '#6b7280', textAlign: 'center', marginBottom: 10 },
   btn: { height: 52, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   btnTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  progWrap: { position: 'absolute', top: 70, left: 20, right: 20, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 14, padding: 12, gap: 8 },
+  progWrap: { position: 'absolute', top: 56, left: 20, right: 20, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 14, padding: 12, gap: 8 },
   progTxt: { color: '#fff', fontSize: 13, fontWeight: '700', textAlign: 'center' },
   progBar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
   progFill: { height: 6, backgroundColor: '#fff', borderRadius: 3 },
