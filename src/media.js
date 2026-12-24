@@ -61,6 +61,18 @@ async function cutWindow(uri, startSec, endSec) {
   }
 }
 
+// Journal local : dernière étape atteinte pendant l'envoi (si l'appli se ferme, on la retrouve au redémarrage)
+const STEP_KEY = 'bi3li_step';
+export async function setStep(s) {
+  try { await AsyncStorage.setItem(STEP_KEY, JSON.stringify({ s, at: Date.now() })); } catch {}
+}
+export async function clearStep() {
+  try { await AsyncStorage.removeItem(STEP_KEY); } catch {}
+}
+export async function lastStep() {
+  try { return JSON.parse((await AsyncStorage.getItem(STEP_KEY)) || 'null'); } catch { return null; }
+}
+
 // Clé de reprise : une vidéo envoyée à moitié peut repartir là où elle s'était arrêtée (après fermeture de l'appli)
 const UPL_TTL = 50 * 60 * 1000; // le serveur supprime les envois inachevés après 1 h
 async function loadUpl(key) {
@@ -76,13 +88,14 @@ async function prepareUpload(uri, fullSec, win) {
   let cut = uri;
   if (win && win.end > win.start) {
     const s = Math.round(win.start), e = Math.round(win.end);
-    if (s > 0 || e < full) cut = await cutWindow(uri, s, e);
+    if (s > 0 || e < full) { await setStep('découpe'); cut = await cutWindow(uri, s, e); }
   } else if (full > KEEP_SEC) {
-    cut = await cutWindow(uri, 0, KEEP_SEC);
+    await setStep('découpe'); cut = await cutWindow(uri, 0, KEEP_SEC);
   }
   // Android : un clip de 60 s ou moins est envoyé sans compression (sauf si plus de 20 Mo)
   const clipSec = win && win.end > win.start ? win.end - win.start : Math.min(full, KEEP_SEC);
   if (Platform.OS !== 'android' || clipSec > KEEP_SEC || !(Number(new File(cut).size) <= MAX_VIDEO_BYTES)) {
+    await setStep('compression');
     return compressVideo(cut);
   }
   return cut;
@@ -92,12 +105,14 @@ async function prepareUpload(uri, fullSec, win) {
 // Envoi par morceaux, reprise possible si l'appli a été fermée pendant l'envoi.
 export async function uploadVideo(uri, onProgress, fullSec, win) {
   const key = 'bi3li_upl:' + String(uri) + ':' + (win ? Math.round(win.start) + '-' + Math.round(win.end) : 'def');
+  await setStep('préparation');
   let st = await loadUpl(key);
   const resumed = !!(st && Date.now() - st.at < UPL_TTL && new File(st.small).exists);
   if (!resumed) {
     const small = await prepareUpload(uri, fullSec, win);
     const size = Number(new File(small).size) || 0;
     if (size > MAX_VIDEO_BYTES) throw codeErr('big');
+    await setStep('création de l\'envoi');
     const d = await api.videoStart('video/mp4', size);
     st = { id: d.id, n: d.n, chunk: d.chunk, small, sent: 0, at: Date.now() };
     await saveUpl(key, st);
@@ -107,6 +122,7 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
     h.offset = st.sent * st.chunk;
     for (let i = st.sent; i < st.n; i++) {
       onProgress?.(Math.round((i / st.n) * 100));
+      await setStep('morceau ' + (i + 1) + ' sur ' + st.n);
       await api.videoChunk(st.id, i, await h.readBytes(st.chunk));
       st.sent = i + 1;
       await saveUpl(key, st);
@@ -119,6 +135,7 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
     try { h.close(); } catch {}
   }
   try { await AsyncStorage.removeItem(key); } catch {}
+  await clearStep();
   onProgress?.(100);
   return '/api/videos/' + st.id;
 }

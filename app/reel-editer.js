@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Search, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
-import { musicDataUrl, uploadVideo } from '../src/media';
+import { musicDataUrl, uploadVideo, lastStep, clearStep } from '../src/media';
 import { clearDraft, getDraft, setMusic } from '../src/reelDraft';
 import BackButton from '../src/components/BackButton';
 import * as DocumentPicker from 'expo-document-picker';
@@ -77,6 +77,14 @@ export default function ReelEditer() {
 
   // L'aperçu se lit dans le fichier du téléphone ; la minute choisie n'est envoyée qu'au bouton « Suivant »
   const [sending, setSending] = useState(false);
+  // Si l'appli s'est fermée pendant un envoi, on affiche la dernière étape atteinte (diagnostic)
+  useEffect(() => {
+    lastStep().then((st) => {
+      if (!st || Date.now() - st.at > 30 * 60 * 1000) return;
+      Alert.alert('Envoi précédent interrompu', 'Dernière étape atteinte : ' + st.s);
+      clearStep();
+    });
+  }, []);
   const [upPct, setUpPct] = useState(0);
   const player = useVideoPlayer(uri ? String(uri) : null, (p) => { p.loop = false; p.muted = false; p.play(); });
   useEffect(() => { try { player.muted = muted; } catch {} }, [player, muted]);
@@ -350,6 +358,7 @@ export default function ReelEditer() {
     let remote;
     try { remote = await sendClip(String(uri), wStart, wEnd); }
     catch (err) {
+      await clearStep();
       setSending(false);
       try { player.replace(String(uri)); player.muted = muted; } catch {} // l'aperçu revient ; la lecture reprend au bouton Play
       Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
