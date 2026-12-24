@@ -1,12 +1,13 @@
 // Page d'un vendeur ou d'une boutique : identité, note, abonnés, « répond vite », boutique (adresse, horaires),
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api, mediaUrl } from '../../src/api';
+import { makePoster } from '../../src/media';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
 import { useLang } from '../../src/i18n';
@@ -100,6 +101,22 @@ export default function Vendeur() {
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
+  // Anciens reels sans image d'aperçu : créée une seule fois, par le téléphone de l'auteur (un reel à la fois)
+  const postersDone = useRef(false);
+  useEffect(() => {
+    if (postersDone.current || !reels || !u || !user || user.id !== u.id) return;
+    const todo = reels.filter((r) => r.kind !== 'photos' && r.video && !r.poster);
+    if (!todo.length) return;
+    postersDone.current = true;
+    (async () => {
+      for (const r of todo) {
+        try {
+          const p = await makePoster(mediaUrl(r.video), r.start || 0);
+          if (p) await api.reelPoster(r.id, p);
+        } catch {}
+      }
+    })();
+  }, [reels, u, user]);
   const load = useCallback(() => {
     api.user(id).then((r) => setU(r.user)).catch(() => setU(false));
     api.userReviews(id).then((r) => setReviews(r.reviews || [])).catch(() => {});
