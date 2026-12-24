@@ -10,7 +10,7 @@ let cache = null; // { userId, at, promise }
 let warm = null; // { id, player } : première vidéo chargée d'avance, reprise par le premier reel affiché
 
 // Prépare la première vidéo (sans la lancer) : elle commence à se charger tout de suite
-function warmFirst(reel) {
+export function warmFirst(reel) {
   if (!reel || !reel.video || reel.kind === 'photos') return;
   if (warm && warm.id === reel.id) return;
   try { if (warm) warm.player.release(); } catch {}

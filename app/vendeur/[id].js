@@ -22,6 +22,7 @@ import ReelsScreen from '../../src/components/ReelsScreen';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import ShareArrow from '../../src/components/ShareArrow';
 import { IconText } from '../../src/components/Icon';
+import { warmFirst } from '../../src/reelsPrefetch';
 
 const T = {
   fr: {
@@ -368,7 +369,7 @@ export default function Vendeur() {
         renderItem={({ item, index }) => tab === 'ads'
           ? <AdCard ad={item} list={ads} compact />
           : (
-            <ReelTile item={item} onPress={() => setReelsOpen(index)} s={s} />
+            <ReelTile item={item} onPress={() => { warmFirst(item); setReelsOpen(index); }} s={s} />
           )}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListHeaderComponent={header}
