@@ -35,6 +35,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
+  const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
   const dragY = useRef(new Animated.Value(0)).current; // position de la feuille pendant le glissement
@@ -56,7 +57,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const remoteRef = useRef(null); // adresse de la vidéo déjà envoyée : un nouvel essai ne la renvoie pas
 
   // Nouvelle feuille : on repart à zéro
-  useEffect(() => { remoteRef.current = null; setPct(0); setFailed(false); setPlaying(false); dragY.setValue(0); }, [data]);
+  useEffect(() => { remoteRef.current = null; setPct(0); setFailed(false); setPlaying(false); setOpen(null); dragY.setValue(0); }, [data]);
 
   useEffect(() => {
     if (!user) return;
@@ -146,48 +147,60 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
-            <Pressable onPress={togglePlay} style={s.preview} accessibilityRole="button">
-              <View style={s.previewBtn}>{playing ? <Pause size={16} color="#fff" /> : <Play size={16} color="#fff" />}</View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.previewTitle}>{ar ? 'المعاينة' : 'Aperçu'}</Text>
-                <Text style={s.previewSub}>{playing ? (ar ? 'قيد التشغيل' : 'En lecture') : (ar ? 'متوقفة مؤقتاً' : 'En pause')}</Text>
-              </View>
-            </Pressable>
-
-            <Text style={s.label}>{ar ? 'الوصف' : 'Légende'}</Text>
-            <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
-              placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende (facultatif)'} placeholderTextColor="#9ca3af" />
-            <Text style={s.count}>{caption.length}/200</Text>
-
-            <Text style={s.label}>{ar ? 'مدة الظهور' : 'Visible pendant'}</Text>
-            <Segments items={VISIBILITY} value={visible} onChange={setVisible} />
-
-            <Text style={s.label}>{ar ? 'من يمكنه المشاهدة' : 'Qui peut voir'}</Text>
-            <Segments items={AUDIENCE} value={audience} onChange={setAudience} />
-
-            <Text style={s.label}>{ar ? 'ربط بإعلان' : 'Annonce liée'}</Text>
-            {!user ? null : ads.length === 0 ? (
-              <Pressable style={s.emptyCard} onPress={() => router.push('/(tabs)/deposer')}>
-                <Text style={s.emptyTitle}>{ar ? 'لا توجد إعلانات بعد' : 'Aucune annonce'}</Text>
-                <Text style={s.emptySub}>{ar ? 'أضف إعلاناً لربطه بالريل' : 'Déposer une annonce pour la lier à ce reel'}</Text>
+            <View style={s.top}>
+              <Pressable onPress={togglePlay} style={s.thumb} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+                {playing ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}
               </Pressable>
-            ) : (
-              <View style={s.adList}>
-                {ads.map((a, i) => {
-                  const on = adId === a.id;
-                  return (
-                    <Pressable key={a.id} onPress={() => setAdId(on ? null : a.id)} style={[s.adRow, i > 0 && s.adRowBorder]} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                      <Text numberOfLines={1} style={[s.adTxt, on && s.adTxtOn]}>{a.title || a.id}</Text>
-                      <View style={[s.radio, on && s.radioOn]}>{on ? <Check size={12} color="#fff" /> : null}</View>
-                    </Pressable>
-                  );
-                })}
+              <View style={{ flex: 1 }}>
+                <TextInput style={s.input} value={caption} onChangeText={setCaption} maxLength={200} multiline
+                  placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
+                <Text style={s.count}>{caption.length}/200</Text>
               </View>
-            )}
+            </View>
+
+            <View style={s.card}>
+              <Pressable style={s.row} onPress={() => setOpen(open === 'visible' ? null : 'visible')} accessibilityRole="button">
+                <Text style={s.rowLabel}>{ar ? 'مدة الظهور' : 'Visible'}</Text>
+                <Text style={s.rowVal}>{(() => { const o = VISIBILITY.find((v) => v.key === visible); return o ? (ar ? o.ar : o.fr) : ''; })()}  ›</Text>
+              </Pressable>
+              {open === 'visible' ? <View style={s.rowOpen}><Segments items={VISIBILITY} value={visible} onChange={(v) => { setVisible(v); setOpen(null); }} /></View> : null}
+
+              <Pressable style={[s.row, s.rowLine]} onPress={() => setOpen(open === 'audience' ? null : 'audience')} accessibilityRole="button">
+                <Text style={s.rowLabel}>{ar ? 'من يمكنه المشاهدة' : 'Qui peut voir'}</Text>
+                <Text style={s.rowVal}>{(() => { const o = AUDIENCE.find((v) => v.key === audience); return o ? (ar ? o.ar : o.fr) : ''; })()}  ›</Text>
+              </Pressable>
+              {open === 'audience' ? <View style={s.rowOpen}><Segments items={AUDIENCE} value={audience} onChange={(v) => { setAudience(v); setOpen(null); }} /></View> : null}
+
+              <Pressable style={[s.row, s.rowLine]} onPress={() => setOpen(open === 'ad' ? null : 'ad')} accessibilityRole="button">
+                <Text style={s.rowLabel}>{ar ? 'ربط بإعلان' : 'Annonce liée'}</Text>
+                <Text style={s.rowVal}>{(ads.find((a) => a.id === adId) || {}).title || (ar ? 'بدون' : 'Aucune')}  ›</Text>
+              </Pressable>
+              {open === 'ad' ? (
+                <View style={s.rowOpen}>
+                  {!user ? null : ads.length === 0 ? (
+                    <Pressable style={s.emptyCard} onPress={() => router.push('/(tabs)/deposer')}>
+                      <Text style={s.emptyTitle}>{ar ? 'لا توجد إعلانات بعد' : 'Aucune annonce'}</Text>
+                      <Text style={s.emptySub}>{ar ? 'أضف إعلاناً لربطه بالريل' : 'Déposer une annonce pour la lier à ce reel'}</Text>
+                    </Pressable>
+                  ) : (
+                    <View style={s.adList}>
+                      {ads.map((a, i) => {
+                        const on = adId === a.id;
+                        return (
+                          <Pressable key={a.id} onPress={() => { setAdId(on ? null : a.id); setOpen(null); }} style={[s.adRow, i > 0 && s.adRowBorder]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                            <Text numberOfLines={1} style={[s.adTxt, on && s.adTxtOn]}>{a.title || a.id}</Text>
+                            <View style={[s.radio, on && s.radioOn]}>{on ? <Check size={12} color="#fff" /> : null}</View>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  )}
+                </View>
+              ) : null}
+            </View>
           </ScrollView>
 
           <View style={s.footer}>
-            <Text numberOfLines={1} style={s.summary}>{summary}</Text>
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={publish} disabled={busy} accessibilityRole="button">
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'إعادة المحاولة' : 'Réessayer') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
             </Pressable>
@@ -211,6 +224,14 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  top: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 14 },
+  thumb: { width: 56, height: 96, borderRadius: 10, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e6e0d2', overflow: 'hidden' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14 },
+  rowLine: { borderTopWidth: 1, borderTopColor: '#efe9dc' },
+  rowLabel: { fontSize: 15, color: '#1d2b24', fontWeight: '500' },
+  rowVal: { fontSize: 14, color: '#6b7280' },
+  rowOpen: { paddingHorizontal: 14, paddingBottom: 14 },
   label: { fontSize: 13, fontWeight: '700', color: '#1d2b24', marginTop: 16, marginBottom: 8, textAlign: 'center' },
   input: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e6e0d2', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: '#111', minHeight: 48, textAlign: 'center' },
   count: { alignSelf: 'flex-end', fontSize: 11, color: '#9ca3af', marginTop: 4 },
