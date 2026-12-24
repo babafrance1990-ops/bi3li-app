@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -37,11 +37,26 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [pct, setPct] = useState(0);
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
+  const dragY = useRef(new Animated.Value(0)).current; // position de la feuille pendant le glissement
+  const dragRef = useRef({}); dragRef.current = { busy, onClose };
+  const pan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => { if (g.dy > 0) dragY.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => {
+      const { busy: isBusy, onClose: close } = dragRef.current;
+      if (!isBusy && (g.dy > 120 || g.vy > 0.8)) {
+        Animated.timing(dragY, { toValue: 700, duration: 180, useNativeDriver: true }).start(() => { dragY.setValue(0); close(); });
+      } else {
+        Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
+      }
+    },
+    onPanResponderTerminate: () => { Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start(); },
+  })).current;
   const [failed, setFailed] = useState(false);
   const remoteRef = useRef(null); // adresse de la vidéo déjà envoyée : un nouvel essai ne la renvoie pas
 
   // Nouvelle feuille : on repart à zéro
-  useEffect(() => { remoteRef.current = null; setPct(0); setFailed(false); setPlaying(false); }, [data]);
+  useEffect(() => { remoteRef.current = null; setPct(0); setFailed(false); setPlaying(false); dragY.setValue(0); }, [data]);
 
   useEffect(() => {
     if (!user) return;
@@ -119,13 +134,15 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </View>
           </View>
         ) : null}
-        <View style={s.sheet}>
+        <Animated.View style={[s.sheet, { transform: [{ translateY: dragY }] }]}>
+          <View {...pan.panHandlers}>
           <View style={s.grab} />
           <View style={s.head}>
             <Text style={s.title}>{ar ? 'نشر الريل' : 'Publier le reel'}</Text>
             <Pressable onPress={onClose} style={s.close} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} hitSlop={8}>
               <X size={18} color="#1d2b24" />
             </Pressable>
+          </View>
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
@@ -175,7 +192,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'إعادة المحاولة' : 'Réessayer') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -194,8 +211,8 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
-  label: { fontSize: 13, fontWeight: '700', color: '#1d2b24', marginTop: 16, marginBottom: 8 },
-  input: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e6e0d2', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: '#111', minHeight: 48 },
+  label: { fontSize: 13, fontWeight: '700', color: '#1d2b24', marginTop: 16, marginBottom: 8, textAlign: 'center' },
+  input: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e6e0d2', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: '#111', minHeight: 48, textAlign: 'center' },
   count: { alignSelf: 'flex-end', fontSize: 11, color: '#9ca3af', marginTop: 4 },
   segWrap: { flexDirection: 'row', backgroundColor: '#ece6d8', borderRadius: 12, padding: 3, gap: 3 },
   seg: { flex: 1, height: 36, borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
