@@ -1,6 +1,6 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
@@ -34,6 +34,12 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [pct, setPct] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const remoteRef = useRef(null); // adresse de la vidéo déjà envoyée : un nouvel essai ne la renvoie pas
+
+  // Nouvelle feuille : on repart à zéro
+  useEffect(() => { remoteRef.current = null; setPct(0); setFailed(false); setPlaying(false); }, [data]);
 
   useEffect(() => {
     if (!user) return;
@@ -54,11 +60,17 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
   async function publish() {
     if (busy || !data) return;
-    setBusy(true);
+    setBusy(true); setFailed(false); setPct(0);
     try {
+      if (!remoteRef.current) {
+        // Pendant l'envoi : plus de lecture ni de son, sinon le son continue sans image
+        try { player.pause(); player.muted = true; player.replace(null); } catch {}
+        remoteRef.current = await data.upload((p) => setPct(p));
+      }
+      const poster = await data.makePoster();
       const m = getDraft().music || {};
       await api.reelAdd({
-        video_id: String(data.remote).split('/').pop(), poster: data.poster || '', dur_sec: Math.round(Number(data.dur) || 60), start_sec: Math.round(Number(data.start) || 0),
+        video_id: String(remoteRef.current).split('/').pop(), poster: poster || '', dur_sec: Math.round(Number(data.dur) || 60), start_sec: Math.round(Number(data.start) || 0),
         caption: caption.trim(), overlay: String(data.overlay || ''), overlay_size: Number(data.overlaySize) || 1, overlay_color: data.overlayColor || '#ffffff',
         overlay_pos: data.overlayPos || null, draw: data.draw && data.draw.length ? data.draw : null,
         muted: !!data.muted, speed: Number(data.speed) || 1, repeat: data.repeat !== false, stickers: data.stickers || [],
@@ -71,8 +83,11 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       router.dismissAll();
       router.replace('/(tabs)/reels');
     } catch (e) {
-      Alert.alert(ar ? 'تعذّر النشر' : 'Publication impossible',
-        e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.'));
+      // La feuille reste ouverte avec ses réglages : on peut réessayer sans tout refaire
+      setFailed(true);
+      try { player.replace(data.uri); player.muted = !!data.muted; } catch {}
+      Alert.alert(ar ? 'تعذّر النشر' : 'Publication interrompue',
+        e && e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion, puis réessayez.'));
     } finally { setBusy(false); }
   }
 
@@ -93,7 +108,13 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   return (
     <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
       <View style={s.backdrop}>
-        <Pressable style={s.fill} onPress={onClose} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
+        <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
+        {busy ? (
+          <View style={s.progWrap} pointerEvents="none">
+            <Text style={s.progTxt}>{pct > 0 ? (ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`) : (ar ? 'جارٍ تحضير الفيديو' : 'Préparation de la vidéo')}</Text>
+            <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
+          </View>
+        ) : null}
         <View style={s.sheet}>
           <View style={s.grab} />
           <View style={s.head}>
@@ -147,7 +168,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           <View style={s.footer}>
             <Text numberOfLines={1} style={s.summary}>{summary}</Text>
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={publish} disabled={busy} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{ar ? 'نشر الريل' : 'Publier le reel'}</Text>}
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'إعادة المحاولة' : 'Réessayer') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
             </Pressable>
           </View>
         </View>
@@ -191,4 +212,8 @@ const s = StyleSheet.create({
   summary: { fontSize: 12, color: '#6b7280', textAlign: 'center', marginBottom: 10 },
   btn: { height: 52, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   btnTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  progWrap: { position: 'absolute', top: 70, left: 20, right: 20, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 14, padding: 12, gap: 8 },
+  progTxt: { color: '#fff', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  progBar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+  progFill: { height: 6, backgroundColor: '#fff', borderRadius: 3 },
 });

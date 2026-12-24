@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { preparePhoto } from '../src/photos';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -155,6 +156,27 @@ export default function ReelEditer() {
   }, [player]));
   // Aperçu noir : on n'affiche la vidéo qu'une fois le fichier prêt (le son marchait déjà), et on la remonte à chaque nouvelle vidéo
   const [videoReady, setVideoReady] = useState(false);
+  // Bande jaune : quelques images de la vidéo, générées en local et affichées au fur et à mesure
+  const [thumbs, setThumbs] = useState([]);
+  useEffect(() => {
+    setThumbs([]);
+    if (!videoReady || !uri || !total) return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const n = 8;
+        const times = Array.from({ length: n }, (_, i) => (total * (i + 0.5)) / n);
+        const list = await player.generateThumbnailsAsync(times);
+        for (const t of list) {
+          if (!alive) return;
+          const img = await ImageManipulator.manipulate(t).resize({ width: 160 }).renderAsync();
+          const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.6 });
+          if (alive) setThumbs((cur) => [...cur, out.uri]);
+        }
+      } catch {}
+    })();
+    return () => { alive = false; };
+  }, [videoReady, uri]);
   const [frameReady, setFrameReady] = useState(false); // première image affichée
   useEffect(() => { setFrameReady(false); }, [uri]);
   useEffect(() => {
@@ -336,9 +358,9 @@ export default function ReelEditer() {
   }
 
   // Envoi de la minute choisie (avec 3 essais) ; renvoie l'adresse /api/videos/ID
-  async function sendClip(src, s, e) {
+  async function sendClip(src, s, e, onPct = (p) => setUpPct(p)) {
     for (let tries = 1; ; tries++) {
-      try { return await uploadVideo(src, (p) => setUpPct(p), Number(full) || total, { start: s, end: e }); }
+      try { return await uploadVideo(src, onPct, Number(full) || total, { start: s, end: e }); }
       catch (err) {
         if (err.code === 'big' || tries >= 3) throw err;
         await new Promise((r) => setTimeout(r, 1500));
@@ -354,28 +376,16 @@ export default function ReelEditer() {
     const wStart = Math.round(range.start), wEnd = Math.round(range.end);
     const start = Math.max(0, Math.round(cueC - wStart)); // position du début du reel dans la minute envoyée
     const len = Math.max(MIN_SEC, Math.round(range.end - cueC));
-    setSending(true); setUpPct(0);
-    // Pendant l'envoi : plus de lecture ni de son (vidéo et musique), sinon le son continue sans image
+    // Rien n'est envoyé ici : la feuille s'ouvre tout de suite, l'envoi part au bouton « Publier »
     pausedRef.current = true;
-    try { player.pause(); player.muted = true; player.replace(null); } catch {} // vide le lecteur : moins de mémoire pendant l'envoi
+    try { player.pause(); } catch {}
     try { musicPlayer && musicPlayer.pause(); } catch {}
-    let remote;
-    try { remote = await sendClip(String(uri), wStart, wEnd); }
-    catch (err) {
-      await clearStep();
-      setSending(false);
-      try { player.replace(String(uri)); player.muted = muted; } catch {} // l'aperçu revient ; la lecture reprend au bouton Play
-      Alert.alert(ar ? 'تعذّر رفع الفيديو' : 'Envoi impossible',
-        err.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقّق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion puis réessayez.') + ' [' + String(err.code || err.message || err).slice(0, 120) + ']');
-      return;
-    }
-    let poster = ''; try { poster = await makePoster(String(uri), cueC); } catch {} // image d'aperçu : sans elle, le reel reste sur la vignette actuelle
-    setSending(false);
     const draw = strokes.map((st) => ({ c: st.c, w: st.w, p: st.p.map((q) => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]) }));
-    // La vidéo reste à l'arrêt pendant le choix de la durée ; le bouton de la feuille la relance
-    try { player.replace(String(uri)); player.muted = !!muted; player.pause(); } catch {}
     setPubData({
-      remote: String(remote), poster, dur: len, start,
+      uri: String(uri), remote: null,
+      upload: (onPct) => sendClip(String(uri), wStart, wEnd, onPct),
+      makePoster: () => makePoster(String(uri), cueC).catch(() => ''),
+      dur: len, start,
       overlay: overlay.trim(), overlayPos: pos, overlaySize: textSize, overlayColor: textColor, rotate: rot,
       draw, muted: !!muted, speed, repeat: !!repeat,
       stickers: stickers.map((t) => ({ u: t.u, x: Math.round(t.x * 1000) / 1000, y: Math.round(t.y * 1000) / 1000, s: t.s })),
@@ -572,6 +582,9 @@ export default function ReelEditer() {
               <Text style={s.timeTxt}>{fmt(range.end)}</Text>
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)}>
+              <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', borderRadius: 8, overflow: 'hidden' }]} pointerEvents="none">
+                {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ flex: 1, height: '100%' }} contentFit="cover" />)}
+              </View>
               <View style={s.tlDim} />
               <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
                 <View style={s.handle} {...startPan.panHandlers} />
@@ -600,7 +613,7 @@ export default function ReelEditer() {
           </View>
         </View>
       )}
-      <ReelPublishSheet data={pubData} player={player} onClose={() => setPubData(null)} />
+      <ReelPublishSheet data={pubData} player={player} onClose={() => { setPubData(null); pausedRef.current = false; }} />
     </View>
   );
 }
