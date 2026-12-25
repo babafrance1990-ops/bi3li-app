@@ -100,6 +100,7 @@ export default function Vendeur() {
   const [tab, setTab] = useState(startTab === 'reels' ? 'reels' : 'ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false); // menu « Plus » : message, appel, partage
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
   // Anciens reels sans image d'aperçu : créée une seule fois, par le téléphone de l'auteur (un reel à la fois)
   const postersDone = useRef(false);
@@ -254,27 +255,38 @@ export default function Vendeur() {
               {u.following ? <UserCheck size={22} color={colors.primaryDark} /> : <UserPlus size={22} color="#fff" />}
             </ActBtn>
           )}
-          {!me && (
-            <ActBtn label={t('msgShort')} onPress={() => setContactOpen(true)}>
-              <MessageCircle size={22} color={colors.primaryDark} />
-            </ActBtn>
-          )}
-          {!me && !!contactPhone && (
-            <ActBtn label={t('callB')} onPress={callSeller}>
-              <Phone size={22} color={colors.primaryDark} />
-            </ActBtn>
-          )}
           {shop && !!shop.wa && (
             <ActBtn label={t('waShort')} bg={colors.whatsapp} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
               <Ionicons name="logo-whatsapp" size={24} color="#fff" />
             </ActBtn>
           )}
-          {shareLink && (
-            <ActBtn label={t('shareShort')} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}>
-              <ShareArrow size={22} color={colors.primaryDark} />
+          {(!me || !!contactPhone || !!shareLink) && (
+            <ActBtn label={lang === 'ar' ? 'المزيد' : 'Plus'} onPress={() => setMoreOpen(true)}>
+              <Text style={{ fontSize: 22, fontWeight: '800', color: colors.primaryDark, marginTop: -6 }}>⋯</Text>
             </ActBtn>
           )}
         </View>
+        <Modal visible={moreOpen} transparent animationType="fade" onRequestClose={() => setMoreOpen(false)}>
+          <Pressable style={s.moreBack} onPress={() => setMoreOpen(false)}>
+            <View style={s.moreBox}>
+              {!me && (
+                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); setContactOpen(true); }}>
+                  <Text style={s.moreTxt}>{t('msgShort')}</Text>
+                </Pressable>
+              )}
+              {!me && !!contactPhone && (
+                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); callSeller(); }}>
+                  <Text style={s.moreTxt}>{t('callB')}</Text>
+                </Pressable>
+              )}
+              {shareLink && (
+                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink)); }}>
+                  <Text style={s.moreTxt}>{t('shareShort')}</Text>
+                </Pressable>
+              )}
+            </View>
+          </Pressable>
+        </Modal>
         {(u.teamPost || u.shopOk) && (
           <View style={[row, { gap: 6 }]}>
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
@@ -440,6 +452,10 @@ const s = StyleSheet.create({
   reelTile: { flex: 1, margin: 1, aspectRatio: 9 / 16, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#111', justifyContent: 'center', alignItems: 'center' },
   reelShade: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.25)' },
   reelCap: { position: 'absolute', left: 6, right: 6, bottom: 6, color: '#fff', fontSize: 12, fontWeight: '700' },
+  moreBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  moreBox: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, gap: 2 },
+  moreRow: { paddingVertical: 14, paddingHorizontal: 8 },
+  moreTxt: { fontSize: 16, fontWeight: '700', color: colors.text },
   btnS: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
   btnTxtS: { color: '#fff', fontWeight: '800', fontSize: 13 },
   infoBox: { backgroundColor: colors.bg, borderRadius: radius.m, padding: 10, gap: 4 },
