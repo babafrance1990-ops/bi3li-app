@@ -164,9 +164,11 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
-              <Pressable onPress={togglePlay} style={s.thumbWide} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
-                <View style={s.playCircle}>{playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}</View>
-              </Pressable>
+              <View style={{ alignItems: 'center' }}>
+                <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
+                  {playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}
+                </Pressable>
+              </View>
               <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
                 placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
               <Text style={s.count}>{caption.length}/200</Text>
@@ -238,6 +240,7 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  playSmall: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#1d2b24', alignItems: 'center', justifyContent: 'center' },
   thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8 },
   playCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e6e0d2', overflow: 'hidden' },
