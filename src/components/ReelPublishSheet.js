@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -37,6 +37,16 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [pct, setPct] = useState(0);
   const bodyRef = useRef(null); // liste défilante : remonte le champ de description au-dessus du clavier
   const capY = useRef(0);
+  const capFocus = useRef(false);
+  const [kb, setKb] = useState(0); // hauteur du clavier : ajoute de la place pour défiler
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardWillShow', (e) => setKb(e.endCoordinates ? e.endCoordinates.height : 0));
+    const b = Keyboard.addListener('keyboardWillHide', () => { setKb(0); capFocus.current = false; });
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  useEffect(() => {
+    if (kb > 0 && capFocus.current && bodyRef.current) bodyRef.current.scrollTo({ y: Math.max(0, capY.current - 12), animated: true });
+  }, [kb]);
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -158,7 +168,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
           </View>
 
-          <ScrollView ref={bodyRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
+          <ScrollView ref={bodyRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body} contentContainerStyle={{ paddingBottom: kb }}>
             <View style={{ marginBottom: 14 }}>
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
@@ -167,7 +177,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
               </View>
               <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
                 onLayout={(e) => { capY.current = e.nativeEvent.layout.y; }}
-                onFocus={() => bodyRef.current && bodyRef.current.scrollTo({ y: Math.max(0, capY.current - 12), animated: true })}
+                onFocus={() => { capFocus.current = true; if (bodyRef.current) bodyRef.current.scrollTo({ y: Math.max(0, capY.current - 12), animated: true }); }}
                 placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
               <Text style={s.count}>{caption.length}/200</Text>
             </View>
