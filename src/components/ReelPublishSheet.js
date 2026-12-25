@@ -159,7 +159,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
           </View>
 
-          <KeyboardAwareScrollView bottomOffset={4} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
+          <KeyboardAwareScrollView bottomOffset={64} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
               {typing ? null : (
               <View style={{ alignItems: 'center' }}>
@@ -223,7 +223,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
         </Animated.View>
       </View>
-      <KeyboardToolbar />
+      <KeyboardToolbar doneText={ar ? 'تم' : 'Terminé'} />
       </KeyboardProvider>
     </Modal>
   );
