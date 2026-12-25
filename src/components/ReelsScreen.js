@@ -405,11 +405,6 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </View>
         )}
         {user && !sellerId && !searching && (
-          <Pressable style={s.search} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
-            <Search size={20} color="#fff" />
-          </Pressable>
-        )}
-        {user && !sellerId && !searching && (
           <ScrollView ref={tabsRef} horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={s.tabs} onLayout={(e) => { tabsW.current = e.nativeEvent.layout.width; centreTab(tab); }}>
             <Pressable onLayout={(e) => { tabPos.current.abo = e.nativeEvent.layout; }} onPress={() => setTab('abo')} hitSlop={8}>
               <Text style={[s.tabTxt, tab === 'abo' ? s.tabOn : s.tabOff]}>{ar ? 'المتابَعون' : 'Abonnements'}</Text>
@@ -423,20 +418,25 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </ScrollView>
         )}
         {user && !sellerId && (
-          <Pressable style={s.camBtn} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
-            <Clapperboard size={18} color="#fff" />
-          </Pressable>
-        )}
-        {user && !sellerId && (
-          <View style={s.publish}>
-            <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
-              <Camera size={18} color="#fff" />
+          <View style={s.rightGrp}>
+            {!searching && (
+              <Pressable style={s.search} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
+                <Search size={20} color="#fff" />
+              </Pressable>
+            )}
+            <Pressable style={s.camBtn} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
+              <Clapperboard size={18} color="#fff" />
             </Pressable>
-            <View style={s.pubSep} />
-            <Pressable style={s.pubText} onPress={() => goPublish('library')}>
-              <Plus size={16} color="#fff" />
-              <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
-            </Pressable>
+            <View style={s.publish}>
+              <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
+                <Camera size={18} color="#fff" />
+              </Pressable>
+              <View style={s.pubSep} />
+              <Pressable style={s.pubText} onPress={() => goPublish('library')}>
+                <Plus size={16} color="#fff" />
+                <Text style={s.publishText}>{ar ? 'نشر' : 'Publier'}</Text>
+              </Pressable>
+            </View>
           </View>
         )}
       </View>
@@ -502,7 +502,7 @@ const s = StyleSheet.create({
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
   searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', paddingHorizontal: 16, fontSize: 15 },
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
-  search: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
@@ -514,13 +514,14 @@ const s = StyleSheet.create({
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   backAr: { position: 'absolute', right: 4, top: 0 },
-  tabsWrap: { position: 'absolute', left: 108, right: 140, height: 40, flexGrow: 0 },
+  tabsWrap: { position: 'absolute', left: 12, right: 250, height: 40, flexGrow: 0 },
   tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, gap: 18, paddingHorizontal: 10 },
   tabTxt: { color: '#fff', fontWeight: '600', fontSize: 17, paddingVertical: 6, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
   tabOff: { opacity: 0.7 },
   tabOn: { opacity: 1, fontWeight: '800', borderBottomWidth: 3, borderBottomColor: '#fff', borderRadius: 2 },
-  camBtn: { position: 'absolute', left: 60, zIndex: 5, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
+  camBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  rightGrp: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  publish: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
   pubCam: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
   pubSep: { width: 1, alignSelf: 'stretch', marginVertical: 7, backgroundColor: 'rgba(255,255,255,0.45)' },
   pubText: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
