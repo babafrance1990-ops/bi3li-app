@@ -25,7 +25,7 @@ import AdCard from './AdCard';
 import { clearDraft, loadDraft, newDraft, saveDraft, saveLast } from '../draft';
 import { useLang } from '../i18n';
 import { notify, ask } from '../notify';
-import { MAX_PHOTOS, pickPhotos, preparePhoto, uploadPhoto } from '../photos';
+import { MAX_PHOTOS, pickPhotos, preparePhoto, uploadPhotoWithThumb } from '../photos';
 import { suggestFromPhoto } from '../photoSuggest';
 import { pickVideo, uploadVideo, voiceDataUrl } from '../media';
 import { AdVideo } from './AdMedia';
@@ -568,6 +568,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   const [plateFor, setPlateFor] = useState(null); // véhicules : photo dont on cache la plaque (hook avant tout « return »)
   const pending = useRef({});               // envois de photos en cours (clé → promesse)
   const urls = useRef({});                  // adresses des photos déjà envoyées (clé → /api/media/ID)
+  const thumbRefs = useRef({});             // miniatures (400 px) des photos envoyées (clé → /api/media/ID)
   const scroll = useRef(null);
   const subY = useRef(0);              // position des sous-catégories dans la page (étape 1)
   const pendingSub = useRef(false);    // vrai : on vient de choisir une catégorie avec des sous-catégories
@@ -593,8 +594,9 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
     setPhoto(item.key, { status: 'up' });
     const run = async (tries) => {
       try {
-        const url = await uploadPhoto(item);
+        const { url, thumb } = await uploadPhotoWithThumb(item);
         urls.current[item.key] = url;
+        thumbRefs.current[item.key] = thumb;
         setPhoto(item.key, { url, status: 'ok', at: Date.now() });
         return url;
       } catch (e) {
@@ -925,7 +927,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   });
 
   // ---------- Construction de l'annonce (même format que le site) ----------
-  function buildAd(photoUrls, video, voice) {
+  function buildAd(photoUrls, video, voice, thumbUrls = []) {
     const p = +digits(d.price);
     const ad = {
       punit: d.punit === 'old' ? 'old' : 'new',
@@ -936,7 +938,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       price: d.punit === 'old' ? Math.round(p / 10) : p,
       city: d.city, hood: d.hood.trim(), near: d.near.trim(),
       nego: !!d.nego, hidep: !!d.hidep || !(p > 0), deliv: !!d.deliv, delivNote: d.deliv ? d.delivNote.trim() : '',
-      desc: d.desc.trim(), photos: photoUrls,
+      desc: d.desc.trim(), photos: photoUrls, thumbs: thumbUrls,
       video: video || '', voice: voice || '', // vidéo et message vocal, comme sur le site (vide = rien)
       contacts: { wa: !!d.wa, call: !!d.call, msg: true }, // la messagerie Bi3li reste toujours ouverte
       stype: 'part',
@@ -965,6 +967,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         await Promise.race(keys.filter((k) => pending.current[k]).map((k) => pending.current[k].catch(() => null)));
       }
       const list = d.photos.map((p) => urls.current[p.key] || p.url);
+      const thumbList = d.photos.map((p, i) => (list[i] && thumbRefs.current[p.key]) || '');
       if (list.some((u) => !u)) { setBusy(''); notify(t('upFail')); return; }
 
       // 2) vidéo (envoyée par morceaux) et message vocal (déjà sur le téléphone)
@@ -992,7 +995,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
       setBusy(t('upSave'));
       if (editing) {
         setBusy(t('saving'));
-        const r = await api.updateAd(editAd.id, mergeAd(editAd, buildAd(list, video, voice)));
+        const r = await api.updateAd(editAd.id, mergeAd(editAd, buildAd(list, video, voice, thumbList)));
         const saved = { ...editAd, ...r.ad };
         adCache.set(saved.id, saved);
         invalidateAds();
@@ -1000,7 +1003,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         return;
       }
       if (admin) {
-        const ad = buildAd(list, video, voice);
+        const ad = buildAd(list, video, voice, thumbList);
         const r = adminTarget.kind === 'prospect'
           ? await api.adminProspectPublish(adminTarget.id, ad)
           : await api.adminPublish({ phone: adminTarget.phone, name: adminTarget.name, verify: adminTarget.verify, ad });
@@ -1008,7 +1011,7 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         adminTarget.onDone?.(r);
         return;
       }
-      const r = await api.publish(buildAd(list, video, voice));
+      const r = await api.publish(buildAd(list, video, voice, thumbList));
       invalidateAds();
       saveLast(d);
       await clearDraft();

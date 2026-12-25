@@ -33,6 +33,17 @@ export async function preparePhoto(p, maxSide = MAX_SIDE, quality = 0.7) {
   return 'data:image/jpeg;base64,' + out.base64;
 }
 
+// Miniature d'annonce (400 px) envoyée à côté de la photo : les cartes de liste la chargent, la fiche garde la grande photo.
+// Photo déjà préparée sur le téléphone (plaque cachée) : pas de miniature (la grande photo est utilisée).
+export async function uploadPhotoWithThumb(p) {
+  const url = await uploadPhoto(p);
+  let thumb = '';
+  if (!p.data) {
+    try { thumb = (await api.uploadMedia(await preparePhoto(p, 400, 0.7))).url; } catch (e) { thumb = ''; }
+  }
+  return { url, thumb };
+}
+
 // Photo d'annonce : allégée puis envoyée → renvoie l'adresse /api/media/ID
 export async function uploadPhoto(p) {
   // photo déjà préparée sur le téléphone (ex. plaque cachée) : envoyée telle quelle

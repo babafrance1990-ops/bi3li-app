@@ -24,7 +24,7 @@ const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
 // swipe : sur l'accueil, on peut faire défiler les photos dans la carte sans l'ouvrir
 export default function AdCard({ ad, preview, list, swipe, compact }) {
   const { lang, rtl, t } = useLang();
-  const photo = mediaUrl(ad.photos?.[0]);
+  const photo = mediaUrl(ad.thumbs?.[0] || ad.photos?.[0]); // miniature (liste) si elle existe, sinon la photo
   // Sans photo : la vidéo (image prise dans la vidéo) ou le message vocal remplacent la photo
   const videoUrl = !photo && ad.video ? mediaUrl(ad.video) : null;
   const voiceOnly = !photo && !ad.video && !!ad.voice;
@@ -68,7 +68,7 @@ export default function AdCard({ ad, preview, list, swipe, compact }) {
             onScroll={(e) => { if (boxW) { const i = Math.round(e.nativeEvent.contentOffset.x / boxW); if (i !== idx) setIdx(i); } }}>
             {pics.map((u, i) => (
               <Pressable key={i} onPress={open} style={{ width: boxW || 1, height: '100%' }}>
-                {Math.abs(i - idx) <= 1 && <Image source={mediaUrl(u)} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />}
+                {Math.abs(i - idx) <= 1 && <Image source={mediaUrl(ad.thumbs?.[i] || u)} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />}
               </Pressable>
             ))}
           </ScrollView>
