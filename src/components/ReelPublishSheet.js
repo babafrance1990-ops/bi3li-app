@@ -1,8 +1,8 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardProvider, KeyboardToolbar } from 'react-native-keyboard-controller';
+import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardProvider, KeyboardToolbar } from 'react-native-keyboard-controller';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -138,7 +138,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   return (
     <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardProvider>
-      <View style={s.backdrop}>
+      <KeyboardAvoidingView behavior="padding" style={s.backdrop}>
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
           <View style={s.progWrap} pointerEvents="none">
@@ -159,7 +159,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
           </View>
 
-          <KeyboardAwareScrollView bottomOffset={64} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
               {typing ? null : (
               <View style={{ alignItems: 'center' }}>
@@ -214,7 +214,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
                 </View>
               ) : null}
             </View>
-          </KeyboardAwareScrollView>
+          </ScrollView>
 
           <View style={s.footer}>
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={publish} disabled={busy} accessibilityRole="button">
@@ -222,7 +222,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </Pressable>
           </View>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
       <KeyboardToolbar doneText={ar ? 'تم' : 'Terminé'} />
       </KeyboardProvider>
     </Modal>
