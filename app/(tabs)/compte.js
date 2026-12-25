@@ -95,7 +95,7 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
-          <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/(tabs)/messages')} />
+          <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
           <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
         </View>
