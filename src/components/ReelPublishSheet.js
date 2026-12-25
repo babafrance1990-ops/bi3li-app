@@ -1,8 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { KeyboardAvoidingView, KeyboardProvider, KeyboardToolbar } from 'react-native-keyboard-controller';
+import { ActivityIndicator, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -36,7 +35,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
-  const [typing, setTyping] = useState(false); // champ de description ouvert : on masque le bouton lecture pour remonter le champ
+  const [editingCap, setEditingCap] = useState(false); // écran dédié à la description
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -137,8 +136,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
   return (
     <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardProvider>
-      <KeyboardAvoidingView behavior="padding" style={s.backdrop}>
+      <View style={s.backdrop}>
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
           <View style={s.progWrap} pointerEvents="none">
@@ -161,16 +159,16 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
-              {typing ? null : (
+              {(
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
                   {playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}
                 </Pressable>
               </View>
               )}
-              <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
-                onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
-                placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
+              <Pressable onPress={() => setEditingCap(true)} style={[s.input, { justifyContent: 'center', minHeight: 56, marginTop: 12 }]} accessibilityRole="button">
+                <Text style={{ textAlign: 'center', fontSize: 15, color: caption ? '#1d2b24' : '#9ca3af' }} numberOfLines={2}>{caption || (ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende')}</Text>
+              </Pressable>
               <Text style={s.count}>{caption.length}/200</Text>
             </View>
 
@@ -222,9 +220,22 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </Pressable>
           </View>
         </Animated.View>
-      </KeyboardAvoidingView>
-      <KeyboardToolbar doneText={ar ? 'تم' : 'Terminé'} />
-      </KeyboardProvider>
+      </View>
+      <Modal visible={editingCap} transparent animationType="slide" onRequestClose={() => setEditingCap(false)}>
+        <KeyboardAvoidingView behavior="padding" style={s.capBackdrop}>
+          <View style={s.capSheet}>
+            <View style={s.capHead}>
+              <Pressable onPress={() => setEditingCap(false)} hitSlop={10} accessibilityRole="button">
+                <Text style={s.capDone}>{ar ? 'تم' : 'Terminé'}</Text>
+              </Pressable>
+            </View>
+            <TextInput autoFocus value={caption} onChangeText={setCaption} maxLength={200} multiline
+              style={[s.input, { textAlign: 'center', minHeight: 120 }]}
+              placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
+            <Text style={s.count}>{caption.length}/200</Text>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </Modal>
   );
 }
@@ -242,6 +253,10 @@ const s = StyleSheet.create({
   previewBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 15, fontWeight: '700', color: '#1d2b24' },
   previewSub: { fontSize: 12, color: '#6b7280', marginTop: 1 },
+  capBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+  capSheet: { backgroundColor: '#faf6ee', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 30 },
+  capHead: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10 },
+  capDone: { fontSize: 16, fontWeight: '700', color: '#0b6b3a' },
   playSmall: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#1d2b24', alignItems: 'center', justifyContent: 'center' },
   thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8 },
   playCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
