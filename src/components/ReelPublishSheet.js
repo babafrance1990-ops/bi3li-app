@@ -119,8 +119,9 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       // La feuille reste ouverte avec ses réglages : on peut réessayer sans tout refaire
       setFailed(true);
       try { player.replace(data.uri); player.muted = !!data.muted; } catch {}
-      Alert.alert(ar ? 'تعذّر النشر' : 'Publication interrompue',
-        e && e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion, puis réessayez.'));
+      const where = e && e.step ? e.step + ' : ' : '';
+      const why = e && e.code === 'big' ? (ar ? 'الفيديو أثقل من 20 ميغابايت.' : 'La vidéo dépasse 20 Mo.') : (ar ? 'تحقق من الاتصال ثم حاول مرة أخرى.' : 'Vérifiez la connexion, puis reprenez.');
+      Alert.alert(ar ? 'تعذّر النشر' : 'Envoi interrompu', where + why + (e && e.message ? '\n(' + e.message + ')' : ''));
     } finally { setBusy(false); }
   }
 
@@ -215,7 +216,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
           <View style={s.footer}>
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={publish} disabled={busy} accessibilityRole="button">
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'إعادة المحاولة' : 'Réessayer') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'متابعة' : 'Reprendre') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
             </Pressable>
           </View>
         </Animated.View>

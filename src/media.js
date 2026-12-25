@@ -103,6 +103,9 @@ async function prepareUpload(uri, fullSec, win) {
 
 // win = { start, end } : la minute choisie dans l'éditeur. Sans win, on garde les 60 premières secondes (annonces).
 // Envoi par morceaux, reprise possible si l'appli a été fermée pendant l'envoi.
+// Délai maximum d'une étape réseau : au-delà, l'envoi est considéré comme coupé (et peut reprendre)
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
+
 export async function uploadVideo(uri, onProgress, fullSec, win) {
   const key = 'bi3li_upl:' + String(uri) + ':' + (win ? Math.round(win.start) + '-' + Math.round(win.end) : 'def');
   await setStep('préparation');
@@ -118,18 +121,23 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
     await saveUpl(key, st);
   }
   const h = new File(st.small).open();
+  let cur = 'préparation';
   try {
     h.offset = st.sent * st.chunk;
     for (let i = st.sent; i < st.n; i++) {
+      cur = 'morceau ' + (i + 1) + ' sur ' + st.n;
       onProgress?.(Math.round((i / st.n) * 100));
-      await setStep('morceau ' + (i + 1) + ' sur ' + st.n);
-      await api.videoChunk(st.id, i, await h.readBytes(st.chunk));
+      await setStep(cur);
+      const bytes = await withTimeout(h.readBytes(st.chunk), 30000);
+      await withTimeout(api.videoChunk(st.id, i, bytes), 90000);
       st.sent = i + 1;
       await saveUpl(key, st);
     }
   } catch (err) {
-    // Reprise impossible (envoi expiré côté serveur, par exemple) : on repartira de zéro à la prochaine tentative
-    if (resumed) { try { await AsyncStorage.removeItem(key); } catch {} }
+    // Étape exacte gardée pour l'alerte ; le journal reste pour reprendre au bon morceau
+    if (err && typeof err === 'object') { try { err.step = cur; } catch {} }
+    // Envoi refusé définitivement par le serveur (introuvable ou expiré) : on repartira de zéro
+    if (resumed && err && (err.status === 404 || err.status === 410)) { try { await AsyncStorage.removeItem(key); } catch {} }
     throw err;
   } finally {
     try { h.close(); } catch {}
