@@ -35,6 +35,8 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
+  const bodyRef = useRef(null); // liste défilante : remonte le champ de description au-dessus du clavier
+  const capY = useRef(0);
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -156,7 +158,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
           </View>
 
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
+          <ScrollView ref={bodyRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
@@ -164,6 +166,8 @@ export default function ReelPublishSheet({ data, player, onClose }) {
                 </Pressable>
               </View>
               <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
+                onLayout={(e) => { capY.current = e.nativeEvent.layout.y; }}
+                onFocus={() => bodyRef.current && bodyRef.current.scrollTo({ y: Math.max(0, capY.current - 12), animated: true })}
                 placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
               <Text style={s.count}>{caption.length}/200</Text>
             </View>
