@@ -15,12 +15,12 @@ export function backOnlyHeader(rtl) {
 }
 
 // ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
-export default function BackButton() {
+export default function BackButton({ onPress } = {}) {
   const { rtl } = useLang();
   const Arrow = rtl ? ChevronRight : ChevronLeft;
   return (
     <Pressable
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+      onPress={onPress || (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))}
       hitSlop={12}
       style={{ marginHorizontal: 8 }}
       accessibilityRole="button"

@@ -393,7 +393,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         {sellerId && (
           ar ? (
             // En arabe : même bouton retour que dans l'appli, à droite
-            <View style={s.backAr}><BackButton /></View>
+            <View style={s.backAr}><BackButton onPress={onBack} /></View>
           ) : (
           <Pressable style={s.back} onPress={onBack} accessibilityLabel={'Retour'}>
             <ChevronLeft size={24} color="#fff" />
