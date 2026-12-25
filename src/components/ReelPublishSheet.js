@@ -36,6 +36,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
+  const [typing, setTyping] = useState(false); // champ de description ouvert : on masque le bouton lecture pour remonter le champ
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -137,7 +138,6 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   return (
     <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardProvider>
-      <KeyboardToolbar />
       <View style={s.backdrop}>
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
@@ -161,12 +161,15 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
           <KeyboardAwareScrollView bottomOffset={4} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
+              {typing ? null : (
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
                   {playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}
                 </Pressable>
               </View>
+              )}
               <TextInput style={[s.input, { textAlign: 'center', marginTop: 12 }]} value={caption} onChangeText={setCaption} maxLength={200} multiline
+                onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
                 placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
               <Text style={s.count}>{caption.length}/200</Text>
             </View>
@@ -220,6 +223,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
         </Animated.View>
       </View>
+      <KeyboardToolbar />
       </KeyboardProvider>
     </Modal>
   );
