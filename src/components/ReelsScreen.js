@@ -146,19 +146,19 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
           </Pressable>
         )}
         <Pressable style={s.railBtn} onPress={() => onLike(reel)}>
-          <Heart size={30} color={reel.liked ? '#fe2c55' : '#fff'} fill={reel.liked ? '#fe2c55' : '#fff'} strokeWidth={2} />
+          <Heart size={36} color={reel.liked ? '#fe2c55' : '#fff'} fill={reel.liked ? '#fe2c55' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.likes || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onComment(reel)}>
-          <CommentIcon size={30} color="#fff" />
+          <CommentIcon size={36} color="#fff" />
           <Text style={s.railTxt}>{reel.comments || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onSave(reel)}>
-          <Bookmark size={30} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : '#fff'} strokeWidth={2} />
+          <Bookmark size={36} color={reel.saved ? '#facc15' : '#fff'} fill={reel.saved ? '#facc15' : '#fff'} strokeWidth={2} />
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <ShareArrow size={44} color="#fff" />
+          <ShareArrow size={36} color="#fff" />
         </Pressable>
         {!!reel.adId && (
           <Pressable style={s.railBtn} onPress={() => router.push('/annonce/' + reel.adId)} accessibilityLabel={ar ? 'عرض الإعلان' : 'Voir l’annonce'}>
@@ -168,17 +168,17 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         )}
         {mine && (
           <Pressable style={s.railBtn} onPress={() => onEdit(reel)} accessibilityLabel={ar ? 'تعديل' : 'Modifier'}>
-            <Pencil size={30} color="#fff" fill="#fff" strokeWidth={2} />
+            <Pencil size={36} color="#fff" fill="#fff" strokeWidth={2} />
             <Text style={s.railTxt}>{ar ? 'تعديل' : 'Modifier'}</Text>
           </Pressable>
         )}
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={32} color="#fff" fill="#fff" strokeWidth={2} />
+            <Trash2 size={36} color="#fff" fill="#fff" strokeWidth={2} />
           </Pressable>
         ) : (
           <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={32} color="#fff" fill="#fff" strokeWidth={2} />
+            <Flag size={36} color="#fff" fill="#fff" strokeWidth={2} />
           </Pressable>
         )}
       </View>
