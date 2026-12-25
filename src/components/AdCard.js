@@ -1,6 +1,6 @@
 // Carte d'annonce (2 par ligne sur l'accueil)
 import { setAdList } from '../adNav';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -22,7 +22,7 @@ import { Ic, IconText } from './Icon';
 const voiceMime = (d) => (/^data:([^;,]*)/.exec(d || '') || [])[1] || '';
 
 // swipe : sur l'accueil, on peut faire défiler les photos dans la carte sans l'ouvrir
-export default function AdCard({ ad, preview, list, swipe, compact }) {
+function AdCard({ ad, preview, list, swipe, compact }) {
   const { lang, rtl, t } = useLang();
   const photo = mediaUrl(ad.thumbs?.[0] || ad.photos?.[0]); // miniature (liste) si elle existe, sinon la photo
   // Sans photo : la vidéo (image prise dans la vidéo) ou le message vocal remplacent la photo
@@ -137,3 +137,6 @@ const s = StyleSheet.create({
   place: { fontSize: 13, color: colors.muted },
   rtl: { textAlign: 'right', writingDirection: 'rtl' },
 });
+
+// Une carte ne se redessine que si son annonce ou ses options changent (défilement plus fluide)
+export default memo(AdCard);
