@@ -344,10 +344,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       decelerationRate="fast"
       showsVerticalScrollIndicator={false}
       getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
-      initialNumToRender={1}
-      maxToRenderPerBatch={1}
-      windowSize={3}
-      removeClippedSubviews
+      // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
+      {...(sellerId ? { initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true } : {})}
       viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
       onViewableItemsChanged={onViewable}
     />
