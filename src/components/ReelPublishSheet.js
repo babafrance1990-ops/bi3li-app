@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -35,12 +35,6 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
-  const [kb, setKb] = useState(0); // hauteur du clavier : la feuille remonte au-dessus
-  useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', (e) => setKb(e.endCoordinates ? e.endCoordinates.height : 0));
-    const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
-    return () => { a.remove(); b.remove(); };
-  }, []);
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -151,7 +145,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </View>
           </View>
         ) : null}
-        <Animated.View style={[s.sheet, { transform: [{ translateY: dragY }], marginBottom: kb }]}>
+        <Animated.View style={[s.sheet, { transform: [{ translateY: dragY }] }]}>
           <View {...pan.panHandlers}>
           <View style={s.grab} />
           <View style={s.head}>
@@ -244,10 +238,10 @@ const s = StyleSheet.create({
   thumbWide: { height: 110, borderRadius: 12, backgroundColor: '#3a3a3a', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8 },
   playCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e6e0d2', overflow: 'hidden' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14 },
+  row: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14 },
   rowLine: { borderTopWidth: 1, borderTopColor: '#efe9dc' },
   rowLabel: { fontSize: 15, color: '#1d2b24', fontWeight: '500' },
-  rowVal: { fontSize: 14, color: '#6b7280' },
+  rowVal: { fontSize: 14, color: '#0b6b3a', fontWeight: '700' },
   rowOpen: { paddingHorizontal: 14, paddingBottom: 14 },
   label: { fontSize: 13, fontWeight: '700', color: '#1d2b24', marginTop: 16, marginBottom: 8, textAlign: 'center' },
   input: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e6e0d2', paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: '#111', minHeight: 48, textAlign: 'center' },
