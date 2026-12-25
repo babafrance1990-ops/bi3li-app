@@ -3,7 +3,7 @@ import SiteLogo from '../../src/components/SiteLogo';
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, MessageCircleMore, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
+import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, MessageCircleMore, Settings, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -28,6 +28,8 @@ export default function Compte() {
   const fresh = useAlertCount(); // nouvelles annonces de mes alertes (même pastille que sur l'onglet « Mon compte »)
   // Démo de la future vérification : interrupteur local seulement, rien n'est enregistré sur le compte
   const [demoVerified, setDemoVerified] = useState(false);
+  // « Paramètres et aide » : replié par défaut
+  const [more, setMore] = useState(false);
   // Numéro WhatsApp de l'équipe Bi3li (réglage du serveur, comme sur le site)
 
   // Un accès = un bouton ; un bloc = un titre et ses accès (les blocs vides ne s'affichent pas)
@@ -93,30 +95,45 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
-          <View style={[s.item, rowS]}>
-            <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
-              <BadgeCheck size={22} color={colors.primary} strokeWidth={1.8} />
-              <Text style={[s.itemTxt, rtl && { textAlign: 'right' }]}>{ar ? 'حساب موثّق (تجربة)' : 'Compte vérifié (démo)'}</Text>
-            </View>
-            <Switch value={demoVerified} onValueChange={setDemoVerified} trackColor={{ true: colors.primary }} />
-          </View>
           <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/(tabs)/messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
           <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
         </View>
       )}
 
-      {/* Le contact WhatsApp est dans « عن بيعلي » */}
-      <Block title={ar ? 'المزيد' : 'Plus'}>
-        {!user && <Item Icon={Store} label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />}
-        <Item Icon={Info} label={ar ? 'عن بيعلي والتواصل معنا' : 'À propos et contact'} onPress={() => router.push('/about')} />
-      </Block>
-
-      {user && (
-        <Block title={ar ? 'حسابي' : 'Mon compte'}>
-          <Item Icon={UserX} label={ar ? 'الأشخاص المحظورون' : 'Personnes bloquées'} onPress={() => router.push('/bloques')} />
-          <Item Icon={Trash2} color={colors.danger} label={ar ? 'حذف حسابي' : 'Supprimer mon compte'} onPress={() => router.push('/supprimer-compte')} />
+      {/* Visiteur : boutiques et contact, sans les réglages du compte */}
+      {!user && (
+        <Block title={ar ? 'المزيد' : 'Plus'}>
+          <Item Icon={Store} label={ar ? 'المتاجر' : 'Boutiques'} onPress={() => router.push('/boutiques')} />
+          <Item Icon={Info} label={ar ? 'عن بيعلي والتواصل معنا' : 'À propos et contact'} onPress={() => router.push('/about')} />
         </Block>
+      )}
+
+      {/* Connecté : les réglages sont repliés par défaut pour garder l'écran simple */}
+      {user && (
+        <View style={s.blockBox}>
+          <Pressable style={s.item} onPress={() => setMore((m) => !m)}>
+            <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
+              <Settings size={22} color={colors.primary} strokeWidth={1.8} />
+              <Text style={[s.itemTxt, rtl && { textAlign: 'right' }]}>{ar ? 'الإعدادات والمساعدة' : 'Paramètres et aide'}</Text>
+            </View>
+            <Text style={s.chev}>{more ? '−' : '+'}</Text>
+          </Pressable>
+          {more && (
+            <>
+              <View style={[s.item, rowS]}>
+                <View style={[s.itemRow, rtl && { flexDirection: 'row-reverse' }]}>
+                  <BadgeCheck size={22} color={colors.primary} strokeWidth={1.8} />
+                  <Text style={[s.itemTxt, rtl && { textAlign: 'right' }]}>{ar ? 'حساب موثّق (تجربة)' : 'Compte vérifié (démo)'}</Text>
+                </View>
+                <Switch value={demoVerified} onValueChange={setDemoVerified} trackColor={{ true: colors.primary }} />
+              </View>
+              <Item Icon={Info} label={ar ? 'عن بيعلي والتواصل معنا' : 'À propos et contact'} onPress={() => router.push('/about')} />
+              <Item Icon={UserX} label={ar ? 'الأشخاص المحظورون' : 'Personnes bloquées'} onPress={() => router.push('/bloques')} />
+              <Item Icon={Trash2} color={colors.danger} label={ar ? 'حذف حسابي' : 'Supprimer mon compte'} onPress={() => router.push('/supprimer-compte')} />
+            </>
+          )}
+        </View>
       )}
 
       {user && (
