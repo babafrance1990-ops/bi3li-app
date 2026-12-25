@@ -2,7 +2,7 @@
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Modal, PanResponder, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardProvider } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, KeyboardProvider, KeyboardToolbar } from 'react-native-keyboard-controller';
 import { router } from 'expo-router';
 import { Check, Pause, Play, X } from 'lucide-react-native';
 import { api } from '../api';
@@ -137,6 +137,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   return (
     <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardProvider>
+      <KeyboardToolbar />
       <View style={s.backdrop}>
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
@@ -158,7 +159,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
           </View>
           </View>
 
-          <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
+          <KeyboardAwareScrollView bottomOffset={4} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
