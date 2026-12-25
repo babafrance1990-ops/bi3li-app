@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ArrowRight, ChevronDown, ImagePlus, Music, Pause, Play, Search, Pencil, Repeat, RotateCw, Trash2, Type, Undo2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { rotStyle } from '../src/reelRot';
-import { musicDataUrl, uploadVideo, lastStep, clearStep } from '../src/media';
+import { musicDataUrl, uploadVideo, lastStep, clearStep, makePoster } from '../src/media';
 import { clearDraft, getDraft, setMusic } from '../src/reelDraft';
 import BackButton from '../src/components/BackButton';
 import * as DocumentPicker from 'expo-document-picker';
