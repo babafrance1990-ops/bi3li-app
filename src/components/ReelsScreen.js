@@ -158,7 +158,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
           <Text style={s.railTxt}>{reel.saves || 0}</Text>
         </Pressable>
         <Pressable style={s.railBtn} onPress={() => onShare(reel)}>
-          <ShareArrow size={32} color="#fff" />
+          <ShareArrow size={44} color="#fff" />
         </Pressable>
         {!!reel.adId && (
           <Pressable style={s.railBtn} onPress={() => router.push('/annonce/' + reel.adId)} accessibilityLabel={ar ? 'عرض الإعلان' : 'Voir l’annonce'}>
@@ -168,17 +168,17 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         )}
         {mine && (
           <Pressable style={s.railBtn} onPress={() => onEdit(reel)} accessibilityLabel={ar ? 'تعديل' : 'Modifier'}>
-            <Pencil size={28} color="#fff" strokeWidth={2} />
+            <Pencil size={30} color="#fff" fill="#fff" strokeWidth={2} />
             <Text style={s.railTxt}>{ar ? 'تعديل' : 'Modifier'}</Text>
           </Pressable>
         )}
         {mine ? (
           <Pressable style={s.railBtn} onPress={() => onDelete(reel)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
-            <Trash2 size={30} color="#fff" strokeWidth={2} />
+            <Trash2 size={32} color="#fff" fill="#fff" strokeWidth={2} />
           </Pressable>
         ) : (
           <Pressable style={s.railBtn} onPress={() => onReport(reel)} accessibilityLabel={ar ? 'إبلاغ' : 'Signaler'}>
-            <Flag size={30} color="#fff" strokeWidth={2} />
+            <Flag size={32} color="#fff" fill="#fff" strokeWidth={2} />
           </Pressable>
         )}
       </View>
@@ -504,7 +504,7 @@ const s = StyleSheet.create({
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
   search: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 16 },
+  rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
   railTxt: { color: '#fff', fontSize: 13, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
