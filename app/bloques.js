@@ -32,7 +32,7 @@ export default function Bloques() {
       {!list && !err ? <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} /> : err ? (
         <Pressable onPress={load}><Text style={s.empty}>{ar ? 'خطأ في الاتصال. اضغط لإعادة المحاولة.' : 'Erreur de connexion. Touchez pour réessayer.'}</Text></Pressable>
       ) : (
-        <FlatList data={list} keyExtractor={(x) => x.id} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 30 + bottomInset }}
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8} data={list} keyExtractor={(x) => x.id} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 30 + bottomInset }}
           ListEmptyComponent={<View style={{ alignItems: 'center', gap: 10, marginTop: 30 }}><Badge as={UserX} size={56} /><Text style={s.empty}>{ar ? 'لم تحظر أي شخص.' : 'Vous n’avez bloqué personne.'}</Text></View>}
           renderItem={({ item }) => (
             <View style={[s.card, row]}>

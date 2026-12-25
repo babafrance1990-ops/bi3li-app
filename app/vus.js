@@ -25,7 +25,7 @@ export default function Vus({ embedded = false } = {}) {
           <Text style={s.clearTxt}>{ar ? 'مسح السجل' : 'Effacer l’historique'}</Text>
         </Pressable>
       )}
-      <FlatList
+      <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
         data={list}
         numColumns={2}
         keyExtractor={(a) => a.id}

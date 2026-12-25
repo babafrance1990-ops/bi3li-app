@@ -225,7 +225,7 @@ export default function Conversation() {
       )}
 
       {!conv && !convs ? <ActivityIndicator color={colors.primary} style={{ marginTop: 30 }} /> : (
-        <FlatList
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
           ref={list}
           data={msgs}
           keyExtractor={(m, i) => m.key || String(m.t) + i}
@@ -264,7 +264,7 @@ export default function Conversation() {
 
       {/* Phrases rapides : elles remplissent la zone de texte (on peut les modifier avant d'envoyer) */}
       {showQuick && !iBlocked && !cant && (
-        <FlatList
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
           horizontal inverted={rtl} data={quick} keyExtractor={(q) => q} showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0, flexShrink: 0, height: 62 }} contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 8 }}
           keyboardShouldPersistTaps="handled"

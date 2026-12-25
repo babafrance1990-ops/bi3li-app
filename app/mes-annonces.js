@@ -110,7 +110,7 @@ export default function MesAnnonces() {
       </View>
 
       {!ads ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (
-        <FlatList
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
           data={shown}
           keyExtractor={(a) => a.id}
           contentContainerStyle={{ padding: 10, gap: 10, paddingBottom: 30 + bottomInset }}

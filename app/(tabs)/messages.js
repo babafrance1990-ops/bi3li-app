@@ -46,7 +46,7 @@ export default function Messages() {
   }
 
   return (
-    <FlatList
+    <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
       data={shown}
       keyExtractor={(c) => c.id}
       contentContainerStyle={{ paddingBottom: 16 }}

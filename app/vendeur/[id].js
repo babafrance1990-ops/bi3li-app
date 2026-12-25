@@ -358,7 +358,7 @@ export default function Vendeur() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: '' }} />
-      <FlatList
+      <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
         data={tab === 'ads' ? (ads || []) : (reels || [])}
         key={tab}
         numColumns={tab === 'ads' ? 2 : 3}

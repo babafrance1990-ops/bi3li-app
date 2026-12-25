@@ -57,7 +57,7 @@ export default function Favoris({ embedded = false } = {}) {
     <View style={{ flex: 1 }}>
       {!embedded && <Stack.Screen options={{ title: t('title') + (favs.length ? ' (' + list.length + ')' : '') }} />}
       {!ads ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (
-        <FlatList
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
           data={data}
           numColumns={2}
           keyExtractor={(a) => a.id}

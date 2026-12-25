@@ -77,8 +77,10 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     if (player.currentTime < start - 0.3 || player.currentTime >= end - 0.2) player.currentTime = start;
     player.play();
     // Bouclage sur la partie choisie
-    const id = setInterval(() => { if (player.currentTime >= end - 0.2) player.currentTime = start; }, 250);
-    return () => clearInterval(id);
+    // événement de lecture au lieu d'une minuterie : moins de travail pour le téléphone
+    player.timeUpdateEventInterval = 0.25;
+    const sub = player.addListener('timeUpdate', (ev) => { if (ev.currentTime >= end - 0.2) player.currentTime = start; });
+    return () => sub.remove();
   }, [active, player, reel.start, reel.dur, isPhotos]);
 
   return (

@@ -123,7 +123,7 @@ export default function Boutiques() {
       {all === null ? (
         <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
-        <FlatList
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
           data={list}
           keyExtractor={(x) => x.owner || x.name}
           renderItem={({ item }) => <Row x={item} />}

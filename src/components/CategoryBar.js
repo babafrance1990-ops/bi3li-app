@@ -101,7 +101,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 
   if (!grid) {
     return (
-      <FlatList
+      <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
         horizontal
         inverted={rtl}
         data={items}
@@ -122,7 +122,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 
   return (
     <View style={s.frame}>
-      <FlatList
+      <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
         horizontal
         inverted={rtl}
         data={columns}
@@ -187,7 +187,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
           </View>
           )}
           {!!deal && (
-            <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+            <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8} horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
               {...subScroll}
               data={[null, ...IMMO_KINDS[deal]]}
               keyExtractor={(k) => String(k)}
@@ -212,7 +212,7 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
       {/* Catégorie qui a des sous-catégories (ex. téléphone) : rangée horizontale d'images, comme la recherche */}
       {!!subCat && !!onSub && (
         // FlatList inversée en arabe (comme la rangée du haut) : elle part du bon côté et on voit tout le début
-        <FlatList horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
+        <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8} horizontal inverted={rtl} showsHorizontalScrollIndicator={false}
           {...subScroll}
           data={[{ id: null, fr: 'Tout', ar: 'الكل' }, ...subsOf(subCat)]}
           keyExtractor={(x) => String(x.id)}

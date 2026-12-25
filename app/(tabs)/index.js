@@ -95,7 +95,7 @@ export default function Home() {
     <PickSheet hideTrigger open={pickCity} onOpenChange={setPickCity} value={city || ''} title={lang === 'ar' ? 'المدينة' : 'Ville'}
       options={[{ v: '', fr: 'Toutes les villes', ar: 'كل المدن' }, ...CITY_OPTS]} rtl={lang === 'ar'} ar={lang === 'ar'}
       onPick={(c) => setCity(c || null)} />
-    <FlatList
+    <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
       ref={listRef}
       style={{ flex: 1 }}
       data={shown}
