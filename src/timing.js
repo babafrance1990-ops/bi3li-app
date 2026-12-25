@@ -1,5 +1,5 @@
 // Mesures d'attente entre le choix de la vidéo et l'éditeur (test). SHOW_TIMING = false pour masquer.
-export const SHOW_TIMING = true;
+export const SHOW_TIMING = false;
 let t0 = 0;
 let marks = [];
 export function startTiming() { t0 = Date.now(); marks = []; }
