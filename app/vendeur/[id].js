@@ -47,7 +47,7 @@ const T = {
 const Stars = ({ n, size = 14 }) => <View style={{ flexDirection: 'row', gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} fill={i <= Math.round(n) ? '#F2B632' : '#E6DFCF'} strokeWidth={1.5} />)}</View>;
 
 // Nombre de vues en court : 1,2k
-const VIEWS_MIN = 100; // compteur de vues affiché seulement à partir de ce nombre
+const VIEWS_MIN = 1; // compteur de vues affiché dès la première vue
 const fmtViews = (n) => (n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n || 0));
 
 // Bouton rond d'action (style Snapchat) : icône, libellé dessous
