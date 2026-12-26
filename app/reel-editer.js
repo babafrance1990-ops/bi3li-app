@@ -619,12 +619,13 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
+                <View style={{ position: 'absolute', top: 0, left: 0, width: 60, height: 72, backgroundColor: 'green' }} />
                 <FlatList
                   horizontal
                   scrollEnabled={false}
                   data={thumbs}
                   keyExtractor={(u) => u}
-                  style={[s.strip, { width: total * PX, left: off, height: 72 }]}
+                  style={[s.strip, { width: total * PX, left: off, height: 72, backgroundColor: 'red' }]}
                   renderItem={({ item }) => <RNImage source={{ uri: item }} style={{ width: (total * PX) / thumbN, height: 72 }} resizeMode="cover" />}
                 />
                 <View style={s.tlDim} />
