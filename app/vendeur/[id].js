@@ -193,9 +193,12 @@ export default function Vendeur() {
   const mapsOk = /^https:\/\/\S*(google\.[a-z.]+|goo\.gl)\S*$/i.test(String(shop?.maps || '').trim());
   const shown = allRev ? reviews : reviews.slice(0, 3);
 
+  // Couverture de la boutique (champ shop.cover) ; sans couverture, la zone reste blanche
+  const coverUrl = shop?.cover ? mediaUrl(shop.cover) : null;
   const header = (
-    <View style={{ gap: 8, padding: 5 }}>
-      <View style={{ height: 96, backgroundColor: '#2f5a43', borderRadius: 14, overflow: 'hidden' }}>
+    <View style={{ padding: 5 }}>
+      <View style={{ position: 'absolute', top: 5, bottom: 5, left: 5, right: 5, borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+        {!!coverUrl && <Image source={coverUrl} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />}
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
@@ -204,7 +207,7 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: -30 }}>
+      <View style={{ padding: 12, gap: 8, marginTop: 69 }}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
           <View style={{ gap: 6 }}>
             {!!u.following && (
