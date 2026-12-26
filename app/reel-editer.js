@@ -619,13 +619,12 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
-                <View style={{ position: 'absolute', top: 0, left: 0, width: 60, height: 72, backgroundColor: 'green' }} />
                 <FlatList
                   horizontal
                   scrollEnabled={false}
                   data={thumbs}
                   keyExtractor={(u) => u}
-                  style={[s.strip, { width: total * PX, left: off, height: 72, backgroundColor: 'red' }]}
+                  style={[s.strip, { width: total * PX, left: off, height: 72 }]}
                   renderItem={({ item }) => <RNImage source={{ uri: item }} style={{ width: (total * PX) / thumbN, height: 72 }} resizeMode="cover" />}
                 />
                 <View style={s.tlDim} />
@@ -637,10 +636,6 @@ export default function ReelEditer() {
               <Animated.View style={[s.cueHit, { transform: [{ translateX: Animated.add(headX, -18) }] }]} {...cuePan.panHandlers}>
                 <View style={s.cueLine} />
               </Animated.View>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
-              <Text style={{ color: '#fff', fontSize: 11 }}>{`diag : miniatures=${thumbs.length}/${thumbN} · fenêtre=${Math.round(dw)}s`}</Text>
-              {thumbs[0] ? <RNImage source={{ uri: thumbs[0] }} style={{ width: 40, height: 24, borderWidth: 1, borderColor: '#f0b429' }} resizeMode="cover" /> : null}
             </View>
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
