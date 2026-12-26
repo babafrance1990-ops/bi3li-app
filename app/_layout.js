@@ -67,7 +67,7 @@ function Nav() {
         <Stack.Screen name="alertes" options={{ title: '' }} />
         <Stack.Screen name="favoris" options={{ title: '' }} />
         <Stack.Screen name="favoris-compte" options={{ title: '' }} />
-        <Stack.Screen name="messages" options={{ title: '' }} />
+        <Stack.Screen name="mes-messages" options={{ title: '' }} />
         <Stack.Screen name="vendeur/[id]" options={{ title: '' }} />
         <Stack.Screen name="profil" options={{ title: '' }} />
         <Stack.Screen name="verifier" options={{ title: '' }} />
