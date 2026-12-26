@@ -19,7 +19,7 @@ import { colors } from '../../src/theme';
 function ReelsStrip({ user, reels, ar }) {
   return (
     <View style={s.stripWrap}>
-      <Text style={s.stripTitle}>{ar ? 'ريلز' : 'Reels'}</Text>
+      <Text style={[s.stripTitle, { textAlign: ar ? 'right' : 'left' }]}>{ar ? 'ريلز' : 'Reels'}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stripRow}>
         <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
           {user?.avatar
@@ -170,7 +170,7 @@ export default function Home() {
 
 const s = StyleSheet.create({
   stripWrap: { paddingTop: 4, paddingBottom: 4 },
-  stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginStart: 12, marginBottom: 6 },
+  stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginHorizontal: 12, marginBottom: 6 },
   stripRow: { paddingHorizontal: 10, gap: 8 },
   card: { width: 96, height: 150, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   cardImg: { width: '100%', height: '100%', position: 'absolute' },
