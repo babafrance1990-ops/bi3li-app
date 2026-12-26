@@ -159,11 +159,9 @@ export default function ReelEditer() {
   const [videoReady, setVideoReady] = useState(false);
   // Bande jaune : quelques images de la vidéo, générées en local et affichées au fur et à mesure
   const [thumbs, setThumbs] = useState([]);
-  const [thumbErr, setThumbErr] = useState(''); // diagnostic temporaire : message d'erreur des miniatures
   const thumbN = Math.min(40, Math.max(8, Math.ceil(total / 12))); // une image toutes les 12 s environ
   useEffect(() => {
     setThumbs([]);
-    setThumbErr('');
     if (!videoReady || !uri || !total) return undefined;
     let alive = true;
     (async () => {
@@ -177,7 +175,7 @@ export default function ReelEditer() {
           const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.6 });
           if (alive) setThumbs((cur) => [...cur, out.uri]);
         }
-      } catch (e) { setThumbErr(String((e && e.message) || e)); }
+      } catch {}
     })();
     return () => { alive = false; };
   }, [videoReady, uri, thumbN]);
@@ -623,7 +621,7 @@ export default function ReelEditer() {
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
                 <View style={[s.strip, { width: total * PX, transform: [{ translateX: off }] }]}>
-                  {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ flex: 1, height: '100%' }} contentFit="cover" />)}
+                  {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ width: (total * PX) / thumbs.length, height: '100%' }} contentFit="cover" />)}
                 </View>
                 <View style={s.tlDim} />
               </View>
@@ -635,8 +633,6 @@ export default function ReelEditer() {
                 <View style={s.cueLine} />
               </Animated.View>
             </View>
-            {!!thumbErr && <Text style={{ color: '#fca5a5', fontSize: 11, textAlign: 'center' }}>{'Miniatures : ' + thumbErr}</Text>}
-            <Text style={{ color: '#fde68a', fontSize: 11, textAlign: 'center' }}>{'Diag : prêt=' + (videoReady ? 'oui' : 'non') + ' durée=' + Math.round(total) + 's miniatures=' + thumbs.length + '/' + thumbN}</Text>
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
                 const x = off + t * PX;
