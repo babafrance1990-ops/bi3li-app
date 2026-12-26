@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, AppState, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
 import { router, useFocusEffect } from 'expo-router';
@@ -208,6 +208,12 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   // Onglet Reels : quand on quitte l'écran, la vidéo s'arrête (l'écran reste monté par les onglets)
   const [screenFocus, setScreenFocus] = useState(true);
   useFocusEffect(useCallback(() => { setScreenFocus(true); return () => setScreenFocus(false); }, []));
+  // Application en arrière-plan : la vidéo et la musique se mettent en pause (le son ne continue pas)
+  const [appActive, setAppActive] = useState(true);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => setAppActive(st === 'active'));
+    return () => sub.remove();
+  }, []);
   const { user, ready } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
@@ -335,7 +341,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
-        <ReelItem reel={item} height={height} active={screenFocus && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
+        <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
           onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
       )}
       pagingEnabled
