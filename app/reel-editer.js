@@ -159,9 +159,11 @@ export default function ReelEditer() {
   const [videoReady, setVideoReady] = useState(false);
   // Bande jaune : quelques images de la vidéo, générées en local et affichées au fur et à mesure
   const [thumbs, setThumbs] = useState([]);
+  const [thumbErr, setThumbErr] = useState(''); // diagnostic temporaire : message d'erreur des miniatures
   const thumbN = Math.min(40, Math.max(8, Math.ceil(total / 12))); // une image toutes les 12 s environ
   useEffect(() => {
     setThumbs([]);
+    setThumbErr('');
     if (!videoReady || !uri || !total) return undefined;
     let alive = true;
     (async () => {
@@ -175,7 +177,7 @@ export default function ReelEditer() {
           const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.6 });
           if (alive) setThumbs((cur) => [...cur, out.uri]);
         }
-      } catch {}
+      } catch (e) { setThumbErr(String((e && e.message) || e)); }
     })();
     return () => { alive = false; };
   }, [videoReady, uri, thumbN]);
@@ -633,6 +635,7 @@ export default function ReelEditer() {
                 <View style={s.cueLine} />
               </Animated.View>
             </View>
+            {!!thumbErr && <Text style={{ color: '#fca5a5', fontSize: 11, textAlign: 'center' }}>{'Miniatures : ' + thumbErr}</Text>}
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
                 const x = off + t * PX;
