@@ -170,7 +170,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         )}
         {mine && (
           <Pressable style={s.railBtn} onPress={() => onEdit(reel)} accessibilityLabel={ar ? 'تعديل' : 'Modifier'}>
-            <Pencil size={36} color="#fff" fill="#fff" strokeWidth={2} />
+            <Pencil size={32} color="#fff" fill="#fff" strokeWidth={2} />
             <Text style={s.railTxt}>{ar ? 'تعديل' : 'Modifier'}</Text>
           </Pressable>
         )}
@@ -386,7 +386,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </KeyboardAvoidingView>
         </View>
       </Modal>
-      {editReel && <EditSheet key={editReel.id} reel={editReel} ar={ar} onClose={() => setEditReel(null)} onSave={(c) => patch(editReel.id, () => c)} />}
+      {editReel && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 50, elevation: 50 }]}>
+          <EditSheet key={editReel.id} reel={editReel} ar={ar} onClose={() => setEditReel(null)} onSave={(c) => patch(editReel.id, () => c)} />
+        </View>
+      )}
       <View style={[s.topBar, { top: insets.top + 6 }]}>
         {sellerId && (
           ar ? (
