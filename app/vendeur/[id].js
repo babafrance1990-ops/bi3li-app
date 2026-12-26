@@ -17,7 +17,7 @@ import { typeInfo, typeOf } from '../../src/shopTypes';
 import { getAllAds } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 import WaLabel from '../../src/components/WaLabel';
-import { BadgeCheck, Bell, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Phone, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
+import { BadgeCheck, Bell, ChevronDown, ChevronUp, Play, Zap, Clock, House, Link, Map, MapPin, MessageCircle, Phone, Star, Store, Truck, UserCheck, UserPlus, Users } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ReelsScreen from '../../src/components/ReelsScreen';
 import ShareArrow from '../../src/components/ShareArrow';
@@ -100,7 +100,7 @@ export default function Vendeur() {
   const [tab, setTab] = useState(startTab === 'reels' ? 'reels' : 'ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false); // menu « Plus » : message, appel, partage
+  const [actOpen, setActOpen] = useState(false); // flèche : affiche message et appel avec leur logo
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
   // Anciens reels sans image d'aperçu : créée une seule fois, par le téléphone de l'auteur (un reel à la fois)
   const postersDone = useRef(false);
@@ -195,7 +195,16 @@ export default function Vendeur() {
 
   const header = (
     <View style={{ gap: 8, padding: 5 }}>
-      <View style={[s.card, { padding: 12, gap: 8 }]}>
+      <View style={{ height: 96, backgroundColor: '#2f5a43', borderRadius: 14, overflow: 'hidden' }}>
+        {!!shareLink && (
+          <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
+            onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}
+            style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="arrow-redo-outline" size={20} color="#fff" />
+          </Pressable>
+        )}
+      </View>
+      <View style={[s.card, { padding: 12, gap: 8, marginTop: -46 }]}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
           <View style={{ gap: 6 }}>
             {!!u.following && (
@@ -249,44 +258,37 @@ export default function Vendeur() {
             )}
           </View>
         )}
-        <View style={s.actRow}>
+        <View style={[row, { gap: 8, alignItems: 'center' }]}>
           {!me && (
-            <ActBtn label={u.following ? t('followingShort') : t('followShort')} bg={u.following ? '#EEF5F0' : colors.primary} strong={!u.following} onPress={follow}>
-              {u.following ? <UserCheck size={22} color={colors.primaryDark} /> : <UserPlus size={22} color="#fff" />}
-            </ActBtn>
+            <Pressable onPress={follow} style={[s.pill, u.following ? s.pillLight : s.pillMain]}>
+              {u.following ? <UserCheck size={18} color={colors.primaryDark} /> : <UserPlus size={18} color="#fff" />}
+              <Text style={[s.pillTxt, { color: u.following ? colors.primaryDark : '#fff' }]}>{u.following ? t('followingShort') : t('followShort')}</Text>
+            </Pressable>
           )}
           {shop && !!shop.wa && (
-            <ActBtn label={t('waShort')} bg={colors.whatsapp} onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)}>
-              <Ionicons name="logo-whatsapp" size={24} color="#fff" />
-            </ActBtn>
+            <Pressable onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)} style={[s.pill, s.pillLight]}>
+              <Ionicons name="logo-whatsapp" size={18} color={colors.whatsapp} />
+              <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('waShort')}</Text>
+            </Pressable>
           )}
-          {(!me || !!contactPhone || !!shareLink) && (
-            <ActBtn label={lang === 'ar' ? 'المزيد' : 'Plus'} onPress={() => setMoreOpen(true)}>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: colors.primaryDark, marginTop: -6 }}>⋯</Text>
-            </ActBtn>
+          {!me && (
+            <Pressable onPress={() => setActOpen(!actOpen)} accessibilityLabel={actOpen ? (lang === 'ar' ? 'إخفاء' : 'Réduire') : (lang === 'ar' ? 'المزيد' : 'Plus')} style={s.arrowBtn}>
+              {actOpen ? <ChevronUp size={20} color={colors.primaryDark} /> : <ChevronDown size={20} color={colors.primaryDark} />}
+            </Pressable>
           )}
         </View>
-        <Modal visible={moreOpen} transparent animationType="fade" onRequestClose={() => setMoreOpen(false)}>
-          <Pressable style={s.moreBack} onPress={() => setMoreOpen(false)}>
-            <View style={s.moreBox}>
-              {!me && (
-                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); setContactOpen(true); }}>
-                  <Text style={s.moreTxt}>{t('msgShort')}</Text>
-                </Pressable>
-              )}
-              {!me && !!contactPhone && (
-                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); callSeller(); }}>
-                  <Text style={s.moreTxt}>{t('callB')}</Text>
-                </Pressable>
-              )}
-              {shareLink && (
-                <Pressable style={s.moreRow} onPress={() => { setMoreOpen(false); Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink)); }}>
-                  <Text style={s.moreTxt}>{t('shareShort')}</Text>
-                </Pressable>
-              )}
-            </View>
-          </Pressable>
-        </Modal>
+        {actOpen && !me && (
+          <View style={[row, { gap: 16, justifyContent: 'center' }]}>
+            <ActBtn label={t('msgShort')} onPress={() => { setActOpen(false); setContactOpen(true); }}>
+              <MessageCircle size={22} color={colors.primaryDark} />
+            </ActBtn>
+            {!!contactPhone && (
+              <ActBtn label={t('callB')} onPress={callSeller}>
+                <Phone size={22} color={colors.primaryDark} />
+              </ActBtn>
+            )}
+          </View>
+        )}
         {(u.teamPost || u.shopOk) && (
           <View style={[row, { gap: 6 }]}>
             {/* Équipe (admin ou جالب بائعين de ce vendeur) : publier une annonce dans son compte, comme sur le site */}
@@ -339,12 +341,12 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={[row, s.tabs]}>
-        <Pressable style={[s.tabBtn, tab === 'ads' && s.tabOn]} onPress={() => setTab('ads')}>
-          <Text style={[s.tabTxt, tab === 'ads' && s.tabTxtOn]}>{t('ads', { n: ads ? ads.length : '…' })}</Text>
+      <View style={[row, { borderBottomWidth: 0.5, borderBottomColor: colors.border }]}>
+        <Pressable style={[s.uTab, tab === 'ads' && s.uTabOn]} onPress={() => setTab('ads')}>
+          <Text style={[s.uTabTxt, tab === 'ads' && s.uTabTxtOn]}>{t('ads', { n: ads ? ads.length : '…' })}</Text>
         </Pressable>
-        <Pressable style={[s.tabBtn, tab === 'reels' && s.tabOn]} onPress={() => setTab('reels')}>
-          <Text style={[s.tabTxt, tab === 'reels' && s.tabTxtOn]}>{t('reelsT', { n: reels ? reels.length : '…' })}</Text>
+        <Pressable style={[s.uTab, tab === 'reels' && s.uTabOn]} onPress={() => setTab('reels')}>
+          <Text style={[s.uTabTxt, tab === 'reels' && s.uTabTxtOn]}>{t('reelsT', { n: reels ? reels.length : '…' })}</Text>
         </Pressable>
       </View>
     </View>
@@ -434,6 +436,15 @@ export default function Vendeur() {
 
 const s = StyleSheet.create({
   actRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 4 },
+  pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 999 },
+  pillMain: { backgroundColor: colors.primary },
+  pillLight: { backgroundColor: '#EEF5F0' },
+  pillTxt: { fontSize: 14, fontWeight: '700' },
+  arrowBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
+  uTab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  uTabOn: { borderBottomColor: colors.primary },
+  uTabTxt: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  uTabTxtOn: { color: colors.primary },
   actItem: { alignItems: 'center', gap: 6, width: 60 },
   actCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   actLbl: { fontSize: 12, fontWeight: '700', color: colors.text },
