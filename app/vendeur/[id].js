@@ -237,7 +237,7 @@ export default function Vendeur() {
           <View style={{ gap: 6 }}>
             {!!shop.desc && (
               <Pressable onPress={() => setDescOpen(!descOpen)}>
-                <Text style={[s.text, al]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>
+                <Text style={[s.text, al, { fontSize: 13, fontWeight: '400', lineHeight: 19 }]} numberOfLines={descOpen ? undefined : 1}>{shop.desc}</Text>
               </Pressable>
             )}
             {descOpen && (
@@ -486,7 +486,7 @@ const s = StyleSheet.create({
   text: { fontSize: 14, color: colors.text, lineHeight: 21 },
   badges: { flexWrap: 'wrap', gap: 6 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgeTxt: { fontSize: 12, fontWeight: '700', color: colors.text },
+  badgeTxt: { fontSize: 13, fontWeight: '400', color: colors.text },
   badge: { fontSize: 12, fontWeight: '700', color: colors.text, backgroundColor: colors.bg, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4, overflow: 'hidden' },
   badgeOk: { backgroundColor: '#EEF5F0', color: colors.primaryDark },
   btn: { borderRadius: radius.m, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
