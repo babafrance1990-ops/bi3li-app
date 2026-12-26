@@ -182,9 +182,6 @@ export default function ReelChoisir() {
         <View style={s.wait}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={s.waitTitle}>{ar ? 'جارٍ التحميل من iCloud…' : 'Téléchargement depuis iCloud…'}</Text>
-          {secs >= 60 && (
-            <Text style={s.waitHelp}>{ar ? 'ما زال جارياً؟ افتح الفيديو في تطبيق الصور، انتظر تحميله، ثم عد هنا.' : 'Toujours en cours ? Ouvrez la vidéo dans Photos, attendez son téléchargement, puis revenez ici.'}</Text>
-          )}
         </View>
       )}
       )}
@@ -195,7 +192,6 @@ export default function ReelChoisir() {
 const s = StyleSheet.create({
   wait: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.96)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   waitTitle: { color: colors.text, fontWeight: '700', fontSize: 15, textAlign: 'center' },
-  waitHelp: { color: colors.muted, fontSize: 14, textAlign: 'center', lineHeight: 20, marginTop: 6 },
   root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, alignItems: 'stretch' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
