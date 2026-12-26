@@ -37,12 +37,12 @@ export default function ReelChoisir() {
     if (busy) return;
     const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) { if (auto) router.back(); return Alert.alert(ar ? 'الإذن مرفوض' : 'Accès refusé', ar ? 'اسمح بالوصول من الإعدادات.' : 'Autorisez l’accès dans les réglages.'); }
+    setBusy(true); // le voile n'apparaît qu'après 2 s (voir plus bas) : le sélecteur reste visible pendant l'ouverture
     try {
       startTiming(); // chronomètre : départ au moment où le sélecteur s'ouvre
       const r = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
       mark('sélecteur rendu');
       if (r.canceled || !r.assets?.[0]) { if (auto) router.back(); return; }
-      setBusy(true); // voile d'attente seulement après le choix de la vidéo
       const a = r.assets[0];
       const secs = a.duration ? Math.round(a.duration / 1000) : REEL_MAX_SEC;
       router.push({ pathname: '/reel-editer', params: { uri: a.uri, dur: String(Math.max(1, secs)), full: String(secs) } });
