@@ -251,7 +251,7 @@ export default function Vendeur() {
                 )}
               </View>
             )}
-            {!shop.desc && (
+            {shop.desc?.length > 60 && (
               <Pressable hitSlop={6} onPress={() => setDescOpen(!descOpen)}>
                 <Text style={[s.link, al]}>{descOpen ? t('less') : t('seeMore')}</Text>
               </Pressable>
