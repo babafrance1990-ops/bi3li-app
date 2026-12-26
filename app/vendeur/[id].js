@@ -279,16 +279,18 @@ export default function Vendeur() {
         </View>
         {actOpen && !me && (
           <View style={[row, { gap: 8 }]}>
-            {!!contactPhone && (
+            {/* Même colonnes que la rangée du dessus : appel sous Suivre, message sous WhatsApp, vide sous la flèche */}
+            {!!contactPhone ? (
               <Pressable onPress={callSeller} style={[s.pill, s.pillLight]}>
                 <Phone size={18} color={colors.primaryDark} />
                 <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('callB')}</Text>
               </Pressable>
-            )}
+            ) : <View style={{ flex: 1 }} />}
             <Pressable onPress={() => { setActOpen(false); setContactOpen(true); }} style={[s.pill, s.pillLight]}>
               <MessageCircle size={18} color={colors.primaryDark} />
               <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('msgShort')}</Text>
             </Pressable>
+            <View style={{ width: 40 }} />
           </View>
         )}
         {(u.teamPost || u.shopOk) && (
