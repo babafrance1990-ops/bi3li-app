@@ -476,7 +476,11 @@ function EditSheet({ reel, ar, onClose, onSave }) {
     <View style={s.sheetBg}>
       <Pressable style={{ flex: 1 }} onPress={onClose} />
       <View style={s.sheet}>
-        <Text style={s.sheetTitle}>{ar ? 'تعديل الريل' : 'Modifier le reel'}</Text>
+        <View style={s.grab} />
+        <View style={s.head}>
+          <Text style={s.sheetTitle}>{ar ? 'تعديل الريل' : 'Modifier le reel'}</Text>
+          <Pressable onPress={onClose} style={s.close} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} hitSlop={8}><X size={18} color="#1d2b24" /></Pressable>
+        </View>
         <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
           <Text style={s.eLabel}>{ar ? 'الوصف' : 'Description'}</Text>
           <TextInput style={s.eInput} value={caption} onChangeText={setCaption} maxLength={200} multiline placeholder={ar ? 'اكتب وصفاً قصيراً' : 'Écris une courte description'} />
@@ -494,7 +498,7 @@ function EditSheet({ reel, ar, onClose, onSave }) {
             ))}
           </View>
           <Text style={s.eHint}>{ar ? 'بدون اختيار، تبقى المدة الحالية.' : 'Sans choix, la durée actuelle est gardée.'}</Text>
-          <Pressable style={[s.eSave, busy && { opacity: 0.5 }]} onPress={save} disabled={busy}><Text style={s.eSaveTxt}>{ar ? 'حفظ' : 'Enregistrer'}</Text></Pressable>
+          <Pressable style={[s.eSave, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} accessibilityRole="button"><Text style={s.eSaveTxt}>{ar ? 'حفظ' : 'Enregistrer'}</Text></Pressable>
         </ScrollView>
       </View>
     </View>
@@ -553,7 +557,10 @@ const s = StyleSheet.create({
   eSave: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
   eSaveTxt: { color: '#fff', fontWeight: '800', fontSize: 15 },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, maxHeight: '70%', paddingBottom: 12 },
-  sheetTitle: { fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#d1d5db', marginTop: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  close: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1efe9', alignItems: 'center', justifyContent: 'center' },
+  sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },
   sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
   cRow: { flexDirection: 'row', gap: 10, padding: 12, alignItems: 'flex-start' },
   cAv: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#64748b', alignItems: 'center', justifyContent: 'center' },
