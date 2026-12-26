@@ -619,8 +619,8 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
-                <View style={[s.strip, { width: total * PX, left: off }]}>
-                  {thumbs.map((u, i) => <RNImage key={u} source={{ uri: u }} style={{ position: 'absolute', top: 0, bottom: 0, left: i * ((total * PX) / thumbN), width: (total * PX) / thumbN }} resizeMode="cover" />)}
+                <View style={[s.strip, { width: total * PX, left: off, height: 72 }]}>
+                  {thumbs.map((u, i) => <RNImage key={u} source={{ uri: u }} style={{ width: (total * PX) / thumbN, height: 72 }} resizeMode="cover" />)}
                 </View>
                 <View style={s.tlDim} />
               </View>
@@ -744,7 +744,7 @@ const s = StyleSheet.create({
   timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
   tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8 },
   clip: { ...StyleSheet.absoluteFillObject, overflow: 'hidden', borderRadius: 8 },
-  strip: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row' },
+  strip: { position: 'absolute', top: 0, left: 0, flexDirection: 'row' },
   tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#ffffff', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.15)' },
   handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#ffffff', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   handleEnd: { left: undefined, right: -14 },
