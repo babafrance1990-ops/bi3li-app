@@ -159,6 +159,7 @@ export default function Home() {
         <View>
           <CategoryBar grid oneRow value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
           {!cat && !sub && !deal && !kind && <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />}
+          <Text style={[s.stripTitle, { textAlign: lang === 'ar' ? 'right' : 'left', marginTop: 10 }]}>{lang === 'ar' ? 'الإعلانات' : 'Annonces'}</Text>
         </View>
       }
       onScroll={onScroll}
