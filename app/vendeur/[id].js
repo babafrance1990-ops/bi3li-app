@@ -206,16 +206,15 @@ export default function Vendeur() {
             <Ionicons name="arrow-redo-outline" size={20} color="#fff" />
           </Pressable>
         )}
+        {!!u.following && (
+          <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
+            style={{ position: 'absolute', top: 10, right: shareLink ? 54 : 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+            <Bell size={18} color="#fff" fill={u.followNotify ? '#fff' : 'none'} strokeWidth={2} />
+          </Pressable>
+        )}
       </View>
       <View style={{ padding: 12, gap: 8, marginTop: 69 }}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
-          <View style={{ gap: 6 }}>
-            {!!u.following && (
-              <Pressable hitSlop={8} accessibilityLabel={t('notif')} style={s.iconBtn} onPress={toggleBell}>
-                <Bell size={19} color={u.followNotify ? colors.primary : colors.muted} fill={u.followNotify ? colors.primary : 'none'} strokeWidth={2} />
-              </Pressable>
-            )}
-          </View>
           {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <View style={[row, { alignItems: 'center', gap: 6 }]}>
