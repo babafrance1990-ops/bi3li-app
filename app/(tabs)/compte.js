@@ -117,7 +117,7 @@ export default function Compte() {
               <Settings size={22} color={colors.primary} strokeWidth={1.8} />
               <Text style={[s.itemTxt, rtl && { textAlign: 'right' }]}>{ar ? 'الإعدادات والمساعدة' : 'Paramètres et aide'}</Text>
             </View>
-            <Text style={s.chev}>{more ? '−' : '+'}</Text>
+            <Text style={[s.chev, { transform: [{ rotate: more ? (rtl ? '-90deg' : '90deg') : '0deg' }] }]}>{rtl ? '‹' : '›'}</Text>
           </Pressable>
           {more && (
             <>
