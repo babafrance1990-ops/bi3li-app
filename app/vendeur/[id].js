@@ -197,7 +197,9 @@ export default function Vendeur() {
   const coverUrl = shop?.cover ? mediaUrl(shop.cover) : null;
   const header = (
     <View style={{ padding: 5 }}>
-      <View style={{ position: 'absolute', top: 5, bottom: 5, left: 5, right: 5, borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+      {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
+      <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#e3ded2' }}>
+      <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
         {!!coverUrl && <Image source={coverUrl} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />}
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
@@ -213,7 +215,7 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: 69 }}>
+      <View style={{ padding: 12, gap: 8, marginTop: 74 }}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
           {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
@@ -347,7 +349,8 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={[row, { borderBottomWidth: 0.5, borderBottomColor: colors.border }]}>
+      </View>
+      <View style={[row, { marginTop: 10, borderBottomWidth: 0.5, borderBottomColor: colors.border }]}>
         <Pressable style={[s.uTab, tab === 'ads' && s.uTabOn]} onPress={() => setTab('ads')}>
           <Text style={[s.uTabTxt, tab === 'ads' && s.uTabTxtOn]}>{t('ads', { n: ads ? ads.length : '…' })}</Text>
         </Pressable>
