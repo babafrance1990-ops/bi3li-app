@@ -636,6 +636,7 @@ export default function ReelEditer() {
               </Animated.View>
             </View>
             {!!thumbErr && <Text style={{ color: '#fca5a5', fontSize: 11, textAlign: 'center' }}>{'Miniatures : ' + thumbErr}</Text>}
+            <Text style={{ color: '#fde68a', fontSize: 11, textAlign: 'center' }}>{'Diag : prêt=' + (videoReady ? 'oui' : 'non') + ' durée=' + Math.round(total) + 's miniatures=' + thumbs.length + '/' + thumbN}</Text>
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
                 const x = off + t * PX;
