@@ -1,9 +1,11 @@
 // Accueil : catégories qui défilent + toutes les annonces, chargées par pages de 40
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useAuth } from '../../src/auth';
 import { inCat, singleCat } from '../../src/catGroups';
 import { SUB_KEY } from '../../src/subcategories';
-import { api } from '../../src/api';
+import { api, mediaUrl } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
 import PickSheet from '../../src/components/PickSheet';
@@ -13,9 +15,40 @@ import { useLang } from '../../src/i18n';
 import { CITY_OPTS } from '../../src/places';
 import { colors } from '../../src/theme';
 
+// Bande de reels, défilante : « Créer un reel » d'abord, puis les vignettes (photo du vendeur, sans vidéo sur l'accueil)
+function ReelsStrip({ user, reels, ar }) {
+  return (
+    <View style={s.stripWrap}>
+      <Text style={s.stripTitle}>{ar ? 'ريلز' : 'Reels'}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stripRow}>
+        <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
+          {user?.avatar
+            ? <Image source={mediaUrl(user.avatar)} style={s.cardImg} contentFit="cover" />
+            : <View style={[s.cardImg, s.cardInit]}><Text style={s.cardInitTxt}>{String(user?.name || '+').charAt(0).toUpperCase()}</Text></View>}
+          <View style={s.createBtn}><Text style={s.createPlus}>+</Text></View>
+          <Text style={s.createLbl}>{ar ? 'إنشاء ريل' : 'Créer un reel'}</Text>
+        </Pressable>
+        {reels.map((r) => (
+          <Pressable key={r.id} style={s.card} onPress={() => router.push('/(tabs)/reels')}>
+            {r.poster
+              ? <Image source={mediaUrl(r.poster)} style={s.cardImg} contentFit="cover" />
+              : <View style={[s.cardImg, { backgroundColor: '#9ca3af' }]} />}
+            {r.seller?.avatar
+              ? <Image source={mediaUrl(r.seller.avatar)} style={s.ring} />
+              : <View style={[s.ring, s.cardInit]}><Text style={s.cardInitTxt}>{(r.seller?.name || '?').charAt(0).toUpperCase()}</Text></View>}
+            <Text style={s.cardName} numberOfLines={2}>{r.seller?.name || ''}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function Home() {
   const { t, lang } = useLang();
   const [ads, setAds] = useState([]);
+  const { user } = useAuth();
+  const [reelsTop, setReelsTop] = useState([]); // bande de reels (vignettes seulement, sans lecture)
   const [more, setMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -47,6 +80,7 @@ export default function Home() {
   }, [ads, loading]);
 
   useEffect(() => { load(true); }, []);
+  useEffect(() => { api.reels().then((d) => setReelsTop((d.reels || []).slice(0, 12))).catch(() => {}); }, []);
 
   // Replier l'en-tête en descendant, le rouvrir tout en haut
   const [collapsed, setCollapsed] = useState(false);
@@ -103,7 +137,12 @@ export default function Home() {
       keyExtractor={(a) => a.id}
       renderItem={({ item }) => <AdCard ad={item} list={shown} swipe />}
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
-      ListHeaderComponent={<CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />}
+      ListHeaderComponent={
+        <View>
+          <CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
+          <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />
+        </View>
+      }
       onScroll={onScroll}
       scrollEventThrottle={16}
       onEndReached={() => !active && more && !error && load(false)}
@@ -130,6 +169,18 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
+  stripWrap: { paddingTop: 8, paddingBottom: 6 },
+  stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginStart: 12, marginBottom: 6 },
+  stripRow: { paddingHorizontal: 10, gap: 8 },
+  card: { width: 120, height: 190, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  cardImg: { width: '100%', height: '100%', position: 'absolute' },
+  cardInit: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  cardInitTxt: { color: '#fff', fontWeight: '800', fontSize: 20 },
+  createBtn: { position: 'absolute', left: 40, top: 110, width: 40, height: 40, borderRadius: 20, backgroundColor: '#1877f2', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
+  createPlus: { color: '#fff', fontSize: 24, fontWeight: '700', lineHeight: 28 },
+  createLbl: { position: 'absolute', bottom: 8, left: 6, right: 6, textAlign: 'center', color: colors.text, fontWeight: '700', fontSize: 12 },
+  ring: { position: 'absolute', top: 8, left: 8, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: '#1877f2', backgroundColor: '#e5e7eb', overflow: 'hidden' },
+  cardName: { position: 'absolute', bottom: 8, left: 8, right: 8, color: '#fff', fontWeight: '700', fontSize: 12, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   center: { alignItems: 'center', padding: 24, gap: 12 },
   muted: { color: colors.muted, fontSize: 15 },
   btn: { backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
