@@ -29,7 +29,7 @@ export default function TabsLayout() {
   const { unread } = useConvs(20000); // pastille rouge sur « Messages »
   const fresh = useAlertCount();       // pastille sur « Mon compte » : nouvelles annonces de mes alertes
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerTitleAlign: 'center', sceneStyle: { backgroundColor: colors.bg }, headerTransparent: false, headerStyle: { backgroundColor: colors.white } }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerTitleAlign: 'center', ...(lang === 'ar' ? { tabBarStyle: { flexDirection: 'row-reverse' } } : {}), sceneStyle: { backgroundColor: colors.bg }, headerTransparent: false, headerStyle: { backgroundColor: colors.white } }}>
       <Tabs.Screen name="index" options={{ title: t('home'), headerShown: false, tabBarIcon: icon(House) }} />
       <Tabs.Screen name="reels" options={{ title: lang === 'ar' ? 'ريلز' : 'Reels', headerShown: false, tabBarIcon: icon(Clapperboard) }} />
       <Tabs.Screen name="deposer" options={{ title: t('post'), tabBarIcon: icon(CirclePlus), tabBarButton: (props) => <DeposerTab {...props} /> }} />

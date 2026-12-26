@@ -17,10 +17,19 @@ import { colors } from '../../src/theme';
 
 // Bande de reels, défilante : « Créer un reel » d'abord, puis les vignettes (photo du vendeur, sans vidéo sur l'accueil)
 function ReelsStrip({ user, reels, ar }) {
+  // Position du défilement, pour le trait de progression sous la bande (comme les catégories)
+  const [bar, setBar] = useState({ view: 0, content: 0, x: 0 });
+  const track = bar.view - 20;
+  const prog = bar.content > bar.view ? Math.min(1, Math.max(0, bar.x / (bar.content - bar.view))) : 0;
+  const thumbW = bar.content > bar.view ? Math.max(30, track * (bar.view / bar.content)) : 0;
+  const room = Math.max(1, track - thumbW);
   return (
     <View style={s.stripWrap}>
       <Text style={[s.stripTitle, { textAlign: ar ? 'right' : 'left' }]}>{ar ? 'ريلز' : 'Reels'}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stripRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.stripRow, { flexDirection: ar ? 'row-reverse' : 'row' }]}
+        onScroll={(e) => setBar((b) => ({ ...b, x: e.nativeEvent.contentOffset.x }))} scrollEventThrottle={16}
+        onLayout={(e) => setBar((b) => ({ ...b, view: e.nativeEvent.layout.width }))}
+        onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}>
         <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
           {user?.avatar
             ? <Image source={mediaUrl(user.avatar)} style={s.cardImg} contentFit="cover" />
@@ -40,6 +49,11 @@ function ReelsStrip({ user, reels, ar }) {
           </Pressable>
         ))}
       </ScrollView>
+      {bar.content > bar.view && (
+        <View style={s.barTrack}>
+          <View style={[s.barThumb, { width: thumbW, left: ar ? (1 - prog) * room : prog * room }]} />
+        </View>
+      )}
     </View>
   );
 }
@@ -172,6 +186,8 @@ const s = StyleSheet.create({
   stripWrap: { paddingTop: 4, paddingBottom: 4 },
   stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginHorizontal: 12, marginBottom: 6 },
   stripRow: { paddingHorizontal: 10, gap: 8 },
+  barTrack: { height: 4, marginHorizontal: 16, marginTop: 6, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
+  barThumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
   card: { width: 96, height: 150, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   cardImg: { width: '100%', height: '100%', position: 'absolute' },
   cardInit: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
