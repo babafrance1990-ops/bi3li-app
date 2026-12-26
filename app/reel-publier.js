@@ -21,6 +21,12 @@ export default function ReelChoisir() {
   const ar = lang === 'ar';
   const [mode, setMode] = useState('home'); // home | text (les vidéos et photos s'ouvrent directement depuis les cartes)
   const [busy, setBusy] = useState(false);
+  const [secs, setSecs] = useState(0); // temps écoulé pendant le chargement (iCloud peut être long)
+  useEffect(() => {
+    if (!busy) { setSecs(0); return undefined; }
+    const t = setInterval(() => setSecs((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
   const { source: autoSource } = useLocalSearchParams(); // 'camera' | 'library' : ouverture directe depuis le fil
   const auto = false; // Publier affiche maintenant le choix vidéo / photos / texte
   const cameraMode = autoSource === 'camera'; // icône caméra : choisir entre filmer et prendre une photo
@@ -172,11 +178,27 @@ export default function ReelChoisir() {
           </Pressable>
         </>
       ) : null}
+      {busy && (
+        <View style={s.wait}>
+          <ActivityIndicator size="large" color="#f0b429" />
+          <Text style={s.waitTitle}>{ar ? 'جارٍ التحميل من iCloud…' : 'Téléchargement depuis iCloud…'}</Text>
+          <Text style={s.waitTime}>{Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0')}</Text>
+          <Text style={s.waitTitle2}>{ar ? 'أبقِ هذه الشاشة مفتوحة. قد يستغرق ذلك دقيقة أو دقيقتين.' : 'Gardez cet écran ouvert. Cela peut prendre une à deux minutes.'}</Text>
+          {secs >= 60 && (
+            <Text style={s.waitHelp}>{ar ? 'ما زال جارياً؟ افتح الفيديو في تطبيق الصور، انتظر تحميله، ثم عد هنا.' : 'Toujours en cours ? Ouvrez la vidéo dans Photos, attendez son téléchargement, puis revenez ici.'}</Text>
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  wait: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(29,43,36,0.92)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  waitTitle: { color: '#fff', fontWeight: '700', fontSize: 16, textAlign: 'center' },
+  waitTitle2: { color: '#fff', opacity: 0.85, fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  waitTime: { color: '#f0b429', fontWeight: '700', fontSize: 22 },
+  waitHelp: { color: '#fff', opacity: 0.9, fontSize: 14, textAlign: 'center', lineHeight: 20, marginTop: 6 },
   root: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, alignItems: 'stretch' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   hint: { fontSize: 16, color: colors.text, textAlign: 'center' },
