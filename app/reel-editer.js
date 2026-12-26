@@ -601,6 +601,7 @@ export default function ReelEditer() {
               </Pressable>
             </View>
             <View style={s.selLabels}>
+              <Text style={[s.selTxt, { left: left + width / 2, width: 70, marginLeft: -35 }]}>{Math.round(dw)}s</Text>
               <Text style={[s.selTxt, { left }]}>{fmt(range.start)}</Text>
               <Text style={[s.selTxt, { left: left + width }]}>{fmt(range.end)}</Text>
             </View>
@@ -609,7 +610,6 @@ export default function ReelEditer() {
                 {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ flex: 1, height: '100%' }} contentFit="cover" />)}
               </View>
               <View style={s.tlDim} />
-              <View style={s.durBadge}><Text style={s.durTxt}>{total}s</Text></View>
               <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
                 <View style={s.handle} {...startPan.panHandlers}><Text style={s.chev}>‹</Text></View>
                 <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers}><Text style={s.chev}>›</Text></View>
