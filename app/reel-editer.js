@@ -596,11 +596,9 @@ export default function ReelEditer() {
         <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={s.timelineWrap}>
             <View style={s.timeLabels}>
-              <Text style={s.timeTxt}>{fmt(range.start)}</Text>
               <Pressable style={s.midPlay} onPress={togglePlay} accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')} hitSlop={10}>
                 {playing ? <Pause size={18} color="#fff" fill="#fff" /> : <Play size={18} color="#fff" fill="#fff" />}
               </Pressable>
-              <Text style={s.timeTxt}>{fmt(range.end)}</Text>
             </View>
             <View style={s.selLabels}>
               <Text style={[s.selTxt, { left }]}>{fmt(range.start)}</Text>
@@ -611,9 +609,10 @@ export default function ReelEditer() {
                 {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ flex: 1, height: '100%' }} contentFit="cover" />)}
               </View>
               <View style={s.tlDim} />
+              <View style={s.durBadge}><Text style={s.durTxt}>{total.toFixed(1)}s</Text></View>
               <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
-                <View style={s.handle} {...startPan.panHandlers} />
-                <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers} />
+                <View style={s.handle} {...startPan.panHandlers}><Text style={s.chev}>‹</Text></View>
+                <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers}><Text style={s.chev}>›</Text></View>
               </View>
               <Animated.View style={[s.cueHit, { transform: [{ translateX: Animated.add(headX, -18) }] }]} {...cuePan.panHandlers}>
                 <View style={s.cueLine} />
@@ -716,7 +715,7 @@ const s = StyleSheet.create({
   roundOn: { backgroundColor: colors.primary },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
   timelineWrap: { gap: 4 },
-  timeLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  timeLabels: { flexDirection: 'row', justifyContent: 'center' },
   timeTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
   selLabels: { height: 18, marginBottom: 4 },
   selTxt: { position: 'absolute', top: 0, width: 60, marginLeft: -30, textAlign: 'center', color: '#fff', fontSize: 12, fontWeight: '700' },
@@ -724,9 +723,12 @@ const s = StyleSheet.create({
   rulerTxt: { position: 'absolute', top: 0, width: 44, marginLeft: -22, textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: 11 },
   timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
   tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8 },
-  tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#facc15', borderRadius: 6, backgroundColor: 'rgba(250,204,21,0.15)' },
-  handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#facc15', borderRadius: 6 },
+  tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#ffffff', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.15)' },
+  handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#ffffff', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   handleEnd: { left: undefined, right: -14 },
+  chev: { color: '#4b5563', fontSize: 18, fontWeight: '700' },
+  durBadge: { position: 'absolute', top: -24, left: 0, backgroundColor: '#000', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  durTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
   cueHit: { position: 'absolute', top: -10, bottom: -10, width: 36, alignItems: 'center', justifyContent: 'center' },
   cueLine: { width: 4, height: '100%', backgroundColor: '#fff', borderRadius: 2 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
