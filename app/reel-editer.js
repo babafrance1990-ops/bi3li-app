@@ -747,9 +747,9 @@ const s = StyleSheet.create({
   selTxt: { position: 'absolute', top: 0, width: 60, marginLeft: -30, textAlign: 'center', color: '#fff', fontSize: 12, fontWeight: '700' },
   ruler: { height: 16, marginTop: 4 },
   rulerTxt: { position: 'absolute', top: 0, width: 44, marginLeft: -22, textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: 11 },
-  timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center' }, // pas de overflow hidden : le curseur dépasse la bande
+  timeline: { height: 72, borderRadius: 8, backgroundColor: '#1f2937', justifyContent: 'center', overflow: 'visible' }, // pas de overflow hidden : le curseur dépasse la bande
   tlDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8 },
-  clip: { ...StyleSheet.absoluteFillObject, overflow: 'hidden', borderRadius: 8 },
+  clip: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   strip: { position: 'absolute', top: 0, left: 0, flexDirection: 'row' },
   tlSel: { position: 'absolute', top: 0, bottom: 0, borderWidth: 3, borderColor: '#ffffff', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.15)' },
   handle: { position: 'absolute', left: -14, top: 0, bottom: 0, width: 28, backgroundColor: '#ffffff', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
