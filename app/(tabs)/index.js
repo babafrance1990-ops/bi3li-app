@@ -140,7 +140,7 @@ export default function Home() {
       ListHeaderComponent={
         <View>
           <CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
-          <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />
+          {!cat && !sub && !deal && !kind && <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />}
         </View>
       }
       onScroll={onScroll}
