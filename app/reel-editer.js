@@ -199,8 +199,8 @@ export default function ReelEditer() {
   const rRef = useRef(range); rRef.current = range;
   const cueRef = useRef(cueC); cueRef.current = cueC;
   // Curseur : suit la position du lecteur (événement timeUpdate), déplacement lissé
-  // Ruban défilant : la fenêtre remplit toute la bande (60 s, ou la vidéo entière si elle est plus courte), la vidéo glisse dessous
-  const PX = total ? tlW / Math.min(total, MAX_SEC) : 0;
+  // Ruban défilant : vidéo longue → la fenêtre occupe 80 % de la bande (on voit le ruban de chaque côté) ; vidéo courte → toute la largeur
+  const PX = total ? (total > MAX_SEC ? (tlW * 0.8) / MAX_SEC : tlW / total) : 0;
   const [offS, setOffS] = useState(null); // décalage du ruban en pixels (null = centré sur le montage)
   const off = offS ?? (tlW / 2 - ((range.start + (range.end - range.start) / 2) * PX));
   const offRef = useRef(off); offRef.current = off;
@@ -620,7 +620,7 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
-                <View style={[s.strip, { width: total * PX, transform: [{ translateX: off }] }]}>
+                <View style={[s.strip, { width: total * PX, left: off }]}>
                   {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ width: (total * PX) / thumbs.length, height: '100%' }} contentFit="cover" />)}
                 </View>
                 <View style={s.tlDim} />
