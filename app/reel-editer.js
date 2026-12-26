@@ -159,13 +159,14 @@ export default function ReelEditer() {
   const [videoReady, setVideoReady] = useState(false);
   // Bande jaune : quelques images de la vidéo, générées en local et affichées au fur et à mesure
   const [thumbs, setThumbs] = useState([]);
+  const thumbN = Math.min(40, Math.max(8, Math.ceil(total / 12))); // une image toutes les 12 s environ
   useEffect(() => {
     setThumbs([]);
     if (!videoReady || !uri || !total) return undefined;
     let alive = true;
     (async () => {
       try {
-        const n = 8;
+        const n = thumbN;
         const times = Array.from({ length: n }, (_, i) => (total * (i + 0.5)) / n);
         const list = await player.generateThumbnailsAsync(times);
         for (const t of list) {
@@ -177,13 +178,13 @@ export default function ReelEditer() {
       } catch {}
     })();
     return () => { alive = false; };
-  }, [videoReady, uri]);
+  }, [videoReady, uri, thumbN]);
   const [frameReady, setFrameReady] = useState(false); // première image affichée
   useEffect(() => { setFrameReady(false); }, [uri]);
   useEffect(() => { mark('éditeur monté'); }, []);
   useEffect(() => { if (videoReady) mark('lecteur prêt'); }, [videoReady]);
   useEffect(() => { if (frameReady) mark('première image'); }, [frameReady]);
-  useEffect(() => { if (thumbs.length === 8) mark('miniatures prêtes'); }, [thumbs.length]);
+  useEffect(() => { if (thumbs.length === thumbN) mark('miniatures prêtes'); }, [thumbs.length, thumbN]);
   useEffect(() => {
     setVideoReady(false);
     const ok = () => setVideoReady(true);
@@ -198,8 +199,8 @@ export default function ReelEditer() {
   const rRef = useRef(range); rRef.current = range;
   const cueRef = useRef(cueC); cueRef.current = cueC;
   // Curseur : suit la position du lecteur (événement timeUpdate), déplacement lissé
-  // Ruban défilant : la fenêtre reste fixe, la vidéo glisse dessous. 60 s occupent la moitié de la largeur (plan court : toute la largeur)
-  const PX = total > MAX_SEC ? (tlW * 0.5) / MAX_SEC : (total ? tlW / total : 0);
+  // Ruban défilant : la fenêtre remplit toute la bande (60 s, ou la vidéo entière si elle est plus courte), la vidéo glisse dessous
+  const PX = total ? tlW / Math.min(total, MAX_SEC) : 0;
   const [offS, setOffS] = useState(null); // décalage du ruban en pixels (null = centré sur le montage)
   const off = offS ?? (tlW / 2 - ((range.start + (range.end - range.start) / 2) * PX));
   const offRef = useRef(off); offRef.current = off;
