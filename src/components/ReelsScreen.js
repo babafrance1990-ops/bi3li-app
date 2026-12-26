@@ -535,7 +535,7 @@ const s = StyleSheet.create({
   backAr: { position: 'absolute', right: 4, top: 0 },
   tabsWrap: { position: 'absolute', left: 104, right: 120, height: 40, flexGrow: 0 },
   tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, gap: 18, paddingHorizontal: 10 },
-  tabTxt: { color: '#fff', fontWeight: '600', fontSize: 17, paddingVertical: 6, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
+  tabTxt: { color: '#fff', fontWeight: '600', fontSize: 14, paddingVertical: 6, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 4 },
   tabOff: { opacity: 0.7 },
   tabOn: { opacity: 1, fontWeight: '800', borderBottomWidth: 3, borderBottomColor: '#fff', borderRadius: 2 },
   camBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
