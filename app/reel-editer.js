@@ -276,6 +276,9 @@ export default function ReelEditer() {
       const boxLeft = g0.off + g0.r.start * pxRef.current;
       setOffS(boxLeft - st * pxRef.current);
       setRange({ start: st, end: st + len });
+      // Aperçu en direct : la vidéo affiche le début de la fenêtre pendant le glissement
+      setCue(st);
+      try { playerRef.current.currentTime = st; } catch { /* lecteur pas prêt */ }
     },
     onPanResponderRelease: () => { try { playerRef.current.currentTime = cueRef.current; } catch { /* lecteur pas prêt */ } },
   }), [total]);
@@ -622,7 +625,7 @@ export default function ReelEditer() {
                 </View>
                 <View style={s.tlDim} />
               </View>
-              <View style={[s.tlSel, { left, width: Math.max(14, width) }]}>
+              <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
                 <View style={s.handle} {...startPan.panHandlers}><Text style={s.chev}>‹</Text></View>
                 <View style={[s.handle, s.handleEnd]} {...endPan.panHandlers}><Text style={s.chev}>›</Text></View>
               </View>
