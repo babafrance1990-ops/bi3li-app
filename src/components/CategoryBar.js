@@ -42,7 +42,7 @@ const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 // deal / kind / onImmo (facultatifs) : immobilier — transaction (vente, location) puis type de bien
 export default function CategoryBar({ value, onChange, grid = false, oneRow = false, onShops, big = false, sub = null, onSub, deal = null, kind = null, onImmo }) {
   // oneRow : une seule rangée compacte (accueil), pour montrer plus d'annonces au premier écran
-  const PH = big ? 52 : oneRow ? 30 : 44;
+  const PH = big ? 52 : oneRow ? 40 : 44;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
@@ -95,7 +95,7 @@ export default function CategoryBar({ value, onChange, grid = false, oneRow = fa
           // Même rond de 36 px que les photos : toutes les puces ont la même hauteur
           <View style={[s.icRound, { width: PH, height: PH, borderRadius: PH / 2, backgroundColor: on ? 'rgba(255,255,255,0.18)' : item.c + '14' }]}><Ic as={item.I} size={20} color={on ? '#fff' : item.c} /></View>
         )}
-        <Text style={[s.label, big && { fontSize: 15 }, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
+        <Text style={[s.label, big && { fontSize: 15 }, oneRow && { fontSize: 14 }, on && { color: '#fff' }]} numberOfLines={1}>{item[lang]}</Text>
       </Pressable>
     );
   };
