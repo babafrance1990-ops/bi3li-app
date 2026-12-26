@@ -267,14 +267,13 @@ export default function ReelEditer() {
   const midGrab = useRef(null);
   const midPan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { midGrab.current = { r: { ...rRef.current }, off: offRef.current }; },
+    onPanResponderGrant: () => { midGrab.current = { r: { ...rRef.current } }; setOffS(offRef.current); },
     onPanResponderMove: (_, g) => {
       const g0 = midGrab.current;
       if (!g0 || !pxRef.current) return;
       const len = g0.r.end - g0.r.start;
-      const st = Math.min(Math.max(0, g0.r.start - g.dx / pxRef.current), total - len);
-      const boxLeft = g0.off + g0.r.start * pxRef.current;
-      setOffS(boxLeft - st * pxRef.current);
+      // La fenêtre suit le doigt ; le ruban reste fixe (offS figé au début du glissement)
+      const st = Math.min(Math.max(0, g0.r.start + g.dx / pxRef.current), total - len);
       setRange({ start: st, end: st + len });
       // Aperçu en direct : la vidéo affiche le début de la fenêtre pendant le glissement
       setCue(st);
@@ -621,7 +620,7 @@ export default function ReelEditer() {
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
                 <View style={[s.strip, { width: total * PX, left: off }]}>
-                  {thumbs.map((u) => <Image key={u} source={{ uri: u }} style={{ width: (total * PX) / thumbs.length, height: '100%' }} contentFit="cover" />)}
+                  {thumbs.map((u, i) => <Image key={u} source={{ uri: u }} style={{ position: 'absolute', top: 0, bottom: 0, left: i * ((total * PX) / thumbN), width: (total * PX) / thumbN }} contentFit="cover" />)}
                 </View>
                 <View style={s.tlDim} />
               </View>
