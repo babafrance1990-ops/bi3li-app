@@ -23,22 +23,27 @@ function ReelsStrip({ user, reels, ar }) {
   const prog = bar.content > bar.view ? Math.min(1, Math.max(0, bar.x / (bar.content - bar.view))) : 0;
   const thumbW = bar.content > bar.view ? Math.max(30, track * (bar.view / bar.content)) : 0;
   const room = Math.max(1, track - thumbW);
+  // Première case : créer un reel ; ensuite les reels. En arabe, la liste part de la droite (comme les catégories)
+  const data = [{ id: '__create' }, ...reels];
   return (
     <View style={s.stripWrap}>
       <Text style={[s.stripTitle, { textAlign: ar ? 'right' : 'left' }]}>{ar ? 'ريلز' : 'Reels'}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.stripRow, { flexDirection: ar ? 'row-reverse' : 'row' }]}
+      <FlatList horizontal inverted={ar} data={data} keyExtractor={(it) => String(it.id)}
+        showsHorizontalScrollIndicator={false} contentContainerStyle={s.stripRow}
+        ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
         onScroll={(e) => setBar((b) => ({ ...b, x: e.nativeEvent.contentOffset.x }))} scrollEventThrottle={16}
         onLayout={(e) => setBar((b) => ({ ...b, view: e.nativeEvent.layout.width }))}
-        onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}>
-        <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
-          {user?.avatar
-            ? <Image source={mediaUrl(user.avatar)} style={s.cardImg} contentFit="cover" />
-            : <View style={[s.cardImg, s.cardInit]}><Text style={s.cardInitTxt}>{String(user?.name || '+').charAt(0).toUpperCase()}</Text></View>}
-          <View style={s.createBtn}><Text style={s.createPlus}>+</Text></View>
-          <Text style={s.createLbl}>{ar ? 'إنشاء ريل' : 'Créer un reel'}</Text>
-        </Pressable>
-        {reels.map((r) => (
-          <Pressable key={r.id} style={s.card} onPress={() => router.push('/(tabs)/reels')}>
+        onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
+        renderItem={({ item: r }) => r.id === '__create' ? (
+          <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
+            {user?.avatar
+              ? <Image source={mediaUrl(user.avatar)} style={s.cardImg} contentFit="cover" />
+              : <View style={[s.cardImg, s.cardInit]}><Text style={s.cardInitTxt}>{String(user?.name || '+').charAt(0).toUpperCase()}</Text></View>}
+            <View style={s.createBtn}><Text style={s.createPlus}>+</Text></View>
+            <Text style={s.createLbl}>{ar ? 'إنشاء ريل' : 'Créer un reel'}</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={s.card} onPress={() => router.push('/(tabs)/reels')}>
             {r.poster
               ? <Image source={mediaUrl(r.poster)} style={s.cardImg} contentFit="cover" />
               : <View style={[s.cardImg, { backgroundColor: '#9ca3af' }]} />}
@@ -47,8 +52,7 @@ function ReelsStrip({ user, reels, ar }) {
               : <View style={[s.ring, s.cardInit]}><Text style={s.cardInitTxt}>{(r.seller?.name || '?').charAt(0).toUpperCase()}</Text></View>}
             <Text style={s.cardName} numberOfLines={2}>{r.seller?.name || ''}</Text>
           </Pressable>
-        ))}
-      </ScrollView>
+        )} />
       {bar.content > bar.view && (
         <View style={s.barTrack}>
           <View style={[s.barThumb, { width: thumbW, left: ar ? (1 - prog) * room : prog * room }]} />
