@@ -139,7 +139,7 @@ export default function Home() {
       contentContainerStyle={{ padding: 5, paddingBottom: 30 }}
       ListHeaderComponent={
         <View>
-          <CategoryBar grid value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
+          <CategoryBar grid oneRow value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
           {!cat && !sub && !deal && !kind && <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />}
         </View>
       }
@@ -169,14 +169,14 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  stripWrap: { paddingTop: 8, paddingBottom: 6 },
+  stripWrap: { paddingTop: 4, paddingBottom: 4 },
   stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginStart: 12, marginBottom: 6 },
   stripRow: { paddingHorizontal: 10, gap: 8 },
-  card: { width: 120, height: 190, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  card: { width: 96, height: 150, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   cardImg: { width: '100%', height: '100%', position: 'absolute' },
   cardInit: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   cardInitTxt: { color: '#fff', fontWeight: '800', fontSize: 20 },
-  createBtn: { position: 'absolute', left: 40, top: 110, width: 40, height: 40, borderRadius: 20, backgroundColor: '#1877f2', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
+  createBtn: { position: 'absolute', left: 31, top: 86, width: 40, height: 40, borderRadius: 20, backgroundColor: '#1877f2', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
   createPlus: { color: '#fff', fontSize: 24, fontWeight: '700', lineHeight: 28 },
   createLbl: { position: 'absolute', bottom: 8, left: 6, right: 6, textAlign: 'center', color: colors.text, fontWeight: '700', fontSize: 12 },
   ring: { position: 'absolute', top: 8, left: 8, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: '#1877f2', backgroundColor: '#e5e7eb', overflow: 'hidden' },

@@ -40,8 +40,9 @@ const phKey = (id) => (id == null ? 'all' : id === '__shops' ? 'shops' : id);
 // big : grandes photos (onglet Recherche, pour reconnaître les catégories d'un coup d'œil)
 // sub / onSub (facultatifs) : sous-catégorie choisie, et rangée des sous-catégories de la catégorie choisie (ex. téléphone)
 // deal / kind / onImmo (facultatifs) : immobilier — transaction (vente, location) puis type de bien
-export default function CategoryBar({ value, onChange, grid = false, onShops, big = false, sub = null, onSub, deal = null, kind = null, onImmo }) {
-  const PH = big ? 52 : 44;
+export default function CategoryBar({ value, onChange, grid = false, oneRow = false, onShops, big = false, sub = null, onSub, deal = null, kind = null, onImmo }) {
+  // oneRow : une seule rangée compacte (accueil), pour montrer plus d'annonces au premier écran
+  const PH = big ? 52 : oneRow ? 30 : 44;
   const bottomInset = useSafeAreaInsets().bottom; // Android/iPhone : au-dessus des boutons du téléphone
   const { lang, t, rtl } = useLang();
   const [all, setAll] = useState(false);
@@ -115,9 +116,10 @@ export default function CategoryBar({ value, onChange, grid = false, onShops, bi
 
   // Deux catégories par colonne : la grille défile horizontalement, ligne 1 et ligne 2
   const columns = [];
-  for (let i = 0; i < items.length; i += 2) columns.push(items.slice(i, i + 2));
+  const perCol = oneRow ? 1 : 2;
+  for (let i = 0; i < items.length; i += perCol) columns.push(items.slice(i, i + perCol));
   // Nombre impair : « كل الفئات » prend la place vide sous la dernière catégorie ; sinon, colonne à part de la hauteur des deux lignes
-  const moreInGrid = columns.length > 0 && columns[columns.length - 1].length === 1;
+  const moreInGrid = perCol === 2 && columns.length > 0 && columns[columns.length - 1].length === 1;
   if (moreInGrid) columns[columns.length - 1].push({ id: '__more' });
 
   return (
