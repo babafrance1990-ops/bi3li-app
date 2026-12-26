@@ -204,7 +204,7 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: -46 }}>
+      <View style={{ padding: 12, gap: 8, marginTop: -30 }}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
           <View style={{ gap: 6 }}>
             {!!u.following && (
