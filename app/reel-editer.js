@@ -1,7 +1,7 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Image as RNImage, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -620,7 +620,7 @@ export default function ReelEditer() {
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
                 <View style={[s.strip, { width: total * PX, left: off }]}>
-                  {thumbs.map((u, i) => <Image key={u} source={{ uri: u }} style={{ position: 'absolute', top: 0, bottom: 0, left: i * ((total * PX) / thumbN), width: (total * PX) / thumbN }} contentFit="cover" />)}
+                  {thumbs.map((u, i) => <RNImage key={u} source={{ uri: u }} style={{ position: 'absolute', top: 0, bottom: 0, left: i * ((total * PX) / thumbN), width: (total * PX) / thumbN }} resizeMode="cover" />)}
                 </View>
                 <View style={s.tlDim} />
               </View>
@@ -632,6 +632,7 @@ export default function ReelEditer() {
                 <View style={s.cueLine} />
               </Animated.View>
             </View>
+            <Text style={{ color: '#fff', fontSize: 11, marginTop: 2 }}>{`diag : miniatures=${thumbs.length}/${thumbN} · fenêtre=${Math.round(dw)}s`}</Text>
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
                 const x = off + t * PX;
