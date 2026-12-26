@@ -632,7 +632,10 @@ export default function ReelEditer() {
                 <View style={s.cueLine} />
               </Animated.View>
             </View>
-            <Text style={{ color: '#fff', fontSize: 11, marginTop: 2 }}>{`diag : miniatures=${thumbs.length}/${thumbN} · fenêtre=${Math.round(dw)}s`}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
+              <Text style={{ color: '#fff', fontSize: 11 }}>{`diag : miniatures=${thumbs.length}/${thumbN} · fenêtre=${Math.round(dw)}s`}</Text>
+              {thumbs[0] ? <RNImage source={{ uri: thumbs[0] }} style={{ width: 40, height: 24, borderWidth: 1, borderColor: '#f0b429' }} resizeMode="cover" /> : null}
+            </View>
             <View style={s.ruler}>
               {Array.from({ length: Math.floor(total / 30) + 1 }, (_, k) => k * 30).map((t) => {
                 const x = off + t * PX;
