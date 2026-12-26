@@ -278,15 +278,17 @@ export default function Vendeur() {
           )}
         </View>
         {actOpen && !me && (
-          <View style={[row, { gap: 16, justifyContent: 'center' }]}>
-            <ActBtn label={t('msgShort')} onPress={() => { setActOpen(false); setContactOpen(true); }}>
-              <MessageCircle size={22} color={colors.primaryDark} />
-            </ActBtn>
+          <View style={[row, { gap: 8 }]}>
             {!!contactPhone && (
-              <ActBtn label={t('callB')} onPress={callSeller}>
-                <Phone size={22} color={colors.primaryDark} />
-              </ActBtn>
+              <Pressable onPress={callSeller} style={[s.pill, s.pillLight]}>
+                <Phone size={18} color={colors.primaryDark} />
+                <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('callB')}</Text>
+              </Pressable>
             )}
+            <Pressable onPress={() => { setActOpen(false); setContactOpen(true); }} style={[s.pill, s.pillLight]}>
+              <MessageCircle size={18} color={colors.primaryDark} />
+              <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('msgShort')}</Text>
+            </Pressable>
           </View>
         )}
         {(u.teamPost || u.shopOk) && (
