@@ -197,7 +197,7 @@ const s = StyleSheet.create({
   cardImg: { width: '100%', height: '100%', position: 'absolute' },
   cardInit: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   cardInitTxt: { color: '#fff', fontWeight: '800', fontSize: 20 },
-  createBtn: { position: 'absolute', left: 31, top: 86, width: 40, height: 40, borderRadius: 20, backgroundColor: '#1877f2', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
+  createBtn: { position: 'absolute', left: 31, top: 86, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.white },
   createPlus: { color: '#fff', fontSize: 24, fontWeight: '700', lineHeight: 28 },
   createLbl: { position: 'absolute', bottom: 8, left: 6, right: 6, textAlign: 'center', color: colors.text, fontWeight: '700', fontSize: 12 },
   ring: { position: 'absolute', top: 8, left: 8, width: 36, height: 36, borderRadius: 18, borderWidth: 3, borderColor: '#1877f2', backgroundColor: '#e5e7eb', overflow: 'hidden' },
