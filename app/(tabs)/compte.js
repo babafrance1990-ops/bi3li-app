@@ -1,6 +1,6 @@
 // Mon compte : identité, puis les accès regroupés par thème (annonces, activité, découvrir, aide), déconnexion
 import SiteLogo from '../../src/components/SiteLogo';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Bell, BadgeCheck, Eye, Heart, Info, Megaphone, MessageCircleMore, Settings, ShieldCheck, Store, Trash2, UserX, Users, FilePenLine } from 'lucide-react-native';
@@ -95,7 +95,7 @@ export default function Compte() {
       {user && (
         <View style={s.blockBox}>
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
-          <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => { Alert.alert('Diagnostic', 'Route : /messages (build ' + Date.now() % 100000 + ')'); router.push('/mes-messages'); }} />
+          <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/mes-messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
           <Item Icon={Bell} label={ar ? 'عمليات البحث والتنبيهات' : 'Mes recherches et alertes'} count={fresh} onPress={() => router.push('/alertes')} />
         </View>
