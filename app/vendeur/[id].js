@@ -1,7 +1,7 @@
 // Page d'un vendeur ou d'une boutique : identité, note, abonnés, « répond vite », boutique (adresse, horaires),
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Modal, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -198,7 +198,7 @@ export default function Vendeur() {
       <View style={{ height: 96, backgroundColor: '#2f5a43', borderRadius: 14, overflow: 'hidden' }}>
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
-            onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(name + '\n' + shareLink))}
+            onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
             style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="arrow-redo-outline" size={20} color="#fff" />
           </Pressable>
