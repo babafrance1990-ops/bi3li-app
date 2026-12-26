@@ -440,7 +440,7 @@ const s = StyleSheet.create({
   actRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 4 },
   pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 999 },
   pillMain: { backgroundColor: colors.primary },
-  pillLight: { backgroundColor: '#EEF5F0' },
+  pillLight: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: colors.primary },
   pillTxt: { fontSize: 14, fontWeight: '700' },
   arrowBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   uTab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
