@@ -1,7 +1,7 @@
 // Reel, étape 2 : vidéo plein écran. Outils : montage (début et fin), texte à glisser, dessin, rotation.
 // Barre du haut comme WhatsApp : fermer à gauche ; tourner, dessiner et texte à droite. Envoi à l'étape suivante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image as RNImage, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, FlatList, Image as RNImage, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -619,9 +619,14 @@ export default function ReelEditer() {
             </View>
             <View style={s.timeline} onLayout={(e) => setTlW(e.nativeEvent.layout.width)} {...midPan.panHandlers}>
               <View style={s.clip} pointerEvents="none">
-                <View style={[s.strip, { width: total * PX, left: off, height: 72 }]}>
-                  {thumbs.map((u, i) => <RNImage key={u} source={{ uri: u }} style={{ width: (total * PX) / thumbN, height: 72 }} resizeMode="cover" />)}
-                </View>
+                <FlatList
+                  horizontal
+                  scrollEnabled={false}
+                  data={thumbs}
+                  keyExtractor={(u) => u}
+                  style={[s.strip, { width: total * PX, left: off, height: 72 }]}
+                  renderItem={({ item }) => <RNImage source={{ uri: item }} style={{ width: (total * PX) / thumbN, height: 72 }} resizeMode="cover" />}
+                />
                 <View style={s.tlDim} />
               </View>
               <View style={[s.tlSel, { left, width: Math.max(14, width) }]} {...midPan.panHandlers}>
