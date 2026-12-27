@@ -262,6 +262,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [history, setHistory] = useState([]);
   const [grid, setGrid] = useState(false); // true : grille des résultats ; false : fil de reels
   const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
+  const [rtab, setRtab] = useState('top'); // onglet des résultats : top, videos, ads
+  const [adsFound, setAdsFound] = useState([]); // annonces trouvées pour la recherche
+  useEffect(() => {
+    if (!q) return;
+    let live = true;
+    getAllAds().then((all) => { if (live) setAdsFound(all.filter((a) => a.status !== 'deleted' && (a.title || '').toLowerCase().includes(q.toLowerCase()))); }).catch(() => { if (live) setAdsFound([]); });
+    return () => { live = false; };
+  }, [q]);
   const feedRef = useRef(null);
   const [viewer, setViewer] = useState(false); // reel ouvert par-dessus la grille des résultats
   const [viewerH, setViewerH] = useState(0); // hauteur réelle de la fenêtre des reels
@@ -274,6 +282,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }, [openAt, grid]);
   useEffect(() => { if (searching) loadSearches().then(setHistory); }, [searching]);
   function runSearch(text) {
+    setRtab('top');
     const t = String(text || '').trim();
     setQInput(t);
     setQ(t);
@@ -414,6 +423,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   />
   );
 
+  // Résultats : reels et annonces selon l'onglet choisi
+  const rItems = rtab === 'videos' ? (list || []).map((r) => ({ ...r, _k: 'r' }))
+    : rtab === 'ads' ? adsFound.map((a) => ({ ...a, _k: 'a' }))
+    : [...(list || []).map((r) => ({ ...r, _k: 'r' })), ...adsFound.map((a) => ({ ...a, _k: 'a' }))];
+  const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['ads', ar ? 'إعلانات' : 'Annonces']];
   let body;
   if (searching && !q) body = (
     <View style={[s.histWrap, { paddingTop: insets.top + 70 }]}>
@@ -434,13 +448,27 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   else if (searching && q && grid && list) body = (
     <FlatList
       style={{ flex: 1, backgroundColor: '#FFFFFF' }}
-      data={list}
+      data={rItems}
       numColumns={2}
-      keyExtractor={(r) => r.id}
+      keyExtractor={(r) => r._k + r.id}
       contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 70 }]}
+      ListHeaderComponent={
+        <View style={s.rtabs}>
+          {rTabs.map(([k, label]) => (
+            <Pressable key={k} onPress={() => setRtab(k)} style={[s.rtab, rtab === k && s.rtabOn]}>
+              <Text style={[s.rtabTxt, rtab === k && s.rtabTxtOn]}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      }
       ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
-      renderItem={({ item, index }) => (
-        <Pressable style={s.gridTile} onPress={() => { setOpenAt(index); setViewer(true); }}>
+      renderItem={({ item }) => item._k === 'a' ? (
+        <Pressable style={s.gridTile} onPress={() => router.push('/annonce/' + item.id)}>
+          {!!item.photos?.[0] && <Image source={mediaUrl(item.photos[0])} style={StyleSheet.absoluteFill} contentFit="cover" />}
+          <View style={s.adTag}><Text style={s.adTagTxt} numberOfLines={1}>{item.title}</Text></View>
+        </Pressable>
+      ) : (
+        <Pressable style={s.gridTile} onPress={() => { setOpenAt(list.findIndex((r) => r.id === item.id)); setViewer(true); }}>
           {!!item.poster && <Image source={mediaUrl(item.poster)} style={StyleSheet.absoluteFill} contentFit="cover" />}
           <View style={s.gridCount}>
             <Play size={11} color="#fff" fill="#fff" />
@@ -663,6 +691,13 @@ const s = StyleSheet.create({
   gridTile: { flex: 1, aspectRatio: 0.75, margin: 4, borderRadius: 8, overflow: 'hidden', backgroundColor: '#1f2a24', justifyContent: 'flex-end' },
   gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
   gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
+  rtabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingBottom: 8 },
+  rtab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F0F0F2' },
+  rtabOn: { backgroundColor: '#0B6B3A' },
+  rtabTxt: { fontSize: 13, fontWeight: '600', color: '#333' },
+  rtabTxtOn: { color: '#fff' },
+  adTag: { position: 'absolute', left: 6, right: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
+  adTagTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
   searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', color: '#111', paddingHorizontal: 16, fontSize: 15 },
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
