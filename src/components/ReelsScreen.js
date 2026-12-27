@@ -337,8 +337,10 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   // Commentaires : feuille qui affiche la liste et permet d'écrire
   const [open, setOpen] = useState(null);
   const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
+  const cmtY = useRef(0); // position de défilement de la liste des commentaires
   const sheetPan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
+    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
     onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } },
   })).current;
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
@@ -473,10 +475,15 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
-            <View {...sheetPan.panHandlers}><Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text></View>
+          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+            <View style={s.sheetHead}>
+              <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
+              <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
+            </View>
             <FlatList
               data={comments}
+              onScroll={(e) => { cmtY.current = e.nativeEvent.contentOffset.y; }}
+              scrollEventThrottle={16}
               keyExtractor={(c) => c.id}
               ListEmptyComponent={<Text style={s.sheetEmpty}>{ar ? 'لا توجد تعليقات بعد' : 'Aucun commentaire pour le moment'}</Text>}
               renderItem={({ item }) => (
@@ -700,6 +707,8 @@ const s = StyleSheet.create({
   close: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1efe9', alignItems: 'center', justifyContent: 'center' },
   cmtOpenBar: { marginHorizontal: 12, marginVertical: 8, height: 44, borderRadius: 999, backgroundColor: '#F2F2F2', justifyContent: 'center', paddingHorizontal: 16 },
   cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
+  sheetX: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },
   sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
   cRow: { flexDirection: 'row', gap: 10, padding: 12, alignItems: 'flex-start' },
