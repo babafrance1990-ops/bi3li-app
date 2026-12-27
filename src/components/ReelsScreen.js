@@ -334,11 +334,44 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     patch(reel.id, () => ({ followed: on }));
     api.follow(reel.seller.id, on).catch(() => patch(reel.id, () => ({ followed: !on })));
   }
-  // Commentaires : ouverts dans une feuille native (app/commentaires/[id])
-  const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)
+  // Commentaires : feuille qui affiche la liste et permet d'écrire
+  const [open, setOpen] = useState(null);
+  const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
+  const cmtY = useRef(0); // position de défilement de la liste des commentaires
+  const sheetPan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
+    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
+    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } },
+  })).current;
+  const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
+  const [comments, setComments] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
   function comment(reel, focus = false) {
     if (!user) return router.push('/connexion');
-    router.push({ pathname: '/commentaires/[id]', params: { id: reel.id, mine: reel.mine ? '1' : '0', focus: focus ? '1' : '0' } });
+    setOpen(reel); setComposer(focus); setComments([]); setDraft('');
+    api.reelComments(reel.id).then((d) => setComments(d.comments || [])).catch(() => setComments([]));
+  }
+  function closeComments() { setOpen(null); setComposer(false); }
+  function sendComment() {
+    const text = draft.trim();
+    if (!text || !open || sending) return;
+    setSending(true);
+    api.reelComment(open.id, text)
+      .then((d) => {
+        setComments((l) => [{ id: d.id, text, created: Date.now(), mine: true, user: { id: user.id, name: user.name, avatar: user.avatar } }, ...l]);
+        patch(open.id, (r) => ({ comments: (r.comments || 0) + 1 }));
+        setDraft('');
+        setComposer(false);
+      })
+      .catch(() => Alert.alert(ar ? 'تعذّر الإرسال' : 'Envoi impossible'))
+      .finally(() => setSending(false));
+  }
+  function delComment(c) {
+    api.reelCommentDelete(open.id, c.id).then(() => {
+      setComments((l) => l.filter((x) => x.id !== c.id));
+      patch(open.id, (r) => ({ comments: Math.max(0, (r.comments || 0) - 1) }));
+    }).catch(() => {});
   }
   function share(reel) {
     Share.share({ message: (reel.caption || reel.seller?.name || 'Bi3li') + '\nhttps://bi3li.net' }).catch(() => {});
@@ -437,6 +470,56 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
             onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
             <ChevronLeft size={24} color="#fff" />
           </Pressable>
+        </View>
+      </Modal>
+      <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
+        <View style={s.sheetBg}>
+          <Pressable style={{ flex: 1 }} onPress={closeComments} />
+          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
+            <View style={s.sheetHead}>
+              <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
+              <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
+            </View>
+            <FlatList
+              data={comments}
+              onScroll={(e) => { cmtY.current = e.nativeEvent.contentOffset.y; }}
+              scrollEventThrottle={16}
+              keyExtractor={(c) => c.id}
+              ListEmptyComponent={<Text style={s.sheetEmpty}>{ar ? 'لا توجد تعليقات بعد' : 'Aucun commentaire pour le moment'}</Text>}
+              renderItem={({ item }) => (
+                <View style={s.cRow}>
+                  <View style={s.cAv}><Text style={s.cAvTxt}>{item.user?.name?.[0] || '?'}</Text></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.cName}>{item.user?.name || ''}</Text>
+                    <Text style={s.cText}>{item.text}</Text>
+                  </View>
+                  {item.mine || open?.mine ? (
+                    <Pressable onPress={() => delComment(item)} hitSlop={8}><Trash2 size={18} color={colors.muted} /></Pressable>
+                  ) : null}
+                </View>
+              )}
+            />
+            <Pressable style={s.cmtOpenBar} onPress={() => setComposer(true)}>
+              <View style={s.cmtAv}>
+                {user?.avatar ? <Image source={{ uri: mediaUrl(user.avatar) }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={s.cmtAvTxt}>{(user?.name || '?')[0]}</Text>}
+              </View>
+              <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+            </Pressable>
+          </KeyboardAvoidingView>
+          {composer && (
+            <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
+              <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
+              <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+                <View style={s.inRow}>
+                  <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
+                    placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
+                  <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
+                    <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
+                  </Pressable>
+                </View>
+              </KeyboardAvoidingView>
+            </View>
+          )}
         </View>
       </Modal>
       {editReel && (
@@ -630,8 +713,6 @@ const s = StyleSheet.create({
   cmtAvTxt: { color: '#fff', fontWeight: '700', fontSize: 12 },
   cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
   sheetTall: { height: '70%', maxHeight: '70%' },
-  sheetGrab: { alignItems: 'center', paddingTop: 8, paddingBottom: 4 },
-  sheetGrabBar: { width: 40, height: 5, borderRadius: 3, backgroundColor: '#c9c9c9' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
   sheetX: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },

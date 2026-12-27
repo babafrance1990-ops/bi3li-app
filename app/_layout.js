@@ -58,7 +58,6 @@ function Nav() {
         ...headerExtra,
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="commentaires/[id]" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.5], sheetGrabberVisible: true, headerShown: false }} />
         <Stack.Screen name="connexion" options={{ headerShown: false }} />
         <Stack.Screen name="recherche-accueil" options={{ headerShown: false }} />
         <Stack.Screen name="annonce/[id]" options={{ title: '' }} />
