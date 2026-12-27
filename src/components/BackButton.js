@@ -22,11 +22,11 @@ export default function BackButton({ onPress } = {}) {
     <Pressable
       onPress={onPress || (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))}
       hitSlop={12}
-      style={{ marginHorizontal: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+      style={{ marginHorizontal: 8, width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFEFF2', alignItems: 'center', justifyContent: 'center' }}
       accessibilityRole="button"
       accessibilityLabel={rtl ? 'رجوع' : 'Retour'}
     >
-      <Arrow size={30} color={colors.text} strokeWidth={2.2} />
+      <Arrow size={24} color="#111" strokeWidth={2} />
     </Pressable>
   );
 }
