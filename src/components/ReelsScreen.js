@@ -575,6 +575,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
                 </View>
               )}
             />
+            {!composer && (<>
             <View style={s.cmtEmojis}>
               {QUICK_EMOJIS.map((e) => (
                 <Pressable key={e} hitSlop={6} onPress={() => { setDraft((d) => d + e); setComposer(true); }}>
@@ -588,6 +589,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
               </View>
               <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
             </Pressable>
+            </>)}
           </KeyboardAvoidingView>
           {composer && (
             <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
