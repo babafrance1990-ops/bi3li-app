@@ -141,7 +141,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
       {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
         <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
       </Pressable>}
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
