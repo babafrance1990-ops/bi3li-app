@@ -523,18 +523,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   else body = feedEl;
 
-  return (
-    <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
-      {height > 0 && body}
-      <Modal visible={viewer} animationType="slide" onRequestClose={() => setViewer(false)}>
-        <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
-          {viewer && feedEl}
-          <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
-            onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
-            <ChevronLeft size={24} color="#fff" />
-          </Pressable>
-        </View>
-      </Modal>
+  // Fenêtre des commentaires : affichée dans la fenêtre plein écran si elle est ouverte (iOS ne montre pas deux fenêtres à la fois)
+  const cmtModal = (
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
@@ -585,6 +575,22 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           )}
         </View>
       </Modal>
+  );
+
+  return (
+    <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 && body}
+      <Modal visible={viewer} animationType="slide" onRequestClose={() => setViewer(false)}>
+        <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
+          {viewer && feedEl}
+          {viewer && cmtModal}
+          <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+            onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+            <ChevronLeft size={24} color="#fff" />
+          </Pressable>
+        </View>
+      </Modal>
+      {!viewer && cmtModal}
       {editReel && (
         <View style={[StyleSheet.absoluteFill, { zIndex: 50, elevation: 50 }]}>
           <EditSheet key={editReel.id} reel={editReel} ar={ar} onClose={() => setEditReel(null)} onSave={(c) => patch(editReel.id, () => c)} />
