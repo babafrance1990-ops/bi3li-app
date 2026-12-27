@@ -24,7 +24,7 @@ import { addSearch, loadSearches, removeSearch } from '../searchHistory';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0 }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0, full = false }) {
   const { width: winW } = useWindowDimensions();
   const isPhotos = reel.kind === 'photos';
   const [slide, setSlide] = useState(0);
@@ -129,15 +129,15 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + 56 }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
       </View>
-      <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
         <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
-      </Pressable>
+      </Pressable>}
       <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
@@ -386,7 +386,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
     keyExtractor={(r) => r.id}
     renderItem={({ item, index }) => (
-      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
+      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={sellerId ? 84 : 0} full={viewer || !!sellerId}
         onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
     )}
     pagingEnabled
