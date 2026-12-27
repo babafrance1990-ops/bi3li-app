@@ -1,5 +1,7 @@
-// Bouton retour : une simple flèche (comme la capture), à gauche en français, à droite en arabe
-import { NativeModules, Platform, Pressable } from 'react-native';
+// Bouton retour : une flèche (chevron) à gauche en français, à droite en arabe.
+// Dans l'en-tête (plain) : même présentation que le bouton Accueil, donc même cercle que lui.
+// Dans une page (sans plain) : chevron noir sur un disque blanc.
+import { NativeModules, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useLang } from '../i18n';
@@ -10,17 +12,25 @@ export function backOnlyHeader(rtl) {
   const sysRtl = Platform.OS === 'ios' && /^(ar|he|fa|ur)/.test(String(NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] || ''));
   const onRight = rtl !== sysRtl;
   return onRight
-    ? { headerBackVisible: false, headerLeft: () => null, headerRight: () => <BackButton /> }
-    : { headerBackVisible: false, headerLeft: () => <BackButton />, headerRight: () => null };
+    ? { headerBackVisible: false, headerLeft: () => null, headerRight: () => <BackButton plain /> }
+    : { headerBackVisible: false, headerLeft: () => <BackButton plain />, headerRight: () => null };
 }
 
 // ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
-export default function BackButton({ onPress } = {}) {
+export default function BackButton({ onPress, plain = false } = {}) {
   const { rtl } = useLang();
   const Arrow = rtl ? ChevronRight : ChevronLeft;
+  const go = onPress || (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')));
+  if (plain) {
+    return (
+      <Pressable onPress={go} hitSlop={12} style={{ paddingHorizontal: 10 }} accessibilityRole="button" accessibilityLabel={rtl ? 'رجوع' : 'Retour'}>
+        <Arrow size={24} color={colors.primaryDark} strokeWidth={2.2} />
+      </Pressable>
+    );
+  }
   return (
     <Pressable
-      onPress={onPress || (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))}
+      onPress={go}
       hitSlop={12}
       style={{ marginHorizontal: 8, width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
       accessibilityRole="button"

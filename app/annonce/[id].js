@@ -235,7 +235,7 @@ function AnnonceView({ id, active }) {
         title: cat ? cat[lang] : '',
         // en arabe : accueil + favori à gauche, retour à droite ; en français : favori + accueil à droite
         headerLeft: rtl ? () => <HomeButton /> : undefined,
-        headerRight: rtl ? () => <BackButton /> : () => <HomeButton />,
+        headerRight: rtl ? () => <BackButton plain /> : () => <HomeButton />,
       }} />}
       <ScrollView contentContainerStyle={{ paddingBottom: 110 + bottomInset }}>
         {/* Favori : bouton seul sur la photo (séparé de l'accueil dans l'en-tête) */}

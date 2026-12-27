@@ -40,11 +40,11 @@ function Nav() {
   const sysRtl = Platform.OS === 'ios' && /^(ar|he|fa|ur)/.test(String(NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] || ''));
   const headerExtra = rtl
     ? (sysRtl
-      ? { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> }
-      : { headerLeft: () => <HomeButton />, headerRight: () => <BackButton /> })
+      ? { headerLeft: () => <BackButton plain />, headerRight: () => <HomeButton /> }
+      : { headerLeft: () => <HomeButton />, headerRight: () => <BackButton plain /> })
     : (sysRtl
-      ? { headerBackVisible: false, headerLeft: () => <HomeButton />, headerRight: () => <BackButton ltr /> }
-      : { headerLeft: () => <BackButton />, headerRight: () => <HomeButton /> });
+      ? { headerBackVisible: false, headerLeft: () => <HomeButton />, headerRight: () => <BackButton ltr plain /> }
+      : { headerLeft: () => <BackButton plain />, headerRight: () => <HomeButton /> });
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{

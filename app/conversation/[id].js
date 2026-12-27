@@ -208,9 +208,9 @@ export default function Conversation() {
           <Pressable onPress={menu} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('menu')} style={{ paddingHorizontal: 6 }}>
             <MoreVertical size={22} color={colors.text} strokeWidth={2} />
           </Pressable>
-          {rtl ? <BackButton /> : <HomeButton />}
+          {rtl ? <BackButton plain /> : <HomeButton />}
         </View>
-      ) : () => (rtl ? <BackButton /> : <HomeButton />) }} />
+      ) : () => (rtl ? <BackButton plain /> : <HomeButton />) }} />
 
       {/* Rappel de l'annonce (toucher = ouvrir l'annonce) */}
       {(ad || conv) && (
