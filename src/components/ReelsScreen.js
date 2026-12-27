@@ -338,10 +338,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [open, setOpen] = useState(null);
   const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
   const cmtY = useRef(0); // position de défilement de la liste des commentaires
+  const sheetDy = useRef(0); // distance glissée vers le bas
   const sheetPan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
-    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
-    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } },
+    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 2 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2 && cmtY.current <= 0,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 2 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2 && cmtY.current <= 0,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderMove: (_, g) => { sheetDy.current = g.dy; },
+    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } sheetDy.current = 0; },
+    onPanResponderTerminate: () => { if (sheetDy.current > 80) { setOpen(null); setComposer(false); } sheetDy.current = 0; },
   })).current;
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
