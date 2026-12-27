@@ -475,7 +475,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
               <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
@@ -707,6 +707,7 @@ const s = StyleSheet.create({
   close: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1efe9', alignItems: 'center', justifyContent: 'center' },
   cmtOpenBar: { marginHorizontal: 12, marginVertical: 8, height: 44, borderRadius: 999, backgroundColor: '#F2F2F2', justifyContent: 'center', paddingHorizontal: 16 },
   cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
+  sheetTall: { height: '70%', maxHeight: '70%' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
   sheetX: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },
