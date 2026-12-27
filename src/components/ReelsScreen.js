@@ -472,11 +472,9 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </Pressable>
         </View>
       </Modal>
-      <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
-        <View style={s.sheetBg}>
-          <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
-            <View {...handlePan.panHandlers} style={s.sheetGrab}><View style={s.sheetGrabBar} /></View>
+      <Modal visible={!!open} presentationStyle="pageSheet" animationType="slide" onRequestClose={closeComments}>
+        <View style={{ flex: 1, backgroundColor: '#fff' }}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: '#fff' }}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
               <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
