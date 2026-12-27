@@ -1,7 +1,7 @@
 // Recruter des vendeurs : même écran que sur le site.
 // Capture d'écran (ou texte) → l'agent remplit l'annonce → on enregistre le vendeur,
 // on lui écrit sur WhatsApp, puis on publie son annonce avec son accord.
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import KeyboardScroll from '../../src/components/KeyboardScroll';
@@ -43,7 +43,7 @@ const RX = {
     closeAdd: 'Fermer', team: 'Équipe', me: 'Moi', gone: 'Compte supprimé', noName: 'Sans nom', teamRow: '{t} vendeurs · {d} messages aujourd’hui · {k} d’accord · {p} publiés', teamAds: '{a} annonces ajoutées ({j} aujourd’hui)',
     teamHelp: 'Pour ajouter un recruteur : Administration → Utilisateurs → « Nommer recruteur ».', by: 'Recruté par {n}',
     stats: '{a} à contacter · {c} en attente · {k} d’accord · {p} publiés', search: 'Chercher un nom ou un numéro',
-    empty: 'Aucun vendeur pour l’instant. Commencez par une capture d’écran.', all: 'Tous',
+    empty: 'Aucun vendeur pour l’instant. Commencez par une capture d’écran.', all: 'Tous', more: 'Voir plus de vendeurs',
     st: { new: 'À contacter', relance: 'À relancer', contacted: 'Contacté', accepted: 'D’accord', published: 'Publié', refused: 'Refusé' },
     src: { fb: 'Facebook', wa: 'WhatsApp', tt: 'TikTok', ig: 'Instagram', other: 'Autre' },
     msg1: 'Envoyer le 1er message', msg1b: 'Renvoyer le 1er message', msg2: 'Relancer', yes: 'Il est d’accord', no: 'Il refuse',
@@ -69,7 +69,7 @@ const RX = {
     closeAdd: 'إغلاق', team: 'الفريق', me: 'أنا', gone: 'حساب محذوف', noName: 'بدون اسم', teamRow: '{t} بائع · {d} رسالة اليوم · {k} موافق · {p} منشور', teamAds: '{a} إعلان مضاف ({j} اليوم)',
     teamHelp: 'لإضافة عضو: الإدارة ← المستخدمون ← «تعيين كجالب بائعين».', by: 'جلبه {n}',
     stats: '{a} للتواصل · {c} في الانتظار · {k} موافق · {p} منشور', search: 'ابحث عن اسم أو رقم',
-    empty: 'لا يوجد بائعون بعد. ابدأ بلقطة شاشة.', all: 'الكل',
+    empty: 'لا يوجد بائعون بعد. ابدأ بلقطة شاشة.', all: 'الكل', more: 'عرض المزيد من البائعين',
     st: { new: 'للتواصل', relance: 'للتذكير', contacted: 'تم التواصل', accepted: 'موافق', published: 'تم النشر', refused: 'رفض' },
     src: { fb: 'فيسبوك', wa: 'واتساب', tt: 'تيك توك', ig: 'إنستغرام', other: 'آخر' },
     msg1: 'إرسال الرسالة الأولى', msg1b: 'إعادة إرسال الرسالة الأولى', msg2: 'تذكير', yes: 'وافق', no: 'رفض',
@@ -183,10 +183,14 @@ export default function Recruit() {
   rows.forEach((p) => { cnt[stateOf(p)]++; });
   const today = rows.filter((p) => p.contacted >= startOfToday() && (!p.ownerId || p.ownerId === user?.id)).length;
   const query = q.trim();
+  // Affichage par lots de 30 cartes (les compteurs et la recherche portent toujours sur toute la liste)
+  const [showN, setShowN] = useState(30);
   const shown = rows
     .filter((p) => (filter === 'all' || stateOf(p) === filter)
       && (!query || (p.name || '').includes(query) || String(p.phone).includes(query.replace(/\D/g, ''))))
     .sort((a, b) => ORDER[stateOf(a)] - ORDER[stateOf(b)] || (b.updated || 0) - (a.updated || 0));
+
+  useEffect(() => { setShowN(30); }, [filter, query]);
 
   // Équipe (admin seulement) : une ligne par recruteur
   const team = {};
@@ -613,7 +617,12 @@ export default function Recruit() {
 
         {!list && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />}
         {list && shown.length === 0 && <Text style={[s.muted, al]}>{t('empty')}</Text>}
-        {shown.map(card)}
+        {shown.slice(0, showN).map(card)}
+        {shown.length > showN && (
+          <Pressable onPress={() => setShowN((n) => n + 30)} style={[s.moreBtn]}>
+            <Text style={s.link}>{t('more')} ({shown.length - showN})</Text>
+          </Pressable>
+        )}
         {busy && <ActivityIndicator color={colors.primary} />}
       </KeyboardScroll>
     </AdminGate>
@@ -621,6 +630,7 @@ export default function Recruit() {
 }
 
 const s = StyleSheet.create({
+  moreBtn: { alignItems: 'center', paddingVertical: 14 },
   crop: { width: 96, height: 96, borderRadius: 10, backgroundColor: '#eee' },
   cropX: { position: 'absolute', top: -8, right: -8, width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line || '#ddd', alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.muted, fontSize: 14 },
