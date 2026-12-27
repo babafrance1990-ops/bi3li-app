@@ -257,6 +257,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [grid, setGrid] = useState(false); // true : grille des résultats ; false : fil de reels
   const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
   const feedRef = useRef(null);
+  const [viewer, setViewer] = useState(false); // reel ouvert par-dessus la grille des résultats
   // Après un appui dans la grille, le fil se monte puis se place sur le reel choisi (sans index de départ au montage)
   useEffect(() => {
     if (openAt == null || grid) return;
@@ -278,7 +279,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   useEffect(() => { if (!q && list && list.length) mainList.current = list; }, [q, list]);
   function closeSearch() {
     restoreMain.current = !!q && !!mainList.current;
-    setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null);
+    setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null); setViewer(false);
   }
 
   const load = useCallback((which) => {
@@ -370,6 +371,31 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     ]);
   }
 
+  const feedEl = (
+  <FlatList
+    ref={feedRef}
+    data={list}
+    onEndReached={loadMore}
+    onEndReachedThreshold={0.6}
+    initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
+    keyExtractor={(r) => r.id}
+    renderItem={({ item, index }) => (
+      <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
+        onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
+    )}
+    pagingEnabled
+    snapToInterval={height}
+    snapToAlignment="start"
+    decelerationRate="fast"
+    showsVerticalScrollIndicator={false}
+    getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
+    // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
+    {...{ initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true }}
+    viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+    onViewableItemsChanged={onViewable}
+  />
+  );
+
   let body;
   if (searching && !q) body = (
     <View style={[s.histWrap, { paddingTop: insets.top + 70 }]}>
@@ -396,7 +422,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 70 }]}
       ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
       renderItem={({ item, index }) => (
-        <Pressable style={s.gridTile} onPress={() => { setOpenAt(index); setGrid(false); }}>
+        <Pressable style={s.gridTile} onPress={() => { setOpenAt(index); setViewer(true); }}>
           {!!item.poster && <Image source={mediaUrl(item.poster)} style={StyleSheet.absoluteFill} contentFit="cover" />}
           <View style={s.gridCount}>
             <Play size={11} color="#fff" fill="#fff" />
@@ -414,34 +440,20 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       <Text style={s.empty}>{tab === 'abo' ? (ar ? 'لا توجد ريلز من البائعين الذين تتابعهم' : 'Aucun reel de vendeurs que tu suis') : tab === 'saved' ? (ar ? 'لم تحفظ أي ريل بعد' : 'Aucun reel enregistré pour le moment') : (ar ? 'لا توجد ريلز بعد' : 'Aucun reel pour le moment')}</Text>
     </View>
   );
-  else body = (
-    <FlatList
-      ref={feedRef}
-      data={list}
-      onEndReached={loadMore}
-      onEndReachedThreshold={0.6}
-      initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
-      keyExtractor={(r) => r.id}
-      renderItem={({ item, index }) => (
-        <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
-          onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
-      )}
-      pagingEnabled
-      snapToInterval={height}
-      snapToAlignment="start"
-      decelerationRate="fast"
-      showsVerticalScrollIndicator={false}
-      getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
-      // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
-      {...{ initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true }}
-      viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-      onViewableItemsChanged={onViewable}
-    />
-  );
+  else body = feedEl;
 
   return (
     <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
+      <Modal visible={viewer} animationType="slide" onRequestClose={() => setViewer(false)}>
+        <View style={{ flex: 1, backgroundColor: '#000' }}>
+          {viewer && feedEl}
+          <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+            onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+            <ChevronLeft size={24} color="#fff" />
+          </Pressable>
+        </View>
+      </Modal>
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={() => setOpen(null)} />
