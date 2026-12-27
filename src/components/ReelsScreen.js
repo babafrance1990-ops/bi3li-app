@@ -258,6 +258,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
   const feedRef = useRef(null);
   const [viewer, setViewer] = useState(false); // reel ouvert par-dessus la grille des résultats
+  const [viewerH, setViewerH] = useState(0); // hauteur réelle de la fenêtre des reels
+  const feedH = viewer && viewerH ? viewerH : height;
   // Après un appui dans la grille, le fil se monte puis se place sur le reel choisi (sans index de départ au montage)
   useEffect(() => {
     if (openAt == null || grid) return;
@@ -380,15 +382,15 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
     keyExtractor={(r) => r.id}
     renderItem={({ item, index }) => (
-      <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
+      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
         onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
     )}
     pagingEnabled
-    snapToInterval={height}
+    snapToInterval={feedH}
     snapToAlignment="start"
     decelerationRate="fast"
     showsVerticalScrollIndicator={false}
-    getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
+    getItemLayout={(_, i) => ({ length: feedH, offset: feedH * i, index: i })}
     // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
     {...{ initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true }}
     viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
@@ -446,7 +448,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
       <Modal visible={viewer} animationType="slide" onRequestClose={() => setViewer(false)}>
-        <View style={{ flex: 1, backgroundColor: '#000' }}>
+        <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
           {viewer && feedEl}
           <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
             onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
