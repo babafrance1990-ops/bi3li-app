@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { ActivityIndicator, Alert, AppState, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
 import { router, useFocusEffect } from 'expo-router';
@@ -219,6 +219,20 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
+  const { width: winW } = useWindowDimensions();
+  // Reel ouvert en plein écran depuis le profil : un glissement vers la droite le ferme (comme TikTok)
+  const dragX = useRef(new Animated.Value(0)).current;
+  const backRef = useRef(onBack);
+  backRef.current = onBack;
+  const panResponder = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dx > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+    onPanResponderMove: (_, g) => { dragX.setValue(Math.max(0, g.dx)); },
+    onPanResponderRelease: (_, g) => {
+      if (g.dx > winW / 3) Animated.timing(dragX, { toValue: winW, duration: 150, useNativeDriver: true }).start(() => { dragX.setValue(0); if (backRef.current) backRef.current(); });
+      else Animated.spring(dragX, { toValue: 0, useNativeDriver: true }).start();
+    },
+    onPanResponderTerminate: () => { Animated.spring(dragX, { toValue: 0, useNativeDriver: true }).start(); },
+  })).current;
   const [tab, setTab] = useState('pour'); // pour | abo | saved
   const tabsRef = useRef(null);
   const tabPos = useRef({});
@@ -406,7 +420,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
 
   return (
-    <View style={s.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <View style={s.sheetBg}>
@@ -508,7 +522,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
