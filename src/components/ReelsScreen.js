@@ -500,6 +500,9 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
               )}
             />
             <Pressable style={s.cmtOpenBar} onPress={() => setComposer(true)}>
+              <View style={s.cmtAv}>
+                {user?.avatar ? <Image source={{ uri: mediaUrl(user.avatar) }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={s.cmtAvTxt}>{(user?.name || '?')[0]}</Text>}
+              </View>
               <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
             </Pressable>
           </KeyboardAvoidingView>
@@ -705,7 +708,9 @@ const s = StyleSheet.create({
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#d1d5db', marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   close: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1efe9', alignItems: 'center', justifyContent: 'center' },
-  cmtOpenBar: { marginHorizontal: 12, marginVertical: 8, height: 44, borderRadius: 999, backgroundColor: '#F2F2F2', justifyContent: 'center', paddingHorizontal: 16 },
+  cmtOpenBar: { marginHorizontal: 12, marginTop: 8, marginBottom: 28, height: 44, borderRadius: 999, backgroundColor: '#F2F2F2', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10 },
+  cmtAv: { width: 28, height: 28, borderRadius: 14, overflow: 'hidden', backgroundColor: '#4a6b3a', alignItems: 'center', justifyContent: 'center' },
+  cmtAvTxt: { color: '#fff', fontWeight: '700', fontSize: 12 },
   cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
   sheetTall: { height: '70%', maxHeight: '70%' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
