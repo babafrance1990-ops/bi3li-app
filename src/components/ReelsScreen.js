@@ -503,20 +503,20 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
               <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
             </Pressable>
           </KeyboardAvoidingView>
-        </View>
-      </Modal>
-      <Modal visible={!!open && composer} transparent animationType="slide" onRequestClose={() => setComposer(false)}>
-        <View style={s.sheetBg}>
-          <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
-            <View style={s.inRow}>
-              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
-                placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
-              <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
-                <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
-              </Pressable>
+          {composer && (
+            <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
+              <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
+              <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+                <View style={s.inRow}>
+                  <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
+                    placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
+                  <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
+                    <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
+                  </Pressable>
+                </View>
+              </KeyboardAvoidingView>
             </View>
-          </KeyboardAvoidingView>
+          )}
         </View>
       </Modal>
       {editReel && (
