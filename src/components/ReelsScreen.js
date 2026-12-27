@@ -479,13 +479,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     </View>
   );
   else if (searching && q && grid && list) body = (
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <View style={[s.rtabsFix, { top: insets.top + 52 }]}>{rTabsEl}</View>
     <FlatList
       style={{ flex: 1, backgroundColor: '#FFFFFF' }}
       data={rItems}
       numColumns={2}
       keyExtractor={(r) => r._k + r.id}
-      contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 70 }]}
-      ListHeaderComponent={rTabsEl}
+      contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 104 }]}
       ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
       renderItem={({ item }) => item._k === 'a' ? (
         <Pressable style={s.gridTile} onPress={() => router.push('/annonce/' + item.id)}>
@@ -510,6 +511,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         </Pressable>
       )}
     />
+    </View>
   );
   else if (!ready) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
   else if (list === null) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
@@ -733,6 +735,7 @@ const s = StyleSheet.create({
   gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
   gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
   rtabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingBottom: 8 },
+  rtabsFix: { position: 'absolute', left: 0, right: 0, zIndex: 4, elevation: 4, backgroundColor: '#FFFFFF', paddingTop: 2 },
   rtab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F0F0F2' },
   rtabOn: { backgroundColor: '#0B6B3A' },
   rtabTxt: { fontSize: 13, fontWeight: '600', color: '#333' },
