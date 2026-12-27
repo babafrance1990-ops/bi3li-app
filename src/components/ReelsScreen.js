@@ -443,7 +443,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     : rsort === 'likes' ? [...rItems].sort((a, b) => (b.likes || 0) - (a.likes || 0))
     : rItems;
   const rSortEl = (
-    <View style={s.rsortRow}>
+    <View style={[s.rsortRow, ar && { flexDirection: 'row-reverse' }]}>
       {[['all', ar ? 'الكل' : 'Tous'], ['new', ar ? 'الأحدث' : 'Plus récents'], ['likes', ar ? 'الأكثر إعجاباً' : 'Plus aimés']].map(([k, label]) => (
         <Pressable key={k} onPress={() => setRsort(k)} style={[s.rsort, rsort === k && s.rtabOn]}>
           <Text style={[s.rtabTxt, rsort === k && s.rtabTxtOn]}>{label}</Text>
@@ -453,7 +453,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['users', ar ? 'مستخدمون' : 'Utilisateurs'], ['shops', ar ? 'متاجر' : 'Boutiques'], ['ads', ar ? 'إعلانات' : 'Annonces'], ['images', ar ? 'صور' : 'Images']];
   const rTabsEl = (
-    <View style={s.rtabs}>
+    <View style={[s.rtabs, ar && { flexDirection: 'row-reverse' }]}>
       {rTabs.map(([k, label]) => (
         <Pressable key={k} onPress={() => setRtab(k)} style={[s.rtab, rtab === k && s.rtabOn]}>
           <Text style={[s.rtabTxt, rtab === k && s.rtabTxtOn]}>{label}</Text>
