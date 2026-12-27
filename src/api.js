@@ -63,6 +63,7 @@ export const api = {
   reels: (only, seller, text, before) => { const q = [only ? 'only=' + only : '', seller ? 'seller=' + encodeURIComponent(seller) : '', text ? 'q=' + encodeURIComponent(text) : '', before ? 'before=' + before : ''].filter(Boolean).join('&'); return request('/api/reels' + (q ? '?' + q : '')); },
   reelLike: (id, on) => request('/api/reels/' + id + '/like', { method: 'POST', body: { on } }),
   reelPoster: (id, poster) => request('/api/reels/' + id + '/poster', { method: 'POST', body: { poster } }),
+  searchUsers: (q) => request('/api/users/search?q=' + encodeURIComponent(q)), // → { users: [{ id, name, city, avatar, verified, shop }] }
   reelComments: (id) => request('/api/reels/' + id + '/comments'),
   reelComment: (id, text) => request('/api/reels/' + id + '/comments', { method: 'POST', body: { text } }),
   reelCommentDelete: (id, cid) => request('/api/reels/' + id + '/comments/' + cid, { method: 'DELETE' }),

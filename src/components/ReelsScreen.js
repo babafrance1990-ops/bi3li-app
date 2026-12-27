@@ -262,12 +262,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [history, setHistory] = useState([]);
   const [grid, setGrid] = useState(false); // true : grille des résultats ; false : fil de reels
   const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
-  const [rtab, setRtab] = useState('top'); // onglet des résultats : top, videos, ads
+  const [rtab, setRtab] = useState('top'); // onglet des résultats : top, videos, ads, users, shops
+  const [usersFound, setUsersFound] = useState([]); // utilisateurs et boutiques trouvés
   const [adsFound, setAdsFound] = useState([]); // annonces trouvées pour la recherche
   useEffect(() => {
     if (!q) return;
     let live = true;
     getAllAds().then((all) => { if (live) setAdsFound(all.filter((a) => a.status !== 'deleted' && (a.title || '').toLowerCase().includes(q.toLowerCase()))); }).catch(() => { if (live) setAdsFound([]); });
+    api.searchUsers(q).then((r) => { if (live) setUsersFound(r.users || []); }).catch(() => { if (live) setUsersFound([]); });
     return () => { live = false; };
   }, [q]);
   const feedRef = useRef(null);
@@ -428,7 +430,16 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const rItems = rtab === 'videos' ? (list || []).map((r) => ({ ...r, _k: 'r' }))
     : rtab === 'ads' ? adsFound.map((a) => ({ ...a, _k: 'a' }))
     : [...(list || []).map((r) => ({ ...r, _k: 'r' })), ...adsFound.map((a) => ({ ...a, _k: 'a' }))];
-  const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['ads', ar ? 'إعلانات' : 'Annonces']];
+  const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['ads', ar ? 'إعلانات' : 'Annonces'], ['users', ar ? 'مستخدمون' : 'Utilisateurs'], ['shops', ar ? 'متاجر' : 'Boutiques']];
+  const rTabsEl = (
+    <View style={s.rtabs}>
+      {rTabs.map(([k, label]) => (
+        <Pressable key={k} onPress={() => setRtab(k)} style={[s.rtab, rtab === k && s.rtabOn]}>
+          <Text style={[s.rtabTxt, rtab === k && s.rtabTxtOn]}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
   let body;
   if (searching && !q) body = (
     <View style={[s.histWrap, { paddingTop: insets.top + 70 }]}>
@@ -446,6 +457,27 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       ))}
     </View>
   );
+  else if (searching && q && grid && (rtab === 'users' || rtab === 'shops')) body = (
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF', paddingTop: insets.top + 70 }}>
+      {rTabsEl}
+      <FlatList
+        data={rtab === 'shops' ? usersFound.filter((u) => u.shop) : usersFound}
+        keyExtractor={(u) => u.id}
+        ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
+        renderItem={({ item }) => (
+          <Pressable style={s.uRow} onPress={() => router.push('/vendeur/' + item.id)}>
+            <View style={s.uAv}>
+              {item.avatar ? <Image source={{ uri: mediaUrl(item.avatar) }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={s.uAvTxt}>{(item.name || '?')[0]}</Text>}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.uName} numberOfLines={1}>{rtab === 'shops' ? (item.shop?.name || item.name) : item.name}{(rtab === 'shops' ? item.shop?.verified : item.verified) ? ' ✓' : ''}</Text>
+              <Text style={s.uSub} numberOfLines={1}>{item.city}</Text>
+            </View>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
   else if (searching && q && grid && list) body = (
     <FlatList
       style={{ flex: 1, backgroundColor: '#FFFFFF' }}
@@ -453,15 +485,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       numColumns={2}
       keyExtractor={(r) => r._k + r.id}
       contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 70 }]}
-      ListHeaderComponent={
-        <View style={s.rtabs}>
-          {rTabs.map(([k, label]) => (
-            <Pressable key={k} onPress={() => setRtab(k)} style={[s.rtab, rtab === k && s.rtabOn]}>
-              <Text style={[s.rtabTxt, rtab === k && s.rtabTxtOn]}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      }
+      ListHeaderComponent={rTabsEl}
       ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
       renderItem={({ item }) => item._k === 'a' ? (
         <Pressable style={s.gridTile} onPress={() => router.push('/annonce/' + item.id)}>
@@ -697,6 +721,11 @@ const s = StyleSheet.create({
   rtabOn: { backgroundColor: '#0B6B3A' },
   rtabTxt: { fontSize: 13, fontWeight: '600', color: '#333' },
   rtabTxtOn: { color: '#fff' },
+  uRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#eeeeee' },
+  uAv: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' },
+  uAvTxt: { fontWeight: '700', color: '#333' },
+  uName: { fontWeight: '700', fontSize: 15, color: '#111' },
+  uSub: { fontSize: 13, color: '#777' },
   adTag: { position: 'absolute', left: 6, right: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
   adTagTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
