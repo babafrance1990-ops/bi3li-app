@@ -272,7 +272,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     setGrid(!!t);
     if (t) addSearch(t).then((n) => { if (n) setHistory(n); });
   }
-  function closeSearch() { setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null); }
+  // Fermer la recherche : on remet le fil principal déjà chargé, sans le recharger
+  const mainList = useRef(null);
+  const restoreMain = useRef(false);
+  useEffect(() => { if (!q && list && list.length) mainList.current = list; }, [q, list]);
+  function closeSearch() {
+    restoreMain.current = !!q && !!mainList.current;
+    setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null);
+  }
 
   const load = useCallback((which) => {
     // Première ouverture de « Pour toi » : on utilise la liste déjà chargée au lancement, si elle existe
@@ -289,7 +296,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       .catch(() => {})
       .finally(() => setMoreBusy(false));
   }, [hasMore, moreBusy, list, tab, sellerId, q]);
-  useEffect(() => { if (ready) { setList(null); load(tab); } }, [ready, user, tab, load]);
+  useEffect(() => {
+    if (!ready) return;
+    if (restoreMain.current && !q && mainList.current) { restoreMain.current = false; setList(mainList.current); return; }
+    setList(null); load(tab);
+  }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
 
@@ -422,7 +433,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       showsVerticalScrollIndicator={false}
       getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
       // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
-      {...(sellerId || openAt != null ? { initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true } : {})}
+      {...{ initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true }}
       viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
       onViewableItemsChanged={onViewable}
     />
