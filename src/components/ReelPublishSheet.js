@@ -192,10 +192,9 @@ export default function ReelPublishSheet({ data, player, onClose }) {
               {open === 'ad' ? (
                 <View style={s.rowOpen}>
                   {!user ? null : ads.length === 0 ? (
-                    <Pressable style={s.emptyCard} onPress={() => router.push('/(tabs)/deposer')}>
+                    <View style={s.emptyCard}>
                       <Text style={s.emptyTitle}>{ar ? 'لا توجد إعلانات بعد' : 'Aucune annonce'}</Text>
-                      <Text style={s.emptySub}>{ar ? 'أضف إعلاناً لربطه بالريل' : 'Déposer une annonce pour la lier à ce reel'}</Text>
-                    </Pressable>
+                    </View>
                   ) : (
                     <View style={s.adList}>
                       {ads.map((a, i) => {
