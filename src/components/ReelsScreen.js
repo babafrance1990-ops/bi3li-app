@@ -336,16 +336,21 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }
   // Commentaires : feuille qui affiche la liste et permet d'écrire
   const [open, setOpen] = useState(null);
-  const [cmtFocus, setCmtFocus] = useState(false); // clavier ouvert directement (depuis la barre)
+  const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
+  const sheetPan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } },
+  })).current;
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   function comment(reel, focus = false) {
     if (!user) return router.push('/connexion');
-    setOpen(reel); setCmtFocus(focus); setComments([]); setDraft('');
+    setOpen(reel); setComposer(focus); setComments([]); setDraft('');
     api.reelComments(reel.id).then((d) => setComments(d.comments || [])).catch(() => setComments([]));
   }
+  function closeComments() { setOpen(null); setComposer(false); }
   function sendComment() {
     const text = draft.trim();
     if (!text || !open || sending) return;
@@ -355,6 +360,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         setComments((l) => [{ id: d.id, text, created: Date.now(), mine: true, user: { id: user.id, name: user.name, avatar: user.avatar } }, ...l]);
         patch(open.id, (r) => ({ comments: (r.comments || 0) + 1 }));
         setDraft('');
+        setComposer(false);
       })
       .catch(() => Alert.alert(ar ? 'تعذّر الإرسال' : 'Envoi impossible'))
       .finally(() => setSending(false));
@@ -464,11 +470,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </Pressable>
         </View>
       </Modal>
-      <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
+      <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
-          <Pressable style={{ flex: 1 }} onPress={() => setOpen(null)} />
+          <Pressable style={{ flex: 1 }} onPress={closeComments} />
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
-            <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
+            <View {...sheetPan.panHandlers}><Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text></View>
             <FlatList
               data={comments}
               keyExtractor={(c) => c.id}
@@ -486,8 +492,18 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
                 </View>
               )}
             />
+            <Pressable style={s.cmtOpenBar} onPress={() => setComposer(true)}>
+              <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+            </Pressable>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
+      <Modal visible={!!open && composer} transparent animationType="slide" onRequestClose={() => setComposer(false)}>
+        <View style={s.sheetBg}>
+          <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
             <View style={s.inRow}>
-              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus={cmtFocus}
+              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
                 placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
               <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
                 <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
@@ -682,6 +698,8 @@ const s = StyleSheet.create({
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#d1d5db', marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   close: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#f1efe9', alignItems: 'center', justifyContent: 'center' },
+  cmtOpenBar: { marginHorizontal: 12, marginVertical: 8, height: 44, borderRadius: 999, backgroundColor: '#F2F2F2', justifyContent: 'center', paddingHorizontal: 16 },
+  cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
   sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },
   sheetEmpty: { textAlign: 'center', color: colors.muted, padding: 30 },
   cRow: { flexDirection: 'row', gap: 10, padding: 12, alignItems: 'flex-start' },
