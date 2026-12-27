@@ -100,7 +100,8 @@ export default function Vendeur() {
   const [tab, setTab] = useState(startTab === 'reels' ? 'reels' : 'ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
-  const [actOpen, setActOpen] = useState(false); // flèche : affiche message et appel avec leur logo
+  const [actOpen, setActOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false); // flèche : affiche message et appel avec leur logo
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
   // Anciens reels sans image d'aperçu : créée une seule fois, par le téléphone de l'auteur (un reel à la fois)
   const postersDone = useRef(false);
@@ -217,7 +218,11 @@ export default function Vendeur() {
       </View>
       <View style={{ padding: 12, gap: 8, marginTop: 74 }}>
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
-          {u.avatar ? <Image source={mediaUrl(u.avatar)} style={s.avatar} /> : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
+          {u.avatar ? (
+            <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
+              <Image source={mediaUrl(u.avatar)} style={s.avatar} />
+            </Pressable>
+          ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <View style={[row, { alignItems: 'center', gap: 6 }]}>
               {shop ? <IconText icon={Store} rtl={rtl} size={17} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
@@ -330,6 +335,15 @@ export default function Vendeur() {
             <Text style={[s.btnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل اسم البائع' : 'Modifier le nom'}</Text>
           </Pressable>
         )}
+        {/* Photo de profil en grand : un appui sur l'image ferme */}
+        <Modal visible={photoOpen} transparent animationType="fade" onRequestClose={() => setPhotoOpen(false)}>
+          <Pressable onPress={() => setPhotoOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' }}>
+            {!!u.avatar && <Image source={mediaUrl(u.avatar)} style={{ width: 300, height: 300, borderRadius: 150, borderWidth: 3, borderColor: '#fff' }} />}
+            <Pressable onPress={() => setPhotoOpen(false)} hitSlop={10} style={{ position: 'absolute', top: 50, right: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close" size={22} color="#fff" />
+            </Pressable>
+          </Pressable>
+        </Modal>
         <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 24 }}>
             <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 18, gap: 12 }}>
