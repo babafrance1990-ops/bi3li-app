@@ -431,6 +431,20 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     : rtab === 'images' ? (list || []).filter((r) => r.kind === 'photos').map((r) => ({ ...r, _k: 'r' }))
     : rtab === 'ads' ? adsFound.map((a) => ({ ...a, _k: 'a' }))
     : [...(list || []).map((r) => ({ ...r, _k: 'r' })), ...adsFound.map((a) => ({ ...a, _k: 'a' }))];
+  // Deuxième ligne : tri des résultats (Tous, Plus récents, Plus aimés)
+  const [rsort, setRsort] = useState('all');
+  const rSorted = rsort === 'new' ? [...rItems].sort((a, b) => (b.created || 0) - (a.created || 0))
+    : rsort === 'likes' ? [...rItems].sort((a, b) => (b.likes || 0) - (a.likes || 0))
+    : rItems;
+  const rSortEl = (
+    <View style={s.rsortRow}>
+      {[['all', ar ? 'الكل' : 'Tous'], ['new', ar ? 'الأحدث' : 'Plus récents'], ['likes', ar ? 'الأكثر إعجاباً' : 'Plus aimés']].map(([k, label]) => (
+        <Pressable key={k} onPress={() => setRsort(k)} style={[s.rsort, rsort === k && s.rtabOn]}>
+          <Text style={[s.rtabTxt, rsort === k && s.rtabTxtOn]}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
   const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['users', ar ? 'مستخدمون' : 'Utilisateurs'], ['shops', ar ? 'متاجر' : 'Boutiques'], ['ads', ar ? 'إعلانات' : 'Annonces'], ['images', ar ? 'صور' : 'Images']];
   const rTabsEl = (
     <View style={s.rtabs}>
@@ -481,14 +495,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   else if (searching && q && grid && list) body = (
     <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-    <View pointerEvents="none" style={[s.rHeadBg, { height: insets.top + 104 }]} />
-    <View style={[s.rtabsFix, { top: insets.top + 52 }]}>{rTabsEl}</View>
+    <View pointerEvents="none" style={[s.rHeadBg, { height: insets.top + 140 }]} />
+    <View style={[s.rtabsFix, { top: insets.top + 52 }]}>{rTabsEl}{rSortEl}</View>
     <FlatList
       style={{ flex: 1, backgroundColor: '#FFFFFF' }}
-      data={rItems}
+      data={rSorted}
       numColumns={2}
       keyExtractor={(r) => r._k + r.id}
-      contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 104 }]}
+      contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 144 }]}
       ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
       renderItem={({ item }) => item._k === 'a' ? (
         <Pressable style={s.gridTile} onPress={() => router.push('/annonce/' + item.id)}>
@@ -752,6 +766,8 @@ const s = StyleSheet.create({
   gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
   rtabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingBottom: 8 },
   rHeadBg: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 3, elevation: 3, backgroundColor: '#FFFFFF' },
+  rsortRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingBottom: 8 },
+  rsort: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: '#F0F0F2' },
   rtabsFix: { position: 'absolute', left: 0, right: 0, zIndex: 4, elevation: 4, backgroundColor: '#FFFFFF', paddingTop: 2 },
   rtab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F0F0F2' },
   rtabOn: { backgroundColor: '#0B6B3A' },
