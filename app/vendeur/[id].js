@@ -469,7 +469,7 @@ const s = StyleSheet.create({
   uTab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   uTabOn: { borderBottomColor: colors.primary },
   uTabTxt: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  uTabTxtOn: { color: colors.primary },
+  uTabTxtOn: { color: colors.primary, fontWeight: '800' },
   actItem: { alignItems: 'center', gap: 6, width: 60 },
   actCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   actLbl: { fontSize: 12, fontWeight: '700', color: colors.text },
