@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
@@ -297,6 +297,12 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const mainList = useRef(null);
   const restoreMain = useRef(false);
   useEffect(() => { if (!q && list && list.length) mainList.current = list; }, [q, list]);
+  // Vider les résultats : on reste dans la recherche, sur l'écran de départ
+  function clearQuery() {
+    restoreMain.current = false;
+    setList(null);
+    setQInput(''); setQ(''); setGrid(false); setOpenAt(null); setViewer(false);
+  }
   function closeSearch() {
     restoreMain.current = false; // on recharge le fil principal, comme pour une recherche vide
     setList(null); // pas de fil intermédiaire avec les résultats (évite le montage/démontage des vidéos)
@@ -632,18 +638,30 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           )
         )}
         {user && !sellerId && searching && (
-          <View style={s.searchRow}>
-            <TextInput style={s.searchIn} value={qInput} onChangeText={setQInput} autoFocus returnKeyType="search"
-              onSubmitEditing={() => runSearch(qInput)} placeholderTextColor="#8e8e93"
-              placeholder={ar ? 'ابحث في الريلز' : 'Rechercher dans les reels'} />
+          <View style={[s.searchRow, ar && { flexDirection: 'row-reverse' }]}>
+            <Pressable style={s.searchBack} onPress={q ? clearQuery : closeSearch} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
+              {ar ? <ChevronRight size={24} color="#111" /> : <ChevronLeft size={24} color="#111" />}
+            </Pressable>
+            <View style={s.searchInWrap}>
+              <TextInput style={s.searchInField} value={qInput} onChangeText={setQInput} autoFocus returnKeyType="search"
+                onSubmitEditing={() => runSearch(qInput)} placeholderTextColor="#8e8e93"
+                placeholder={ar ? 'ابحث في الريلز' : 'Rechercher dans les reels'} />
+              {!!q && (
+                <Pressable style={s.searchClear} onPress={clearQuery} hitSlop={8} accessibilityLabel={ar ? 'مسح' : 'Vider la recherche'}>
+                  <X size={14} color="#fff" />
+                </Pressable>
+              )}
+            </View>
             {!!q && !grid && list && (
               <Pressable style={s.searchX} onPress={() => { setGrid(true); setOpenAt(null); }} accessibilityLabel={ar ? 'النتائج' : 'Résultats'}>
-                <LayoutGrid size={18} color="#fff" />
+                <LayoutGrid size={18} color="#111" />
               </Pressable>
             )}
-            <Pressable style={s.searchX} onPress={closeSearch} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
-              <X size={18} color="#111" />
-            </Pressable>
+            {!q && (
+              <Pressable onPress={() => runSearch(qInput)} hitSlop={8} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
+                <Text style={s.searchGo}>{ar ? 'بحث' : 'Rechercher'}</Text>
+              </Pressable>
+            )}
           </View>
         )}
         {user && !sellerId && !searching && (
@@ -781,6 +799,11 @@ const s = StyleSheet.create({
   adTag: { position: 'absolute', left: 6, right: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
   adTagTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
+  searchBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  searchInWrap: { flex: 1, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8 },
+  searchInField: { flex: 1, height: 40, color: '#111', fontSize: 15 },
+  searchClear: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#C7C7CC', alignItems: 'center', justifyContent: 'center' },
+  searchGo: { color: '#0B6B3A', fontSize: 15, fontWeight: '700', paddingHorizontal: 4 },
   searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', color: '#111', paddingHorizontal: 16, fontSize: 15 },
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
