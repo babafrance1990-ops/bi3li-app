@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, Pencil, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
@@ -20,6 +20,7 @@ import { takePrefetchedReels, takeWarmPlayer } from '../reelsPrefetch';
 import { useLang } from '../i18n';
 import BackButton from './BackButton';
 import { colors } from '../theme';
+import { addSearch, loadSearches, removeSearch } from '../searchHistory';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
@@ -238,6 +239,19 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [searching, setSearching] = useState(false);
   const [qInput, setQInput] = useState('');
   const [q, setQ] = useState('');
+  const [history, setHistory] = useState([]);
+  const [grid, setGrid] = useState(false); // true : grille des résultats ; false : fil de reels
+  const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
+  useEffect(() => { if (searching) loadSearches().then(setHistory); }, [searching]);
+  function runSearch(text) {
+    const t = String(text || '').trim();
+    setQInput(t);
+    setQ(t);
+    setOpenAt(null);
+    setGrid(!!t);
+    if (t) addSearch(t).then((n) => { if (n) setHistory(n); });
+  }
+  function closeSearch() { setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null); }
 
   const load = useCallback((which) => {
     // Première ouverture de « Pour toi » : on utilise la liste déjà chargée au lancement, si elle existe
@@ -325,7 +339,41 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }
 
   let body;
-  if (!ready) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
+  if (searching && !q) body = (
+    <View style={[s.histWrap, { paddingTop: insets.top + 70 }]}>
+      <Text style={s.histTitle}>{ar ? 'عمليات البحث الأخيرة' : 'Recherches récentes'}</Text>
+      {history.length === 0 && <Text style={s.histEmpty}>{ar ? 'لا توجد عمليات بحث بعد' : 'Aucune recherche pour le moment'}</Text>}
+      {history.map((h) => (
+        <View key={h} style={s.histRow}>
+          <Pressable style={s.histTxtBtn} onPress={() => runSearch(h)}>
+            <Text style={s.histTxt} numberOfLines={1}>{h}</Text>
+          </Pressable>
+          <Pressable hitSlop={10} onPress={() => removeSearch(h).then(setHistory)} accessibilityLabel={ar ? 'حذف' : 'Supprimer'}>
+            <X size={18} color="#56625A" />
+          </Pressable>
+        </View>
+      ))}
+    </View>
+  );
+  else if (searching && q && grid && list) body = (
+    <FlatList
+      data={list}
+      numColumns={2}
+      keyExtractor={(r) => r.id}
+      contentContainerStyle={[s.gridWrap, { paddingTop: insets.top + 70 }]}
+      ListEmptyComponent={<Text style={s.histEmpty}>{ar ? 'لا توجد نتائج' : 'Aucun résultat'}</Text>}
+      renderItem={({ item, index }) => (
+        <Pressable style={s.gridTile} onPress={() => { setOpenAt(index); setGrid(false); }}>
+          {!!item.poster && <Image source={mediaUrl(item.poster)} style={StyleSheet.absoluteFill} contentFit="cover" />}
+          <View style={s.gridCount}>
+            <Play size={11} color="#fff" fill="#fff" />
+            <Text style={s.gridCountTxt}>{item.views || 0}</Text>
+          </View>
+        </Pressable>
+      )}
+    />
+  );
+  else if (!ready) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
   else if (list === null) body = <ActivityIndicator style={{ flex: 1 }} color="#fff" />;
   else if (!list.length) body = (
     <View style={s.center}>
@@ -338,7 +386,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       data={list}
       onEndReached={loadMore}
       onEndReachedThreshold={0.6}
-      initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
+      initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
@@ -411,9 +459,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         {user && !sellerId && searching && (
           <View style={s.searchRow}>
             <TextInput style={s.searchIn} value={qInput} onChangeText={setQInput} autoFocus returnKeyType="search"
-              onSubmitEditing={() => setQ(qInput.trim())} placeholderTextColor="#9ca3af"
+              onSubmitEditing={() => runSearch(qInput)} placeholderTextColor="#9ca3af"
               placeholder={ar ? 'ابحث في الريلز' : 'Rechercher dans les reels'} />
-            <Pressable style={s.searchX} onPress={() => { setSearching(false); setQInput(''); setQ(''); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
+            {!!q && !grid && list && (
+              <Pressable style={s.searchX} onPress={() => { setGrid(true); setOpenAt(null); }} accessibilityLabel={ar ? 'النتائج' : 'Résultats'}>
+                <LayoutGrid size={18} color="#fff" />
+              </Pressable>
+            )}
+            <Pressable style={s.searchX} onPress={closeSearch} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
               <X size={18} color="#fff" />
             </Pressable>
           </View>
@@ -518,6 +571,16 @@ const s = StyleSheet.create({
   bottom: { position: 'absolute', left: 16, right: 92, bottom: 28, gap: 10 },
   seller: { color: '#fff', fontSize: 19, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 6 },
   sellerRow: { alignSelf: 'flex-start' },
+  histWrap: { flex: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 16 },
+  histTitle: { fontSize: 15, fontWeight: '800', color: colors.text, textAlign: 'right', marginBottom: 8 },
+  histEmpty: { fontSize: 14, color: colors.muted, textAlign: 'center', padding: 20 },
+  histRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: colors.border },
+  histTxtBtn: { flex: 1, paddingRight: 12 },
+  histTxt: { fontSize: 15, color: colors.text, textAlign: 'right' },
+  gridWrap: { backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingBottom: 30 },
+  gridTile: { flex: 1, aspectRatio: 0.75, margin: 4, borderRadius: 8, overflow: 'hidden', backgroundColor: '#1f2a24', justifyContent: 'flex-end' },
+  gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
+  gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
   searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', paddingHorizontal: 16, fontSize: 15 },
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
