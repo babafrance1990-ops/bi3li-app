@@ -371,6 +371,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   else if (searching && q && grid && list) body = (
     <FlatList
+      style={{ flex: 1, backgroundColor: '#FFFFFF' }}
       data={list}
       numColumns={2}
       keyExtractor={(r) => r.id}
@@ -498,7 +499,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
             </Pressable>
           </ScrollView>
         )}
-        {user && !sellerId && (
+        {user && !sellerId && !searching && (
           <View style={s.leftGrp}>
             {!searching && (
               <Pressable style={s.search} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
@@ -510,7 +511,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
             </Pressable>
           </View>
         )}
-        {user && !sellerId && (
+        {user && !sellerId && !searching && (
           <View style={s.publish}>
             <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
               <Camera size={18} color="#fff" />
