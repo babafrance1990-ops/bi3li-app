@@ -138,7 +138,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
         <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
       </Pressable>}
       <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
@@ -336,13 +336,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }
   // Commentaires : feuille qui affiche la liste et permet d'écrire
   const [open, setOpen] = useState(null);
+  const [cmtFocus, setCmtFocus] = useState(false); // clavier ouvert directement (depuis la barre)
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  function comment(reel) {
+  function comment(reel, focus = false) {
     if (!user) return router.push('/connexion');
-    setOpen(reel); setComments([]); setDraft('');
+    setOpen(reel); setCmtFocus(focus); setComments([]); setDraft('');
     api.reelComments(reel.id).then((d) => setComments(d.comments || [])).catch(() => setComments([]));
   }
   function sendComment() {
@@ -486,7 +487,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
               )}
             />
             <View style={s.inRow}>
-              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline
+              <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus={cmtFocus}
                 placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
               <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
                 <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
