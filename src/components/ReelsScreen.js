@@ -280,7 +280,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const restoreMain = useRef(false);
   useEffect(() => { if (!q && list && list.length) mainList.current = list; }, [q, list]);
   function closeSearch() {
-    restoreMain.current = !!q && !!mainList.current;
+    restoreMain.current = false; // on recharge le fil principal, comme pour une recherche vide
     setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null); setViewer(false);
   }
 
