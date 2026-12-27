@@ -338,14 +338,10 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [open, setOpen] = useState(null);
   const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
   const cmtY = useRef(0); // position de défilement de la liste des commentaires
-  const sheetDy = useRef(0); // distance glissée vers le bas
-  const sheetPan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 2 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2 && cmtY.current <= 0,
-    onMoveShouldSetPanResponder: (_, g) => g.dy > 2 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2 && cmtY.current <= 0,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_, g) => { sheetDy.current = g.dy; },
-    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } sheetDy.current = 0; },
-    onPanResponderTerminate: () => { if (sheetDy.current > 80) { setOpen(null); setComposer(false); } sheetDy.current = 0; },
+  const handlePan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderRelease: (_, g) => { if (g.dy > 60) { setOpen(null); setComposer(false); } },
   })).current;
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
@@ -479,7 +475,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
+            <View {...handlePan.panHandlers} style={s.sheetGrab}><View style={s.sheetGrabBar} /></View>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
               <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
@@ -717,6 +714,8 @@ const s = StyleSheet.create({
   cmtAvTxt: { color: '#fff', fontWeight: '700', fontSize: 12 },
   cmtOpenTxt: { color: '#8e8e93', fontSize: 15 },
   sheetTall: { height: '70%', maxHeight: '70%' },
+  sheetGrab: { alignItems: 'center', paddingTop: 8, paddingBottom: 4 },
+  sheetGrabBar: { width: 40, height: 5, borderRadius: 3, backgroundColor: '#c9c9c9' },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
   sheetX: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   sheetTitle: { flex: 1, fontWeight: '800', fontSize: 16, color: colors.text, textAlign: 'center' },
