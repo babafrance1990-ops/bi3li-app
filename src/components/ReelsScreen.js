@@ -25,6 +25,8 @@ import { addSearch, loadSearches, removeSearch } from '../searchHistory';
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
 function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0, full = false }) {
+  const [capOpen, setCapOpen] = useState(false);
+  const [capLong, setCapLong] = useState(false);
   const { width: winW } = useWindowDimensions();
   const isPhotos = reel.kind === 'photos';
   const [slide, setSlide] = useState(0);
@@ -133,7 +135,8 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
-        {!!reel.caption && <Text style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
+        {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} onTextLayout={(e) => { if (!capOpen) setCapLong(e.nativeEvent.lines.length > 2); }} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
+        {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
       {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
         <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
@@ -638,6 +641,7 @@ const s = StyleSheet.create({
   searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
+  capMore: { color: '#fff', fontSize: 14, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   cmtBar: { position: 'absolute', left: 16, right: 16, height: 40, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', paddingHorizontal: 14 },
   cmtBarTxt: { color: '#fff', fontSize: 13 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
