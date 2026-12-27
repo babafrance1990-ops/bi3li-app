@@ -428,9 +428,10 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
 
   // Résultats : reels et annonces selon l'onglet choisi
   const rItems = rtab === 'videos' ? (list || []).map((r) => ({ ...r, _k: 'r' }))
+    : rtab === 'images' ? (list || []).filter((r) => r.kind === 'photos').map((r) => ({ ...r, _k: 'r' }))
     : rtab === 'ads' ? adsFound.map((a) => ({ ...a, _k: 'a' }))
     : [...(list || []).map((r) => ({ ...r, _k: 'r' })), ...adsFound.map((a) => ({ ...a, _k: 'a' }))];
-  const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['ads', ar ? 'إعلانات' : 'Annonces'], ['users', ar ? 'مستخدمون' : 'Utilisateurs'], ['shops', ar ? 'متاجر' : 'Boutiques']];
+  const rTabs = [['top', ar ? 'الكل' : 'Top'], ['videos', ar ? 'فيديوهات' : 'Vidéos'], ['users', ar ? 'مستخدمون' : 'Utilisateurs'], ['shops', ar ? 'متاجر' : 'Boutiques'], ['ads', ar ? 'إعلانات' : 'Annonces'], ['images', ar ? 'صور' : 'Images']];
   const rTabsEl = (
     <View style={s.rtabs}>
       {rTabs.map(([k, label]) => (
