@@ -269,15 +269,15 @@ export default function Vendeur() {
         )}
         <View style={[row, { gap: 8, alignItems: 'center' }]}>
           {!me && (
-            <Pressable onPress={follow} style={[s.pill, u.following ? s.pillLight : s.pillMain]}>
-              {u.following ? <UserCheck size={18} color={colors.primaryDark} /> : <UserPlus size={18} color="#fff" />}
-              <Text style={[s.pillTxt, { color: u.following ? colors.primaryDark : '#fff' }]}>{u.following ? t('followingShort') : t('followShort')}</Text>
+            <Pressable onPress={follow} style={[s.pill, u.following ? s.pillLight : s.pillYellow]}>
+              {u.following ? <UserCheck size={18} color={colors.primaryDark} /> : <UserPlus size={18} color="#1C2A22" />}
+              <Text style={[s.pillTxt, { color: u.following ? colors.primaryDark : '#1C2A22' }]}>{u.following ? t('followingShort') : t('followShort')}</Text>
             </Pressable>
           )}
           {shop && !!shop.wa && (
-            <Pressable onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)} style={[s.pill, s.pillLight]}>
-              <Ionicons name="logo-whatsapp" size={18} color={colors.whatsapp} />
-              <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('waShort')}</Text>
+            <Pressable onPress={() => Linking.openURL('https://wa.me/222' + shop.wa)} style={[s.pill, s.pillWa]}>
+              <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+              <Text style={[s.pillTxt, { color: '#fff' }]}>{t('waShort')}</Text>
             </Pressable>
           )}
           {!me && (
@@ -461,6 +461,8 @@ const s = StyleSheet.create({
   actRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 4 },
   pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 999 },
   pillMain: { backgroundColor: colors.primary },
+  pillYellow: { backgroundColor: '#F2B632' },
+  pillWa: { backgroundColor: '#1E7A45' },
   pillLight: { backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: colors.primary },
   pillTxt: { fontSize: 14, fontWeight: '700' },
   arrowBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
