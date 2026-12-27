@@ -414,7 +414,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       showsVerticalScrollIndicator={false}
       getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
       // Profil seulement : 3 reels rendus (anti-plantage Android bas de gamme). L'onglet Reels garde les réglages d'origine.
-      {...(sellerId ? { initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true } : {})}
+      {...(sellerId || openAt != null ? { initialNumToRender: 1, maxToRenderPerBatch: 1, windowSize: 3, removeClippedSubviews: true } : {})}
       viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
       onViewableItemsChanged={onViewable}
     />
@@ -474,7 +474,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         {user && !sellerId && searching && (
           <View style={s.searchRow}>
             <TextInput style={s.searchIn} value={qInput} onChangeText={setQInput} autoFocus returnKeyType="search"
-              onSubmitEditing={() => runSearch(qInput)} placeholderTextColor="#9ca3af"
+              onSubmitEditing={() => runSearch(qInput)} placeholderTextColor="#8e8e93"
               placeholder={ar ? 'ابحث في الريلز' : 'Rechercher dans les reels'} />
             {!!q && !grid && list && (
               <Pressable style={s.searchX} onPress={() => { setGrid(true); setOpenAt(null); }} accessibilityLabel={ar ? 'النتائج' : 'Résultats'}>
@@ -482,7 +482,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
               </Pressable>
             )}
             <Pressable style={s.searchX} onPress={closeSearch} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
-              <X size={18} color="#fff" />
+              <X size={18} color="#111" />
             </Pressable>
           </View>
         )}
@@ -597,8 +597,8 @@ const s = StyleSheet.create({
   gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
   gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
   searchRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 6 },
-  searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', paddingHorizontal: 16, fontSize: 15 },
-  searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  searchIn: { flex: 1, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', color: '#111', paddingHorizontal: 16, fontSize: 15 },
+  searchX: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F2', alignItems: 'center', justifyContent: 'center' },
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
