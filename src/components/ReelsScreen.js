@@ -493,12 +493,20 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           <View style={s.adTag}><Text style={s.adTagTxt} numberOfLines={1}>{item.title}</Text></View>
         </Pressable>
       ) : (
-        <Pressable style={s.gridTile} onPress={() => { setOpenAt(list.findIndex((r) => r.id === item.id)); setViewer(true); }}>
-          {!!item.poster && <Image source={mediaUrl(item.poster)} style={StyleSheet.absoluteFill} contentFit="cover" />}
-          <View style={s.gridCount}>
-            <Play size={11} color="#fff" fill="#fff" />
-            <Text style={s.gridCountTxt}>{item.views || 0}</Text>
+        <Pressable style={s.rCard} onPress={() => { setOpenAt(list.findIndex((r) => r.id === item.id)); setViewer(true); }}>
+          <View style={s.rThumb}>
+            {!!item.poster && <Image source={mediaUrl(item.poster)} style={StyleSheet.absoluteFill} contentFit="cover" />}
           </View>
+          {!!item.caption && <Text style={s.rCap} numberOfLines={2}>{item.caption}</Text>}
+          <View style={s.rMeta}>
+            <View style={s.rAv}>
+              {item.seller?.avatar ? <Image source={{ uri: mediaUrl(item.seller.avatar) }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : null}
+            </View>
+            <Text style={s.rName} numberOfLines={1}>{item.seller?.name || ''}</Text>
+            <Heart size={13} color="#56625A" />
+            <Text style={s.rLikes}>{item.likes || 0}</Text>
+          </View>
+          {!!item.created && <Text style={s.rDate}>{new Date(item.created).toLocaleDateString(ar ? 'ar' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>}
         </Pressable>
       )}
     />
@@ -712,6 +720,14 @@ const s = StyleSheet.create({
   histRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: colors.border },
   histTxtBtn: { flex: 1, paddingRight: 12 },
   histTxt: { fontSize: 15, color: colors.text, textAlign: 'right' },
+  rCard: { flex: 1, margin: 6, paddingBottom: 4 },
+  rThumb: { aspectRatio: 3 / 4, borderRadius: 8, overflow: 'hidden', backgroundColor: '#1f2a24' },
+  rCap: { fontSize: 13, lineHeight: 18, color: '#111', marginTop: 6 },
+  rMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
+  rAv: { width: 20, height: 20, borderRadius: 10, overflow: 'hidden', backgroundColor: '#e5e7eb' },
+  rName: { flex: 1, fontSize: 12, color: '#56625A' },
+  rLikes: { fontSize: 12, color: '#56625A' },
+  rDate: { fontSize: 11, color: '#8a948e', marginTop: 2 },
   gridWrap: { backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingBottom: 30 },
   gridTile: { flex: 1, aspectRatio: 0.75, margin: 4, borderRadius: 8, overflow: 'hidden', backgroundColor: '#1f2a24', justifyContent: 'flex-end' },
   gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
