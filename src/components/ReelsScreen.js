@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Keyboard, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
 import { router, useFocusEffect } from 'expo-router';
@@ -282,6 +282,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }, [openAt, grid]);
   useEffect(() => { if (searching) loadSearches().then(setHistory); }, [searching]);
   function runSearch(text) {
+    Keyboard.dismiss(); // le clavier se ferme dès que la recherche est validée
     setRtab('top');
     const t = String(text || '').trim();
     setQInput(t);
