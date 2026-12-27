@@ -16,6 +16,7 @@ import { CatArt, GroupArt, KindArt, SubArt } from '../../src/components/Art';
 import { PHOTO_GROUPS } from '../../src/catPhotos';
 import { ChevronLeft, ChevronRight, KeyRound, Tag } from 'lucide-react-native';
 import FiltersSheet from '../../src/components/FiltersSheet';
+import BackButton from '../../src/components/BackButton';
 import PickSheet from '../../src/components/PickSheet';
 import { useLang } from '../../src/i18n';
 import { CITY_OPTS, cityName } from '../../src/places';
@@ -342,10 +343,7 @@ export default function Recherche() {
           {/* Même barre que sur les résultats : retour à gauche (début), titre au centre, retirer à droite */}
           <View style={s.zone}>
             <View style={[s.zoneTop, row]}>
-              <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
-                <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
-                <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
-              </Pressable>
+              <BackButton onPress={goBack} />
               <Text style={s.zoneTitle} numberOfLines={1}>{pathLabel}</Text>
               <Pressable hitSlop={10} onPress={() => pickCat(null)} accessibilityLabel={rtl ? 'إزالة' : 'Retirer'} style={s.xBtn}>
                 <Ic as={X} size={18} color={colors.muted} />
@@ -427,10 +425,7 @@ export default function Recherche() {
         <View style={s.zone}>
           {!!cat && (
             <View style={[s.zoneTop, row]}>
-              <Pressable onPress={goBack} hitSlop={8} style={[s.backPill, row]}>
-                <Ic as={rtl ? ChevronRight : ChevronLeft} size={18} color={colors.primary} />
-                <Text style={s.backTxt}>{rtl ? 'رجوع' : 'Retour'}</Text>
-              </Pressable>
+              <BackButton onPress={goBack} />
               <Text style={s.zoneTitle} numberOfLines={1}>{pathLabel}</Text>
               <Pressable hitSlop={10} onPress={() => pickCat(null)} accessibilityLabel={rtl ? 'إزالة' : 'Retirer'} style={s.xBtn}>
                 <Ic as={X} size={18} color={colors.muted} />

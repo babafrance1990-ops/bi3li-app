@@ -125,7 +125,7 @@ export default function Connexion() {
       {/* Retour : flèche à droite en arabe (vers la droite), à gauche en français */}
       <View style={[s.top, rtl && { flexDirection: 'row-reverse' }, { position: 'absolute', top: insets.top + 8, left: 24, right: 24, zIndex: 1 }]}>
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} hitSlop={12} style={s.back} accessibilityLabel={rtl ? 'رجوع' : 'Retour'}>
-          <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={24} color="#111" />
+          <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={26} color="#1B3A2B" />
         </Pressable>
       </View>
       {step === 'phone' && <SiteLogo width={130} style={{ marginBottom: 4 }} />}
@@ -236,7 +236,7 @@ const s = StyleSheet.create({
   termsLink: { color: colors.primary, fontWeight: '800', textDecorationLine: 'underline' },
   wrap: { flex: 1, padding: 24, gap: 12, backgroundColor: colors.white },
   top: { flexDirection: 'row', alignItems: 'center' },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFEFF2', alignItems: 'center', justifyContent: 'center' },
+  back: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   backTxt: { color: colors.text, fontSize: 30, lineHeight: 34, fontWeight: '600' },
   title: { fontSize: 22, fontWeight: '800', color: colors.text, textAlign: 'center', marginBottom: 8 },
   hint: { textAlign: 'center', color: colors.primaryDark, fontWeight: '600' },
