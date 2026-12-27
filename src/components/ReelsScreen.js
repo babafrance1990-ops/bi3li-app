@@ -256,6 +256,13 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [history, setHistory] = useState([]);
   const [grid, setGrid] = useState(false); // true : grille des résultats ; false : fil de reels
   const [openAt, setOpenAt] = useState(null); // position du reel choisi dans la grille
+  const feedRef = useRef(null);
+  // Après un appui dans la grille, le fil se monte puis se place sur le reel choisi (sans index de départ au montage)
+  useEffect(() => {
+    if (openAt == null || grid) return;
+    const t = setTimeout(() => { try { feedRef.current?.scrollToIndex({ index: openAt, animated: false }); } catch {} }, 60);
+    return () => clearTimeout(t);
+  }, [openAt, grid]);
   useEffect(() => { if (searching) loadSearches().then(setHistory); }, [searching]);
   function runSearch(text) {
     const t = String(text || '').trim();
@@ -398,10 +405,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   else body = (
     <FlatList
+      ref={feedRef}
       data={list}
       onEndReached={loadMore}
       onEndReachedThreshold={0.6}
-      initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
+      initialScrollIndex={Math.min(startAt, Math.max(0, (list || []).length - 1))}
       keyExtractor={(r) => r.id}
       renderItem={({ item, index }) => (
         <ReelItem reel={item} height={height} active={screenFocus && appActive && index === idx && height > 0} mine={item.mine} tabPad={sellerId ? 84 : 0}
