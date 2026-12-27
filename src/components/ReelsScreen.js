@@ -480,6 +480,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   );
   else if (searching && q && grid && list) body = (
     <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <View pointerEvents="none" style={[s.rHeadBg, { height: insets.top + 104 }]} />
     <View style={[s.rtabsFix, { top: insets.top + 52 }]}>{rTabsEl}</View>
     <FlatList
       style={{ flex: 1, backgroundColor: '#FFFFFF' }}
@@ -741,6 +742,7 @@ const s = StyleSheet.create({
   gridCount: { flexDirection: 'row', alignItems: 'center', gap: 4, margin: 6, alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
   gridCountTxt: { fontSize: 11, color: '#fff', fontWeight: '700' },
   rtabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingBottom: 8 },
+  rHeadBg: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 3, elevation: 3, backgroundColor: '#FFFFFF' },
   rtabsFix: { position: 'absolute', left: 0, right: 0, zIndex: 4, elevation: 4, backgroundColor: '#FFFFFF', paddingTop: 2 },
   rtab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F0F0F2' },
   rtabOn: { backgroundColor: '#0B6B3A' },
