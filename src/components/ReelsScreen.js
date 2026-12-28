@@ -642,7 +642,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           {feedEl}
           {/* barre de commentaire fixe : une seule, en bas du plein écran, pour le reel affiché */}
           {(list || [])[idx] && (
-            <Pressable style={[s.cmtBar, { bottom: 36 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+            <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
               <View style={s.cmtField}>
                 <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
               </View>
