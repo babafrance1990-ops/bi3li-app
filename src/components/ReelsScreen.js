@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { ActivityIndicator, Alert, Animated, AppState, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Keyboard, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Keyboard, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
 import { router, useFocusEffect } from 'expo-router';
@@ -277,6 +277,12 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [viewer, setViewer] = useState(false); // reel ouvert par-dessus la grille des résultats
   const [viewerH, setViewerH] = useState(0); // hauteur réelle de la fenêtre des reels
   const feedH = viewer && viewerH ? viewerH : height;
+  // Bouton retour Android : ferme le reel plein écran au lieu de quitter l'écran
+  useEffect(() => {
+    if (!viewer) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setViewer(false); return true; });
+    return () => sub.remove();
+  }, [viewer]);
   // Après un appui dans la grille, le fil se monte puis se place sur le reel choisi (sans index de départ au montage)
   useEffect(() => {
     if (openAt == null || grid) return;
@@ -368,10 +374,9 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  // Ouvrir le profil depuis un reel en plein écran : fermer d'abord la fenêtre du reel (sinon le profil reste derrière)
+  // Ouvrir le profil depuis un reel : le profil s'affiche par-dessus, et le retour ramène sur le reel
   function openProfile(id) {
-    setViewer(false);
-    setTimeout(() => router.push('/vendeur/' + id + '?tab=reels'), 350);
+    router.push('/vendeur/' + id + '?tab=reels');
   }
   function comment(reel, focus = false) {
     if (!user) return router.push('/connexion');
@@ -627,16 +632,16 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   return (
     <Animated.View style={[s.root, { transform: [{ translateX: dragX }] }]} {...(sellerId ? panResponder.panHandlers : {})} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && body}
-      <Modal visible={viewer} animationType="slide" onRequestClose={() => setViewer(false)}>
-        <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
-          {viewer && feedEl}
-          {viewer && cmtModal}
+      {viewer && (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', zIndex: 20, elevation: 20 }]} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
+          {feedEl}
+          {cmtModal}
           <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
             onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
             <ChevronLeft size={24} color="#fff" />
           </Pressable>
         </View>
-      </Modal>
+      )}
       {!viewer && cmtModal}
       {editReel && (
         <View style={[StyleSheet.absoluteFill, { zIndex: 50, elevation: 50 }]}>
