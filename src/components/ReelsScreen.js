@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AtSign, Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, Image as ImageIcon, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Smile, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import KbAvoid from './KbAvoid';
 import { getAllAds } from '../store';
@@ -132,20 +132,19 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 72 : 0) }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }, ar && { flexDirection: 'row-reverse' }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
-        <Text style={[s.cmtBarTxt, { flex: 1 }, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
-        <ImageIcon size={20} color="#fff" />
-        <Smile size={20} color="#fff" />
-        <AtSign size={20} color="#fff" />
+      {full && <Pressable style={[s.cmtBar, { bottom: tabPad }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <View style={s.cmtField}>
+          <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+        </View>
       </Pressable>}
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 72 : 0) }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
@@ -838,7 +837,8 @@ const s = StyleSheet.create({
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   capMore: { color: '#fff', fontSize: 14, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  cmtBar: { position: 'absolute', left: 16, right: 16, height: 40, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.35)', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14 },
+  cmtBar: { position: 'absolute', left: 0, right: 0, backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  cmtField: { flex: 1, height: 40, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', paddingHorizontal: 14 },
   cmtBarTxt: { color: '#fff', fontSize: 13 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
