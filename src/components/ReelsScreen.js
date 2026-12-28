@@ -139,11 +139,6 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      {full && <Pressable style={[s.cmtBar, { bottom: tabPad }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
-        <View style={s.cmtField}>
-          <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
-        </View>
-      </Pressable>}
       <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 72 : 0) }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
@@ -637,6 +632,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       {viewer && (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', zIndex: 20, elevation: 20 }]} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
           {feedEl}
+          {/* barre de commentaire fixe : une seule, en bas du plein écran, pour le reel affiché */}
+          {(list || [])[idx] && (
+            <Pressable style={[s.cmtBar, { bottom: 0 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+              <View style={s.cmtField}>
+                <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+              </View>
+            </Pressable>
+          )}
           {cmtModal}
           <Pressable style={{ position: 'absolute', top: insets.top + 6, [ar ? 'right' : 'left']: 12, width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3, alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
             onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
