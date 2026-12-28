@@ -6,7 +6,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Keyboard, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -280,6 +280,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setViewer(false); return true; });
     return () => sub.remove();
   }, [viewer]);
+  // Plein écran depuis la recherche (onglet Reels) : masquer la barre de navigation du bas, la rétablir ensuite
+  const nav = useNavigation();
+  useEffect(() => {
+    if (sellerId) return undefined;
+    nav.setOptions({ tabBarStyle: viewer ? { display: 'none' } : undefined });
+    return undefined;
+  }, [viewer, sellerId, nav]);
+  useEffect(() => () => { if (!sellerId) nav.setOptions({ tabBarStyle: undefined }); }, [sellerId, nav]);
   // Après un appui dans la grille, le fil se monte puis se place sur le reel choisi (sans index de départ au montage)
   useEffect(() => {
     if (openAt == null || grid) return;
