@@ -10,7 +10,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Film, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import KbAvoid from './KbAvoid';
 import { getAllAds } from '../store';
@@ -727,12 +727,13 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         {user && !sellerId && !searching && (
           <View style={s.leftGrp}>
             {!searching && (
-              <Pressable style={s.search} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
-                <Search size={20} color="#fff" />
+              <Pressable style={s.leftSearch} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
+                <Search size={18} color="#fff" />
               </Pressable>
             )}
-            <Pressable style={s.camBtn} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
-              <Clapperboard size={18} color="#fff" />
+            {!searching && <View style={s.pubSep} />}
+            <Pressable style={s.leftReels} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
+              <Film size={18} color="#fff" />
             </Pressable>
           </View>
         )}
@@ -875,7 +876,9 @@ const s = StyleSheet.create({
   tabOff: { opacity: 0.7 },
   tabOn: { opacity: 1, fontWeight: '800', borderBottomWidth: 3, borderBottomColor: '#fff', borderRadius: 2 },
   camBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  leftGrp: { position: 'absolute', left: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  leftGrp: { position: 'absolute', left: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
+  leftSearch: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
+  leftReels: { paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
   publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
   pubCam: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
   pubSep: { width: 1, alignSelf: 'stretch', marginVertical: 7, backgroundColor: 'rgba(255,255,255,0.45)' },
