@@ -132,14 +132,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 72 : 0) }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 100 : 0) }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 72 : 0) }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 100 : 0) }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
@@ -642,7 +642,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           {feedEl}
           {/* barre de commentaire fixe : une seule, en bas du plein écran, pour le reel affiché */}
           {(list || [])[idx] && (
-            <Pressable style={[s.cmtBar, { bottom: 0 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+            <Pressable style={[s.cmtBar, { bottom: 36 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
               <View style={s.cmtField}>
                 <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
               </View>
@@ -657,7 +657,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       )}
       {/* reels d'un profil vendeur : même barre de commentaire fixe, en bas */}
       {!viewer && sellerId && (list || [])[idx] && (
-        <Pressable style={[s.cmtBar, { bottom: 84 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <Pressable style={[s.cmtBar, { bottom: 120 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
           <View style={s.cmtField}>
             <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
           </View>
@@ -856,9 +856,9 @@ const s = StyleSheet.create({
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   capMore: { color: '#fff', fontSize: 14, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  cmtBar: { position: 'absolute', left: 0, right: 0, backgroundColor: '#000', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
-  cmtField: { flex: 1, height: 40, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', paddingHorizontal: 14 },
-  cmtBarTxt: { color: '#fff', fontSize: 13 },
+  cmtBar: { position: 'absolute', left: 0, right: 0, backgroundColor: '#0B6B3A', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  cmtField: { flex: 1, height: 40, borderRadius: 999, backgroundColor: '#FFFFFF', justifyContent: 'center', paddingHorizontal: 14 },
+  cmtBarTxt: { color: '#1C2A22', fontSize: 13 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
   railTxt: { color: '#fff', fontSize: 13, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4 },
