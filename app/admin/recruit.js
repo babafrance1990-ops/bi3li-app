@@ -21,6 +21,8 @@ import { Camera, Check, Phone, X } from 'lucide-react-native';
 import { IconText } from '../../src/components/Icon';
 
 const SITE = 'https://bi3li.net';
+const PLAY = 'https://play.google.com/store/apps/details?id=net.bi3li.twa';
+const APPSTORE = 'https://apps.apple.com/app/id6841390327';
 const RC_SRC = ['fb', 'wa', 'tt', 'ig', 'other'];
 const RC_ST = ['new', 'relance', 'contacted', 'accepted', 'published', 'refused'];
 const ORDER = { relance: 0, accepted: 1, new: 2, contacted: 3, published: 4, refused: 5 };
@@ -85,14 +87,14 @@ const RX = {
 // Messages WhatsApp (repris du site)
 const MSG = {
   fr: {
-    m1: 'Bonjour{n},\nJ’ai vu votre annonce « {t} » sur {s}.\nNous sommes Bi3li, un nouveau site mauritanien de petites annonces, gratuit : ' + SITE + '\nNous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\nVous êtes d’accord ?',
+    m1: 'Bonjour{n},\nJ’ai vu votre annonce « {t} » sur {s}.\nNous sommes Bi3li, une application mauritanienne de petites annonces, gratuite.\nAndroid : ' + PLAY + '\niPhone : ' + APPSTORE + '\nNous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\nVous êtes d’accord ?',
     m2: 'Bonjour{n}, je reviens vers vous pour votre annonce « {t} ».\nL’offre tient toujours : nous la publions gratuitement pour vous sur Bi3li.\nSi cela ne vous intéresse pas, pas de problème : dites-le-moi simplement et je ne vous dérangerai plus.',
     m3: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nPour entrer dans votre compte :\nNuméro : {p}\nCode secret : {w}\nAvec ce code, vous pouvez modifier ou supprimer votre annonce quand vous voulez sur ' + SITE + '\nMerci !',
     m3b: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nElle est dans votre compte :\nNuméro : {p}\nCode secret : votre code habituel\nVous pouvez la modifier ou la supprimer quand vous voulez sur ' + SITE + '\nMerci !',
     anAd: 'votre article',
   },
   ar: {
-    m1: 'السلام عليكم{n}،\nشفت إعلانك «{t}» على {s}.\nنحن موقع بيعلي، موقع موريتاني جديد ومجاني للإعلانات: ' + SITE + '\nنقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\nتوافق؟',
+    m1: 'السلام عليكم{n}،\nشفت إعلانك «{t}» على {s}.\nنحن بيعلي، تطبيق موريتاني جديد ومجاني للإعلانات.\nأندرويد: ' + PLAY + '\nآيفون: ' + APPSTORE + '\nنقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\nتوافق؟',
     m2: 'السلام عليكم{n}، أعود إليك بخصوص إعلانك «{t}».\nما زال العرض قائماً: ننشره لك مجاناً في بيعلي.\nإذا لم تكن مهتماً، لا مشكلة، أخبرني فقط ولن أزعجك مرة أخرى.',
     m3: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nلدخول حسابك:\nالرقم: {p}\nالرقم السري: {w}\nبهذا الرقم السري يمكنك تعديل إعلانك أو حذفه متى شئت على ' + SITE + '\nشكراً!',
     m3b: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nهو في حسابك:\nالرقم: {p}\nالرقم السري: رقمك السري المعتاد\nيمكنك تعديله أو حذفه متى شئت على ' + SITE + '\nشكراً!',
