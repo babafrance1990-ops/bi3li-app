@@ -10,7 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { AtSign, Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, Image as ImageIcon, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Smile, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import KbAvoid from './KbAvoid';
 import { getAllAds } from '../store';
@@ -139,8 +139,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
-        <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+      {full && <Pressable style={[s.cmtBar, { bottom: 16 + tabPad }, ar && { flexDirection: 'row-reverse' }]} onPress={() => onComment(reel, true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <Text style={[s.cmtBarTxt, { flex: 1 }, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+        <ImageIcon size={20} color="#fff" />
+        <Smile size={20} color="#fff" />
+        <AtSign size={20} color="#fff" />
       </Pressable>}
       <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
         {!mine && (
@@ -835,7 +838,7 @@ const s = StyleSheet.create({
   search: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   caption: { color: '#fff', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   capMore: { color: '#fff', fontSize: 14, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  cmtBar: { position: 'absolute', left: 16, right: 16, height: 40, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', paddingHorizontal: 14 },
+  cmtBar: { position: 'absolute', left: 16, right: 16, height: 40, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.35)', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14 },
   cmtBarTxt: { color: '#fff', fontSize: 13 },
   rail: { position: 'absolute', right: 6, bottom: 28, alignItems: 'center', gap: 24 },
   railBtn: { width: 60, alignItems: 'center', gap: 2 },
