@@ -304,9 +304,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     setQInput(''); setQ(''); setGrid(false); setOpenAt(null); setViewer(false);
   }
   function closeSearch() {
+    const noQuery = !q; // déjà sans recherche : rien ne déclenche le rechargement, on le lance ici
     restoreMain.current = false; // on recharge le fil principal, comme pour une recherche vide
     setList(null); // pas de fil intermédiaire avec les résultats (évite le montage/démontage des vidéos)
     setSearching(false); setQInput(''); setQ(''); setGrid(false); setOpenAt(null); setViewer(false);
+    if (noQuery) load(tab);
   }
 
   const load = useCallback((which) => {
