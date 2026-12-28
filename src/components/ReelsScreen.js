@@ -25,7 +25,7 @@ import { addSearch, loadSearches, removeSearch } from '../searchHistory';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, ar, tabPad = 0, full = false }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, onProfile, ar, tabPad = 0, full = false }) {
   const [capOpen, setCapOpen] = useState(false);
   const capLong = (reel.caption || '').length > 80 || (reel.caption || '').includes('\n');
   const { width: winW } = useWindowDimensions();
@@ -133,7 +133,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
       <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
-        <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
+        <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
@@ -144,7 +144,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
       </Pressable>}
       <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 56 : 0) }]}>
         {!mine && (
-          <Pressable style={s.railBtn} onPress={() => reel.seller?.id && router.push('/vendeur/' + reel.seller.id + '?tab=reels')} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
+          <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
               <Text style={s.avatarTxt}>{reel.seller?.name?.[0] || '?'}</Text>
             </View>
@@ -368,6 +368,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  // Ouvrir le profil depuis un reel en plein écran : fermer d'abord la fenêtre du reel (sinon le profil reste derrière)
+  function openProfile(id) {
+    setViewer(false);
+    setTimeout(() => router.push('/vendeur/' + id + '?tab=reels'), 350);
+  }
   function comment(reel, focus = false) {
     if (!user) return router.push('/connexion');
     setOpen(reel); setComposer(focus); setComments([]); setDraft('');
@@ -420,7 +425,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     keyExtractor={(r) => r.id}
     renderItem={({ item, index }) => (
       <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={sellerId ? 84 : 0} full={viewer || !!sellerId}
-        onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onEdit={setEditReel} ar={ar} />
+        onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onProfile={openProfile} onEdit={setEditReel} ar={ar} />
     )}
     pagingEnabled
     snapToInterval={feedH}
