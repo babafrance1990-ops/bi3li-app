@@ -12,7 +12,7 @@ import { colors } from '../../src/theme';
 function DeposerTab(props) {
   const path = usePathname() || '';
   const { t } = useLang();
-  if (path.startsWith('/deposer')) return (
+  if (path.startsWith('/deposer') || path.startsWith('/reels')) return (
     <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 6 }}>
       <CirclePlus size={24} color={colors.primary} strokeWidth={2.2} />
       <Text style={{ fontSize: 12, color: colors.primary, marginTop: 2 }}>{t('post')}</Text>
