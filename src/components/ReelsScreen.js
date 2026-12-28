@@ -657,7 +657,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       )}
       {/* reels d'un profil vendeur : même barre de commentaire fixe, en bas */}
       {!viewer && sellerId && (list || [])[idx] && (
-        <Pressable style={[s.cmtBar, { bottom: 0, paddingBottom: insets.bottom + 12 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
           <View style={s.cmtField}>
             <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
           </View>
