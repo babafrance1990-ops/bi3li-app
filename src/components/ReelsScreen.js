@@ -655,6 +655,14 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           </Pressable>
         </View>
       )}
+      {/* reels d'un profil vendeur : même barre de commentaire fixe, en bas */}
+      {!viewer && sellerId && (list || [])[idx] && (
+        <Pressable style={[s.cmtBar, { bottom: 84 }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+          <View style={s.cmtField}>
+            <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
+          </View>
+        </Pressable>
+      )}
       {!viewer && cmtModal}
       {editReel && (
         <View style={[StyleSheet.absoluteFill, { zIndex: 50, elevation: 50 }]}>
