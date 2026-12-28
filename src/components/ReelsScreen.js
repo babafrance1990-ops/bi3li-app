@@ -636,9 +636,9 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', zIndex: 20, elevation: 20 }]} onLayout={(e) => setViewerH(e.nativeEvent.layout.height)}>
           {feedEl}
           {cmtModal}
-          <Pressable style={{ position: 'absolute', top: insets.top + 6, left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
+          <Pressable style={{ position: 'absolute', top: insets.top + 6, [ar ? 'right' : 'left']: 12, width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3, alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
             onPress={() => setViewer(false)} accessibilityLabel={ar ? 'رجوع' : 'Retour'}>
-            <ChevronLeft size={24} color="#fff" />
+            {ar ? <ChevronRight size={26} color="#1B3A2B" strokeWidth={2.2} /> : <ChevronLeft size={26} color="#1B3A2B" strokeWidth={2.2} />}
           </Pressable>
         </View>
       )}
