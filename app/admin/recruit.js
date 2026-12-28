@@ -87,14 +87,14 @@ const RX = {
 // Messages WhatsApp (repris du site)
 const MSG = {
   fr: {
-    m1: '🟢 Bi3li | بيعلي\n👋 Bonjour{n},\n✨ J’ai vu votre annonce « {t} » sur {s}.\n💡 Nous sommes Bi3li, une application mauritanienne de petites annonces, gratuite.\n📥 Téléchargez l’application :\n🤖 Android (Google Play) :\n' + PLAY + '\n🍏 iPhone (App Store) :\n' + APPSTORE + '\n📢 Nous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\n🤝 Vous êtes d’accord ?',
+    m1: '🟢 Bi3li | بيعلي\n👋 Bonjour{n},\n✨ J’ai vu votre annonce « {t} » sur {s}.\n💡 Nous sommes Bi3li, une application mauritanienne de petites annonces, gratuite.\n📥 Téléchargez l’application :\n▶️ Télécharger sur Google Play :\n' + PLAY + '\n🍎 Télécharger sur l’App Store :\n' + APPSTORE + '\n📢 Nous pouvons publier votre annonce gratuitement, vous n’avez rien à faire.\n🤝 Vous êtes d’accord ?',
     m2: 'Bonjour{n}, je reviens vers vous pour votre annonce « {t} ».\nL’offre tient toujours : nous la publions gratuitement pour vous sur Bi3li.\nSi cela ne vous intéresse pas, pas de problème : dites-le-moi simplement et je ne vous dérangerai plus.',
     m3: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nPour entrer dans votre compte :\nNuméro : {p}\nCode secret : {w}\nAvec ce code, vous pouvez modifier ou supprimer votre annonce quand vous voulez sur ' + SITE + '\nMerci !',
     m3b: 'Bonjour{n},\nVotre annonce « {t} » est en ligne sur Bi3li : {l}\nElle est dans votre compte :\nNuméro : {p}\nCode secret : votre code habituel\nVous pouvez la modifier ou la supprimer quand vous voulez sur ' + SITE + '\nMerci !',
     anAd: 'votre article',
   },
   ar: {
-    m1: '🟢 Bi3li | بيعلي\n👋 السلام عليكم{n}،\n✨ شفت إعلانك «{t}» على {s}.\n💡 نحن بيعلي، تطبيق موريتاني جديد ومجاني للإعلانات.\n📥 حمل التطبيق الآن:\n🤖 أندرويد (Google Play):\n' + PLAY + '\n🍏 آيفون (App Store):\n' + APPSTORE + '\n📢 نقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\n🤝 توافق؟',
+    m1: '🟢 Bi3li | بيعلي\n👋 السلام عليكم{n}،\n✨ شفت إعلانك «{t}» على {s}.\n💡 نحن بيعلي، تطبيق موريتاني جديد ومجاني للإعلانات.\n📥 حمّل التطبيق الآن:\n▶️ حمّل من Google Play:\n' + PLAY + '\n🍎 حمّل من App Store:\n' + APPSTORE + '\n📢 نقدر ننشر إعلانك مجاناً، وما تحتاج تدير شي.\n🤝 توافق؟',
     m2: 'السلام عليكم{n}، أعود إليك بخصوص إعلانك «{t}».\nما زال العرض قائماً: ننشره لك مجاناً في بيعلي.\nإذا لم تكن مهتماً، لا مشكلة، أخبرني فقط ولن أزعجك مرة أخرى.',
     m3: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nلدخول حسابك:\nالرقم: {p}\nالرقم السري: {w}\nبهذا الرقم السري يمكنك تعديل إعلانك أو حذفه متى شئت على ' + SITE + '\nشكراً!',
     m3b: 'السلام عليكم{n}،\nإعلانك «{t}» منشور الآن في بيعلي: {l}\nهو في حسابك:\nالرقم: {p}\nالرقم السري: رقمك السري المعتاد\nيمكنك تعديله أو حذفه متى شئت على ' + SITE + '\nشكراً!',
