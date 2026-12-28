@@ -74,13 +74,13 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   const segStart = reel.start || 0;
   const segLen = reel.dur || 60;
   useEffect(() => {
-    if (isPhotos || !full) return undefined;
+    if (isPhotos) return undefined;
     const sub = player.addListener('timeUpdate', (ev) => {
       if (seeking.current) return;
       setPos(Math.min(1, Math.max(0, (ev.currentTime - segStart) / segLen)));
     });
     return () => sub.remove();
-  }, [player, isPhotos, full, segStart, segLen]);
+  }, [player, isPhotos, segStart, segLen]);
   const seekTo = (f) => {
     const c = Math.min(1, Math.max(0, f));
     setPos(c);
@@ -137,8 +137,8 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
-          {full && (
-            <View style={[s.seekWrap, { bottom: 56 + Math.max(insets.bottom, 24) }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+          {(
+            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 10 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
               <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />
             </View>
