@@ -66,6 +66,34 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     return () => sub.remove();
   }, [music, reel.music, reel.musicEnd, reel.musicStart]);
   // Diaporama : chaque photo reste sa durée (6 secondes par défaut pour les anciens reels)
+  // Barre de progression (plein écran) : on lit la position et on peut la déplacer en glissant
+  const insets = useSafeAreaInsets();
+  const [pos, setPos] = useState(0);
+  const seeking = useRef(false);
+  const barW = useRef(1);
+  const segStart = reel.start || 0;
+  const segLen = reel.dur || 60;
+  useEffect(() => {
+    if (isPhotos || !full) return undefined;
+    const sub = player.addListener('timeUpdate', (ev) => {
+      if (seeking.current) return;
+      setPos(Math.min(1, Math.max(0, (ev.currentTime - segStart) / segLen)));
+    });
+    return () => sub.remove();
+  }, [player, isPhotos, full, segStart, segLen]);
+  const seekTo = (f) => {
+    const c = Math.min(1, Math.max(0, f));
+    setPos(c);
+    try { player.currentTime = segStart + c * segLen; } catch {}
+  };
+  const seekPan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+    onPanResponderGrant: (e) => { seeking.current = true; setPos(Math.min(1, Math.max(0, e.nativeEvent.locationX / barW.current))); },
+    onPanResponderMove: (e) => { setPos(Math.min(1, Math.max(0, e.nativeEvent.locationX / barW.current))); },
+    onPanResponderRelease: (e) => { seeking.current = false; seekTo(e.nativeEvent.locationX / barW.current); },
+    onPanResponderTerminate: () => { seeking.current = false; },
+  })).current;
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {
     if (!isPhotos || !active || !reel.photos?.length) return undefined;
@@ -109,6 +137,12 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+          {full && (
+            <View style={[s.seekWrap, { bottom: 56 + Math.max(insets.bottom, 24) }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+              <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
+              <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />
+            </View>
+          )}
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
           {!isPhotos && !ready && (reel.poster ? <Image source={{ uri: mediaUrl(reel.poster) }} style={StyleSheet.absoluteFill} contentFit="contain" pointerEvents="none" /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
           {!!reel.overlay && (reel.overlayPos ? (
@@ -804,6 +838,10 @@ const s = StyleSheet.create({
   item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
   dots: { position: 'absolute', top: 56, left: 16, right: 16, flexDirection: 'row', gap: 4 },
   dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
+  seekWrap: { position: 'absolute', left: 12, right: 12, height: 28, justifyContent: 'center', zIndex: 6 },
+  seekTrack: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
+  seekFill: { height: 3, backgroundColor: '#FFFFFF' },
+  seekDot: { position: 'absolute', top: 8.5, width: 11, height: 11, borderRadius: 6, backgroundColor: '#FFFFFF', marginLeft: -5.5 },
   dotOn: { backgroundColor: '#fff' },
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
   overlayAt: { position: 'absolute', width: '80%', marginLeft: '-40%', marginTop: -28, alignItems: 'center' },
