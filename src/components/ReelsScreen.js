@@ -434,7 +434,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
     keyExtractor={(r) => r.id}
     renderItem={({ item, index }) => (
-      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={sellerId ? 84 : 0} full={viewer || !!sellerId}
+      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={0} full={viewer || !!sellerId}
         onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onProfile={openProfile} onEdit={setEditReel} ar={ar} />
     )}
     pagingEnabled
