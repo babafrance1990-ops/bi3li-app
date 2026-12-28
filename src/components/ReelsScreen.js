@@ -12,6 +12,7 @@ import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
+import KbAvoid from './KbAvoid';
 import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
@@ -585,7 +586,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
                 </Pressable>
               ))}
             </View>
-            <Pressable style={s.cmtOpenBar} onPress={() => setComposer(true)}>
+            <Pressable style={[s.cmtOpenBar, { marginBottom: 12 + insets.bottom }]} onPress={() => setComposer(true)}>
               <View style={s.cmtOpenAv}>
                 {user?.avatar ? <Image source={{ uri: mediaUrl(user.avatar) }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={s.cmtAvTxt}>{(user?.name || '?')[0]}</Text>}
               </View>
@@ -596,7 +597,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           {composer && (
             <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
               <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
-              <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+              <KbAvoid style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
                 <View style={s.cmtEmojis}>
                   {QUICK_EMOJIS.map((e) => (
                     <Pressable key={e} hitSlop={6} onPress={() => setDraft((d) => d + e)}>
@@ -611,7 +612,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
                     <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
                   </Pressable>
                 </View>
-              </KeyboardAvoidingView>
+              </KbAvoid>
             </View>
           )}
         </View>
