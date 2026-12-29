@@ -135,7 +135,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </>
       ) : (
         <>
-          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="contain" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
+          <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
           {(
             <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 10 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
