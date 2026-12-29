@@ -56,7 +56,7 @@ export function ReelsWarmup() {
   const userId = user && user.id;
   useEffect(() => {
     if (!ready || !userId) return undefined;
-    const t = setTimeout(() => prefetchReels(userId), 1500);
+    const t = setTimeout(() => prefetchReels(userId), 4000);
     return () => clearTimeout(t);
   }, [ready, userId]);
   return null;

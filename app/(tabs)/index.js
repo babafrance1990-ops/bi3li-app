@@ -107,7 +107,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     AsyncStorage.getItem("home_reels_v1").then((v) => { if (v) setReelsTop((old) => (old.length ? old : JSON.parse(v))); }).catch(() => {});
-    reelsShared().then((r) => { const top = (r || []).slice(0, 12); setReelsTop(top); AsyncStorage.setItem("home_reels_v1", JSON.stringify(top)).catch(() => {}); }).catch(() => {});
+    setTimeout(() => reelsShared().then((r) => { const top = (r || []).slice(0, 12); setReelsTop(top); AsyncStorage.setItem("home_reels_v1", JSON.stringify(top)).catch(() => {}); }).catch(() => {}), 2500);
   }, []);
 
   // Replier l'en-tête en descendant, le rouvrir tout en haut
