@@ -80,14 +80,14 @@ function ActBtn({ label, onPress, bg = '#EEF5F0', strong = false, children }) {
 
 // Vignette d'un reel : photo, ou image d'aperçu. Sans image, case grise avec l'icône de lecture
 // (pas de lecteur vidéo par vignette : sur téléphone modeste, plusieurs lecteurs faisaient planter l'appli)
-function ReelTile({ item, onPress, s }) {
+function ReelTile({ item, onPress, onPressIn, s }) {
   // Largeur fixe : un tiers de l'écran (marges comprises), même sur la dernière ligne
   const { width: winW } = useWindowDimensions();
   const tileW = (winW - 10) / 3 - 2;
   const isPhotos = item.kind === 'photos' && item.photos?.[0];
   const src = isPhotos ? item.photos[0] : item.poster || '';
   return (
-    <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress}>
+    <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress} onPressIn={onPressIn}>
       {src
         ? <Image source={{ uri: mediaUrl(src) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
         : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
@@ -421,7 +421,7 @@ export default function Vendeur() {
         renderItem={({ item, index }) => tab === 'ads'
           ? <AdCard ad={item} list={ads} compact />
           : (
-            <ReelTile item={item} onPress={() => { warmFirst(item); setReelsOpen(index); }} s={s} />
+            <ReelTile item={item} onPressIn={() => warmFirst(item)} onPress={() => { warmFirst(item); setReelsOpen(index); }} s={s} />
           )}
         contentContainerStyle={{ padding: 5, paddingBottom: 30 + bottomInset }}
         ListHeaderComponent={header}
