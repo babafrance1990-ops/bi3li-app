@@ -44,7 +44,7 @@ const TABS = [
 
 export default function TabsLayout() {
   const { t, lang } = useLang();
-  const { unread } = useConvs(20000); // pastille rouge sur « Messages »
+  const { unread } = useConvs(60000); // pastille rouge sur « Messages »
   const fresh = useAlertCount();       // pastille sur « Mon compte » : nouvelles annonces de mes alertes
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: colors.primary, headerTitleAlign: 'center', sceneStyle: { backgroundColor: colors.bg }, headerTransparent: false, headerStyle: { backgroundColor: colors.white } }}>

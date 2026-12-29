@@ -31,7 +31,7 @@ export function prefetchReels(userId) {
   cache = {
     userId,
     at: Date.now(),
-    promise: api.reels().then((d) => { const r = d.reels || []; warmFirst(r[0]); return r; }).catch(() => null),
+    promise: api.reels().then((d) => d.reels || []).catch(() => null),
   };
 }
 
