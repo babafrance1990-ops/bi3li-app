@@ -78,7 +78,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   const [mutedNow, setMutedNow] = useState(!!reel.muted);
   const toggleMute = () => { const m = !mutedNow; try { player.muted = m; } catch {} setMutedNow(m); };
   // En pause : colonne d'icônes et texte remontent au-dessus de la durée
-  const lift = active && !playingNow ? 40 : 0;
+  const lift = active && !playingNow ? (full ? 40 : 34) : 0;
   const fmtTime = (sec) => { const t = Math.max(0, Math.round(sec)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   // Barre de progression (plein écran) : on lit la position et on peut la déplacer en glissant
   const insets = useSafeAreaInsets();
@@ -159,7 +159,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {active && !playingNow && (
-            <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: (full ? 56 + Math.max(insets.bottom, 24) : 0) + 30 }]}>
+            <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: full ? 56 + Math.max(insets.bottom, 24) + 30 : 12 }]}>
               <Text style={s.pauseTime}>{fmtTime(pos * segLen)} / {fmtTime(segLen)}</Text>
               <Pressable onPress={toggleMute} hitSlop={10} style={s.muteBtn} accessibilityLabel={mutedNow ? 'Rétablir le son' : 'Couper le son'}>
                 {mutedNow ? <VolumeX size={16} color="#fff" /> : <Volume2 size={16} color="#fff" />}
@@ -167,7 +167,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {(
-            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 0 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : -13 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
               {dragging && <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />}
             </View>
@@ -195,14 +195,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: (full ? 128 + tabPad : 44) + lift }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: (full ? 128 + tabPad : 14) + lift }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: (full ? 128 + tabPad : 44) + lift }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: (full ? 128 + tabPad : 14) + lift }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
