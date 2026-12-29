@@ -66,6 +66,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     return () => sub.remove();
   }, [music, reel.music, reel.musicEnd, reel.musicStart]);
   // Diaporama : chaque photo reste sa durée (6 secondes par défaut pour les anciens reels)
+  // Icône de lecture affichée quand la vidéo est en pause
+  const [playingNow, setPlayingNow] = useState(false);
+  useEffect(() => {
+    if (isPhotos) return undefined;
+    setPlayingNow(!!player.playing);
+    const sub = player.addListener('playingChange', (ev) => setPlayingNow(!!ev.isPlaying));
+    return () => sub.remove();
+  }, [player, isPhotos]);
   // Barre de progression (plein écran) : on lit la position et on peut la déplacer en glissant
   const insets = useSafeAreaInsets();
   const [pos, setPos] = useState(0);
@@ -137,6 +145,11 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
           <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
+          {active && !playingNow && (
+            <View pointerEvents="none" style={s.pauseIcon}>
+              <Play size={64} color="rgba(255,255,255,0.7)" fill="rgba(255,255,255,0.7)" strokeWidth={0} />
+            </View>
+          )}
           {(
             <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 10 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
@@ -838,6 +851,7 @@ const s = StyleSheet.create({
   item: { width: '100%', backgroundColor: '#000', overflow: 'hidden' },
   dots: { position: 'absolute', top: 56, left: 16, right: 16, flexDirection: 'row', gap: 4 },
   dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
+  pauseIcon: { position: 'absolute', top: '50%', left: '50%', width: 64, height: 64, marginLeft: -32, marginTop: -32 },
   seekWrap: { position: 'absolute', left: 12, right: 12, height: 28, justifyContent: 'center', zIndex: 6 },
   seekTrack: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
   seekFill: { height: 3, backgroundColor: '#FFFFFF' },
