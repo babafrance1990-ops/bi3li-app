@@ -10,7 +10,7 @@ import { router, useFocusEffect, useNavigation } from 'expo-router';
 import ShareArrow from './ShareArrow';
 import CommentIcon from './CommentIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Film, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, X } from 'lucide-react-native';
+import { Bookmark, Camera, ChevronLeft, ChevronRight, Clapperboard, Film, Flag, Heart, MessageCircleMore, LayoutGrid, Pencil, Play, Plus, Search, Tag, Trash2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { api, mediaUrl } from '../api';
 import KbAvoid from './KbAvoid';
 import { getAllAds } from '../store';
@@ -74,6 +74,10 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     const sub = player.addListener('playingChange', (ev) => setPlayingNow(!!ev.isPlaying));
     return () => sub.remove();
   }, [player, isPhotos]);
+  // Son coupé / rétabli depuis le bouton affiché en pause
+  const [mutedNow, setMutedNow] = useState(!!reel.muted);
+  const toggleMute = () => { const m = !mutedNow; try { player.muted = m; } catch {} setMutedNow(m); };
+  const fmtTime = (sec) => { const t = Math.max(0, Math.round(sec)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   // Barre de progression (plein écran) : on lit la position et on peut la déplacer en glissant
   const insets = useSafeAreaInsets();
   const [pos, setPos] = useState(0);
@@ -150,8 +154,16 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
               <Play size={64} color="rgba(255,255,255,0.7)" fill="rgba(255,255,255,0.7)" strokeWidth={0} />
             </View>
           )}
+          {active && !playingNow && (
+            <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: (full ? 56 + Math.max(insets.bottom, 24) : 0) + 30 }]}>
+              <Text style={s.pauseTime}>{fmtTime(pos * segLen)} / {fmtTime(segLen)}</Text>
+              <Pressable onPress={toggleMute} hitSlop={10} style={s.muteBtn} accessibilityLabel={mutedNow ? 'Rétablir le son' : 'Couper le son'}>
+                {mutedNow ? <VolumeX size={16} color="#fff" /> : <Volume2 size={16} color="#fff" />}
+              </Pressable>
+            </View>
+          )}
           {(
-            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 10 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 0 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
               <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />
             </View>
@@ -853,6 +865,9 @@ const s = StyleSheet.create({
   dot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
   pauseIcon: { position: 'absolute', top: '50%', left: '50%', width: 64, height: 64, marginLeft: -32, marginTop: -32 },
   seekWrap: { position: 'absolute', left: 12, right: 12, height: 28, justifyContent: 'center', zIndex: 6 },
+  pauseInfo: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 7 },
+  pauseTime: { fontSize: 13, fontWeight: '700', color: '#fff' },
+  muteBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   seekTrack: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
   seekFill: { height: 3, backgroundColor: '#FFFFFF' },
   seekDot: { position: 'absolute', top: 8.5, width: 11, height: 11, borderRadius: 6, backgroundColor: '#FFFFFF', marginLeft: -5.5 },
