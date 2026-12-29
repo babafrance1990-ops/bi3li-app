@@ -287,6 +287,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
   const [cmtH, setCmtH] = useState(74);
+  const navPad = Math.max(insets.bottom, Platform.OS === "android" ? 48 : 24); // hauteur de la zone en bas : boutons système Android inclus
   const { width: winW } = useWindowDimensions();
   // Reel ouvert en plein écran depuis le profil : un glissement vers la droite le ferme (comme TikTok)
   const dragX = useRef(new Animated.Value(0)).current;
@@ -706,7 +707,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           {feedEl}
           {/* barre de commentaire fixe : une seule, en bas du plein écran, pour le reel affiché */}
           {(list || [])[idx] && (
-            <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+            <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: navPad }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
               <View style={s.cmtField}>
                 <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
               </View>
@@ -721,7 +722,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       )}
       {/* reels d'un profil vendeur : même barre de commentaire fixe, en bas */}
       {!viewer && sellerId && (list || [])[idx] && (
-        <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: navPad }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
           <View style={s.cmtField}>
             <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
           </View>
