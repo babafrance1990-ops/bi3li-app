@@ -109,14 +109,19 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   const barW = useRef(1);
   const segStart = reel.start || 0;
   const segLen = reel.dur || 60;
+  // Position suivie seulement pour le reel affiché, et seulement si elle a bougé (moins de redessins)
+  const lastPosRef = useRef(-1);
   useEffect(() => {
-    if (isPhotos) return undefined;
+    if (isPhotos || !active) return undefined;
     const sub = player.addListener('timeUpdate', (ev) => {
       if (seeking.current) return;
-      setPos(Math.min(1, Math.max(0, (ev.currentTime - segStart) / segLen)));
+      const p = Math.min(1, Math.max(0, (ev.currentTime - segStart) / segLen));
+      if (Math.abs(p - lastPosRef.current) < 0.003) return;
+      lastPosRef.current = p;
+      setPos(p);
     });
     return () => sub.remove();
-  }, [player, isPhotos, segStart, segLen]);
+  }, [player, isPhotos, active, segStart, segLen]);
   const seekTo = (f) => {
     const c = Math.min(1, Math.max(0, f));
     setPos(c);
