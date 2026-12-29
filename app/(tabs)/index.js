@@ -105,7 +105,10 @@ export default function Home() {
     AsyncStorage.getItem("home_ads_v1").then((v) => { if (v) setAds((old) => (old.length ? old : JSON.parse(v))); }).catch(() => {});
     load(true);
   }, []);
-  useEffect(() => { reelsShared().then((r) => setReelsTop((r || []).slice(0, 12))).catch(() => {}); }, []);
+  useEffect(() => {
+    AsyncStorage.getItem("home_reels_v1").then((v) => { if (v) setReelsTop((old) => (old.length ? old : JSON.parse(v))); }).catch(() => {});
+    reelsShared().then((r) => { const top = (r || []).slice(0, 12); setReelsTop(top); AsyncStorage.setItem("home_reels_v1", JSON.stringify(top)).catch(() => {}); }).catch(() => {});
+  }, []);
 
   // Replier l'en-tête en descendant, le rouvrir tout en haut
   const [collapsed, setCollapsed] = useState(false);
