@@ -166,14 +166,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: 28 + tabPad + (full ? 100 : 0) }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: full ? 128 + tabPad : 44 }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: 28 + tabPad + (full ? 100 : 0) }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: full ? 128 + tabPad : 44 }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
