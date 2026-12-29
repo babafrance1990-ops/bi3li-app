@@ -100,13 +100,15 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
     setPos(c);
     try { player.currentTime = segStart + c * segLen; } catch {}
   };
+  // Le rond n'apparaît que pendant qu'on fait glisser la barre
+  const [dragging, setDragging] = useState(false);
   const seekPan = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-    onPanResponderGrant: (e) => { seeking.current = true; setPos(Math.min(1, Math.max(0, e.nativeEvent.locationX / barW.current))); },
+    onPanResponderGrant: (e) => { seeking.current = true; setDragging(true); setPos(Math.min(1, Math.max(0, e.nativeEvent.locationX / barW.current))); },
     onPanResponderMove: (e) => { setPos(Math.min(1, Math.max(0, e.nativeEvent.locationX / barW.current))); },
-    onPanResponderRelease: (e) => { seeking.current = false; seekTo(e.nativeEvent.locationX / barW.current); },
-    onPanResponderTerminate: () => { seeking.current = false; },
+    onPanResponderRelease: (e) => { seeking.current = false; setDragging(false); seekTo(e.nativeEvent.locationX / barW.current); },
+    onPanResponderTerminate: () => { seeking.current = false; setDragging(false); },
   })).current;
   useEffect(() => { setSlide(0); }, [active, reel.id]);
   useEffect(() => {
@@ -167,7 +169,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
           {(
             <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : 0 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
-              <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />
+              {dragging && <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />}
             </View>
           )}
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
@@ -870,8 +872,8 @@ const s = StyleSheet.create({
   pauseInfo: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 7 },
   pauseTime: { fontSize: 13, fontWeight: '700', color: '#fff' },
   muteBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  seekTrack: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
-  seekFill: { height: 3, backgroundColor: '#FFFFFF' },
+  seekTrack: { height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+  seekFill: { height: 2, backgroundColor: 'rgba(255,255,255,0.85)' },
   seekDot: { position: 'absolute', top: 8.5, width: 11, height: 11, borderRadius: 6, backgroundColor: '#FFFFFF', marginLeft: -5.5 },
   dotOn: { backgroundColor: '#fff' },
   overlayWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
