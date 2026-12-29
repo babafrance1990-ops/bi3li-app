@@ -25,7 +25,7 @@ import { addSearch, loadSearches, removeSearch } from '../searchHistory';
 
 const REPORT_REASONS = ['Contenu inapproprié', 'Arnaque ou fausse annonce', 'Spam', 'Autre'];
 
-function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, onProfile, ar, tabPad = 0, full = false }) {
+function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLike, onSave, onFollow, onShare, onComment, onProfile, ar, tabPad = 0, full = false, cmtH = 74 }) {
   const [capOpen, setCapOpen] = useState(false);
   const capLong = (reel.caption || '').length > 80 || (reel.caption || '').includes('\n');
   const { width: winW } = useWindowDimensions();
@@ -159,7 +159,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {active && !playingNow && (
-            <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: full ? 56 + Math.max(insets.bottom, 24) + 30 : 12 }]}>
+            <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: full ? cmtH + 30 : 12 }]}>
               <Text style={s.pauseTime}>{fmtTime(pos * segLen)} / {fmtTime(segLen)}</Text>
               <Pressable onPress={toggleMute} hitSlop={10} style={s.muteBtn} accessibilityLabel={mutedNow ? 'Rétablir le son' : 'Couper le son'}>
                 {mutedNow ? <VolumeX size={16} color="#fff" /> : <Volume2 size={16} color="#fff" />}
@@ -167,7 +167,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {(
-            <View style={[s.seekWrap, { bottom: full ? 56 + Math.max(insets.bottom, 24) : -13 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+            <View style={[s.seekWrap, { bottom: full ? cmtH + 6 : -13 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
               {dragging && <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />}
             </View>
@@ -195,14 +195,14 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
         </Defs>
         <Rect x="0" y="0" width="1" height="1" fill="url(#reelShade)" />
       </Svg>
-      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: (full ? 128 + tabPad : 14) + lift }]}>
+      <View style={[s.bottom, ar && { left: 92, right: 16, alignItems: 'stretch' }, { bottom: (full ? cmtH + 48 + tabPad : 14) + lift }]}>
         <Pressable style={[s.sellerRow, ar && { alignSelf: 'stretch', justifyContent: 'flex-end' }]} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} hitSlop={8} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
           <Text style={[s.seller, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.seller?.name || ''}{reel.seller?.verified ? ' ✓' : ''}</Text>
         </Pressable>
         {!!reel.caption && <Text numberOfLines={capOpen ? undefined : 2} style={[s.caption, ar && { textAlign: 'right', alignSelf: 'stretch' }]}>{reel.caption}</Text>}
         {!!reel.caption && capLong && <Pressable onPress={() => setCapOpen(!capOpen)} hitSlop={8}><Text style={[s.capMore, ar && { textAlign: 'right' }]}>{capOpen ? (ar ? 'أقل' : 'moins') : (ar ? 'المزيد' : 'plus')}</Text></Pressable>}
       </View>
-      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: (full ? 128 + tabPad : 14) + lift }]}>
+      <View style={[s.rail, ar && { left: 6, right: 'auto' }, { bottom: (full ? cmtH + 48 + tabPad : 14) + lift }]}>
         {!mine && (
           <Pressable style={s.railBtn} onPress={() => reel.seller?.id && onProfile(reel.seller.id)} accessibilityLabel={ar ? 'عرض الملف' : 'Voir le profil'}>
             <View style={[s.avatar, reel.followed && s.avatarOn]}>
@@ -286,6 +286,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   const { lang } = useLang();
   const ar = lang === 'ar';
   const insets = useSafeAreaInsets();
+  const [cmtH, setCmtH] = useState(74);
   const { width: winW } = useWindowDimensions();
   // Reel ouvert en plein écran depuis le profil : un glissement vers la droite le ferme (comme TikTok)
   const dragX = useRef(new Animated.Value(0)).current;
@@ -497,7 +498,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     initialScrollIndex={Math.min(openAt != null ? openAt : startAt, Math.max(0, (list || []).length - 1))}
     keyExtractor={(r) => r.id}
     renderItem={({ item, index }) => (
-      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={0} full={viewer || !!sellerId}
+      <ReelItem reel={item} height={feedH} active={screenFocus && appActive && index === idx && feedH > 0} mine={item.mine} tabPad={0} full={viewer || !!sellerId} cmtH={cmtH}
         onReport={report} onDelete={remove} onLike={like} onSave={save} onFollow={follow} onShare={share} onComment={comment} onProfile={openProfile} onEdit={setEditReel} ar={ar} />
     )}
     pagingEnabled
@@ -705,7 +706,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
           {feedEl}
           {/* barre de commentaire fixe : une seule, en bas du plein écran, pour le reel affiché */}
           {(list || [])[idx] && (
-            <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+            <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
               <View style={s.cmtField}>
                 <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
               </View>
@@ -720,7 +721,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
       )}
       {/* reels d'un profil vendeur : même barre de commentaire fixe, en bas */}
       {!viewer && sellerId && (list || [])[idx] && (
-        <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
+        <Pressable style={[s.cmtBar, { bottom: 0, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 24) }, ar && { flexDirection: 'row-reverse' }]} onLayout={(e) => setCmtH(e.nativeEvent.layout.height)} onPress={() => comment((list || [])[idx], true)} accessibilityLabel={ar ? 'أضف تعليقاً' : 'Ajouter un commentaire'}>
           <View style={s.cmtField}>
             <Text style={[s.cmtBarTxt, ar && { textAlign: 'right' }]}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
           </View>
