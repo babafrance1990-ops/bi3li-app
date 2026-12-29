@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { reelsShared } from '../../src/reelsPrefetch';
 import { useAuth } from '../../src/auth';
 import { inCat, singleCat } from '../../src/catGroups';
@@ -90,6 +91,7 @@ export default function Home() {
       const r = await api.ads({ limit: 40, before });
       const online = r.ads.filter((a) => a.status !== 'deleted');
       setAds((old) => (reset ? online : [...old, ...online]));
+      if (reset) AsyncStorage.setItem("home_ads_v1", JSON.stringify(online.slice(0, 40))).catch(() => {});
       setMore(r.more);
     } catch {
       setError(true);
@@ -98,7 +100,11 @@ export default function Home() {
     }
   }, [ads, loading]);
 
-  useEffect(() => { load(true); }, []);
+  // affichage immédiat de la dernière liste connue, puis mise à jour depuis le serveur
+  useEffect(() => {
+    AsyncStorage.getItem("home_ads_v1").then((v) => { if (v) setAds((old) => (old.length ? old : JSON.parse(v))); }).catch(() => {});
+    load(true);
+  }, []);
   useEffect(() => { reelsShared().then((r) => setReelsTop((r || []).slice(0, 12))).catch(() => {}); }, []);
 
   // Replier l'en-tête en descendant, le rouvrir tout en haut
