@@ -1,4 +1,19 @@
-import { Baby, BrickWall, Briefcase, Bus, Car, House, Laptop, Package, PawPrint, Refrigerator, Shirt, Smartphone, Sofa, Sparkles, Wheat, Wrench } from 'lucide-react-native';
+import Baby from 'lucide-react-native/icons/baby';
+import BrickWall from 'lucide-react-native/icons/brick-wall';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import Bus from 'lucide-react-native/icons/bus';
+import Car from 'lucide-react-native/icons/car';
+import House from 'lucide-react-native/icons/house';
+import Laptop from 'lucide-react-native/icons/laptop';
+import Package from 'lucide-react-native/icons/package';
+import PawPrint from 'lucide-react-native/icons/paw-print';
+import Refrigerator from 'lucide-react-native/icons/refrigerator';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Sofa from 'lucide-react-native/icons/sofa';
+import Sparkles from 'lucide-react-native/icons/sparkles';
+import Wheat from 'lucide-react-native/icons/wheat';
+import Wrench from 'lucide-react-native/icons/wrench';
 // Catégories Bi3li — mêmes identifiants et couleurs que le site (CATS dans public/index.html)
 // I = icône Lucide de la catégorie ; icon = emoji gardé pour les textes partagés
 export const CATEGORIES = [

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from './Ion';
 import { colors } from '../theme';
 import { Ic } from './Icon';
-import { LayoutGrid } from 'lucide-react-native';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 
 const alignOf = (rtl) => (rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null);
 

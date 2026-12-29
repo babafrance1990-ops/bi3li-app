@@ -1,7 +1,13 @@
 // Mode texte façon TikTok : polices, couleurs, alignement, fond, taille et bouton Terminé. Partagé par le diaporama et la vidéo.
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AlignCenter, AlignLeft, AlignRight, Minus, Plus, Square, X } from 'lucide-react-native';
+import AlignCenter from 'lucide-react-native/icons/align-center';
+import AlignLeft from 'lucide-react-native/icons/align-left';
+import AlignRight from 'lucide-react-native/icons/align-right';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
+import Square from 'lucide-react-native/icons/square';
+import X from 'lucide-react-native/icons/x';
 
 export const TEXT_FONTS = [
   { key: 'classic', label: 'Classic' },

@@ -7,7 +7,8 @@ import { notify } from '../notify';
 import { colors, radius } from '../theme';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
-import { Mic, Square } from 'lucide-react-native';
+import Mic from 'lucide-react-native/icons/mic';
+import Square from 'lucide-react-native/icons/square';
 import { IconText } from './Icon';
 
 export const MAX_VOICE_SEC = 60;

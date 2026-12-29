@@ -15,7 +15,16 @@ import { cityName } from '../src/places';
 import { getAllAds, invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import WaLabel from '../src/components/WaLabel';
-import { ArrowUpCircle, Camera, CircleCheck, Eye, Inbox, MapPin, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react-native';
+import ArrowUpCircle from 'lucide-react-native/icons/arrow-up-circle';
+import Camera from 'lucide-react-native/icons/camera';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Eye from 'lucide-react-native/icons/eye';
+import Inbox from 'lucide-react-native/icons/inbox';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Plus from 'lucide-react-native/icons/plus';
+import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Badge, Ic, IconText } from '../src/components/Icon';
 
 const T = {

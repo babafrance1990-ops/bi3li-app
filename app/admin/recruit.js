@@ -17,7 +17,10 @@ import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { Camera, Check, Phone, X } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import Check from 'lucide-react-native/icons/check';
+import Phone from 'lucide-react-native/icons/phone';
+import X from 'lucide-react-native/icons/x';
 import { IconText } from '../../src/components/Icon';
 
 const SITE = 'https://bi3li.net';

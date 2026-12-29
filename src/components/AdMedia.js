@@ -7,7 +7,9 @@ import { videoPoster } from '../videoPoster';
 import { useVoiceUri } from '../voiceHooks';
 import VoicePlayer from './VoicePlayer';
 import { colors, radius } from '../theme';
-import { Clapperboard, Maximize, Play } from 'lucide-react-native';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
+import Maximize from 'lucide-react-native/icons/maximize';
+import Play from 'lucide-react-native/icons/play';
 
 // Vidéo : on affiche une image de la vidéo ; la lecture ne démarre qu'à l'appui (économie de données)
 export function AdVideo({ url, width, label }) {

@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
-import { UserX } from 'lucide-react-native';
+import UserX from 'lucide-react-native/icons/user-x';
 import { api, mediaUrl } from '../src/api';
 import { refreshConvs } from '../src/chat';
 import { useLang } from '../src/i18n';

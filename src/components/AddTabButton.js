@@ -1,6 +1,6 @@
 // Bouton « Publier » de la barre du bas : grand rond jaune à bordure verte, qui dépasse, comme sur le site
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 

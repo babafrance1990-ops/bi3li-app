@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Tag } from 'lucide-react-native';
+import Tag from 'lucide-react-native/icons/tag';
 import { Ionicons } from './Ion';
 import { BRAND_HEX, BRAND_IMG, BRAND_LOGO } from '../brandLogos';
 import { colors } from '../theme';

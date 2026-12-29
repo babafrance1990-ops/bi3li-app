@@ -15,7 +15,11 @@ import FavButton from './FavButton';
 import { colors, radius } from '../theme';
 import { adCardTitle, adCondLabel, adSubInfo } from '../adInfo';
 import { catById } from '../categories';
-import { Camera, Clapperboard, MapPin, Mic, Play } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Mic from 'lucide-react-native/icons/mic';
+import Play from 'lucide-react-native/icons/play';
 import { Ic, IconText } from './Icon';
 
 // Type du message vocal (ex. audio/webm) : affiché si le téléphone ne le lit pas

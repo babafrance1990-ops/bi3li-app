@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Check, Pause, Play, X } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Pause from 'lucide-react-native/icons/pause';
+import Play from 'lucide-react-native/icons/play';
+import X from 'lucide-react-native/icons/x';
 import { api } from '../api';
 import { getAllAds } from '../store';
 import { notify } from '../notify';

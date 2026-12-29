@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import KeyboardScroll from '../src/components/KeyboardScroll';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { KeyRound } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
 import { api, cleanPhone } from '../src/api';
 import { useAuth } from '../src/auth';
 import { Badge } from '../src/components/Icon';

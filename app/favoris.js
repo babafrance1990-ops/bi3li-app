@@ -10,7 +10,8 @@ import AdCard from '../src/components/AdCard';
 import { useLang } from '../src/i18n';
 import { getAllAds } from '../src/store';
 import { colors, radius } from '../src/theme';
-import { Eye, Heart } from 'lucide-react-native';
+import Eye from 'lucide-react-native/icons/eye';
+import Heart from 'lucide-react-native/icons/heart';
 import { Badge, IconText } from '../src/components/Icon';
 
 const SNAP_KEY = 'favSnap';

@@ -13,7 +13,9 @@ import AdForm from '../../src/components/AdForm';
 import AdminGate from '../../src/components/AdminGate';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { Camera, Square, SquareCheck } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
 import { pickPhotos } from '../../src/photos';
 import { readAdShot } from '../../src/shotRead';
 

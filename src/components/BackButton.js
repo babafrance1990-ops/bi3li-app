@@ -3,7 +3,8 @@
 // Dans une page (sans plain) : chevron noir sur un disque blanc.
 import { NativeModules, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
 

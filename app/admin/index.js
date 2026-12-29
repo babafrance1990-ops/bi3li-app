@@ -1,4 +1,4 @@
-import { Music as MusicIcon } from 'lucide-react-native';
+import MusicIcon from 'lucide-react-native/icons/music';
 // Administration : tableau de bord et accès aux pages (signalements, utilisateurs, boutiques)
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,7 +10,15 @@ import AdminGate from '../../src/components/AdminGate';
 import { useAuth } from '../../src/auth';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { ChartColumn, ChevronLeft, ChevronRight, FilePenLine, Flag, Handshake, Megaphone, Store, Users } from 'lucide-react-native';
+import ChartColumn from 'lucide-react-native/icons/chart-column';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import FilePenLine from 'lucide-react-native/icons/file-pen-line';
+import Flag from 'lucide-react-native/icons/flag';
+import Handshake from 'lucide-react-native/icons/handshake';
+import Megaphone from 'lucide-react-native/icons/megaphone';
+import Store from 'lucide-react-native/icons/store';
+import Users from 'lucide-react-native/icons/users';
 import { Ic, IconText } from '../../src/components/Icon';
 
 export default function Admin() {

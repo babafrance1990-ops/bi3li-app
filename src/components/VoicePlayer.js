@@ -5,7 +5,11 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { getInfoAsync } from 'expo-file-system/legacy';
 import { playbackMode } from '../voiceHooks';
 import { colors } from '../theme';
-import { Pause, Play, RotateCcw, RotateCw, TriangleAlert } from 'lucide-react-native';
+import Pause from 'lucide-react-native/icons/pause';
+import Play from 'lucide-react-native/icons/play';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import RotateCw from 'lucide-react-native/icons/rotate-cw';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 
 const mmss = (n) => { const x = Math.floor(n || 0); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); };
 

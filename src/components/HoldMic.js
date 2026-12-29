@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, StyleSheet } from 'react-native';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
-import { Mic } from 'lucide-react-native';
+import Mic from 'lucide-react-native/icons/mic';
 import { notify } from '../notify';
 import { colors } from '../theme';
 

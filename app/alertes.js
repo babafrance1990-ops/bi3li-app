@@ -14,7 +14,14 @@ import { notify } from '../src/notify';
 import { cityName, NKC } from '../src/places';
 import { getAllAds } from '../src/store';
 import { colors, radius } from '../src/theme';
-import { Bell, BellOff, EllipsisVertical, MapPin, Pencil, Search, Tag, Trash2 } from 'lucide-react-native';
+import Bell from 'lucide-react-native/icons/bell';
+import BellOff from 'lucide-react-native/icons/bell-off';
+import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Search from 'lucide-react-native/icons/search';
+import Tag from 'lucide-react-native/icons/tag';
+import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Badge, Ic, IconText } from '../src/components/Icon';
 
 const T = {

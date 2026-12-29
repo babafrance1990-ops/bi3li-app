@@ -1,6 +1,6 @@
 // Cœur ♥ « ajouter aux favoris » (pas connecté → écran de connexion)
 import { Pressable, StyleSheet } from 'react-native';
-import { Heart } from 'lucide-react-native';
+import Heart from 'lucide-react-native/icons/heart';
 import { router } from 'expo-router';
 import { useAuth } from '../auth';
 

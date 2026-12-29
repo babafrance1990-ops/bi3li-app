@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WILAYAS } from '../places';
 import { useLang } from '../i18n';
 import { colors, radius } from '../theme';
-import { Check, X } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import X from 'lucide-react-native/icons/x';
 
 // onAll (facultatif) : ligne « Toutes les villes » en haut de la liste
 export default function CityPicker({ visible, value, onPick, onClose, onAll }) {

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ltr } from '../ltr';
-import { Check, MessageSquareText } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../api';
 import { useLang } from '../i18n';

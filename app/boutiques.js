@@ -2,7 +2,7 @@
 // Regroupement fait à partir des annonces en ligne (même logique que le site : une boutique = un vendeur).
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { SlidersHorizontal } from 'lucide-react-native';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router, Stack, useFocusEffect } from 'expo-router';

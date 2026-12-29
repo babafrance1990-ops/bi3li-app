@@ -5,7 +5,7 @@ import { Alert, PanResponder, Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Path } from 'react-native-svg';
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import { preparePhoto } from './photos';
 import { api, mediaUrl } from './api';
 

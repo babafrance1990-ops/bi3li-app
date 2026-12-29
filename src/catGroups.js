@@ -2,7 +2,16 @@
 // (ad.cat = 'phone', 'menager'…) : rien à convertir sur le serveur. Une grande catégorie regroupe
 // une ou plusieurs catégories d'origine. Même liste sur le site (GROUPS dans public/index.html)
 // et sur le serveur (CAT_GROUPS dans src/api.js).
-import { Briefcase, Car, BrickWall, House, Package, PawPrint, Shirt, Smartphone, Sofa, Wheat } from 'lucide-react-native';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import Car from 'lucide-react-native/icons/car';
+import BrickWall from 'lucide-react-native/icons/brick-wall';
+import House from 'lucide-react-native/icons/house';
+import Package from 'lucide-react-native/icons/package';
+import PawPrint from 'lucide-react-native/icons/paw-print';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Sofa from 'lucide-react-native/icons/sofa';
+import Wheat from 'lucide-react-native/icons/wheat';
 import { CATEGORIES } from './categories';
 
 export const GROUPS = [

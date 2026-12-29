@@ -9,7 +9,10 @@ import { useAuth } from '../../src/auth';
 import { shortTime, useConvs } from '../../src/chat';
 import { useLang } from '../../src/i18n';
 import { colors, radius } from '../../src/theme';
-import { Check, MessageCircleMore, ShoppingCart, Tag } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import MessageCircleMore from 'lucide-react-native/icons/message-circle-more';
+import ShoppingCart from 'lucide-react-native/icons/shopping-cart';
+import Tag from 'lucide-react-native/icons/tag';
 import { Badge, Ic, IconText } from '../../src/components/Icon';
 
 const T = {

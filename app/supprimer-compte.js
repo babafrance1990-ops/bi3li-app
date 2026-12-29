@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import KeyboardScroll from '../src/components/KeyboardScroll';
 import { router } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import Trash2 from 'lucide-react-native/icons/trash-2';
 import { api } from '../src/api';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';

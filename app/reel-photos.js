@@ -4,7 +4,16 @@ import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text,
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ImagePlus, Music, Pause, Pencil, Play, Plus, RotateCw, Type, Undo2, X } from 'lucide-react-native';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Music from 'lucide-react-native/icons/music';
+import Pause from 'lucide-react-native/icons/pause';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Play from 'lucide-react-native/icons/play';
+import Plus from 'lucide-react-native/icons/plus';
+import RotateCw from 'lucide-react-native/icons/rotate-cw';
+import Type from 'lucide-react-native/icons/type';
+import Undo2 from 'lucide-react-native/icons/undo-2';
+import X from 'lucide-react-native/icons/x';
 import { useAudioPlayer } from 'expo-audio';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MusicSheet from '../src/components/MusicSheet';

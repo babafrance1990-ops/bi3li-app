@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { LayoutGrid, Tag } from 'lucide-react-native';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import Tag from 'lucide-react-native/icons/tag';
 import { BRAND_HEX, BRAND_IMG, BRAND_LOGO } from '../brandLogos';
 import { colors } from '../theme';
 import { useLang } from '../i18n';

@@ -1,7 +1,12 @@
 // Barre d'onglets en bas : Accueil, Recherche, Déposer, Messages, Mon compte
 import { Tabs, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { CirclePlus, CircleUser, Clapperboard, House, MessageCircleMore, Search } from 'lucide-react-native';
+import CirclePlus from 'lucide-react-native/icons/circle-plus';
+import CircleUser from 'lucide-react-native/icons/circle-user';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
+import House from 'lucide-react-native/icons/house';
+import MessageCircleMore from 'lucide-react-native/icons/message-circle-more';
+import Search from 'lucide-react-native/icons/search';
 import AddTabButton from '../../src/components/AddTabButton';
 import { useAlertCount } from '../../src/alerts';
 import { useConvs } from '../../src/chat';

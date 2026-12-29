@@ -52,7 +52,16 @@ import { ELEC_ERR } from '../details/electronics';
 import { L3 } from '../details/labels3';
 const T3 = (k, ar) => (ar ? L3[k][1] : L3[k][0]);
 import { detailAdObject, detailErrors, detailFields, detailsFilled, detailsOpenByDefault, detailTitle, l3FromAd, l4FromAd, l5FromAd, l6FromAd, restFields, topFields } from '../details';
-import { CircleCheck, Clapperboard, Images, Plus, RotateCw, Square, SquareCheck, TriangleAlert, Video, X } from 'lucide-react-native';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
+import Images from 'lucide-react-native/icons/images';
+import Plus from 'lucide-react-native/icons/plus';
+import RotateCw from 'lucide-react-native/icons/rotate-cw';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import Video from 'lucide-react-native/icons/video';
+import X from 'lucide-react-native/icons/x';
 import { Badge, IconText } from './Icon';
 
 // ---------- Textes du dépôt ----------

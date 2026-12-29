@@ -6,7 +6,7 @@ import { Stack } from 'expo-router';
 import { api } from '../src/api';
 import { useLang } from '../src/i18n';
 import { colors, radius } from '../src/theme';
-import { CircleCheck } from 'lucide-react-native';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
 import { IconText } from '../src/components/Icon';
 
 const AB = {

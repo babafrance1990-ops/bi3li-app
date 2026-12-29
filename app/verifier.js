@@ -12,7 +12,10 @@ import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import { useWaJob } from '../src/wa';
 import WaLabel from '../src/components/WaLabel';
-import { BadgeCheck, Hourglass, Smartphone, TriangleAlert } from 'lucide-react-native';
+import BadgeCheck from 'lucide-react-native/icons/badge-check';
+import Hourglass from 'lucide-react-native/icons/hourglass';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import { Badge, IconText } from '../src/components/Icon';
 
 const T = {

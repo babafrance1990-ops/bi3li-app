@@ -14,7 +14,7 @@ import { notify } from '../src/notify';
 import { invalidateAds } from '../src/store';
 import { colors, radius } from '../src/theme';
 import { Badge } from '../src/components/Icon';
-import { Smartphone } from 'lucide-react-native';
+import Smartphone from 'lucide-react-native/icons/smartphone';
 
 const T = {
   fr: {

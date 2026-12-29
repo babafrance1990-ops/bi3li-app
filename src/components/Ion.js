@@ -1,10 +1,31 @@
 // Remplace les icônes Ionicons par leurs équivalents Lucide (même usage : <Ionicons name size color />).
 // Les logos de marque (WhatsApp) restent en Ionicons : Lucide n'en a pas.
 import { Ionicons as Real } from '@expo/vector-icons';
-import {
-  ArrowLeft, Camera, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, Circle, CircleCheck, CirclePlus,
-  Eye, EyeOff, House, Images, LayoutGrid, MapPin, MessageCircle, MessageCircleMore, Pencil, Phone, Plus, Search, Square, SquareCheck, Check,
-} from 'lucide-react-native';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Camera from 'lucide-react-native/icons/camera';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import ChevronsUpDown from 'lucide-react-native/icons/chevrons-up-down';
+import ChevronUp from 'lucide-react-native/icons/chevron-up';
+import Circle from 'lucide-react-native/icons/circle';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CirclePlus from 'lucide-react-native/icons/circle-plus';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
+import House from 'lucide-react-native/icons/house';
+import Images from 'lucide-react-native/icons/images';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import MessageCircleMore from 'lucide-react-native/icons/message-circle-more';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Phone from 'lucide-react-native/icons/phone';
+import Plus from 'lucide-react-native/icons/plus';
+import Search from 'lucide-react-native/icons/search';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
+import Check from 'lucide-react-native/icons/check';
 
 const MAP = {
   add: [Plus, 2.4], 'add-circle-outline': [CirclePlus], 'arrow-back-outline': [ArrowLeft], 'call-outline': [Phone],

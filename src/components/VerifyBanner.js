@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../auth';
 import { useLang } from '../i18n';
-import { TriangleAlert } from 'lucide-react-native';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import { IconText } from './Icon';
 
 export default function VerifyBanner({ style }) {

@@ -13,7 +13,9 @@ import { notify } from '../src/notify';
 import { pickPhotos, preparePhoto } from '../src/photos';
 import { CITY_OPTS } from '../src/places';
 import { colors, radius } from '../src/theme';
-import { Camera, ImagePlus, X } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
+import X from 'lucide-react-native/icons/x';
 import { IconText } from '../src/components/Icon';
 import { ltr } from '../src/ltr';
 

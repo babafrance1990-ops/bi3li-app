@@ -4,7 +4,11 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'rea
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { getInfoAsync } from 'expo-file-system/legacy';
-import { Camera, Clapperboard, Image as ImageIcon, Images, Type } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
+import ImageIcon from 'lucide-react-native/icons/image';
+import Images from 'lucide-react-native/icons/images';
+import Type from 'lucide-react-native/icons/type';
 import { useAuth } from '../src/auth';
 import BackButton from '../src/components/BackButton';
 import { useLang } from '../src/i18n';

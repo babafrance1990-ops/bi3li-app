@@ -1,7 +1,10 @@
 // « إعلاناتي ومتجري » : un seul bouton dans Mon compte, qui ouvre cette page
 // (mes annonces, ma boutique, ma page vendeur, toutes les boutiques)
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Eye, Megaphone, Store, Store as Shops } from 'lucide-react-native';
+import Eye from 'lucide-react-native/icons/eye';
+import Megaphone from 'lucide-react-native/icons/megaphone';
+import Store from 'lucide-react-native/icons/store';
+import Shops from 'lucide-react-native/icons/store';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../src/auth';
