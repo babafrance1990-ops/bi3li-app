@@ -1,6 +1,6 @@
 // Barre d'onglets en bas : Accueil, Recherche, Déposer, Messages, Mon compte
 import { Tabs, usePathname } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { CirclePlus, CircleUser, Clapperboard, House, MessageCircleMore, Search } from 'lucide-react-native';
 import AddTabButton from '../../src/components/AddTabButton';
 import { useAlertCount } from '../../src/alerts';
@@ -12,11 +12,18 @@ import { colors } from '../../src/theme';
 function DeposerTab(props) {
   const path = usePathname() || '';
   const { t } = useLang();
-  if (path.startsWith('/deposer') || path.startsWith('/reels')) return (
+  if (path.startsWith('/deposer')) return (
     <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 6 }}>
       <CirclePlus size={24} color={colors.primary} strokeWidth={2.2} />
       <Text style={{ fontSize: 12, color: colors.primary, marginTop: 2 }}>{t('post')}</Text>
     </View>
+  );
+  // Sur les reels : à plat, mais toujours cliquable pour ouvrir le dépôt
+  if (path.startsWith('/reels')) return (
+    <Pressable {...props} style={[props.style, { alignItems: 'center', justifyContent: 'center', paddingTop: 6 }]} accessibilityRole="button" accessibilityLabel={t('post')}>
+      <CirclePlus size={24} color={colors.primary} strokeWidth={2.2} />
+      <Text style={{ fontSize: 12, color: colors.primary, marginTop: 2 }}>{t('post')}</Text>
+    </Pressable>
   );
   return <AddTabButton {...props} />;
 }
