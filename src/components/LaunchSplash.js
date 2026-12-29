@@ -26,11 +26,11 @@ export default function LaunchSplash({ onDone }) {
     const sp = (a, delay) => Animated.sequence([Animated.delay(delay), Animated.spring(a, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true })]);
     const tm = (a, delay, d = 380) => Animated.sequence([Animated.delay(delay), Animated.timing(a, { toValue: 1, duration: d, easing: Easing.out(Easing.cubic), useNativeDriver: true })]);
     Animated.sequence([
-      Animated.parallel([sp(ring, 0), sp(leaf, 220), sp(star, 520), tm(cart, 700, 450), tm(t1, 900), tm(t2, 1050), tm(t3, 1200)]),
-      Animated.timing(pulse, { toValue: 1, duration: 260, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 260, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.delay(150),
-      Animated.timing(out, { toValue: 1, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      Animated.parallel([sp(ring, 0), sp(leaf, 120), sp(star, 260), tm(cart, 350, 300), tm(t1, 450), tm(t2, 550), tm(t3, 650)]),
+      Animated.timing(pulse, { toValue: 1, duration: 160, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 160, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.delay(60),
+      Animated.timing(out, { toValue: 1, duration: 250, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start(() => { setGone(true); onDone && onDone(); });
   }, []);
 
