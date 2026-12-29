@@ -35,7 +35,7 @@ import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
-import { takePrefetchedReels, takeWarmPlayer } from '../reelsPrefetch';
+import { takePrefetchedReels, takeWarmPlayer, warmFirst } from '../reelsPrefetch';
 import { useLang } from '../i18n';
 import BackButton from './BackButton';
 import { colors } from '../theme';
@@ -437,6 +437,15 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   }, [ready, user, tab, load]);
 
   const onViewable = useRef(({ viewableItems }) => { if (viewableItems[0]) setIdx(viewableItems[0].index); }).current;
+
+  // Reel suivant préchargé en arrière-plan, une fois le reel affiché stable (pas pendant un défilement)
+  useEffect(() => {
+    if (!list) return undefined;
+    const nx = list[idx + 1];
+    if (!nx) return undefined;
+    const t = setTimeout(() => warmFirst(nx), 700);
+    return () => clearTimeout(t);
+  }, [idx, list]);
 
   // Met à jour un reel dans la liste (sans recharger)
   function patch(id, change) {
