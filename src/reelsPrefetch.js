@@ -25,13 +25,20 @@ export function takeWarmPlayer(id) {
   return p;
 }
 
+let shared = null; // { at, promise } : une seule demande de la liste des reels, partagée (accueil + préchargement)
+export function reelsShared() {
+  if (shared && Date.now() - shared.at < MAX_AGE) return shared.promise;
+  shared = { at: Date.now(), promise: api.reels().then((d) => d.reels || []).catch(() => null) };
+  return shared.promise;
+}
+
 export function prefetchReels(userId) {
   if (!userId) return;
   if (cache && cache.userId === userId && Date.now() - cache.at < MAX_AGE) return;
   cache = {
     userId,
     at: Date.now(),
-    promise: api.reels().then((d) => d.reels || []).catch(() => null),
+    promise: reelsShared(),
   };
 }
 

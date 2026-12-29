@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { reelsShared } from '../../src/reelsPrefetch';
 import { useAuth } from '../../src/auth';
 import { inCat, singleCat } from '../../src/catGroups';
 import { SUB_KEY } from '../../src/subcategories';
@@ -98,7 +99,7 @@ export default function Home() {
   }, [ads, loading]);
 
   useEffect(() => { load(true); }, []);
-  useEffect(() => { api.reels().then((d) => setReelsTop((d.reels || []).slice(0, 12))).catch(() => {}); }, []);
+  useEffect(() => { reelsShared().then((r) => setReelsTop((r || []).slice(0, 12))).catch(() => {}); }, []);
 
   // Replier l'en-tête en descendant, le rouvrir tout en haut
   const [collapsed, setCollapsed] = useState(false);
