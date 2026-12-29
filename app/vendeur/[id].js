@@ -87,7 +87,7 @@ function ReelTile({ item, onPress, onPressIn, s }) {
   const isPhotos = item.kind === 'photos' && item.photos?.[0];
   const src = isPhotos ? item.photos[0] : item.poster || '';
   return (
-    <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress} onPressIn={onPressIn}>
+    <Pressable style={[s.reelTile, { width: tileW, flex: 0 }]} onPress={onPress} onPressIn={() => { if (src && !isPhotos) Image.prefetch(mediaUrl(src)); onPressIn && onPressIn(); }}>
       {src
         ? <Image source={{ uri: mediaUrl(src) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
         : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' }]}><Play size={22} color="#6b7280" fill="#6b7280" /></View>}
@@ -164,7 +164,20 @@ export default function Vendeur() {
     api.contact(contactAd.id, 'call').catch(() => {});
     Linking.openURL('tel:+222' + contactPhone).catch(() => {});
   }
-  if (!u) return <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />;
+  if (!u) return (
+    <View style={{ flex: 1, padding: 12, gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.border }} />
+        <View style={{ flex: 1, gap: 8 }}>
+          <View style={{ height: 18, width: '60%', borderRadius: 6, backgroundColor: colors.border }} />
+          <View style={{ height: 12, width: '40%', borderRadius: 6, backgroundColor: colors.border }} />
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => <View key={i} style={{ width: '32.8%', aspectRatio: 0.75, borderRadius: 8, backgroundColor: colors.border }} />)}
+      </View>
+    </View>
+  );
 
   const shop = u.shop;
   const name = shop?.name || u.name;

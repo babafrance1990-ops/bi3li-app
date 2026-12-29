@@ -154,7 +154,10 @@ export default function Home() {
       .catch(() => { if (id === reqId.current) setFound({ key: srvKey, list: [] }); });
   }, [srvKey]);
   const res = active && found && found.key === srvKey ? found.list : null; // null = en cours de chargement
-  const shown = useMemo(() => (active ? res || [] : ads), [active, res, ads]);
+  // pendant le chargement d'une catégorie, on garde la liste précédente à l'écran (pas d'écran blanc)
+  const lastRes = useRef([]);
+  if (res) lastRes.current = res;
+  const shown = useMemo(() => (active ? res || lastRes.current : ads), [active, res, ads]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
