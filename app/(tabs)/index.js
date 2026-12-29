@@ -1,6 +1,6 @@
 // Accueil : catégories qui défilent + toutes les annonces, chargées par pages de 40
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { reelsShared } from '../../src/reelsPrefetch';
@@ -22,9 +22,14 @@ function ReelsStrip({ user, reels, ar }) {
   // Position du défilement, pour le trait de progression sous la bande (comme les catégories)
   const [bar, setBar] = useState({ view: 0, content: 0, x: 0 });
   const track = bar.view - 20;
-  const prog = bar.content > bar.view ? Math.min(1, Math.max(0, bar.x / (bar.content - bar.view))) : 0;
   const thumbW = bar.content > bar.view ? Math.max(30, track * (bar.view / bar.content)) : 0;
   const room = Math.max(1, track - thumbW);
+  // Trait de progression piloté sans redessiner l'écran à chaque mouvement
+  const thumbX = useRef(new Animated.Value(0)).current;
+  const lastX = useRef(0);
+  const geo = useRef({}); geo.current = { room, rtl: ar, view: bar.view, content: bar.content };
+  const place = (x) => { const g = geo.current; const p = g.content > g.view ? Math.min(1, Math.max(0, x / (g.content - g.view))) : 0; thumbX.setValue(g.rtl ? (1 - p) * g.room : p * g.room); };
+  useEffect(() => { place(lastX.current); }, [bar.view, bar.content, ar, room]);
   // Première case : créer un reel ; ensuite les reels. En arabe, la liste part de la droite (comme les catégories)
   const data = [{ id: '__create' }, ...reels];
   return (
@@ -33,7 +38,7 @@ function ReelsStrip({ user, reels, ar }) {
       <FlatList horizontal inverted={ar} data={data} keyExtractor={(it) => String(it.id)}
         showsHorizontalScrollIndicator={false} contentContainerStyle={s.stripRow}
         ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
-        onScroll={(e) => setBar((b) => ({ ...b, x: e.nativeEvent.contentOffset.x }))} scrollEventThrottle={16}
+        onScroll={(e) => { lastX.current = e.nativeEvent.contentOffset.x; place(lastX.current); }} scrollEventThrottle={16}
         onLayout={(e) => setBar((b) => ({ ...b, view: e.nativeEvent.layout.width }))}
         onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
         renderItem={({ item: r }) => r.id === '__create' ? (
@@ -57,7 +62,7 @@ function ReelsStrip({ user, reels, ar }) {
         )} />
       {bar.content > bar.view && (
         <View style={s.barTrack}>
-          <View style={[s.barThumb, { width: thumbW, left: ar ? (1 - prog) * room : prog * room }]} />
+          <Animated.View style={[s.barThumb, { width: thumbW, transform: [{ translateX: thumbX }] }]} />
         </View>
       )}
     </View>

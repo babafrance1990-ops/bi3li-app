@@ -1,7 +1,7 @@
 // Rangée de catégories qui défile (comme sur l'accueil du site).
 // grid : deux lignes qui défilent horizontalement + bouton « Toutes les catégories » (accueil).
-import { useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CATEGORIES } from '../categories';
 import { GROUPS, groupOf, groupById } from '../catGroups';
@@ -66,6 +66,12 @@ export default function CategoryBar({ value, onChange, grid = false, oneRow = fa
   const prog = Math.min(1, Math.max(0, bar.x / max));
   // Liste inversée en arabe : on part de la droite
   const thumbLeft = rtl ? (1 - prog) * room : prog * room;
+  // Trait de défilement piloté sans redessiner l'écran à chaque mouvement
+  const thumbX = useRef(new Animated.Value(0)).current;
+  const lastBX = useRef(0);
+  const geoB = useRef({}); geoB.current = { room, rtl, view: bar.view, content: bar.content, max };
+  const placeB = (x) => { const g = geoB.current; const p = Math.min(1, Math.max(0, x / g.max)); thumbX.setValue(g.rtl ? (1 - p) * g.room : p * g.room); };
+  useEffect(() => { placeB(lastBX.current); }, [bar.view, bar.content, bar.track, rtl]);
   const shopItem = { id: '__shops', fr: 'Boutiques', ar: 'المتاجر', icon: '🏬', I: Store, c: colors.primary };
   // La tuile « Boutiques » se place juste avant « Animaux »
   // 10 grandes catégories (voir src/catGroups.js) ; la tuile « Boutiques » se place juste avant « Animaux »
@@ -134,7 +140,7 @@ export default function CategoryBar({ value, onChange, grid = false, oneRow = fa
         data={columns}
         keyExtractor={(col) => String(col[0].id)}
         showsHorizontalScrollIndicator={false}
-        onScroll={(e) => setBar((b) => ({ ...b, x: e.nativeEvent.contentOffset.x }))}
+        onScroll={(e) => { lastBX.current = e.nativeEvent.contentOffset.x; placeB(lastBX.current); }}
         scrollEventThrottle={16}
         onLayout={(e) => setBar((b) => ({ ...b, view: e.nativeEvent.layout.width }))}
         onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
@@ -156,7 +162,7 @@ export default function CategoryBar({ value, onChange, grid = false, oneRow = fa
       {/* Barre sous la grille : la partie claire montre ce qui est visible, le reste se trouve en glissant */}
       <View style={s.track} onLayout={(e) => setBar((b) => ({ ...b, track: e.nativeEvent.layout.width }))}>
         {bar.content > bar.view && bar.track > 0 && (
-          <View style={[s.thumb, { width: thumbW, left: thumbLeft }]} />
+          <Animated.View style={[s.thumb, { width: thumbW, transform: [{ translateX: thumbX }] }]} />
         )}
       </View>
 
