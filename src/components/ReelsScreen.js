@@ -95,8 +95,12 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
   // Son coupé / rétabli depuis le bouton affiché en pause
   const [mutedNow, setMutedNow] = useState(!!reel.muted);
   const toggleMute = () => { const m = !mutedNow; try { player.muted = m; } catch {} setMutedNow(m); };
+  // Pause affichée seulement après un appui de l'utilisateur (pas pendant le chargement ni le démarrage)
+  const [userPaused, setUserPaused] = useState(false);
+  useEffect(() => { if (!active) setUserPaused(false); }, [active]);
+  const paused = active && ready && userPaused && !playingNow;
   // En pause : colonne d'icônes et texte remontent au-dessus de la durée
-  const lift = active && !playingNow ? (full ? 40 : 34) : 0;
+  const lift = paused ? (full ? 40 : 34) : 0;
   const fmtTime = (sec) => { const t = Math.max(0, Math.round(sec)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   // Barre de progression (plein écran) : on lit la position et on peut la déplacer en glissant
   const insets = useSafeAreaInsets();
@@ -170,13 +174,13 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
       ) : (
         <>
           <VideoView player={player} style={rotStyle(reel.rotate, winW, height)} contentFit="cover" nativeControls={false} onFirstFrameRender={() => setReady(true)} />
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => (player.playing ? player.pause() : player.play())} />
-          {active && !playingNow && (
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (player.playing) { player.pause(); setUserPaused(true); } else { player.play(); setUserPaused(false); } }} />
+          {paused && (
             <View pointerEvents="none" style={s.pauseIcon}>
               <Play size={64} color="rgba(255,255,255,0.7)" fill="rgba(255,255,255,0.7)" strokeWidth={0} />
             </View>
           )}
-          {active && !playingNow && (
+          {paused && (
             <View pointerEvents="box-none" style={[s.pauseInfo, { bottom: full ? cmtH + 30 : 12 }]}>
               <Text style={s.pauseTime}>{fmtTime(pos * segLen)} / {fmtTime(segLen)}</Text>
               <Pressable onPress={toggleMute} hitSlop={10} style={s.muteBtn} accessibilityLabel={mutedNow ? 'Rétablir le son' : 'Couper le son'}>
