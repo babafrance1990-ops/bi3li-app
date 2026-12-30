@@ -2,6 +2,7 @@
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -244,14 +245,16 @@ export default function Vendeur() {
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
-            style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="arrow-redo-outline" size={30} color="#000" />
+            style={{ position: 'absolute', top: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M14 5l7 6.5-7 6.5v-4c-5 0-8.5 1.5-11 5.5 1-6 4.5-10 11-10.5z" />
+            </Svg>
           </Pressable>
         )}
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
-            style={{ position: 'absolute', top: 10, right: shareLink ? 54 : 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-            <Bell size={30} color="#000" fill={u.followNotify ? '#000' : 'none'} strokeWidth={2.4} />
+            style={{ position: 'absolute', top: 10, right: shareLink ? 66 : 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            <Bell size={24} color="#000" fill={u.followNotify ? '#000' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
       </View>
