@@ -299,7 +299,7 @@ function PlusCircle() {
   return (
     <Svg width={34} height={34} viewBox="0 0 34 34">
       <Circle cx="17" cy="17" r="16" fill="#fff" />
-      <Path d="M17 8 V26 M8 17 H26" stroke="#0B6B3A" strokeWidth={4} strokeLinecap="round" />
+      <Path d="M17 8 V26 M8 17 H26" stroke="#0B6B3A" strokeWidth={5.5} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -308,9 +308,8 @@ function PlusCircle() {
 function SearchDot() {
   return (
     <Svg width={26} height={26} viewBox="0 0 24 24">
-      <Circle cx="10" cy="10" r="7.5" fill="#fff" />
-      <Circle cx="10" cy="10" r="3.2" fill="none" stroke="#3a2e26" strokeWidth={1.6} />
-      <Path d="M15.5 15.5 L21.5 21.5" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
+      <Circle cx="10" cy="10" r="6.3" fill="none" stroke="#fff" strokeWidth={3} />
+      <Path d="M15 15 L21.5 21.5" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
     </Svg>
   );
 }
