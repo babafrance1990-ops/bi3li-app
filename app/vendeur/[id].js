@@ -444,7 +444,7 @@ export default function Vendeur() {
 
       {/* Reels de la boutique, en plein écran : défilement comme l'onglet Reels */}
       <Modal visible={reelsOpen !== false} transparent animationType="none" onRequestClose={() => setReelsOpen(false)}>
-        {reelsOpen !== false && <ReelsScreen sellerId={id} startAt={reelsOpen} onBack={() => setReelsOpen(false)} />}
+        {reelsOpen !== false && <ReelsScreen sellerId={id} startAt={reelsOpen} onBack={() => setReelsOpen(false)} initialList={reels || undefined} />}
       </Modal>
 
       {/* Feuille Contacter : message ou appel */}

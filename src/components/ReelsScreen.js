@@ -294,7 +294,7 @@ function DrawLayer({ strokes }) {
   );
 }
 
-export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
+export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList }) {
   // Publier : ouvre directement les vidéos du téléphone ; l'icône caméra permet de filmer
   const goPublish = (source) => {
     if (!user) return router.push('/connexion');
@@ -339,7 +339,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
     tabsRef.current.scrollTo({ x: Math.max(0, p.x + p.width / 2 - tabsW.current / 2), animated: true });
   };
   useEffect(() => { centreTab(tab); }, [tab]);
-  const [list, setList] = useState(null);
+  const [list, setList] = useState(() => (Array.isArray(initialList) && initialList.length ? initialList : null)); // liste du profil : affichée tout de suite
+  const usedInitial = useRef(Array.isArray(initialList) && initialList.length > 0);
   const [hasMore, setHasMore] = useState(false);
   const [moreBusy, setMoreBusy] = useState(false);
   const [reloadN, setReloadN] = useState(0); // +1 après une publication
@@ -433,6 +434,11 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack }) {
   useEffect(() => {
     if (!ready) return;
     if (restoreMain.current && !q && mainList.current) { restoreMain.current = false; setList(mainList.current); return; }
+    if (usedInitial.current) { // premier passage : on garde la liste déjà affichée et on la rafraîchit en silence
+      usedInitial.current = false;
+      api.reels(undefined, sellerId).then((d) => { if (d.reels) setList(d.reels); }).catch(() => {});
+      return;
+    }
     setList(null); load(tab);
   }, [ready, user, tab, load]);
 
