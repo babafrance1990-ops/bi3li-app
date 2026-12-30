@@ -1,7 +1,7 @@
 // Feuille du bas de l'éditeur de reels : aperçu, légende, visibilité, public, annonce, puis publication.
 // Reste dans l'éditeur : la vidéo est déjà envoyée, on ne fait que créer le reel.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
 import Pause from 'lucide-react-native/icons/pause';
@@ -15,6 +15,7 @@ import { clearDraft, getDraft } from '../reelDraft';
 import { useAuth } from '../auth';
 import { useLang } from '../i18n';
 import { colors } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const VISIBILITY = [
   { key: '24h', fr: '24 heures', ar: '24 ساعة' },
@@ -27,6 +28,7 @@ const AUDIENCE = [
 ];
 
 export default function ReelPublishSheet({ data, player, onClose }) {
+  const insetBottom = useSafeAreaInsets().bottom; // bouton « Publier » au-dessus des boutons du téléphone
   const { user } = useAuth();
   const { lang } = useLang();
   const ar = lang === 'ar';
@@ -216,7 +218,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
             </View>
           </ScrollView>
 
-          <View style={s.footer}>
+          <View style={[s.footer, { paddingBottom: Math.max(insetBottom, Platform.OS === 'android' ? 48 : 26) + 8 }]}>
             <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={publish} disabled={busy} accessibilityRole="button">
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{failed ? (ar ? 'متابعة' : 'Reprendre') : (ar ? 'نشر الريل' : 'Publier le reel')}</Text>}
             </Pressable>
