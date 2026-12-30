@@ -244,14 +244,14 @@ export default function Vendeur() {
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
-            style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="arrow-redo-outline" size={20} color="#fff" />
+            style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="arrow-redo-outline" size={30} color="#000" />
           </Pressable>
         )}
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
-            style={{ position: 'absolute', top: 10, right: shareLink ? 54 : 10, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
-            <Bell size={18} color="#fff" fill={u.followNotify ? '#fff' : 'none'} strokeWidth={2} />
+            style={{ position: 'absolute', top: 10, right: shareLink ? 54 : 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+            <Bell size={30} color="#000" fill={u.followNotify ? '#000' : 'none'} strokeWidth={2.4} />
           </Pressable>
         )}
       </View>
