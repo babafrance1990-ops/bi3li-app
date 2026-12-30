@@ -294,12 +294,22 @@ function DrawLayer({ strokes }) {
   );
 }
 
-// Loupe pleine et blanche, avec un point sombre au centre (même style que la bulle de commentaire)
+// Plus dans un cercle blanc plein, croix verte épaisse
+function PlusCircle() {
+  return (
+    <Svg width={34} height={34} viewBox="0 0 34 34">
+      <Circle cx="17" cy="17" r="16" fill="#fff" />
+      <Path d="M17 8 V26 M8 17 H26" stroke="#0B6B3A" strokeWidth={4} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// Loupe pleine et blanche, avec un petit cercle vide au centre (même style que la bulle de commentaire)
 function SearchDot() {
   return (
     <Svg width={26} height={26} viewBox="0 0 24 24">
       <Circle cx="10" cy="10" r="7.5" fill="#fff" />
-      <Circle cx="10" cy="10" r="3.6" fill="#3a2e26" />
+      <Circle cx="10" cy="10" r="3.2" fill="none" stroke="#3a2e26" strokeWidth={1.6} />
       <Path d="M15.5 15.5 L21.5 21.5" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
     </Svg>
   );
@@ -862,7 +872,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
             </Pressable>
             <View style={s.pubSep} />
             <Pressable style={s.pubText} onPress={() => goPublish('library')} accessibilityLabel={ar ? 'نشر' : 'Publier'}>
-              <Plus size={28} color="#fff" strokeWidth={2.8} />
+              <PlusCircle />
             </Pressable>
           </View>
         )}
