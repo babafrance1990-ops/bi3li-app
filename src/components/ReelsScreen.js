@@ -835,19 +835,19 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
           <View style={s.leftGrp}>
             {!searching && (
               <Pressable style={s.leftSearch} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
-                <Search size={26} color="#fff" strokeWidth={2.2} />
+                <Search size={26} color="#fff" fill="#fff" strokeWidth={2.2} />
               </Pressable>
             )}
             {!searching && <View style={s.pubSep} />}
             <Pressable style={s.leftReels} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
-              <Film size={26} color="#fff" strokeWidth={2.2} />
+              <Film size={26} color="#fff" fill="#fff" strokeWidth={2.2} />
             </Pressable>
           </View>
         )}
         {user && !sellerId && !searching && (
           <View style={s.publish}>
             <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
-              <Camera size={26} color="#fff" strokeWidth={2.2} />
+              <Camera size={26} color="#fff" fill="#fff" strokeWidth={2.2} />
             </Pressable>
             <View style={s.pubSep} />
             <Pressable style={s.pubText} onPress={() => goPublish('library')} accessibilityLabel={ar ? 'نشر' : 'Publier'}>
