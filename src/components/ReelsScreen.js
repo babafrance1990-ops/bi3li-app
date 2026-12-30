@@ -200,7 +200,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {!!reel.draw?.length && <DrawLayer strokes={reel.draw} />}
-          {!isPhotos && !ready && (reel.poster ? <Image source={{ uri: mediaUrl(reel.poster) }} style={rotStyle(reel.rotate, winW, height)} contentFit="cover" pointerEvents="none" /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
+          {!isPhotos && !ready && (reel.poster ? <Image source={{ uri: mediaUrl(reel.poster) }} style={rotStyle(reel.rotate, winW, height)} contentFit="cover" pointerEvents="none" cachePolicy="memory-disk" priority="high" transition={0} /> : <View style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none"><ActivityIndicator color="#0b0f0d" /></View>)}
           {!!reel.overlay && (reel.overlayPos ? (
             <View pointerEvents="none" style={[s.overlayAt, { left: (reel.overlayPos.x * 100) + '%', top: (reel.overlayPos.y * 100) + '%' }]}>
               <Text style={[s.overlay, { fontSize: 26 * (reel.overlaySize || 1), color: reel.overlayColor || '#fff' }]}>{reel.overlay}</Text>
