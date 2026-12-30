@@ -41,7 +41,7 @@ function ReelsStrip({ user, reels, ar }) {
         onScroll={(e) => { lastX.current = e.nativeEvent.contentOffset.x; place(lastX.current); }} scrollEventThrottle={16}
         onLayout={(e) => setBar((b) => ({ ...b, view: e.nativeEvent.layout.width }))}
         onContentSizeChange={(w) => setBar((b) => ({ ...b, content: w }))}
-        renderItem={({ item: r }) => r.id === '__create' ? (
+        renderItem={({ item: r, index }) => r.id === '__create' ? (
           <Pressable style={s.card} onPress={() => router.push('/reel-publier')} accessibilityLabel={ar ? 'إنشاء ريل' : 'Créer un reel'}>
             {user?.avatar
               ? <Image source={mediaUrl(user.avatar)} style={s.cardImg} contentFit="cover" />
@@ -50,7 +50,7 @@ function ReelsStrip({ user, reels, ar }) {
             <Text style={s.createLbl}>{ar ? 'إنشاء ريل' : 'Créer un reel'}</Text>
           </Pressable>
         ) : (
-          <Pressable style={s.card} onPress={() => router.push('/(tabs)/reels')}>
+          <Pressable style={s.card} onPress={() => router.push({ pathname: '/(tabs)/reels', params: { start: String(index - 1) } })}>
             {r.poster
               ? <Image source={mediaUrl(r.poster)} style={s.cardImg} contentFit="cover" />
               : <View style={[s.cardImg, { backgroundColor: '#9ca3af' }]} />}
