@@ -58,7 +58,7 @@ function openFrom(response) {
   const d = response?.notification?.request?.content?.data || {};
   if (d.type === 'msg' && d.conv) router.push('/conversation/' + d.conv);
   else if (d.type === 'ad' && d.ad) router.push('/annonce/' + d.ad);
-  else if (d.type === 'reel' && d.seller) router.push('/vendeur/' + d.seller); // reel : page du vendeur
+  else if (d.type === 'reel' && d.seller) router.push('/vendeur/' + d.seller + (d.reel ? '?reel=' + encodeURIComponent(d.reel) : '')); // reel : ouvre ce reel sur la page du vendeur
   else if (d.type === 'report') router.push('/admin/reports');
 }
 

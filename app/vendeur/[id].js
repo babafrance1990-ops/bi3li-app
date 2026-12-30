@@ -98,7 +98,7 @@ function ReelTile({ item, onPress, onPressIn, s }) {
 
 export default function Vendeur() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
-  const { id, tab: startTab } = useLocalSearchParams();
+  const { id, tab: startTab, reel: reelParam } = useLocalSearchParams();
   const { user } = useAuth();
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
@@ -121,6 +121,14 @@ export default function Vendeur() {
   const [actOpen, setActOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false); // flèche : affiche message et appel avec leur logo
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
+  // Notification de reel : ouvrir directement ce reel (si encore disponible), sinon rester sur le profil
+  const openedReel = useRef(false);
+  useEffect(() => {
+    if (!reelParam || !reels || openedReel.current) return;
+    openedReel.current = true;
+    const i = reels.findIndex((r) => r.id === String(reelParam));
+    if (i >= 0) setReelsOpen(i);
+  }, [reels, reelParam]);
   // Anciens reels sans image d'aperçu : créée une seule fois, par le téléphone de l'auteur (un reel à la fois)
   const postersDone = useRef(false);
   useEffect(() => {
