@@ -835,23 +835,23 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
           <View style={s.leftGrp}>
             {!searching && (
               <Pressable style={s.leftSearch} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
-                <Search size={18} color="#fff" />
+                <Search size={26} color="#fff" strokeWidth={2.2} />
               </Pressable>
             )}
             {!searching && <View style={s.pubSep} />}
             <Pressable style={s.leftReels} onPress={() => router.push('/vendeur/' + user.id + '?tab=reels')} accessibilityLabel={ar ? 'ريلز الخاصة بي' : 'Mes reels'}>
-              <Film size={18} color="#fff" />
+              <Film size={26} color="#fff" strokeWidth={2.2} />
             </Pressable>
           </View>
         )}
         {user && !sellerId && !searching && (
           <View style={s.publish}>
             <Pressable style={s.pubCam} onPress={() => goPublish('camera')} hitSlop={6} accessibilityLabel={ar ? 'تصوير' : 'Filmer'}>
-              <Camera size={18} color="#fff" />
+              <Camera size={26} color="#fff" strokeWidth={2.2} />
             </Pressable>
             <View style={s.pubSep} />
             <Pressable style={s.pubText} onPress={() => goPublish('library')} accessibilityLabel={ar ? 'نشر' : 'Publier'}>
-              <Plus size={16} color="#fff" />
+              <Plus size={28} color="#fff" strokeWidth={2.2} />
             </Pressable>
           </View>
         )}
@@ -991,12 +991,12 @@ const s = StyleSheet.create({
   tabOff: { opacity: 0.7 },
   tabOn: { opacity: 1, fontWeight: '800', borderBottomWidth: 3, borderBottomColor: '#fff', borderRadius: 2 },
   camBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  leftGrp: { position: 'absolute', left: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
+  leftGrp: { position: 'absolute', left: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: 'transparent' },
   leftSearch: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
   leftReels: { paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
-  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 999, overflow: 'hidden' },
+  publish: { position: 'absolute', right: 12, zIndex: 5, flexDirection: 'row', alignItems: 'center', backgroundColor: 'transparent' },
   pubCam: { paddingLeft: 12, paddingRight: 8, paddingVertical: 8 },
-  pubSep: { width: 1, alignSelf: 'stretch', marginVertical: 7, backgroundColor: 'rgba(255,255,255,0.45)' },
+  pubSep: { width: 12, alignSelf: 'stretch', marginVertical: 7, backgroundColor: 'transparent' },
   pubText: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 12, paddingVertical: 8 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
