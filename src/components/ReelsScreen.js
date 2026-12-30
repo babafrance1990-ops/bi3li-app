@@ -194,7 +194,7 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
             </View>
           )}
           {(
-            <View style={[s.seekWrap, { bottom: full ? cmtH + 6 : -13 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
+            <View style={[s.seekWrap, { bottom: full ? cmtH - 13 : -13 }]} {...seekPan.panHandlers} onLayout={(e) => { barW.current = e.nativeEvent.layout.width || 1; }}>
               <View style={s.seekTrack}><View style={[s.seekFill, { width: (pos * 100) + '%' }]} /></View>
               {dragging && <View style={[s.seekDot, { left: (pos * 100) + '%' }]} />}
             </View>
