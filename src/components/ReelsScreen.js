@@ -739,7 +739,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
           {composer && (
             <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
               <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
-              <KbAvoid style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+              <KbAvoid style={[s.sheet, { paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 48 : 12) }]}>
                 <View style={s.cmtEmojis}>
                   {QUICK_EMOJIS.map((e) => (
                     <Pressable key={e} hitSlop={6} onPress={() => setDraft((d) => d + e)}>
