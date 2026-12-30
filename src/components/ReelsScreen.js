@@ -2,7 +2,7 @@
 // Chaque reel ne joue que sa partie choisie (start / dur), puis revient au début de cette partie.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { ActivityIndicator, Alert, Animated, AppState, BackHandler, FlatList, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Keyboard, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useAudioPlayer } from 'expo-audio';
@@ -290,6 +290,17 @@ function DrawLayer({ strokes }) {
       {strokes.map((st, i) => (
         <Path key={i} d={st.p.map((q, j) => (j ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ')} stroke={st.c} strokeWidth={st.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       ))}
+    </Svg>
+  );
+}
+
+// Loupe pleine et blanche, avec un point sombre au centre (même style que la bulle de commentaire)
+function SearchDot() {
+  return (
+    <Svg width={26} height={26} viewBox="0 0 24 24">
+      <Circle cx="10" cy="10" r="7.5" fill="#fff" />
+      <Circle cx="10" cy="10" r="3.6" fill="#3a2e26" />
+      <Path d="M15.5 15.5 L21.5 21.5" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -835,7 +846,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
           <View style={s.leftGrp}>
             {!searching && (
               <Pressable style={s.leftSearch} onPress={() => setSearching(true)} accessibilityLabel={ar ? 'بحث' : 'Rechercher'}>
-                <Search size={26} color="#fff" fill="#fff" strokeWidth={2.2} />
+                <SearchDot />
               </Pressable>
             )}
             {!searching && <View style={s.pubSep} />}
