@@ -419,7 +419,8 @@ export default function ReelEditer() {
     setPubData({
       uri: String(uri), remote: null, previewStart: wStart, previewEnd: wEnd,
       upload: (onPct) => sendClip(String(uri), wStart, wEnd, onPct),
-      makePoster: () => makePoster(String(uri), cueC).catch(() => ''),
+      // aperçu pris dans la vidéo envoyée, au point de départ enregistré : même image que la lecture
+      makePoster: (remote) => (remote ? makePoster(mediaUrl(String(remote)), start) : makePoster(String(uri), cueC)).catch(() => ''),
       dur: len, start,
       overlay: overlay.trim(), overlayPos: pos, overlaySize: textSize, overlayColor: textColor, rotate: rot,
       draw, muted: !!muted, speed, repeat: !!repeat,

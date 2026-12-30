@@ -98,7 +98,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
         try { player.pause(); player.muted = true; player.replace(null); } catch {}
         remoteRef.current = await data.upload((p) => setPct(p));
       }
-      const poster = await data.makePoster();
+      const poster = await data.makePoster(remoteRef.current);
       const m = getDraft().music || {};
       await api.reelAdd({
         video_id: String(remoteRef.current).split('/').pop(), poster: poster || '', dur_sec: Math.round(Number(data.dur) || 60), start_sec: Math.round(Number(data.start) || 0),
