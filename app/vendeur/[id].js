@@ -254,7 +254,7 @@ export default function Vendeur() {
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
             style={{ position: 'absolute', top: 10, right: shareLink ? 66 : 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
-            <Bell size={24} color="#000" fill={u.followNotify ? '#000' : 'none'} strokeWidth={1.8} />
+            <Bell size={24} color={u.followNotify ? '#0B6B3A' : '#000'} fill={u.followNotify ? '#0B6B3A' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
       </View>
