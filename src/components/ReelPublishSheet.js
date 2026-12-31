@@ -92,14 +92,17 @@ export default function ReelPublishSheet({ data, player, onClose }) {
     if (busy || !data) return;
     setBusy(true); setPct(0);
     try {
-      const urls = await data.sendPhotos((p) => setPct(p));
+      let urls;
+      try { urls = await data.sendPhotos((p) => setPct(p)); } catch (e) { e.step = 'envoi des photos'; throw e; }
       const m = getDraft().music || {};
-      await api.reelAdd({
-        kind: 'photos', photos: urls, overlays: data.overlays, durations: data.durations,
-        photo_draw: data.photoDraw, photo_stickers: data.photoStickers,
-        music_id: m.id ? m.id : '', music: m.data ? m.data : '',
-        caption: caption.trim(), ad_id: adId, visible, audience,
-      });
+      try {
+        await api.reelAdd({
+          kind: 'photos', photos: urls, overlays: data.overlays, durations: data.durations,
+          photo_draw: data.photoDraw, photo_stickers: data.photoStickers,
+          music_id: m.id ? m.id : '', music: m.data ? m.data : '',
+          caption: caption.trim(), ad_id: adId, visible, audience,
+        });
+      } catch (e) { e.step = 'création du reel'; throw e; }
       clearDraft();
       markStale();
       notify(ar ? 'تم نشر الريل ✓' : 'Reel publié ✓');
@@ -107,7 +110,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       router.replace('/(tabs)/reels');
     } catch (e) {
       Alert.alert(ar ? 'تعذّر النشر' : 'Publication impossible',
-        (ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.') + '\n(' + String((e && (e.code || e.message)) || e) + ')');
+        (e && e.step ? e.step + ' : ' : '') + (ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.') + '\n(' + String((e && (e.code || e.message)) || e) + ')');
     } finally { setBusy(false); }
   }
 
