@@ -512,8 +512,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
   cmtCloseRef.current = () => { setOpen(null); setComposer(false); };
   useEffect(() => { if (open) cmtTy.setValue(0); }, [open]);
   const sheetPan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
-    onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
+    onStartShouldSetPanResponder: () => true, // comme la fenêtre de musique : l'en-tête répond dès le toucher
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
     onPanResponderMove: (_, g) => { if (g.dy > 0) cmtTy.setValue(g.dy); },
     onPanResponderRelease: (_, g) => {
       if (g.dy > 80 || g.vy > 0.9) {
@@ -718,8 +718,8 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <AnimatedKAV {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall, { transform: [{ translateY: cmtTy }] }]}>
-            <View style={s.sheetHead}>
+          <AnimatedKAV behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall, { transform: [{ translateY: cmtTy }] }]}>
+            <View {...sheetPan.panHandlers} style={s.sheetHead}>
               <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
               <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
             </View>
