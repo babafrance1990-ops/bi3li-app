@@ -41,6 +41,24 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const [playing, setPlaying] = useState(false);
   const [pct, setPct] = useState(0);
   const [editingCap, setEditingCap] = useState(false); // écran dédié à la description
+  // Fenêtre de la légende : se ferme en glissant l'en-tête vers le bas
+  const capTy = useRef(new Animated.Value(0)).current;
+  const capCloseRef = useRef(null);
+  capCloseRef.current = () => setEditingCap(false);
+  useEffect(() => { if (editingCap) capTy.setValue(0); }, [editingCap]);
+  const capDrag = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => { if (g.dy > 0) capTy.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 120 || g.vy > 0.9) {
+        Animated.timing(capTy, { toValue: 800, duration: 180, useNativeDriver: true }).start(() => { capTy.setValue(0); if (capCloseRef.current) capCloseRef.current(); });
+      } else {
+        Animated.spring(capTy, { toValue: 0, useNativeDriver: true }).start();
+      }
+    },
+    onPanResponderTerminate: () => { Animated.spring(capTy, { toValue: 0, useNativeDriver: true }).start(); },
+  })).current;
   const [open, setOpen] = useState(null); // section ouverte : 'visible' | 'audience' | 'ad' | null
   const anim = useRef(new Animated.Value(0)).current; // la barre glisse vers le pourcentage reçu
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 300, useNativeDriver: false }).start(); }, [pct]);
@@ -255,8 +273,8 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       </View>
       <Modal visible={editingCap} transparent animationType="slide" onRequestClose={() => setEditingCap(false)}>
         <KeyboardAvoidingView behavior="padding" style={s.capBackdrop}>
-          <View style={s.capSheet}>
-            <View style={s.capHead}>
+          <Animated.View style={[s.capSheet, { transform: [{ translateY: capTy }] }]}>
+            <View {...capDrag.panHandlers} style={s.capHead}>
               <Pressable onPress={() => setEditingCap(false)} hitSlop={10} accessibilityRole="button">
                 <Text style={s.capDone}>{ar ? 'تم' : 'Terminé'}</Text>
               </Pressable>
@@ -265,7 +283,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
               style={[s.input, { textAlign: 'center', minHeight: 120 }]}
               placeholder={ar ? 'أضف وصفاً (اختياري)' : 'Ajouter une légende'} placeholderTextColor="#9ca3af" />
             <Text style={s.count}>{caption.length}/200</Text>
-          </View>
+          </Animated.View>
         </KeyboardAvoidingView>
       </Modal>
     </Modal>
