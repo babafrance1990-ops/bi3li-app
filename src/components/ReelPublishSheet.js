@@ -65,6 +65,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
   const dragY = useRef(new Animated.Value(0)).current; // position de la feuille pendant le glissement
   const dragRef = useRef({}); dragRef.current = { busy, onClose };
   const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true, // comme la feuille de musique : l'en-tête répond dès le toucher
     onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
     onPanResponderMove: (_, g) => { if (g.dy > 0) dragY.setValue(g.dy); },
     onPanResponderRelease: (_, g) => {
