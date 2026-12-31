@@ -43,6 +43,7 @@ import ShareArrow from '../../src/components/ShareArrow';
 import { ensureNotifications } from '../../src/push';
 import { IconText } from '../../src/components/Icon';
 import { warmFirst } from '../../src/reelsPrefetch';
+import { markStale } from '../../src/reelsFresh';
 
 const T = {
   fr: {
@@ -197,6 +198,7 @@ export default function Vendeur() {
     if (!user) { router.push('/connexion'); return; }
     const on = !u.following;
     setU({ ...u, following: on, followers: u.followers + (on ? 1 : -1) });
+    markStale(); // l'onglet Reels recharge sa liste : le bouton « + » de ce vendeur est à jour au retour
     try { await api.follow(u.id, on); } catch { setU(u); notify(t('err')); }
   }
   // Administrateur : vérifier ou retirer la coche de la boutique
