@@ -496,6 +496,13 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
   // Commentaires : feuille qui affiche la liste et permet d'écrire
   const [open, setOpen] = useState(null);
   const [composer, setComposer] = useState(false); // composeur par-dessus la liste des commentaires
+  const inRef = useRef(null);
+  // Android : le focus automatique ne suffit pas toujours dans une fenêtre qui s'ouvre ; on donne le focus après l'ouverture
+  useEffect(() => {
+    if (!composer) return undefined;
+    const t = setTimeout(() => inRef.current?.focus(), 250);
+    return () => clearTimeout(t);
+  }, [composer]);
   const cmtY = useRef(0); // position de défilement de la liste des commentaires
   const sheetPan = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
@@ -748,7 +755,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
                   ))}
                 </View>
                 <View style={s.inRow}>
-                  <TextInput style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
+                  <TextInput ref={inRef} style={s.inInput} value={draft} onChangeText={setDraft} maxLength={300} multiline autoFocus
                     placeholder={ar ? 'اكتب تعليقاً' : 'Écrire un commentaire'} />
                   <Pressable style={[s.inBtn, (!draft.trim() || sending) && { opacity: 0.5 }]} onPress={sendComment} disabled={!draft.trim() || sending}>
                     <Text style={s.inBtnTxt}>{ar ? 'إرسال' : 'Envoyer'}</Text>
