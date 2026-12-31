@@ -488,7 +488,7 @@ const s = StyleSheet.create({
   back: { position: 'absolute', zIndex: 20 },
   playBtn: { position: 'absolute', left: '50%', marginLeft: -18, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   rail: { position: 'absolute', right: 10, top: 12, gap: 10, alignItems: 'center' },
-  railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.2)', alignItems: 'center', justifyContent: 'center' },
+  railBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   railOn: { backgroundColor: colors.primary },
   railOff: { opacity: 0.35 },
   railDur: { color: '#fff', fontWeight: '900', fontSize: 15, textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 4 },

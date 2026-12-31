@@ -559,28 +559,28 @@ export default function ReelEditer() {
       {/* Outils latéraux (style Snap) */}
       {!editing && !drawing && (
         <View style={[s.sideTools, { top: insets.top + 72 }]} pointerEvents="box-none">
-          <Pressable style={s.round} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
+          <Pressable style={s.sideBtn} onPress={() => setRot((r) => (r + 90) % 360)} accessibilityLabel={ar ? 'تدوير' : 'Tourner'}>
             <RotateCw size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
-          <Pressable style={[s.round, drawing && s.roundOn]} onPress={() => { setDrawing((d) => !d); setEditing(false); }} accessibilityLabel={ar ? 'رسم' : 'Dessiner'}>
+          <Pressable style={[s.sideBtn, drawing && s.roundOn]} onPress={() => { setDrawing((d) => !d); setEditing(false); }} accessibilityLabel={ar ? 'رسم' : 'Dessiner'}>
             <Pencil size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
-          <Pressable style={[s.round, editing && s.roundOn]} onPress={() => { setEditing((e) => !e); setDrawing(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
+          <Pressable style={[s.sideBtn, editing && s.roundOn]} onPress={() => { setEditing((e) => !e); setDrawing(false); }} accessibilityLabel={ar ? 'نص' : 'Texte'}>
             <Type size={22} color="#fff" />
           </Pressable>
-          <Pressable style={[s.round, muted && s.roundOn]} onPress={() => setMuted((m) => !m)} accessibilityLabel={ar ? 'كتم الصوت' : 'Couper le son'}>
+          <Pressable style={[s.sideBtn, muted && s.roundOn]} onPress={() => setMuted((m) => !m)} accessibilityLabel={ar ? 'كتم الصوت' : 'Couper le son'}>
             {muted ? <VolumeX size={24} color="#fff" strokeWidth={2.6} /> : <Volume2 size={24} color="#fff" strokeWidth={2.6} />}
           </Pressable>
-          <Pressable style={s.round} onPress={() => setSpeed((v) => (v === 1 ? 0.5 : v === 0.5 ? 2 : 1))} accessibilityLabel={ar ? 'السرعة' : 'Vitesse'}>
+          <Pressable style={s.sideBtn} onPress={() => setSpeed((v) => (v === 1 ? 0.5 : v === 0.5 ? 2 : 1))} accessibilityLabel={ar ? 'السرعة' : 'Vitesse'}>
             <Text style={s.toolTxt}>{speed}×</Text>
           </Pressable>
-          <Pressable style={[s.round, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
+          <Pressable style={[s.sideBtn, !repeat && s.roundOn]} onPress={() => setRepeat((v) => !v)} accessibilityLabel={ar ? 'تكرار' : 'Répéter'}>
             <Repeat size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
-          <Pressable style={[s.round, !!music && s.roundOn]} onPress={openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
+          <Pressable style={[s.sideBtn, !!music && s.roundOn]} onPress={openLib} accessibilityLabel={ar ? 'موسيقى' : 'Ajouter de la musique'}>
             <Music size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
-          <Pressable style={s.round} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
+          <Pressable style={s.sideBtn} onPress={addImage} accessibilityLabel={ar ? 'إضافة صورة' : 'Ajouter une image'}>
             <ImagePlus size={24} color="#fff" strokeWidth={2.6} />
           </Pressable>
         </View>
@@ -749,6 +749,7 @@ const s = StyleSheet.create({
   round: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center' },
   midPlay: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
   roundOn: { backgroundColor: colors.primary },
+  sideBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' }, // colonne de droite : icônes nues, sans cercle (style TikTok)
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 36, paddingTop: 12, gap: 12, backgroundColor: 'rgba(0,0,0,0.35)' },
   timelineWrap: { gap: 4 },
   timeLabels: { flexDirection: 'row', justifyContent: 'center' },
