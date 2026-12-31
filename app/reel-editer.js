@@ -81,6 +81,22 @@ export default function ReelEditer() {
   const [pendingMusic, setPendingMusic] = useState(null); // { uri, name, data } : à écouter avant de choisir
   const [previewOn, setPreviewOn] = useState(false);
   const [libOpen, setLibOpen] = useState(false);
+  // Feuille de musique : se ferme en glissant la poignée ou l'en-tête vers le bas (comme la feuille des photos)
+  const libTy = useRef(new Animated.Value(0)).current;
+  const libCloseRef = useRef(null);
+  const libDrag = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => { if (g.dy > 0) libTy.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 120 || g.vy > 0.9) {
+        Animated.timing(libTy, { toValue: 800, duration: 180, useNativeDriver: true }).start(() => { libTy.setValue(0); if (libCloseRef.current) libCloseRef.current(); });
+      } else {
+        Animated.spring(libTy, { toValue: 0, useNativeDriver: true }).start();
+      }
+    },
+    onPanResponderTerminate: () => { Animated.spring(libTy, { toValue: 0, useNativeDriver: true }).start(); },
+  })).current;
   const [libQ, setLibQ] = useState('');
   const [lib, setLib] = useState(null); // morceaux de la bibliothèque
   const [playingId, setPlayingId] = useState(null);
@@ -356,9 +372,11 @@ export default function ReelEditer() {
     }
   }
   function closeLib() { setLibOpen(false); setPlayingId(null); }
+  libCloseRef.current = closeLib;
   function openLib() {
     setLibOpen(true);
     setPlayingId(null);
+    libTy.setValue(0);
     if (!lib) api.musicList().then((d) => setLib(d.tracks || [])).catch(() => setLib([]));
   }
   function pickTrack(t) {
@@ -480,13 +498,15 @@ export default function ReelEditer() {
       <Modal visible={libOpen} transparent animationType="slide" onRequestClose={closeLib}>
         <View style={s.libBackdrop}>
           <Pressable style={s.libScrimFill} onPress={closeLib} />
-          <View style={s.libSheet}>
+          <Animated.View style={[s.libSheet, { transform: [{ translateY: libTy }] }]}>
+            <View {...libDrag.panHandlers}>
             <View style={s.libHandle} />
             <View style={s.libHead}>
               <Text style={s.libTitle}>{ar ? 'إضافة موسيقى' : 'Ajouter de la musique'}</Text>
               <Pressable style={s.libClose} onPress={closeLib} hitSlop={12} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}>
                 <X size={20} color="#1d2b24" />
               </Pressable>
+            </View>
             </View>
             <View style={s.libSearch}>
               <Search size={18} color="#6b7a72" />
@@ -507,7 +527,7 @@ export default function ReelEditer() {
                 <TrackRow key={t.id} t={t} ar={ar} playing={playingId === t.id} onPlay={() => setPlayingId(playingId === t.id ? null : t.id)} onUse={() => pickTrack(t)} />
               ))}
             </ScrollView>
-          </View>
+          </Animated.View>
         </View>
       </Modal>
 
