@@ -491,7 +491,7 @@ export default function ReelEditer() {
 
       {/* Barre du haut */}
       <View style={[s.topBar, editing && { display: 'none' }, { top: insets.top + 8, justifyContent: ar ? 'flex-end' : 'flex-start' }]} pointerEvents="box-none">
-        <BackButton />
+        <BackButton small />
         {SHOW_TIMING ? <Text pointerEvents="none" style={s.timingTxt}>{getMarks()}</Text> : null}
       </View>
 

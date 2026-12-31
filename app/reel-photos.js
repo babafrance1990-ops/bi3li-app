@@ -323,7 +323,7 @@ export default function ReelPhotos() {
 
       {/* Retour : pastille par-dessus la photo, à droite en arabe */}
       <View style={[s.back, showText && { display: 'none' }, ar ? { right: 12, top: insets.top + 8 } : { left: 12, top: insets.top + 8 }]}>
-        <BackButton />
+        <BackButton small />
       </View>
 
       {/* Aperçu animé */}
