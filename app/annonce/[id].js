@@ -1,10 +1,10 @@
 // Fiche annonce : galerie qui défile, prix, lieu, description, vendeur, boutons WhatsApp / Appeler / Message
 import { brandLine } from '../../src/brandLine';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Dimensions, FlatList, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import KbAvoid from '../../src/components/KbAvoid';
 import { Image } from 'expo-image';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adCache, api, mediaUrl, oldAmount, priceText } from '../../src/api';
 import { catById } from '../../src/categories';
@@ -160,6 +160,11 @@ function AnnonceView({ id, active }) {
       .then((a) => a || api.ad(id).then((r) => r.ad).catch(() => null)) // sinon, l'annonce seule (ex. ouverte depuis une notification)
       .then((a) => { if (a) setAd(a); else setMissing(true); }).catch(() => setMissing(true));
   }, [id]);
+
+  // Retour depuis la modification : l'annonce est relue pour afficher les changements enregistrés
+  useFocusEffect(useCallback(() => {
+    api.ad(id).then((r) => { if (r && r.ad) setAd((prev) => ({ ...(prev || {}), ...r.ad })); }).catch(() => {});
+  }, [id]));
 
   useEffect(() => { if (ad && active) api.view(ad.id).catch(() => {}); }, [ad?.id, active]);
   // جالب بائعين : peut modifier les annonces de ses vendeurs (le serveur le dit avec teamPost)
