@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, usePathname } from 'expo-router';
 import { takeImgSearch } from '../../src/imgPending';
 import { sKey, takeEditing, takePendingSearch, toSaved, fromSaved } from '../../src/alerts';
+import { ensureNotifications } from '../../src/push';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
 import { CatArt, GroupArt, KindArt, SubArt } from '../../src/components/Art';
@@ -297,6 +298,7 @@ export default function Recherche() {
     }
     setNameOpen(false);
     setSavedNote(true);
+    ensureNotifications(lang, lang === 'ar'); // l'alerte doit pouvoir prévenir : demander l'autorisation si elle manque
   }
   // Grande catégorie choisie sans sous-catégorie : on affiche d'abord la liste des sous-catégories
   const grpNow = cat ? groupById(cat) || groupOf(cat) : null;

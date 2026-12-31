@@ -2,7 +2,7 @@
 // Le serveur de bi3li.net les envoie par le service gratuit d'Expo ; ici on enregistre le téléphone
 // et on ouvre le bon écran quand on touche une notification.
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -43,6 +43,25 @@ export async function registerPush(lang) {
   } catch (e) {
     console.warn('Notifications indisponibles :', e?.message || e);
     return null;
+  }
+}
+
+// Cloche ou alerte activée : demander l'autorisation si elle manque, sinon proposer d'ouvrir les réglages.
+// Retourne true si les notifications sont autorisées.
+export async function ensureNotifications(lang, ar) {
+  try {
+    if (WEB || !Device.isDevice) return true;
+    let cur = await Notifications.getPermissionsAsync();
+    if (cur.status !== 'granted' && cur.canAskAgain !== false) cur = await Notifications.requestPermissionsAsync();
+    if (cur.status === 'granted') { registerPush(lang); return true; }
+    Alert.alert(
+      ar ? 'الإشعارات مغلقة' : 'Notifications désactivées',
+      ar ? 'فعّل الإشعارات من إعدادات الهاتف لتصلك التنبيهات.' : 'Activez les notifications dans les réglages du téléphone pour recevoir les alertes.',
+      [{ text: ar ? 'إلغاء' : 'Annuler', style: 'cancel' }, { text: ar ? 'فتح الإعدادات' : 'Ouvrir les réglages', onPress: () => Linking.openSettings() }],
+    );
+    return false;
+  } catch {
+    return true;
   }
 }
 

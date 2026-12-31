@@ -40,6 +40,7 @@ import Users from 'lucide-react-native/icons/users';
 import { Ionicons } from '@expo/vector-icons';
 import ReelsScreen from '../../src/components/ReelsScreen';
 import ShareArrow from '../../src/components/ShareArrow';
+import { ensureNotifications } from '../../src/push';
 import { IconText } from '../../src/components/Icon';
 import { warmFirst } from '../../src/reelsPrefetch';
 
@@ -219,6 +220,7 @@ export default function Vendeur() {
   async function toggleBell() {
     if (!u.following) return;
     const on = !u.followNotify;
+    if (on) ensureNotifications(lang, lang === 'ar'); // demander l'autorisation si elle manque
     setU({ ...u, followNotify: on });
     try { await api.notifyFollow(u.id, on); } catch { setU(u); notify(t('err')); }
   }
