@@ -35,6 +35,7 @@ import { getAllAds } from '../store';
 import { rotStyle } from '../reelRot';
 import { useAuth } from '../auth';
 import { takeStale } from '../reelsFresh';
+import { textStyleOf } from '../textMode';
 import { takePrefetchedReels, takeWarmPlayer, warmFirst } from '../reelsPrefetch';
 import { useLang } from '../i18n';
 import BackButton from './BackButton';
@@ -174,7 +175,17 @@ function ReelItem({ reel, height, active, mine, onReport, onDelete, onEdit, onLi
           <View style={s.dots} pointerEvents="none">
             {reel.photos.map((_, i) => <View key={i} style={[s.dot, i === slide && s.dotOn]} />)}
           </View>
-          {!!reel.overlays?.[slide] && <View style={s.overlayWrap} pointerEvents="none"><Text style={s.overlay}>{reel.overlays[slide]}</Text></View>}
+          {!!reel.overlays?.[slide] && (() => {
+            // Texte de la photo : position, police, couleur, alignement et fond choisis dans l'éditeur
+            const ts = reel.photoTstyles?.[slide] || {};
+            const tp = ts.tpos || { x: 0.5, y: 0.38, s: 1 };
+            const al = ts.talign || 'center';
+            return (
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: tp.y * height, transform: [{ translateY: -20 }], paddingHorizontal: 24, alignItems: 'center' }}>
+                <Text style={[textStyleOf(ts.tfont, 22 * (tp.s || 1), ts.tcolor || '#ffffff', al, !!ts.tbg), { marginLeft: (tp.x - 0.5) * winW, maxWidth: winW - 48 }]}>{reel.overlays[slide]}</Text>
+              </View>
+            );
+          })()}
         </>
       ) : (
         <>

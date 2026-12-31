@@ -117,7 +117,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       try {
         await api.reelAdd({
           kind: 'photos', photos: urls, overlays: data.overlays, durations: data.durations,
-          photo_draw: data.photoDraw, photo_stickers: data.photoStickers,
+          photo_draw: data.photoDraw, photo_stickers: data.photoStickers, photo_tstyles: data.photoTstyles,
           music_id: m.id ? m.id : '', music: m.data ? m.data : '',
           caption: caption.trim(), ad_id: adId, visible, audience,
         });

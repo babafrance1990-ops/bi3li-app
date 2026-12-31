@@ -259,6 +259,7 @@ export default function ReelPhotos() {
       durations: items.map((p) => p.dur),
       photoDraw: items.map((p) => p.draw),
       photoStickers: items.map((p) => p.stickers),
+      photoTstyles: items.map((p) => ({ tpos: p.tpos || { x: 0.5, y: 0.38, s: 1 }, tfont: p.tfont, tcolor: p.tcolor, talign: p.talign, tbg: p.tbg || false })),
       sendPhotos: async (onPct) => {
         const urls = [];
         for (let i = 0; i < list.length; i++) {
