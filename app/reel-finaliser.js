@@ -43,6 +43,7 @@ export default function ReelFinaliser() {
   const ar = lang === 'ar';
   const [caption, setCaption] = useState('');
   const [visible, setVisible] = useState('7j');
+  const [audience, setAudience] = useState('all'); // qui peut voir : tout le monde ou abonnés seulement (comme la vidéo)
   const [ads, setAds] = useState([]);
   const [adId, setAdId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -155,7 +156,7 @@ export default function ReelFinaliser() {
         const url = remoteParam ? String(remoteParam) : await uploadVideo(String(uri), setPct); // déjà envoyée à l'étape précédente
         await api.reelAdd({
           video_id: url.split('/').pop(), poster: posterParam ? String(posterParam) : '', dur_sec: Math.round(Number(dur) || 60), start_sec: Math.round(Number(start) || 0),
-          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music_start: Math.round(dm.start || 0), music_end: Math.round(dm.end || 0), music_vol: dm.vol == null ? 1 : dm.vol, rotate: Number(rotate) || 0, ad_id: adId, visible,
+          caption: caption.trim(), overlay: String(overlay || ''), overlay_size: Number(overlaySize) || 1, overlay_color: overlayColor ? String(overlayColor) : '#ffffff', overlay_pos: overlayPos ? JSON.parse(String(overlayPos)) : null, draw: draw ? JSON.parse(String(draw)) : null, muted: muted === '1', speed: Number(speed) || 1, repeat: repeat !== '0', stickers: rawStickers ? JSON.parse(String(rawStickers)) : [], music: getDraft().music && getDraft().music.data ? getDraft().music.data : '', music_id: getDraft().music && getDraft().music.id ? getDraft().music.id : '', music_start: Math.round(dm.start || 0), music_end: Math.round(dm.end || 0), music_vol: dm.vol == null ? 1 : dm.vol, rotate: Number(rotate) || 0, ad_id: adId, visible, audience,
         });
       }
       clearDraft();
@@ -298,6 +299,15 @@ export default function ReelFinaliser() {
             {VISIBILITY.map((v) => (
               <Pressable key={v.key} onPress={() => setVisible(v.key)} style={[s.chip, visible === v.key && s.chipOn]}>
                 <Text style={[s.chipTxt, visible === v.key && s.chipTxtOn]}>{ar ? v.ar : v.fr}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={[s.label, { marginTop: 6 }]}>{ar ? 'من يمكنه المشاهدة' : 'Qui peut voir'}</Text>
+          <View style={s.chips}>
+            {[{ key: 'all', fr: 'Tout le monde', ar: 'الجميع' }, { key: 'followers', fr: 'Abonnés seulement', ar: 'المتابعون فقط' }].map((a) => (
+              <Pressable key={a.key} onPress={() => setAudience(a.key)} style={[s.chip, audience === a.key && s.chipOn]}>
+                <Text style={[s.chipTxt, audience === a.key && s.chipTxtOn]}>{ar ? a.ar : a.fr}</Text>
               </Pressable>
             ))}
           </View>
