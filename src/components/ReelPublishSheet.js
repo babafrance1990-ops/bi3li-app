@@ -107,7 +107,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
       router.replace('/(tabs)/reels');
     } catch (e) {
       Alert.alert(ar ? 'تعذّر النشر' : 'Publication impossible',
-        ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
+        ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.' + '\n(' + String((e && (e.code || e.message)) || e) + ')');
     } finally { setBusy(false); }
   }
 
