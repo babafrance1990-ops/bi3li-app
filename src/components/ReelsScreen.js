@@ -1023,7 +1023,7 @@ const s = StyleSheet.create({
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#64748b', borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   avatarOn: { borderColor: colors.primary },
   avatarTxt: { color: '#fff', fontWeight: '800', fontSize: 19 },
-  plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#e11d48', alignItems: 'center', justifyContent: 'center' },
+  plus: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 18, height: 18, borderRadius: 9, backgroundColor: '#0B6B3A', alignItems: 'center', justifyContent: 'center' },
   topBar: { position: 'absolute', left: 0, right: 0, height: 40, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   back: { position: 'absolute', left: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   backAr: { position: 'absolute', right: 4, top: 0 },
