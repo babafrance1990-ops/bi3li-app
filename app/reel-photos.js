@@ -18,6 +18,8 @@ import { useAudioPlayer } from 'expo-audio';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MusicSheet from '../src/components/MusicSheet';
 import { mediaUrl } from '../src/api';
+import { uploadPhoto } from '../src/photos';
+import ReelPublishSheet from '../src/components/ReelPublishSheet';
 import { setMusic } from '../src/reelDraft';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { pickStickerImage, StickerView, StrokesLayer } from '../src/overlays';
@@ -130,6 +132,7 @@ export default function ReelPhotos() {
   const ar = lang === 'ar';
   const initial = (() => { try { return JSON.parse(String(raw || '[]')); } catch (e) { return []; } })();
   const [items, setItems] = useState(() => initial.map((p, i) => ({ ...p, id: 'p' + i, text: '', dur: 3, draw: [], stickers: [] })));
+  const [pubData, setPubData] = useState(null); // fenêtre de publication ouverte par « Suivant »
   const [drawing, setDrawing] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 }); // zone de l'aperçu plein écran, mesurée
   const insets = useSafeAreaInsets();
@@ -246,18 +249,23 @@ export default function ReelPhotos() {
   // En quittant l'éditeur (vers l'aperçu ou en arrière), la lecture et la musique s'arrêtent
   useFocusEffect(useCallback(() => () => { setPlaying(false); try { musicPlayer.pause(); } catch {} }, [musicPlayer]));
   function next() {
-    // La musique de l'éditeur s'arrête avant l'aperçu, pour qu'une seule voix reste
+    // La musique de l'éditeur s'arrête avant la publication, pour qu'une seule voix reste
     try { musicPlayer.pause(); } catch {}
-    router.push({
-      pathname: '/reel-finaliser',
-      params: {
-        kind: 'photos',
-        photos: JSON.stringify(items.map((p) => ({ uri: p.uri, width: p.width, height: p.height }))),
-        overlays: JSON.stringify(items.map((p) => p.text.trim())),
-        durations: JSON.stringify(items.map((p) => p.dur)),
-        draws: JSON.stringify(items.map((p) => p.draw)),
-        pstickers: JSON.stringify(items.map((p) => p.stickers)),
-        tstyles: JSON.stringify(items.map((p) => ({ tpos: p.tpos || { x: 0.5, y: 0.38, s: 1 }, tfont: p.tfont, tcolor: p.tcolor, talign: p.talign, tbg: p.tbg || false }))),
+    const list = items.map((p) => ({ uri: p.uri, width: p.width, height: p.height }));
+    // Même fenêtre de publication que pour la vidéo : description, durée, audience, annonce
+    setPubData({
+      photos: true,
+      overlays: items.map((p) => p.text.trim()),
+      durations: items.map((p) => p.dur),
+      photoDraw: items.map((p) => p.draw),
+      photoStickers: items.map((p) => p.stickers),
+      sendPhotos: async (onPct) => {
+        const urls = [];
+        for (let i = 0; i < list.length; i++) {
+          urls.push(await uploadPhoto(list[i]));
+          onPct(Math.round(((i + 1) / list.length) * 100));
+        }
+        return urls;
       },
     });
   }
@@ -460,6 +468,8 @@ export default function ReelPhotos() {
       </View>
 
       <MusicSheet visible={libOpen} onClose={() => setLibOpen(false)} onPick={pickTrack} ar={ar} />
+
+      <ReelPublishSheet data={pubData} player={null} onClose={() => setPubData(null)} />
 
       <Pressable style={[s.btn, { bottom: insets.bottom + 12 }, !n && { opacity: 0.5 }, showText && { display: 'none' }]} onPress={next} disabled={!n}>
         <Text style={s.btnTxt}>{ar ? 'التالي' : 'Suivant'}</Text>

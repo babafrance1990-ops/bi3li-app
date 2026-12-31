@@ -87,11 +87,36 @@ export default function ReelPublishSheet({ data, player, onClose }) {
     } catch {}
   }
 
+  // Reel photos : les photos sont envoyées une à une, puis le reel est créé avec leurs adresses
+  async function publishPhotos() {
+    if (busy || !data) return;
+    setBusy(true); setPct(0);
+    try {
+      const urls = await data.sendPhotos((p) => setPct(p));
+      const m = getDraft().music || {};
+      await api.reelAdd({
+        kind: 'photos', photos: urls, overlays: data.overlays, durations: data.durations,
+        photo_draw: data.photoDraw, photo_stickers: data.photoStickers,
+        music_id: m.id ? m.id : '', music: m.data ? m.data : '',
+        caption: caption.trim(), ad_id: adId, visible, audience,
+      });
+      clearDraft();
+      markStale();
+      notify(ar ? 'تم نشر الريل ✓' : 'Reel publié ✓');
+      router.dismissAll();
+      router.replace('/(tabs)/reels');
+    } catch (e) {
+      Alert.alert(ar ? 'تعذّر النشر' : 'Publication impossible',
+        ar ? 'حاول مرة أخرى.' : 'Réessayez dans un instant.');
+    } finally { setBusy(false); }
+  }
+
   const label = (list, key) => { const o = list.find((x) => x.key === key); return o ? (ar ? o.ar : o.fr) : ''; };
   const adName = (ads.find((a) => a.id === adId) || {}).title;
   const summary = [label(VISIBILITY, visible), label(AUDIENCE, audience), adName].filter(Boolean).join(' · ');
 
   async function publish() {
+    if (data && data.photos) return publishPhotos();
     if (busy || !data) return;
     setBusy(true); setFailed(false); setPct(0);
     try {
@@ -145,7 +170,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
         <Pressable style={s.fill} onPress={() => { if (!busy) onClose(); }} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'} />
         {busy ? (
           <View style={s.progWrap} pointerEvents="none">
-            <Text style={s.progTxt} accessibilityLiveRegion="polite">{pct <= 0 ? (ar ? 'جارٍ تحضير الفيديو' : 'Préparation de la vidéo') : pct >= 100 ? (ar ? 'جارٍ النشر…' : 'Publication…') : (ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`)}</Text>
+            <Text style={s.progTxt} accessibilityLiveRegion="polite">{pct <= 0 ? (data && data.photos ? (ar ? 'جارٍ إرسال الصور' : 'Envoi des photos') : (ar ? 'جارٍ تحضير الفيديو' : 'Préparation de la vidéo')) : pct >= 100 ? (ar ? 'جارٍ النشر…' : 'Publication…') : (ar ? `جارٍ الرفع ${pct}%` : `Envoi ${pct} %`)}</Text>
             <View style={s.progBar}>
               <Animated.View style={[s.progFill, { width: anim.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} />
             </View>
@@ -164,7 +189,7 @@ export default function ReelPublishSheet({ data, player, onClose }) {
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.body}>
             <View style={{ marginBottom: 14 }}>
-              {(
+              {!(data && data.photos) && (
               <View style={{ alignItems: 'center' }}>
                 <Pressable onPress={togglePlay} style={s.playSmall} accessibilityRole="button" accessibilityLabel={playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Lecture')}>
                   {playing ? <Pause size={14} color="#fff" /> : <Play size={14} color="#fff" />}
