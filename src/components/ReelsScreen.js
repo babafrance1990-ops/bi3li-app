@@ -314,6 +314,8 @@ function SearchDot() {
   );
 }
 
+const AnimatedKAV = Animated.createAnimatedComponent(KeyboardAvoidingView); // feuille des commentaires qui suit le doigt
+
 export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList }) {
   // Publier : ouvre directement les vidéos du téléphone ; l'icône caméra permet de filmer
   const goPublish = (source) => {
@@ -504,10 +506,23 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
     return () => clearTimeout(t);
   }, [composer]);
   const cmtY = useRef(0); // position de défilement de la liste des commentaires
+  // La feuille suit le doigt puis se ferme (comme les autres fenêtres), ou revient à sa place
+  const cmtTy = useRef(new Animated.Value(0)).current;
+  const cmtCloseRef = useRef(null);
+  cmtCloseRef.current = () => { setOpen(null); setComposer(false); };
+  useEffect(() => { if (open) cmtTy.setValue(0); }, [open]);
   const sheetPan = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
     onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5 && cmtY.current <= 0,
-    onPanResponderRelease: (_, g) => { if (g.dy > 80) { setOpen(null); setComposer(false); } },
+    onPanResponderMove: (_, g) => { if (g.dy > 0) cmtTy.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 80 || g.vy > 0.9) {
+        Animated.timing(cmtTy, { toValue: 800, duration: 180, useNativeDriver: true }).start(() => { cmtTy.setValue(0); if (cmtCloseRef.current) cmtCloseRef.current(); });
+      } else {
+        Animated.spring(cmtTy, { toValue: 0, useNativeDriver: true }).start();
+      }
+    },
+    onPanResponderTerminate: () => { Animated.spring(cmtTy, { toValue: 0, useNativeDriver: true }).start(); },
   })).current;
   const [editReel, setEditReel] = useState(null); // reel en cours de modification (le propriétaire seulement)   // reel dont on lit les commentaires
   const [comments, setComments] = useState([]);
@@ -703,7 +718,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={closeComments}>
         <View style={s.sheetBg}>
           <Pressable style={{ flex: 1 }} onPress={closeComments} />
-          <KeyboardAvoidingView {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall]}>
+          <AnimatedKAV {...sheetPan.panHandlers} behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.sheet, s.sheetTall, { transform: [{ translateY: cmtTy }] }]}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{ar ? 'التعليقات' : 'Commentaires'} · {comments.length}</Text>
               <Pressable onPress={closeComments} hitSlop={8} style={s.sheetX} accessibilityLabel={ar ? 'إغلاق' : 'Fermer'}><X size={18} color={colors.text} /></Pressable>
@@ -742,7 +757,7 @@ export default function ReelsScreen({ sellerId, startAt = 0, onBack, initialList
               <Text style={s.cmtOpenTxt}>{ar ? 'أضف تعليقاً…' : 'Ajouter un commentaire…'}</Text>
             </Pressable>
             </>)}
-          </KeyboardAvoidingView>
+          </AnimatedKAV>
           {composer && (
             <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }]}>
               <Pressable style={{ flex: 1 }} onPress={() => setComposer(false)} />
