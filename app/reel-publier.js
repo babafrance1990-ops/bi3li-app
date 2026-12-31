@@ -129,7 +129,7 @@ export default function ReelChoisir() {
         {[
           { key: 'video', label: ar ? 'فيديو' : 'Vidéo', Icon: Clapperboard, act: () => take('library') },
           { key: 'photos', label: ar ? 'صور' : 'Photos', Icon: Images, act: pickPhotos },
-          { key: 'text', label: ar ? 'نص' : 'Texte', Icon: Type, act: () => setMode('text') },
+          // « Texte » masqué : fonctionnalité pas encore prête (à réactiver quand elle sera faite)
         ].map(({ key, label, Icon, act }) => {
           const on = mode === key;
           return (
