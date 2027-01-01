@@ -287,7 +287,7 @@ export default function Vendeur() {
           {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
           {me && (
             <Pressable onPress={changeCover} disabled={coverBusy} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل صورة الغلاف' : 'Modifier la couverture'}
-              style={{ position: 'absolute', bottom: 8, right: 10, width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ position: 'absolute', top: 66, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
               {coverBusy ? <ActivityIndicator size="small" color="#000" /> : <Camera size={20} color="#000" strokeWidth={1.8} />}
             </Pressable>
           )}
