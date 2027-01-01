@@ -324,10 +324,10 @@ export default function Vendeur() {
             <Bell size={24} color={u.followNotify ? '#0B6B3A' : '#000'} fill={u.followNotify ? '#0B6B3A' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
-      <View style={{ padding: 12, gap: 8, marginTop: COVER_H - 48 }}>
+      <View style={{ padding: 12, gap: 8, marginTop: COVER_H - 55 }}>
         {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
         <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
-          <View style={{ width: 96, height: 96 }}>
+          <View style={{ width: 110, height: 110 }}>
             {u.avatar ? (
               <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
                 <Image source={mediaUrl(u.avatar)} style={[s.avatar, { borderWidth: 3, borderColor: '#fff' }]} />
@@ -605,7 +605,7 @@ const s = StyleSheet.create({
   reelViews: { position: 'absolute', left: 6, top: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
   reelViewsTxt: { color: '#fff', fontSize: 11, fontWeight: '700' },
   card: { backgroundColor: colors.white, borderRadius: radius.l, padding: 14, gap: 12, borderWidth: 1, borderColor: colors.border },
-  avatar: { width: 96, height: 96, borderRadius: 48 },
+  avatar: { width: 110, height: 110, borderRadius: 55 },
   iconBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   tabs: { gap: 8, marginTop: 6 },
   tabBtn: { flex: 1, paddingVertical: 9, alignItems: 'center', borderRadius: radius.m, backgroundColor: colors.bg },
