@@ -263,6 +263,7 @@ export default function Boutique() {
   // Liste de contrôle : ce qui rend la boutique complète ; toucher une ligne fait défiler jusqu'au champ
   const checks = [
     { key: 'logo', ok: !!logo, fr: 'Logo ou photo', ar: 'شعار أو صورة' },
+    { key: 'cover', ok: !!coverUri, fr: 'Photo de couverture', ar: 'صورة الغلاف' },
     { key: 'desc', ok: !!f.desc.trim(), fr: 'Présentation', ar: 'تعريف بالمتجر' },
     { key: 'addr', ok: !!f.addr.trim(), fr: 'Adresse', ar: 'العنوان' },
     { key: 'hours', ok: !!f.hours.trim(), fr: 'Horaires', ar: 'أوقات العمل' },
@@ -456,7 +457,7 @@ export default function Boutique() {
                     <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
                   </View>
                 </View>
-                <Text style={[s.label, al]}>{t('cover')}</Text>
+                <Text {...at('cover')} style={[s.label, al]}>{t('cover')}</Text>
                 {coverUri ? <Image source={coverUri} style={s.coverPrev} contentFit="cover" /> : null}
                 <View style={[row, { gap: 10 }]}>
                   <Pressable style={s.chip} onPress={chooseCover}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={coverUri ? t('change') : t('addCover')} /></Pressable>
