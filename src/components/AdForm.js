@@ -726,6 +726,13 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
         <Text style={s.centerTxt}>{t('okS')}</Text>
         {/* Trois boutons de même taille, chacun d'une couleur : WhatsApp, voir, publier un autre */}
         {shareRow(done, link)}
+        {/* Sans boutique : proposer d'en ouvrir une après la première annonce */}
+        {!user?.shop && (
+          <Pressable style={[s.okBtn, { backgroundColor: '#F0B93A' }]} onPress={() => { adCache.set(done.id, done); router.push('/boutique'); }}>
+            <Ionicons name="storefront-outline" size={22} color={colors.primaryDark} />
+            <Text style={[s.okBtnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'حوّلها إلى متجر' : 'Transformer en boutique'}</Text>
+          </Pressable>
+        )}
         <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => { adCache.set(done.id, done); router.push('/annonce/' + done.id); }}>
           <Ionicons name="eye-outline" size={22} color="#fff" />
           <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('see')}</Text>
