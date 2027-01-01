@@ -293,7 +293,7 @@ export default function Vendeur() {
           )}
           {/* Accueil et retour par-dessus la couverture */}
           <View style={rtl ? { position: 'absolute', top: 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <BackButton small style={{ borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.12)', shadowOpacity: 0.14, elevation: 2 }} />
+            <BackButton small style={{ width: 44, height: 44, borderRadius: 22, marginHorizontal: 0, borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.12)', shadowOpacity: 0.14, elevation: 2 }} />
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
               <HomeButton />
             </View>
