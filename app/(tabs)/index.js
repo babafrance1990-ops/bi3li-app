@@ -73,6 +73,7 @@ export default function Home() {
   const { t, lang } = useLang();
   const [ads, setAds] = useState([]);
   const { user } = useAuth();
+  const [shopCardHidden, setShopCardHidden] = useState(false); // « Plus tard » : masqué pour cette session
   const [reelsTop, setReelsTop] = useState([]); // bande de reels (vignettes seulement, sans lecture)
   const [more, setMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -177,6 +178,16 @@ export default function Home() {
         <View>
           <CategoryBar grid oneRow value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
           {!cat && !sub && !deal && !kind && <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />}
+          {!cat && !sub && !deal && !kind && !user?.shop && !shopCardHidden && (
+            <View style={s.shopCard}>
+              <Text style={[s.shopT, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'افتح متجرك' : 'Ouvrez votre boutique'}</Text>
+              <Text style={[s.shopP, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'مجاناً خلال فترة الإطلاق. اجمع إعلاناتك في صفحة واحدة.' : 'Gratuit pendant le lancement. Regroupez vos annonces sur une page à partager.'}</Text>
+              <View style={[s.shopRow, lang === 'ar' && { flexDirection: 'row-reverse' }]}>
+                <Pressable style={s.shopBtn} onPress={() => router.push('/boutique')}><Text style={s.shopBtnTxt}>{lang === 'ar' ? 'افتح متجري' : 'Ouvrir ma boutique'}</Text></Pressable>
+                <Pressable hitSlop={8} onPress={() => setShopCardHidden(true)}><Text style={s.shopLater}>{lang === 'ar' ? 'لاحقاً' : 'Plus tard'}</Text></Pressable>
+              </View>
+            </View>
+          )}
           <Text style={[s.stripTitle, { textAlign: lang === 'ar' ? 'right' : 'left', marginTop: 10 }]}>{lang === 'ar' ? 'الإعلانات' : 'Annonces'}</Text>
         </View>
       }
@@ -208,6 +219,13 @@ export default function Home() {
 const s = StyleSheet.create({
   stripWrap: { paddingTop: 4, paddingBottom: 4 },
   stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginHorizontal: 12, marginBottom: 6 },
+  shopCard: { backgroundColor: colors.primary, borderRadius: 14, padding: 14, marginHorizontal: 8, marginTop: 10 },
+  shopT: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  shopP: { color: '#fff', fontSize: 13, marginTop: 4, opacity: 0.92 },
+  shopRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 },
+  shopBtn: { backgroundColor: '#fff', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
+  shopBtnTxt: { color: colors.primary, fontWeight: '800', fontSize: 14 },
+  shopLater: { color: '#fff', fontSize: 13, fontWeight: '600' },
   stripRow: { paddingHorizontal: 10, gap: 8 },
   barTrack: { height: 4, marginHorizontal: 16, marginTop: 6, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
   barThumb: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: colors.primary },
