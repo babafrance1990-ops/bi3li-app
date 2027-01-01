@@ -280,7 +280,9 @@ export default function Vendeur() {
           {/* Accueil et retour par-dessus la couverture */}
           <View style={{ position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <BackButton small />
-            <HomeButton />
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+              <HomeButton />
+            </View>
           </View>
           {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
           {me && (
