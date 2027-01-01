@@ -107,6 +107,7 @@ const D = {
     restored: 'Brouillon repris', restart: 'Recommencer',
     eVerify: 'Votre numéro n’est pas vérifié : 3 annonces en ligne au maximum. Vérifiez-le en un message WhatsApp pour publier sans limite.', verifyNow: 'Vérifier mon numéro',
     eTooMany: 'Limite de 60 annonces par jour atteinte.', eNet: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
+    shareVia: 'Partager via :', shopQ: 'Vous vendez souvent ?', shopP: 'Regroupez vos annonces dans un seul magasin.', shopGo: 'Ouvrir ma boutique gratuitement',
     okT: 'Votre annonce est en ligne !', okS: 'Partagez-la pour trouver un acheteur plus vite.', fb: 'Facebook', wa: 'WhatsApp', shareMore: 'Autre partage',
     see: 'Voir mon annonce', share: 'Partager sur WhatsApp', another: 'Déposer une autre annonce',
     open: 'Ouvrir bi3li.net',
@@ -154,6 +155,7 @@ const D = {
     restored: 'تم استرجاع المسودة', restart: 'البدء من جديد',
     eVerify: 'رقمك غير موثّق: 3 إعلانات منشورة كحد أقصى. وثّقه برسالة واتساب واحدة لتنشر بلا حدود.', verifyNow: 'توثيق رقمي',
     eTooMany: 'بلغت حد 60 إعلاناً في اليوم.', eNet: 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة.',
+    shareVia: 'شاركه عبر:', shopQ: 'تبيع بانتظام؟', shopP: 'اجمع إعلاناتك في متجر واحد.', shopGo: 'افتح متجرك مجاناً',
     okT: 'إعلانك منشور الآن!', okS: 'شاركه لتجد مشترياً أسرع.', fb: 'فيسبوك', wa: 'واتساب', shareMore: 'مشاركة أخرى',
     see: 'عرض إعلاني', share: 'مشاركة على واتساب', another: 'نشر إعلان آخر',
     open: 'فتح bi3li.net',
@@ -719,27 +721,40 @@ export default function AdForm({ editAd = null, adminTarget = null }) {
   // ---------- Annonce publiée ----------
   if (done) {
     const link = 'https://bi3li.net/?annonce=' + done.id;
+    const msg = done.title + '\n' + priceText(done, lang) + '\n' + link + '\n\n' + brandLine(lang);
+    const circle = { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' };
     return (
-      <ScrollView contentContainerStyle={s.center}>
+      <ScrollView contentContainerStyle={[s.center, { gap: 14, paddingTop: 30 }]}>
         <Badge as={CircleCheck} size={80} />
         <Text style={s.okT}>{t('okT')}</Text>
         <Text style={s.centerTxt}>{t('okS')}</Text>
-        {/* Trois boutons de même taille, chacun d'une couleur : WhatsApp, voir, publier un autre */}
-        {shareRow(done, link)}
-        {/* Sans boutique : proposer d'en ouvrir une après la première annonce */}
-        {!user?.shop && (
-          <Pressable style={[s.okBtn, { backgroundColor: '#F0B93A' }]} onPress={() => { adCache.set(done.id, done); router.push('/boutique'); }}>
-            <Ionicons name="storefront-outline" size={22} color={colors.primaryDark} />
-            <Text style={[s.okBtnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'حوّلها إلى متجر' : 'Transformer en boutique'}</Text>
+        <Text style={[s.centerTxt, { fontSize: 13, marginTop: 10 }]}>{t('shareVia')}</Text>
+        <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 16, justifyContent: 'center' }}>
+          <Pressable accessibilityLabel={t('wa')} style={[circle, { backgroundColor: '#25D366' }]} onPress={() => Linking.openURL('https://wa.me/?text=' + encodeURIComponent(msg))}>
+            <Ionicons name="logo-whatsapp" size={26} color="#fff" />
           </Pressable>
-        )}
-        <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => { adCache.set(done.id, done); router.push('/annonce/' + done.id); }}>
-          <Ionicons name="eye-outline" size={22} color="#fff" />
+          <Pressable accessibilityLabel={t('fb')} style={[circle, { backgroundColor: '#1877F2' }]} onPress={() => Linking.openURL('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link))}>
+            <Ionicons name="logo-facebook" size={26} color="#fff" />
+          </Pressable>
+          <Pressable accessibilityLabel={t('shareMore')} style={[circle, { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border }]} onPress={() => Share.share({ message: msg }).catch(() => {})}>
+            <Ionicons name="share-social-outline" size={24} color={colors.text} />
+          </Pressable>
+        </View>
+        <Pressable style={[s.okBtn, { backgroundColor: colors.primary, width: '100%', marginTop: 8 }]} onPress={() => { adCache.set(done.id, done); router.push('/annonce/' + done.id); }}>
           <Text style={[s.okBtnTxt, { color: '#fff' }]}>{t('see')}</Text>
         </Pressable>
-        <Pressable style={[s.okBtn, { backgroundColor: '#F0B93A' }]} onPress={() => setDone(null)}>
-          <Ionicons name="add-circle-outline" size={22} color={colors.primaryDark} />
-          <Text style={[s.okBtnTxt, { color: colors.primaryDark }]}>{t('another')}</Text>
+        {!user?.shop && (
+          <Pressable style={{ width: '100%', backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 14, flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 12 }} onPress={() => { adCache.set(done.id, done); router.push('/boutique'); }}>
+            <View style={{ flex: 1, alignItems: rtl ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontWeight: '800', fontSize: 15, color: colors.text, textAlign: rtl ? 'right' : 'left' }}>{t('shopQ')}</Text>
+              <Text style={{ fontSize: 13, color: colors.muted, marginTop: 2, textAlign: rtl ? 'right' : 'left' }}>{t('shopP')}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary, marginTop: 6, textAlign: rtl ? 'right' : 'left' }}>{t('shopGo')} {rtl ? '←' : '→'}</Text>
+            </View>
+            <Ionicons name="storefront-outline" size={28} color={colors.primary} />
+          </Pressable>
+        )}
+        <Pressable style={[s.okBtn, { width: '100%', borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'transparent' }]} onPress={() => setDone(null)}>
+          <Text style={[s.okBtnTxt, { color: colors.primary }]}>{t('another')}</Text>
         </Pressable>
       </ScrollView>
     );
