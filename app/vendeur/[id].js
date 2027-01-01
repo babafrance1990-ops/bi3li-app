@@ -281,20 +281,20 @@ export default function Vendeur() {
   // Couverture de bord à bord, du haut de l'écran (sous la barre d'état) sur une hauteur fixe
   const COVER_H = insets.top + 220;
   const header = (
-    <View style={{ paddingHorizontal: 0, paddingBottom: 0, paddingTop: 0 }}>
+    <View style={{ marginHorizontal: -5, marginTop: -5 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
       <View style={{ overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: COVER_H }}>
+        <View style={{ position: 'absolute', top: insets.top, left: 0, right: 0, height: 220 }}>
           {/* Sans couverture : dégradé vert Bi3li à la place */}
           {!coverUrl && (
-            <Svg width={winW} height={COVER_H} style={{ position: 'absolute', top: 0, left: 0 }}>
+            <Svg width={winW} height={220} style={{ position: 'absolute', top: 0, left: 0 }}>
               <Defs><LinearGradient id="coverGrad" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#2E6B40" /><Stop offset="0.55" stopColor="#0B6B3A" /><Stop offset="1" stopColor="#C9A24B" /></LinearGradient></Defs>
-              <Rect x="0" y="0" width={winW} height={COVER_H} fill="url(#coverGrad)" />
+              <Rect x="0" y="0" width={winW} height={220} fill="url(#coverGrad)" />
             </Svg>
           )}
           {/* Accueil et retour par-dessus la couverture */}
-          <View style={rtl ? { position: 'absolute', top: insets.top + 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: insets.top + 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={rtl ? { position: 'absolute', top: 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <BackButton small style={{ width: 44, height: 44, borderRadius: 22, marginHorizontal: 0, borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.12)', shadowOpacity: 0.14, elevation: 2 }} />
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
               <HomeButton />
