@@ -1,17 +1,17 @@
 // Types de boutique (Bi3li). Même liste que sur le site et sur le serveur (SHOP_TYPES dans Souki).
 // badge : texte du badge après vérification facultative ; null = pas de badge (particulier).
-// Ordre d'affichage : بورصة, وكالة عقارية, محل تجاري, puis les autres
+// Ordre d'affichage : بورصة, وكالة عقارية, متجر تجاري, puis les autres
 export const SHOP_TYPES = [
   { v: 'bourse', fr: 'Concessionnaire auto', ar: 'بورصة', badge: { fr: 'Concession vérifiée', ar: 'بورصة موثّقة' } },
   { v: 'agency', fr: 'Agence immobilière', ar: 'وكالة عقارية', badge: { fr: 'Agence vérifiée', ar: 'وكالة موثّقة' } },
-  { v: 'shop', fr: 'Magasin', ar: 'محل تجاري', badge: { fr: 'Magasin vérifié', ar: 'محل موثّق' } },
+  { v: 'shop', fr: 'Magasin', ar: 'متجر تجاري', badge: { fr: 'Magasin vérifié', ar: 'متجر موثّق' } },
   { v: 'trader', fr: 'Commerçant', ar: 'تاجر', badge: { fr: 'Commerçant vérifié', ar: 'تاجر موثّق' } },
   { v: 'traderf', fr: 'Commerçante', ar: 'تاجرة', badge: { fr: 'Commerçante vérifiée', ar: 'تاجرة موثّقة' } },
-  { v: 'phone', fr: 'Boutique de téléphones', ar: 'هاتف', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
-  { v: 'appliance', fr: 'Électroménager', ar: 'أجهزة منزلية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
-  { v: 'food', fr: 'Alimentation', ar: 'مواد غذائية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
-  { v: 'fashion', fr: 'Mode', ar: 'ملابس وموضة', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
-  { v: 'furniture', fr: 'Meubles et maison', ar: 'أثاث ومنزل', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'phone', fr: 'Boutique de téléphones', ar: 'متجر هواتف', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'appliance', fr: 'Électroménager', ar: 'متجر أجهزة منزلية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'food', fr: 'Alimentation', ar: 'متجر مواد غذائية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'fashion', fr: 'Mode', ar: 'متجر ملابس وموضة', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'furniture', fr: 'Meubles et maison', ar: 'متجر أثاث منزلي', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
   { v: 'services', fr: 'Services et artisans', ar: 'خدمات وحرفيون', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
   { v: 'particulier', fr: 'Particulier', ar: 'فرد', badge: null },
 ];
