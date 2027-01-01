@@ -177,6 +177,7 @@ export default function Boutique() {
   const [coverPhoto, setCoverPhoto] = useState(null); // nouvelle couverture choisie
   const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
   const [logoGone, setLogoGone] = useState(false); // photo de profil supprimée (vide aussi la photo du compte)
+  const [typesOpen, setTypesOpen] = useState(false); // fenêtre « tous les types » (étape 1)
   const [cropSrc, setCropSrc] = useState(null); // photo en cours de cadrage (couverture 16/9)
   const { width: winW } = useWindowDimensions();
   const cropStart = useRef({ x: 0, y: 0 });
@@ -243,6 +244,20 @@ export default function Boutique() {
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const al = rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
+  // Étape 1 : 6 types visibles ; si le type choisi est plus loin, son nom apparaît sur le bouton
+  const hiddenType = f.type && !SHOP_TYPES.slice(0, 6).some((x) => x.v === f.type) ? SHOP_TYPES.find((x) => x.v === f.type) : null;
+  const typeCard = (x, onPick) => {
+    const sel = f.type === x.v;
+    const Ico = TYPE_ICON[x.v] || Store;
+    return (
+      <Pressable key={x.v} onPress={() => { set({ type: x.v }); if (onPick) onPick(); }} style={[s.typeCard, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
+        {TYPE_PHOTO[x.v] ? <Image source={TYPE_PHOTO[x.v]} style={s.typePhoto} contentFit="cover" /> : (
+          <View style={[s.typeIco, sel && s.typeIcoOn]}><Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} /></View>
+        )}
+        <Text style={[s.typeCardTxt, sel && s.typeCardTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+      </Pressable>
+    );
+  };
   const at = (k) => ({ onLayout: (e) => { pos.current[k] = e.nativeEvent.layout.y; } });
 
   if (team && !tgt) return <View style={[s.wrap, { alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
@@ -440,19 +455,11 @@ export default function Boutique() {
             {step === 1 && (
               <>
                 <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
-                  {SHOP_TYPES.map((x) => {
-                    const sel = f.type === x.v;
-                    const Ico = TYPE_ICON[x.v] || Store;
-                    return (
-                      <Pressable key={x.v} onPress={() => set({ type: x.v })} style={[s.typeCard, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
-                        {TYPE_PHOTO[x.v] ? <Image source={TYPE_PHOTO[x.v]} style={s.typePhoto} contentFit="cover" /> : (
-                          <View style={[s.typeIco, sel && s.typeIcoOn]}><Ico size={26} color={sel ? '#fff' : colors.primaryDark} strokeWidth={1.8} /></View>
-                        )}
-                        <Text style={[s.typeCardTxt, sel && s.typeCardTxtOn]}>{lang === 'ar' ? x.ar : x.fr}</Text>
-                      </Pressable>
-                    );
-                  })}
+                  {SHOP_TYPES.slice(0, 6).map((x) => typeCard(x))}
                 </View>
+                <Pressable onPress={() => setTypesOpen(true)} style={s.moreBtn} accessibilityRole="button">
+                  <Text style={s.moreBtnTxt}>{hiddenType ? (lang === 'ar' ? hiddenType.ar : hiddenType.fr) : (lang === 'ar' ? 'عرض كل الأنواع (12)' : 'Voir tous les types (12)')} ›</Text>
+                </Pressable>
                 <Text style={[s.label, al]}>{t('name')}</Text>
                 <TextInput returnKeyType="done" style={[s.input, al, warn && step === 1 && !f.name.trim() && s.inputErr]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
               </>
@@ -606,6 +613,18 @@ export default function Boutique() {
             )}
           </View>
         )}
+      <Modal visible={typesOpen} transparent animationType="slide" onRequestClose={() => setTypesOpen(false)}>
+        <Pressable style={s.sheetBg} onPress={() => setTypesOpen(false)} />
+        <View style={[s.sheet, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={s.grab} />
+          <Text style={[s.sheetT, al]}>{lang === 'ar' ? 'كل أنواع المتاجر' : 'Tous les types de boutiques'}</Text>
+          <ScrollView>
+            <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
+              {SHOP_TYPES.map((x) => typeCard(x, () => setTypesOpen(false)))}
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
       <Modal visible={!!cropSrc} animationType="slide" onRequestClose={() => setCropSrc(null)}>
         {cropSrc ? (
           <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 24, paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }}>
@@ -697,6 +716,12 @@ const s = StyleSheet.create({
   wizCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
   wizFoot: { gap: 8 },
   typeCardOn: { borderColor: colors.primary, backgroundColor: '#EEF5F0' },
+  moreBtn: { marginTop: 12, height: 46, borderRadius: radius.m, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  moreBtnTxt: { color: colors.primary, fontSize: 15, fontWeight: '800' },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { backgroundColor: colors.white, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, maxHeight: '80%' },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#C9C2B2', marginBottom: 10 },
+  sheetT: { fontSize: 18, fontWeight: '800', color: colors.text, marginBottom: 10 },
   typeIco: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' },
   typeIcoOn: { backgroundColor: colors.primary },
   typeCardTxt: { fontSize: 15, fontWeight: '700', color: colors.text, textAlign: 'center' },
