@@ -108,6 +108,7 @@ export default function Vendeur() {
   const { id, tab: startTab, reel: reelParam } = useLocalSearchParams();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const { width: winW } = useWindowDimensions(); // largeur de l'écran, pour la couverture et son agrandissement
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const [u, setU] = useState(null);
