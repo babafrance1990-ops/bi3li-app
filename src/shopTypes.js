@@ -7,6 +7,12 @@ export const SHOP_TYPES = [
   { v: 'shop', fr: 'Magasin', ar: 'محل تجاري', badge: { fr: 'Magasin vérifié', ar: 'محل موثّق' } },
   { v: 'trader', fr: 'Commerçant', ar: 'تاجر', badge: { fr: 'Commerçant vérifié', ar: 'تاجر موثّق' } },
   { v: 'traderf', fr: 'Commerçante', ar: 'تاجرة', badge: { fr: 'Commerçante vérifiée', ar: 'تاجرة موثّقة' } },
+  { v: 'phone', fr: 'Boutique de téléphones', ar: 'هاتف', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'appliance', fr: 'Électroménager', ar: 'أجهزة منزلية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'food', fr: 'Alimentation', ar: 'مواد غذائية', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'fashion', fr: 'Mode', ar: 'ملابس وموضة', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'furniture', fr: 'Meubles et maison', ar: 'أثاث ومنزل', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
+  { v: 'services', fr: 'Services et artisans', ar: 'خدمات وحرفيون', badge: { fr: 'Boutique vérifiée', ar: 'متجر موثّق' } },
   { v: 'particulier', fr: 'Particulier', ar: 'فرد', badge: null },
 ];
 
@@ -23,4 +29,10 @@ export const TYPE_PHOTO = {
   trader: require('../assets/types/trader.webp'),
   traderf: require('../assets/types/trader.webp'), // pas encore de photo dédiée : même photo que « Commerçant »
   particulier: require('../assets/types/particulier.webp'),
+  phone: require('../assets/types/phone.webp'),
+  appliance: require('../assets/types/appliance.webp'),
+  food: require('../assets/types/food.webp'),
+  fashion: require('../assets/types/fashion.webp'),
+  furniture: require('../assets/types/furniture.webp'),
+  services: require('../assets/types/services.webp'),
 };

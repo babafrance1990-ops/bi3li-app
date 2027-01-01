@@ -25,6 +25,12 @@ import Car from 'lucide-react-native/icons/car';
 import Clock from 'lucide-react-native/icons/clock';
 import Eye from 'lucide-react-native/icons/eye';
 import Gift from 'lucide-react-native/icons/gift';
+import Plug from 'lucide-react-native/icons/plug';
+import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Sofa from 'lucide-react-native/icons/sofa';
+import Wrench from 'lucide-react-native/icons/wrench';
 import Handshake from 'lucide-react-native/icons/handshake';
 import House from 'lucide-react-native/icons/house';
 import ImagePlus from 'lucide-react-native/icons/image-plus';
@@ -41,7 +47,7 @@ import { ltr } from '../src/ltr';
 
 // v2 : les anciens brouillons (horaires d'avant) ne sont plus repris
 const DRAFT_KEY = 'bi3li.shopDraft2';
-const TYPE_ICON = { bourse: Car, agency: House, shop: Store, trader: Handshake, traderf: Handshake, particulier: User };
+const TYPE_ICON = { bourse: Car, agency: House, shop: Store, trader: Handshake, traderf: Handshake, particulier: User, phone: Smartphone, appliance: Plug, food: ShoppingBasket, fashion: Shirt, furniture: Sofa, services: Wrench };
 
 const T = {
   fr: {
