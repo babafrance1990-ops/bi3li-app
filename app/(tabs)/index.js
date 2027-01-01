@@ -10,6 +10,7 @@ import { SUB_KEY } from '../../src/subcategories';
 import { api, mediaUrl } from '../../src/api';
 import AdCard from '../../src/components/AdCard';
 import CategoryBar from '../../src/components/CategoryBar';
+import Store from 'lucide-react-native/icons/store';
 import PickSheet from '../../src/components/PickSheet';
 import { router, useNavigation } from 'expo-router';
 import HomeHeader from '../../src/components/HomeHeader';
@@ -179,12 +180,18 @@ export default function Home() {
           <CategoryBar grid oneRow value={cat} onChange={pickCat} sub={sub} onSub={setSub} deal={deal} kind={kind} onImmo={onImmo} onShops={() => router.push('/boutiques')} />
           {!cat && !sub && !deal && !kind && <ReelsStrip user={user} reels={reelsTop} ar={lang === 'ar'} />}
           {!cat && !sub && !deal && !kind && !user?.shop && !shopCardHidden && (
-            <View style={s.shopCard}>
-              <Text style={[s.shopT, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'افتح متجرك' : 'Ouvrez votre boutique'}</Text>
-              <Text style={[s.shopP, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'مجاناً خلال فترة الإطلاق. اجمع إعلاناتك في صفحة واحدة.' : 'Gratuit pendant le lancement. Regroupez vos annonces sur une page à partager.'}</Text>
-              <View style={[s.shopRow, lang === 'ar' && { flexDirection: 'row-reverse' }]}>
-                <Pressable style={s.shopBtn} onPress={() => router.push(user ? '/boutique' : '/connexion')}><Text style={s.shopBtnTxt}>{user ? (lang === 'ar' ? 'افتح متجري' : 'Ouvrir ma boutique') : (lang === 'ar' ? 'إنشاء حساب' : 'Créer un compte')}</Text></Pressable>
+            <View style={[s.shopCard, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+              <View style={s.shopIcon}><Store size={22} color="#F0C36A" strokeWidth={1.8} /></View>
+              <View style={s.shopTxt}>
+                <Text style={[s.shopT, { textAlign: lang === 'ar' ? 'right' : 'left' }]} numberOfLines={1}>
+                  {lang === 'ar' ? 'افتح متجرك ' : 'Ouvrez votre boutique '}
+                  <Text style={s.shopGold}>{lang === 'ar' ? 'مجاناً' : 'gratuit'}</Text>
+                </Text>
+                <Text style={[s.shopP, { textAlign: lang === 'ar' ? 'right' : 'left' }]} numberOfLines={1}>{lang === 'ar' ? '• اجمع إعلاناتك في صفحة واحدة.' : '• Regroupez vos annonces sur une page à partager.'}</Text>
+              </View>
+              <View style={[s.shopRow, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
                 <Pressable hitSlop={8} onPress={() => setShopCardHidden(true)}><Text style={s.shopLater}>{lang === 'ar' ? 'لاحقاً' : 'Plus tard'}</Text></Pressable>
+                <Pressable style={s.shopBtn} onPress={() => router.push(user ? '/boutique' : '/connexion')}><Text style={s.shopBtnTxt}>{user ? (lang === 'ar' ? 'افتح متجري' : 'Ouvrir ma boutique') : (lang === 'ar' ? 'إنشاء حساب' : 'Créer un compte')}</Text></Pressable>
               </View>
             </View>
           )}
@@ -219,12 +226,15 @@ export default function Home() {
 const s = StyleSheet.create({
   stripWrap: { paddingTop: 4, paddingBottom: 4 },
   stripTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginHorizontal: 12, marginBottom: 6 },
-  shopCard: { backgroundColor: colors.primary, borderRadius: 14, padding: 14, marginHorizontal: 8, marginTop: 10 },
-  shopT: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  shopP: { color: '#fff', fontSize: 13, marginTop: 4, opacity: 0.92 },
-  shopRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 },
-  shopBtn: { backgroundColor: '#fff', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
-  shopBtnTxt: { color: colors.primary, fontWeight: '800', fontSize: 14 },
+  shopCard: { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, marginHorizontal: 8, marginTop: 10, alignItems: 'center', gap: 10 },
+  shopIcon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: '#D8B06A', alignItems: 'center', justifyContent: 'center' },
+  shopTxt: { flex: 1 },
+  shopT: { color: '#fff', fontSize: 15, fontWeight: '800' },
+  shopGold: { color: '#F0C36A', fontWeight: '800' },
+  shopP: { color: '#fff', fontSize: 12, marginTop: 2, opacity: 0.9 },
+  shopRow: { alignItems: 'center', gap: 10 },
+  shopBtn: { backgroundColor: '#fff', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 },
+  shopBtnTxt: { color: colors.primary, fontWeight: '800', fontSize: 13 },
   shopLater: { color: '#fff', fontSize: 13, fontWeight: '600' },
   stripRow: { paddingHorizontal: 10, gap: 8 },
   barTrack: { height: 4, marginHorizontal: 16, marginTop: 6, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' },
