@@ -3,7 +3,7 @@
 // Le logo de la boutique = la photo du compte. Le serveur met à jour le nom de boutique sur toutes mes annonces.
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import KeyboardScroll from '../src/components/KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
@@ -14,7 +14,7 @@ import { api, mediaUrl } from '../src/api';
 import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { notify } from '../src/notify';
-import { pickPhotos, preparePhoto } from '../src/photos';
+import { cropPhoto, pickPhotos, preparePhoto } from '../src/photos';
 import { CITY_OPTS, HOOD_OPTS, cityName } from '../src/places';
 import PickSheet from '../src/components/PickSheet';
 import { invalidateAds } from '../src/store';
@@ -176,6 +176,19 @@ export default function Boutique() {
   const [photo, setPhoto] = useState(null);
   const [coverPhoto, setCoverPhoto] = useState(null); // nouvelle couverture choisie
   const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
+  const [logoGone, setLogoGone] = useState(false); // photo de profil supprimée (vide aussi la photo du compte)
+  const [cropSrc, setCropSrc] = useState(null); // photo en cours de cadrage (couverture 16/9)
+  const { width: winW } = useWindowDimensions();
+  const cropStart = useRef({ x: 0, y: 0 });
+  const cropPan = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { cropStart.current = { x: cropSrc?.x || 0, y: cropSrc?.y || 0 }; },
+    onPanResponderMove: (_, g) => setCropSrc((c) => c && ({
+      ...c,
+      x: Math.min(0, Math.max(c.frameW - c.dispW, cropStart.current.x + g.dx)),
+      y: Math.min(0, Math.max(c.frameH - c.dispH, cropStart.current.y + g.dy)),
+    })),
+  });
   const [footerH, setFooterH] = useState(200); // hauteur des boutons du bas : le contenu passe au-dessus
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // 'created' | 'saved'
@@ -259,7 +272,7 @@ export default function Boutique() {
   }
   const renamed = old?.verified && (f.name.trim() !== old.name || f.type !== typeOf(old));
   const link = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
-  const logo = photo?.uri || (user.avatar ? mediaUrl(user.avatar) : null);
+  const logo = photo?.uri || (!logoGone && user.avatar ? mediaUrl(user.avatar) : null);
   const coverUri = coverPhoto?.uri || (!coverGone && user.cover ? mediaUrl(user.cover) : null);
   const waNum = digits(f.wa) || digits(user.phone);
   // Liste de contrôle : ce qui rend la boutique complète ; toucher une ligne fait défiler jusqu'au champ
@@ -299,10 +312,28 @@ export default function Boutique() {
   const askVerify = () => Linking.openURL('https://wa.me/222' + digits(support).slice(-8) + '?text=' + encodeURIComponent(verifyText(old || { name: f.name, city: f.city, hood: f.hood, market: f.market, addr: f.addr, hours: f.hours, wa: f.wa, maps: f.maps })));
 
   async function choose() {
-    try { const [p] = await pickPhotos('library', 1); if (p) setPhoto(p); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+    try { const [p] = await pickPhotos('library', 1); if (p) { setPhoto(p); setLogoGone(false); } } catch (e) { if (e.message === 'permission') notify(t('perm')); }
   }
   async function chooseCover() {
-    try { const [p] = await pickPhotos('library', 1); if (p) { setCoverPhoto(p); setCoverGone(false); } } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+    try { const [p] = await pickPhotos('library', 1); if (p) openCrop(p); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+  }
+  // Cadrage : image centrée dans un cadre 16/9, à faire glisser ensuite
+  function openCrop(p) {
+    const pw = p.width || 1, ph = p.height || 1;
+    const frameW = winW - 32, frameH = Math.round(frameW * 9 / 16);
+    const k = Math.max(frameW / pw, frameH / ph);
+    const dispW = pw * k, dispH = ph * k;
+    setCropSrc({ uri: p.uri, width: pw, height: ph, frameW, frameH, dispW, dispH, x: (frameW - dispW) / 2, y: (frameH - dispH) / 2 });
+  }
+  async function validateCrop() {
+    const c = cropSrc, k = c.dispW / c.width;
+    const originX = Math.max(0, Math.round(-c.x / k)), originY = Math.max(0, Math.round(-c.y / k));
+    const width = Math.min(c.width - originX, Math.round(c.frameW / k)), height = Math.min(c.height - originY, Math.round(c.frameH / k));
+    try {
+      setCoverPhoto(await cropPhoto(c, { originX, originY, width, height }));
+      setCoverGone(false);
+      setCropSrc(null);
+    } catch { notify(t('err')); }
   }
 
   async function save() {
@@ -314,6 +345,7 @@ export default function Boutique() {
     try {
       const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa), delivNote: f.deliv ? f.delivNote : '' } };
       if (photo) body.avatar = await preparePhoto(photo, 400, 0.8);
+      else if (logoGone) body.avatar = '';
       if (coverPhoto) body.cover = await preparePhoto(coverPhoto, 1000, 0.7);
       else if (coverGone) body.cover = '';
       if (team) {
@@ -330,6 +362,7 @@ export default function Boutique() {
       invalidateAds(); // le nom de boutique est recopié sur toutes mes annonces
       if (!old) { created.current = true; AsyncStorage.removeItem(DRAFT_KEY).catch(() => {}); }
       setPhoto(null);
+      setLogoGone(false);
       setCoverPhoto(null);
       setDone(old ? 'saved' : 'created');
     } catch { notify(t('err')); } finally { setBusy(false); }
@@ -479,6 +512,12 @@ export default function Boutique() {
                         style={{ position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
                         <ImagePlus size={14} color="#000" strokeWidth={1.8} />
                       </Pressable>
+                      {logo ? (
+                        <Pressable onPress={() => { setPhoto(null); setLogoGone(true); }} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'حذف الصورة الشخصية' : 'Supprimer la photo de profil'}
+                          style={{ position: 'absolute', top: -2, right: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+                          <Trash2 size={14} color={colors.danger} strokeWidth={1.8} />
+                        </Pressable>
+                      ) : null}
                     </View>
                   </View>
                   <Text style={[{ fontSize: 12, color: colors.muted }, al]}>{lang === 'ar' ? 'الصورة الشخصية تظهر أيضاً في حسابك.' : 'La photo de profil est aussi celle de votre compte.'}</Text>
@@ -581,6 +620,22 @@ export default function Boutique() {
             )}
           </View>
         )}
+      <Modal visible={!!cropSrc} animationType="slide" onRequestClose={() => setCropSrc(null)}>
+        {cropSrc ? (
+          <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 24, paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }}>
+            <Text style={[s.h, { textAlign: 'center' }]}>{lang === 'ar' ? 'ضبط صورة الغلاف' : 'Cadrer la couverture'}</Text>
+            <Text style={{ fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 6 }}>{lang === 'ar' ? 'اسحب الصورة لاختيار الجزء الظاهر.' : "Faites glisser l'image pour choisir la partie visible."}</Text>
+            <View style={{ marginTop: 24, alignItems: 'center' }}>
+              <View {...cropPan.panHandlers} style={{ width: cropSrc.frameW, height: cropSrc.frameH, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#000' }}>
+                <Image source={{ uri: cropSrc.uri }} style={{ position: 'absolute', left: cropSrc.x, top: cropSrc.y, width: cropSrc.dispW, height: cropSrc.dispH }} contentFit="cover" />
+              </View>
+            </View>
+            <View style={{ flex: 1 }} />
+            <Pressable style={s.btn} onPress={validateCrop}><Text style={s.btnTxt}>{lang === 'ar' ? 'تأكيد الاقتطاع' : 'Valider le cadrage'}</Text></Pressable>
+            <Pressable style={s.btnOutline} onPress={() => setCropSrc(null)}><Text style={s.btnOutlineTxt}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
+          </View>
+        ) : null}
+      </Modal>
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
           <View style={s.prevCard}>

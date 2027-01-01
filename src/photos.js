@@ -33,6 +33,13 @@ export async function preparePhoto(p, maxSide = MAX_SIDE, quality = 0.7) {
   return 'data:image/jpeg;base64,' + out.base64;
 }
 
+// Découpe la partie choisie par le commerçant (cadrage de la couverture) → renvoie { uri, width, height }
+export async function cropPhoto(p, box) {
+  const img = await ImageManipulator.manipulate(p.uri).crop(box).renderAsync();
+  const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });
+  return { uri: out.uri, width: out.width, height: out.height };
+}
+
 // Photo d'annonce : allégée puis envoyée → renvoie l'adresse /api/media/ID
 export async function uploadPhoto(p) {
   // photo déjà préparée sur le téléphone (ex. plaque cachée) : envoyée telle quelle
