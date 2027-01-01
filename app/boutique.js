@@ -3,7 +3,7 @@
 // Le logo de la boutique = la photo du compte. Le serveur met à jour le nom de boutique sur toutes mes annonces.
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Linking, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import KeyboardScroll from '../src/components/KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
@@ -424,7 +424,7 @@ export default function Boutique() {
     const dB = DAYS.find((d) => d.id === hm.d2);
     const hrs = (dA && dB ? (dA.id === dB.id ? dayName(dA, lang) : dayName(dA, lang) + ' – ' + dayName(dB, lang)) : '') + ' · ' + ltr(hm.from + ' h – ' + hm.to + ' h');
     return (
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
         <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={[s.wiz, { paddingBottom: footerH + 24 }]} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
@@ -671,7 +671,7 @@ export default function Boutique() {
           <Pressable style={s.prevClose} onPress={() => setPreview(false)}><Text style={s.prevCloseTxt}>{t('previewClose')}</Text></Pressable>
         </View>
       </Modal>
-      </KeyboardAvoidingView>
+      </View>
     );
   }
 
