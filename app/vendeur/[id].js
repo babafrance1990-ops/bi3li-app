@@ -108,7 +108,7 @@ export default function Vendeur() {
   const { id, tab: startTab, reel: reelParam } = useLocalSearchParams();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
-  const { width: winW } = useWindowDimensions(); // largeur de l'écran, pour la couverture et son agrandissement
+  const { width: winW, height: winH } = useWindowDimensions(); // largeur et hauteur de l'écran, pour la couverture et son agrandissement
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const [u, setU] = useState(null);
@@ -456,7 +456,7 @@ export default function Vendeur() {
         <Modal visible={coverOpen} transparent animationType="fade" onRequestClose={() => setCoverOpen(false)}>
           <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'center' }}>
             <ScrollView maximumZoomScale={3} minimumZoomScale={1} centerContent showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
-              {!!coverUrl && <Image source={coverUrl} contentFit="contain" style={{ width: winW, height: winW * 9 / 16 }} />}
+              {!!coverUrl && <Image source={coverUrl} contentFit="contain" style={{ width: winW, height: winH }} />}
             </ScrollView>
             <Pressable onPress={() => setCoverOpen(false)} hitSlop={10} style={{ position: 'absolute', top: 50, right: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={22} color="#fff" />
