@@ -335,7 +335,7 @@ export default function Vendeur() {
             ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
             {me && (
               <Pressable onPress={changeAvatar} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل الصورة الشخصية' : 'Modifier la photo de profil'}
-                style={{ position: 'absolute', top: -4, left: -4, width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ position: 'absolute', bottom: 2, right: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
                 <Camera size={18} color="#000" strokeWidth={1.8} />
               </Pressable>
             )}
