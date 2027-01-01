@@ -150,13 +150,27 @@ export async function uploadVideo(uri, onProgress, fullSec, win) {
 
 // Image d'aperçu du reel (une image prise à la seconde choisie, 480 px, JPEG) → adresse /api/media/ID, ou '' si échec
 export async function makePoster(uri, sec) {
+  // Deux essais : la vidéo peut être lente à s'ouvrir. Chaque échec est noté (étape + erreur) pour le diagnostic.
+  let lastErr = null;
+  for (let essai = 1; essai <= 2; essai++) {
+    try {
+      return await posterOnce(uri, sec, essai);
+    } catch (e) {
+      lastErr = e;
+      await setStep('image : échec essai ' + essai + ' (' + (e?.message || 'erreur') + ')');
+    }
+  }
+  throw lastErr;
+}
+
+async function posterOnce(uri, sec, essai) {
   // Étape notée : si l'image d'aperçu échoue, elle reste affichée à la prochaine ouverture de l'éditeur
-  await setStep('image : lecture');
+  await setStep('image : lecture ' + essai);
   const p = createVideoPlayer(uri);
   try {
     if (p.status !== 'readyToPlay') {
       await new Promise((res, rej) => {
-        const t = setTimeout(() => rej(new Error('timeout')), 15000);
+        const t = setTimeout(() => rej(new Error('timeout')), 30000);
         const sub = p.addListener('statusChange', ({ status }) => {
           if (status === 'readyToPlay') { clearTimeout(t); sub.remove(); res(); }
           else if (status === 'error') { clearTimeout(t); sub.remove(); rej(new Error('err')); }
