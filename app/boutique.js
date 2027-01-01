@@ -65,7 +65,7 @@ const T = {
     stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
     stepDesc1: 'Choisissez le type de votre boutique et son nom.', stepDesc2: 'Où vous trouver, comment vous joindre et quand.',
     stepDesc3: 'Logo, description et livraison : tout est facultatif.', stepDesc4: 'Vérifiez votre boutique avant de la publier.',
-    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique et choisissez la ville.', needStep2: 'Choisissez la ville et écrivez le numéro WhatsApp.',
+    next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique.', needStep2: 'Choisissez la ville et écrivez le numéro WhatsApp.',
     verified: 'Boutique vérifiée', pending: 'Badge « Boutique vérifiée » : en attente de vérification par notre équipe.',
     rename: 'Changer le nom ou le type retire le badge « vérifié » jusqu’à une nouvelle vérification.',
     create: 'Créer ma boutique', save: 'Enregistrer', created: 'Votre boutique est en ligne !', saved: 'Boutique enregistrée',
@@ -101,7 +101,7 @@ const T = {
     stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
     stepDesc1: 'اختر نوع متجرك واسمه.', stepDesc2: 'أين تجدك، وكيف تتواصل معك، ومتى.',
     stepDesc3: 'الشعار والوصف والتوصيل: كل شيء اختياري.', stepDesc4: 'راجع متجرك قبل نشره.',
-    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر واختر المدينة.', needStep2: 'اختر المدينة واكتب رقم واتساب.',
+    next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر.', needStep2: 'اختر المدينة واكتب رقم واتساب.',
     verified: 'متجر موثّق', pending: 'شارة «متجر موثّق»: في انتظار تحقق فريقنا.',
     rename: 'تغيير الاسم أو النوع يزيل شارة «موثّق» حتى يتحقق فريقنا من جديد.',
     create: 'أنشئ متجري', save: 'حفظ', created: 'متجرك على الإنترنت الآن!', saved: 'تم حفظ المتجر',
@@ -401,7 +401,7 @@ export default function Boutique() {
                   })}
                 </View>
                 <Text style={[s.label, al]}>{t('name')}</Text>
-                <TextInput returnKeyType="done" style={[s.input, al]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
+                <TextInput returnKeyType="done" style={[s.input, al, warn && step === 1 && !f.name.trim() && s.inputErr]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
               </>
             )}
 
@@ -769,7 +769,8 @@ const s = StyleSheet.create({
   label: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 10 },
   sec: { fontSize: 17, fontWeight: '800', color: colors.primaryDark, marginTop: 22, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border },
   help: { fontSize: 13, color: colors.muted },
-  warn: { fontSize: 13, color: '#8A5A00' },
+  warn: { fontSize: 14, fontWeight: '700', color: '#9A3412', marginBottom: 8 },
+  inputErr: { borderColor: '#9A3412', borderWidth: 2 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 13, fontSize: 16, backgroundColor: colors.white, color: colors.text },
   pair: { gap: 10 },
   half: { flex: 1, gap: 4 },
