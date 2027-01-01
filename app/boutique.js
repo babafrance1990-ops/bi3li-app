@@ -467,12 +467,23 @@ export default function Boutique() {
 
             {step === 2 && (
               <>
-                <Text style={[s.label, al]}>{t('city')} *</Text>
-                <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'} onPick={(c) => set({ city: c })} />
                 <Text style={[s.label, al]}>{t('wa')} *</Text>
                 <View style={[s.waRow, { flexDirection: 'row' }]}>
                   <View style={s.waPrefix}><Text style={s.waPrefixTxt}>+222</Text></View>
                   <TextInput style={[s.input, { flex: 1, textAlign: 'left', writingDirection: 'ltr' }]} value={f.wa} onChangeText={(v) => set({ wa: digits(v).slice(0, 8) })} placeholder="37 26 46 46" placeholderTextColor={colors.muted} keyboardType="phone-pad" />
+                </View>
+                {/* Ville et quartier (مقاطعة) côte à côte ; le quartier n'existe que pour Nouakchott */}
+                <View style={[s.pair, row]}>
+                  <View style={s.half}>
+                    <Text style={[s.label, al]}>{t('city')} *</Text>
+                    <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'} onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
+                  </View>
+                  {f.city === 'Nouakchott' && (
+                    <View style={s.half}>
+                      <Text style={[s.label, al]}>{t('hoodNkc')}</Text>
+                      <PickSheet value={f.hood} options={HOOD_OPTS} placeholder={t('hoodPh')} title={t('hoodNkc')} rtl={rtl} ar={lang === 'ar'} onPick={(h) => set({ hood: h })} />
+                    </View>
+                  )}
                 </View>
                 <Text style={[s.label, al]}>{t('addr')}</Text>
                 <TextInput returnKeyType="done" style={[s.input, al]} value={f.addr} onChangeText={(v) => set({ addr: v })} placeholder={t('addrPh')} placeholderTextColor={colors.muted} maxLength={160} />
