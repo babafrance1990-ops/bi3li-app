@@ -70,7 +70,7 @@ const T = {
     deliv: 'Nous livrons', delivNote: 'Conditions de livraison', delivPh: 'Ex. : Gratuite à Tevragh Zeina, 200 MRU ailleurs',
     delivHelp: 'Les acheteurs verront « Livraison » sur la page de votre boutique.',
     typeT: 'Type de boutique', typeHelp: 'Choisissez le type qui vous décrit. La vérification est facultative : elle ajoute un badge de confiance.',
-    stepOf: 'Étape {n} sur 4', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
+    stepOf: 'Étape {n} sur 3', stepT1: 'Type et nom', stepT2: 'Contact et horaires', stepT3: 'Présentation', stepT4: 'Aperçu et publication',
     stepDesc1: 'Choisissez le type de votre boutique et son nom.', stepDesc2: 'Où vous trouver, comment vous joindre et quand.',
     stepDesc3: 'Logo, description et livraison : tout est facultatif.', stepDesc4: 'Vérifiez votre boutique avant de la publier.',
     next: 'Suivant', back: 'Précédent', needStep1: 'Écrivez le nom de la boutique.', needStep2: 'Choisissez la ville et écrivez le numéro WhatsApp.',
@@ -107,7 +107,7 @@ const T = {
     deliv: 'نوفر التوصيل', delivNote: 'شروط التوصيل', delivPh: 'مثال: مجاني في تفرغ زينة، 200 أوقية في غيرها',
     delivHelp: 'سيرى الزبائن «التوصيل» في صفحة متجرك.',
     typeT: 'نوع المتجر', typeHelp: 'اختر النوع الذي يناسبك. التحقق اختياري: يضيف شارة ثقة.',
-    stepOf: 'الخطوة {n} من 4', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
+    stepOf: 'الخطوة {n} من 3', stepT1: 'النوع والاسم', stepT2: 'التواصل والمواعيد', stepT3: 'التقديم', stepT4: 'المعاينة والنشر',
     stepDesc1: 'اختر نوع متجرك واسمه.', stepDesc2: 'أين تجدك، وكيف تتواصل معك، ومتى.',
     stepDesc3: 'الشعار والوصف والتوصيل: كل شيء اختياري.', stepDesc4: 'راجع متجرك قبل نشره.',
     next: 'التالي', back: 'السابق', needStep1: 'اكتب اسم المتجر.', needStep2: 'اختر المدينة واكتب رقم واتساب.',
@@ -429,7 +429,7 @@ export default function Boutique() {
         <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={[s.wiz, { paddingBottom: footerH + 24 }]} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
-              {[1, 2, 3, 4].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
+              {[1, 2, 3].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
             </View>
             <Text style={[s.stepLbl, al]}>{t('stepOf').replace('{n}', step)}</Text>
             <Text style={[s.stepTitle, al]}>{t('stepT' + step)}</Text>
@@ -534,29 +534,11 @@ export default function Boutique() {
               </>
             )}
 
-            {step === 4 && (
-              <View style={s.wizCard}>
-                <View style={{ marginBottom: 44 }}>
-                  {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : <View style={[s.prevCover, { backgroundColor: '#EEF5F0' }]} />}
-                  <View style={[{ position: 'absolute', bottom: -38 }, rtl ? { right: 12 } : { left: 12 }]}>
-                    {logo ? <Image source={logo} style={s.profileOver} contentFit="cover" /> : <View style={[s.profileOver, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
-                  </View>
-                </View>
-                <Text style={[s.h, al]}>{f.name || '—'}</Text>
-                <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
-                <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang) || '—'}</Text>
-                {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
-                <Text style={[s.p, al]}>{t('previewHours')} : {hrs}</Text>
-                <Text style={[s.p, al]}>{t('previewWa')} : {ltr('+222 ' + waNum)}</Text>
-                {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
-                {!!f.desc && <Text style={[s.p, al]} numberOfLines={3}>{f.desc}</Text>}
-              </View>
-            )}
-            {step === 4 && old && (<>
+            {step === 3 && old && (<>
       {old && (old.verified
         ? <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />
         : <IconText icon={Clock} rtl={rtl} size={15} box={s.badge} style={s.badge} text={t('pending')} />)}
-      {on(4) && (
+      {on(3) && (
       <View style={s.progress}>
         <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
         <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
@@ -583,7 +565,6 @@ export default function Boutique() {
           <Pressable style={s.btn} onPress={() => (team ? router.push({ pathname: '/admin/publish', params: { phone: user.phone, name: user.name } }) : router.navigate('/(tabs)/deposer'))}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
         </View>
       )}
-      {on(4) && <Pressable style={s.btnOutline} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>}
       {old && (
         <>
           <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
@@ -605,12 +586,17 @@ export default function Boutique() {
             {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
             <View style={[s.stepRow, row]}>
               {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
-              {step < 4 ? (
+              {step < 3 ? (
                 <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn]} onPress={() => go(step + 1)}><Text style={s.btnTxt}>{t('next')}</Text></Pressable>
-              ) : !old && (
-                <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
-                  {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Store} rtl={rtl} center size={18} style={s.btnTxt} text={t('create')} />}
-                </Pressable>
+              ) : (
+                <>
+                  <Pressable style={[s.btnOutline, { marginTop: 0 }, s.stepBtn]} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>
+                  {!old && (
+                    <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+                      {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Store} rtl={rtl} center size={18} style={s.btnTxt} text={t('create')} />}
+                    </Pressable>
+                  )}
+                </>
               )}
             </View>
             {old && (
