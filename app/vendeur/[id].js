@@ -264,6 +264,20 @@ export default function Vendeur() {
       notify(lang === 'ar' ? 'تعذّر تحديث صورة الغلاف.' : 'Impossible de changer la couverture.');
     } finally { setCoverBusy(false); }
   }
+  // Le propriétaire choisit une nouvelle photo de profil (même réglage que la boutique : 400 px)
+  async function changeAvatar() {
+    try {
+      const [p] = await pickPhotos('library', 1);
+      if (!p) return;
+      const data = await preparePhoto(p, 400, 0.8);
+      await api.updateMe({ avatar: data });
+      const r = await api.user(id);
+      setU(r.user);
+      notify(lang === 'ar' ? 'تم تحديث الصورة الشخصية.' : 'Photo de profil mise à jour.');
+    } catch {
+      notify(lang === 'ar' ? 'تعذّر تحديث الصورة الشخصية.' : 'Impossible de changer la photo de profil.');
+    }
+  }
   const header = (
     <View style={{ paddingHorizontal: 5, paddingBottom: 5, paddingTop: insets.top + 5 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
@@ -287,7 +301,7 @@ export default function Vendeur() {
           {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
           {me && (
             <Pressable onPress={changeCover} disabled={coverBusy} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل صورة الغلاف' : 'Modifier la couverture'}
-              style={{ position: 'absolute', bottom: 8, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ position: 'absolute', bottom: 8, left: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
               {coverBusy ? <ActivityIndicator size="small" color="#000" /> : <Camera size={20} color="#000" strokeWidth={1.8} />}
             </Pressable>
           )}
@@ -310,13 +324,20 @@ export default function Vendeur() {
       </View>
       <View style={{ padding: 12, gap: 8, marginTop: 78 }}>
         {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
-        {/* La photo reste à gauche (même sens dans les deux langues) pour laisser la caméra de la couverture à droite */}
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-          {u.avatar ? (
-            <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
-              <Image source={mediaUrl(u.avatar)} style={[s.avatar, { borderWidth: 3, borderColor: '#fff' }]} />
-            </Pressable>
-          ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
+        <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
+          <View style={{ width: 84, height: 84 }}>
+            {u.avatar ? (
+              <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
+                <Image source={mediaUrl(u.avatar)} style={[s.avatar, { borderWidth: 3, borderColor: '#fff' }]} />
+              </Pressable>
+            ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
+            {me && (
+              <Pressable onPress={changeAvatar} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل الصورة الشخصية' : 'Modifier la photo de profil'}
+                style={{ position: 'absolute', top: -4, left: -4, width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+                <Camera size={18} color="#000" strokeWidth={1.8} />
+              </Pressable>
+            )}
+          </View>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={[row, { alignItems: 'center', gap: 6 }]}>
               {shop ? <IconText icon={Store} rtl={rtl} size={17} style={s.name} text={name} /> : <Text style={[s.name, al]}>{name}</Text>}
