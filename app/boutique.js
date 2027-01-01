@@ -604,20 +604,8 @@ export default function Boutique() {
         ))}
       </View>
       )}
-      {old && link && (
-        <Pressable style={[s.btn, { backgroundColor: colors.whatsapp, marginTop: 4 }]} onPress={shareWa}>
-          <WaLabel style={s.btnTxt}>{t('share')}</WaLabel>
-        </Pressable>
-      )}
       {!team && old && !old.verified && !!digits(support) && (
         <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
-      )}
-      {old && (
-        <View style={s.adsBox}>
-          <Text style={[s.label, al]}>{t('adsT')}</Text>
-          {!team && <Pressable style={s.btnLight} onPress={() => router.push('/mes-annonces')}><Text style={s.btnLightTxt}>{t('myAds')}</Text></Pressable>}
-          <Pressable style={s.btn} onPress={() => (team ? router.push({ pathname: '/admin/publish', params: { phone: user.phone, name: user.name } }) : router.navigate('/(tabs)/deposer'))}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
-        </View>
       )}
       {old && (
         <>
