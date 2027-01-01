@@ -287,7 +287,7 @@ export default function Vendeur() {
           {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
           {me && (
             <Pressable onPress={changeCover} disabled={coverBusy} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل صورة الغلاف' : 'Modifier la couverture'}
-              style={{ position: 'absolute', top: 66, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ position: 'absolute', bottom: 8, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
               {coverBusy ? <ActivityIndicator size="small" color="#000" /> : <Camera size={20} color="#000" strokeWidth={1.8} />}
             </Pressable>
           )}
@@ -310,7 +310,8 @@ export default function Vendeur() {
       </View>
       <View style={{ padding: 12, gap: 8, marginTop: 78 }}>
         {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
-        <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
+        {/* La photo reste à gauche (même sens dans les deux langues) pour laisser la caméra de la couverture à droite */}
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
           {u.avatar ? (
             <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
               <Image source={mediaUrl(u.avatar)} style={[s.avatar, { borderWidth: 3, borderColor: '#fff' }]} />
