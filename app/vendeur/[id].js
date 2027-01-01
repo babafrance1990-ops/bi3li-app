@@ -238,14 +238,14 @@ export default function Vendeur() {
   const mapsOk = /^https:\/\/\S*(google\.[a-z.]+|goo\.gl)\S*$/i.test(String(shop?.maps || '').trim());
   const shown = allRev ? reviews : reviews.slice(0, 3);
 
-  // Couverture de la boutique (champ shop.cover) ; sans couverture, la zone reste blanche
-  const coverUrl = shop?.cover ? mediaUrl(shop.cover) : null;
+  // Couverture de la boutique (champ cover du vendeur) ; sans couverture, la page reste comme avant
+  const coverUrl = u.cover ? mediaUrl(u.cover) : null;
   const header = (
     <View style={{ padding: 5 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
       <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#e3ded2' }}>
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
-        {!!coverUrl && <Image source={coverUrl} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />}
+        {!!coverUrl && <Image source={coverUrl} contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />}
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
@@ -266,7 +266,7 @@ export default function Vendeur() {
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
           {u.avatar ? (
             <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
-              <Image source={mediaUrl(u.avatar)} style={s.avatar} />
+              <Image source={mediaUrl(u.avatar)} style={[s.avatar, coverUrl && { borderWidth: 3, borderColor: '#fff' }]} />
             </Pressable>
           ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
