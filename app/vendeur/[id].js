@@ -308,10 +308,11 @@ export default function Vendeur() {
             </Pressable>
           )}
         </View>
-        {!!shareLink && (
+      </View>
+      {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
-            style={{ position: 'absolute', top: insets.top + 10, ...(rtl ? { right: 56 } : { right: 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', zIndex: 5, elevation: 5, top: insets.top + 10, ...(rtl ? { right: 56 } : { right: 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M14 5l7 6.5-7 6.5v-4c-5 0-8.5 1.5-11 5.5 1-6 4.5-10 11-10.5z" />
             </Svg>
@@ -319,11 +320,10 @@ export default function Vendeur() {
         )}
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
-            style={{ position: 'absolute', top: insets.top + 10, ...(rtl ? { right: shareLink ? 108 : 56 } : { right: shareLink ? 66 : 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', zIndex: 5, elevation: 5, top: insets.top + 10, ...(rtl ? { right: shareLink ? 108 : 56 } : { right: shareLink ? 66 : 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Bell size={24} color={u.followNotify ? '#0B6B3A' : '#000'} fill={u.followNotify ? '#0B6B3A' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
-      </View>
       <View style={{ padding: 12, gap: 8, marginTop: COVER_H - 42 }}>
         {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
         <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
