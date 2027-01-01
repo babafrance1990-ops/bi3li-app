@@ -2,7 +2,9 @@
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import BackButton from '../../src/components/BackButton';
+import HomeButton from '../../src/components/HomeButton';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -105,6 +107,7 @@ export default function Vendeur() {
   const bottomInset = useSafeAreaInsets().bottom; // fin de liste au-dessus des boutons du téléphone
   const { id, tab: startTab, reel: reelParam } = useLocalSearchParams();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const { lang, rtl } = useLang();
   const t = (k, v = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace('{' + a + '}', b), T[lang][k] ?? k);
   const [u, setU] = useState(null);
@@ -261,11 +264,23 @@ export default function Vendeur() {
     } finally { setCoverBusy(false); }
   }
   const header = (
-    <View style={{ padding: 5 }}>
+    <View style={{ paddingHorizontal: 5, paddingBottom: 5, paddingTop: insets.top + 5 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
       <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#e3ded2' }}>
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }}>
+          {/* Sans couverture : dégradé vert Bi3li à la place */}
+          {!coverUrl && (
+            <Svg width={winW} height={120} style={{ position: 'absolute', top: 0, left: 0 }}>
+              <Defs><LinearGradient id="coverGrad" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#2E6B40" /><Stop offset="0.55" stopColor="#0B6B3A" /><Stop offset="1" stopColor="#C9A24B" /></LinearGradient></Defs>
+              <Rect x="0" y="0" width={winW} height={120} fill="url(#coverGrad)" />
+            </Svg>
+          )}
+          {/* Accueil et retour par-dessus la couverture */}
+          <View style={{ position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <BackButton small />
+            <HomeButton />
+          </View>
           {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
           {me && (
             <Pressable onPress={changeCover} disabled={coverBusy} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل صورة الغلاف' : 'Modifier la couverture'}
@@ -290,12 +305,12 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: coverUrl ? 78 : 74 }}>
-        {/* Avec couverture : le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
-        <View style={[row, { gap: 10, alignItems: coverUrl ? 'flex-end' : 'center' }]}>
+      <View style={{ padding: 12, gap: 8, marginTop: 78 }}>
+        {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
+        <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
           {u.avatar ? (
             <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
-              <Image source={mediaUrl(u.avatar)} style={[s.avatar, coverUrl && { borderWidth: 3, borderColor: '#fff' }]} />
+              <Image source={mediaUrl(u.avatar)} style={[s.avatar, { borderWidth: 3, borderColor: '#fff' }]} />
             </Pressable>
           ) : <View style={[s.avatar, s.avatarEmpty]}><Text style={s.initial}>{(name || '?').trim().charAt(0).toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
@@ -479,7 +494,7 @@ export default function Vendeur() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerShown: false }} />
       <FlatList windowSize={5} removeClippedSubviews initialNumToRender={8} maxToRenderPerBatch={8}
         data={tab === 'ads' ? (ads || []) : (reels || [])}
         key={tab}
