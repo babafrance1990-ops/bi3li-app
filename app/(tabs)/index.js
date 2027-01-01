@@ -183,7 +183,7 @@ export default function Home() {
               <Text style={[s.shopT, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'افتح متجرك' : 'Ouvrez votre boutique'}</Text>
               <Text style={[s.shopP, { textAlign: lang === 'ar' ? 'right' : 'left' }]}>{lang === 'ar' ? 'مجاناً خلال فترة الإطلاق. اجمع إعلاناتك في صفحة واحدة.' : 'Gratuit pendant le lancement. Regroupez vos annonces sur une page à partager.'}</Text>
               <View style={[s.shopRow, lang === 'ar' && { flexDirection: 'row-reverse' }]}>
-                <Pressable style={s.shopBtn} onPress={() => router.push('/boutique')}><Text style={s.shopBtnTxt}>{lang === 'ar' ? 'افتح متجري' : 'Ouvrir ma boutique'}</Text></Pressable>
+                <Pressable style={s.shopBtn} onPress={() => router.push(user ? '/boutique' : '/connexion')}><Text style={s.shopBtnTxt}>{user ? (lang === 'ar' ? 'افتح متجري' : 'Ouvrir ma boutique') : (lang === 'ar' ? 'إنشاء حساب' : 'Créer un compte')}</Text></Pressable>
                 <Pressable hitSlop={8} onPress={() => setShopCardHidden(true)}><Text style={s.shopLater}>{lang === 'ar' ? 'لاحقاً' : 'Plus tard'}</Text></Pressable>
               </View>
             </View>
