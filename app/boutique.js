@@ -178,6 +178,7 @@ export default function Boutique() {
   const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
   const [logoGone, setLogoGone] = useState(false); // photo de profil supprimée (vide aussi la photo du compte)
   const [typesOpen, setTypesOpen] = useState(false); // fenêtre « tous les types » (étape 1)
+  const [groupOpen, setGroupOpen] = useState(false); // choix تاجر / تاجرة / فرد sous « بائع عبر الإنترنت »
   const [cropSrc, setCropSrc] = useState(null); // photo en cours de cadrage (couverture 16/9)
   const { width: winW } = useWindowDimensions();
   const cropStart = useRef({ x: 0, y: 0 });
@@ -244,8 +245,13 @@ export default function Boutique() {
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const al = rtl ? { textAlign: 'right', writingDirection: 'rtl' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
-  // Étape 1 : 6 types visibles ; si le type choisi est plus loin, son nom apparaît sur le bouton
-  const hiddenType = f.type && !SHOP_TYPES.slice(0, 6).some((x) => x.v === f.type) ? SHOP_TYPES.find((x) => x.v === f.type) : null;
+  // Étape 1 : 6 cartes visibles ; تاجر, تاجرة et فرد sont regroupés sous « بائع عبر الإنترنت » (même type enregistré)
+  const GROUP_TYPES = ['trader', 'traderf', 'particulier'];
+  const isGroup = (v) => GROUP_TYPES.includes(v);
+  const VISIBLE = ['bourse', 'agency', 'shop', 'group', 'phone', 'appliance'];
+  // si le type choisi est plus loin, son nom apparaît sur le bouton
+  const hiddenType = f.type && !isGroup(f.type) && !VISIBLE.includes(f.type) ? SHOP_TYPES.find((x) => x.v === f.type) : null;
+  const groupSel = SHOP_TYPES.find((x) => x.v === f.type && isGroup(x.v));
   const typeCard = (x, onPick) => {
     const sel = f.type === x.v;
     const Ico = TYPE_ICON[x.v] || Store;
@@ -258,6 +264,13 @@ export default function Boutique() {
       </Pressable>
     );
   };
+  const groupCard = (onOpen) => (
+    <Pressable key="group" onPress={onOpen} style={[s.typeCard, groupSel && s.typeCardOn]} accessibilityRole="button">
+      <View style={[s.typeIco, groupSel && s.typeIcoOn]}><Store size={26} color={groupSel ? '#fff' : colors.primaryDark} strokeWidth={1.8} /></View>
+      <Text style={[s.typeCardTxt, groupSel && s.typeCardTxtOn]}>{lang === 'ar' ? 'بائع عبر الإنترنت' : 'Vendeur en ligne'}</Text>
+      {groupSel ? <Text style={s.groupSub}>{lang === 'ar' ? groupSel.ar : groupSel.fr}</Text> : null}
+    </Pressable>
+  );
   const at = (k) => ({ onLayout: (e) => { pos.current[k] = e.nativeEvent.layout.y; } });
 
   if (team && !tgt) return <View style={[s.wrap, { alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
@@ -455,10 +468,10 @@ export default function Boutique() {
             {step === 1 && (
               <>
                 <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
-                  {SHOP_TYPES.slice(0, 6).map((x) => typeCard(x))}
+                  {VISIBLE.map((v) => (v === 'group' ? groupCard(() => setGroupOpen(true)) : typeCard(SHOP_TYPES.find((x) => x.v === v))))}
                 </View>
                 <Pressable onPress={() => setTypesOpen(true)} style={s.moreBtn} accessibilityRole="button">
-                  <Text style={s.moreBtnTxt}>{hiddenType ? (lang === 'ar' ? hiddenType.ar : hiddenType.fr) : (lang === 'ar' ? 'عرض كل الأنواع (12)' : 'Voir tous les types (12)')} ›</Text>
+                  <Text style={s.moreBtnTxt}>{hiddenType ? (lang === 'ar' ? hiddenType.ar : hiddenType.fr) : (lang === 'ar' ? 'عرض كل الأنواع (10)' : 'Voir tous les types (10)')} ›</Text>
                 </Pressable>
                 <Text style={[s.label, al]}>{t('name')}</Text>
                 <TextInput returnKeyType="done" style={[s.input, al, warn && step === 1 && !f.name.trim() && s.inputErr]} value={f.name} onChangeText={(v) => set({ name: v })} maxLength={60} />
@@ -631,9 +644,26 @@ export default function Boutique() {
           <Text style={[s.sheetT, al]}>{lang === 'ar' ? 'كل أنواع المتاجر' : 'Tous les types de boutiques'}</Text>
           <ScrollView>
             <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
-              {SHOP_TYPES.map((x) => typeCard(x, () => setTypesOpen(false)))}
+              {SHOP_TYPES.flatMap((x) => (isGroup(x.v)
+                ? (x.v === 'trader' ? [groupCard(() => { setTypesOpen(false); setTimeout(() => setGroupOpen(true), 350); })] : [])
+                : [typeCard(x, () => setTypesOpen(false))]))}
             </View>
           </ScrollView>
+        </View>
+      </Modal>
+      <Modal visible={groupOpen} transparent animationType="slide" onRequestClose={() => setGroupOpen(false)}>
+        <Pressable style={s.sheetBg} onPress={() => setGroupOpen(false)} />
+        <View style={[s.sheet, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={s.grab} />
+          <Text style={[s.sheetT, al]}>{lang === 'ar' ? 'بائع عبر الإنترنت' : 'Vendeur en ligne'}</Text>
+          {SHOP_TYPES.filter((x) => isGroup(x.v)).map((x) => {
+            const sel = f.type === x.v;
+            return (
+              <Pressable key={x.v} onPress={() => { set({ type: x.v }); setGroupOpen(false); }} style={[s.rowOpt, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
+                <Text style={[s.rowOptTxt, sel && s.typeCardTxtOn, al]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       </Modal>
       <Modal visible={!!cropSrc} animationType="slide" onRequestClose={() => setCropSrc(null)}>
@@ -737,6 +767,9 @@ const s = StyleSheet.create({
   typeIcoOn: { backgroundColor: colors.primary },
   typeCardTxt: { fontSize: 15, fontWeight: '700', color: colors.text, textAlign: 'center' },
   typeCardTxtOn: { color: colors.primaryDark },
+  groupSub: { fontSize: 12, color: colors.primaryDark, textAlign: 'center' },
+  rowOpt: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, paddingVertical: 14, paddingHorizontal: 14, marginBottom: 8, backgroundColor: colors.white },
+  rowOptTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
   stepHead: { gap: 4, marginTop: 4, marginBottom: 6 },
   segRow: { gap: 6 },
   seg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
