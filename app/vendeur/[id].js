@@ -292,7 +292,7 @@ export default function Vendeur() {
             </Svg>
           )}
           {/* Accueil et retour par-dessus la couverture */}
-          <View style={{ position: 'absolute', top: 8, ...(rtl ? { right: 8 } : { left: 8 }), zIndex: 2, elevation: 2, flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
+          <View style={rtl ? { position: 'absolute', top: 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <BackButton small style={{ borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.12)', shadowOpacity: 0.14, elevation: 2 }} />
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
               <HomeButton />
@@ -309,7 +309,7 @@ export default function Vendeur() {
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
-            style={{ position: 'absolute', top: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', top: 10, ...(rtl ? { left: 60 } : { right: 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M14 5l7 6.5-7 6.5v-4c-5 0-8.5 1.5-11 5.5 1-6 4.5-10 11-10.5z" />
             </Svg>
@@ -317,7 +317,7 @@ export default function Vendeur() {
         )}
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
-            style={{ position: 'absolute', top: 10, right: shareLink ? 66 : 10, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', top: 10, ...(rtl ? { left: shareLink ? 116 : 60 } : { right: shareLink ? 66 : 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Bell size={24} color={u.followNotify ? '#0B6B3A' : '#000'} fill={u.followNotify ? '#0B6B3A' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
