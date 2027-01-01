@@ -376,14 +376,14 @@ export default function Boutique() {
   const dayBad = dayIdx(hm.d2) < dayIdx(hm.d1);
 
   // Création : assistant en 4 écrans, sans défilement, avec le minimum de champs à chaque étape
-  if (cr) {
+  if (cr || old) {
     const typeName = (v) => (lang === 'ar' ? typeInfo(v).ar : typeInfo(v).fr);
     const dA = DAYS.find((d) => d.id === hm.d1);
     const dB = DAYS.find((d) => d.id === hm.d2);
     const hrs = (dA && dB ? (dA.id === dB.id ? dayName(dA, lang) : dayName(dA, lang) + ' – ' + dayName(dB, lang)) : '') + ' · ' + ltr(hm.from + ' h – ' + hm.to + ' h');
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
-        <Stack.Screen options={{ title: team ? tn('teamT') : t('createT') }} />
+        <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
         <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={s.wiz} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
@@ -481,6 +481,45 @@ export default function Boutique() {
                 {!!f.desc && <Text style={[s.p, al]} numberOfLines={3}>{f.desc}</Text>}
               </View>
             )}
+            {step === 4 && old && (<>
+      {old && (old.verified
+        ? <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />
+        : <IconText icon={Clock} rtl={rtl} size={15} box={s.badge} style={s.badge} text={t('pending')} />)}
+      {on(4) && (
+      <View style={s.progress}>
+        <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
+        <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
+        {checks.map((c) => (
+          <Pressable key={c.key} onPress={() => goTo(c.key)} style={[s.progRow, row]}>
+            <Ionicons name={c.ok ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={c.ok ? colors.primary : colors.muted} />
+            <Text style={[s.progItem, al]}>{lang === 'ar' ? c.ar : c.fr}</Text>
+          </Pressable>
+        ))}
+      </View>
+      )}
+      {old && link && (
+        <Pressable style={[s.btn, { backgroundColor: colors.whatsapp, marginTop: 4 }]} onPress={shareWa}>
+          <WaLabel style={s.btnTxt}>{t('share')}</WaLabel>
+        </Pressable>
+      )}
+      {!team && old && !old.verified && !!digits(support) && (
+        <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
+      )}
+      {old && (
+        <View style={s.adsBox}>
+          <Text style={[s.label, al]}>{t('adsT')}</Text>
+          {!team && <Pressable style={s.btnLight} onPress={() => router.push('/mes-annonces')}><Text style={s.btnLightTxt}>{t('myAds')}</Text></Pressable>}
+          <Pressable style={s.btn} onPress={() => (team ? router.push({ pathname: '/admin/publish', params: { phone: user.phone, name: user.name } }) : router.navigate('/(tabs)/deposer'))}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
+        </View>
+      )}
+      {on(4) && <Pressable style={s.btnOutline} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>}
+      {old && (
+        <>
+          <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
+          <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{team ? t('delShop') : t('close')}</Text></Pressable>
+        </>
+      )}
+            </>)}
           </View>
         </KeyboardScroll>
 
@@ -495,14 +534,49 @@ export default function Boutique() {
               {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
               {step < 4 ? (
                 <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn]} onPress={() => go(step + 1)}><Text style={s.btnTxt}>{t('next')}</Text></Pressable>
-              ) : (
+              ) : !old && (
                 <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
                   {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Store} rtl={rtl} center size={18} style={s.btnTxt} text={t('create')} />}
                 </Pressable>
               )}
             </View>
+            {old && (
+              <Pressable style={[s.btn, { marginTop: 8 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+                {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('save')}</Text>}
+              </Pressable>
+            )}
           </View>
         )}
+      <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
+        <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
+          <View style={s.prevCard}>
+            {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
+            <Text style={[s.h, al]}>{f.name || '—'}</Text>
+            {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}{f.hood ? ' · ' + f.hood : ''}</Text>}
+            {!!f.market && <Text style={[s.p, al]}>{t('previewMarket')} : {f.market}</Text>}
+            {!!f.desc && <Text style={[s.p, al]}>{f.desc}</Text>}
+            {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
+            {!!f.hours && <Text style={[s.p, al]}>{t('previewHours')} : {f.hours}</Text>}
+            <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
+            {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
+            {old?.verified && <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />}
+            {!!waNum && (
+              <Pressable style={[s.prevBtn, { backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + waNum)}>
+                <WaLabel style={s.prevBtnTxt}>{t('contactWa')}</WaLabel>
+              </Pressable>
+            )}
+            {mapsOk(f.maps) && (
+              <Pressable style={[s.prevBtn, s.btnLight]} onPress={() => Linking.openURL(f.maps.trim())}>
+                <IconText icon={Map} rtl={rtl} center size={17} style={[s.btnLightTxt, { marginTop: 0 }]} text={t('mapsBtn')} />
+              </Pressable>
+            )}
+          </View>
+        </ScrollView>
+        {/* Bouton en bas : hors de la zone de l'encoche et de la caméra */}
+        <View style={[s.prevFoot, { paddingBottom: insets.bottom + 12 }]}>
+          <Pressable style={s.prevClose} onPress={() => setPreview(false)}><Text style={s.prevCloseTxt}>{t('previewClose')}</Text></Pressable>
+        </View>
+      </Modal>
       </KeyboardAvoidingView>
     );
   }
@@ -530,31 +604,8 @@ export default function Boutique() {
           <IconText icon={Gift} rtl={rtl} size={17} style={s.free} text={t('free')} />
         </View>
       )}
-      {old && (old.verified
-        ? <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />
-        : <IconText icon={Clock} rtl={rtl} size={15} box={s.badge} style={s.badge} text={t('pending')} />)}
 
-      {on(4) && (
-      <View style={s.progress}>
-        <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
-        <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
-        {checks.map((c) => (
-          <Pressable key={c.key} onPress={() => goTo(c.key)} style={[s.progRow, row]}>
-            <Ionicons name={c.ok ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={c.ok ? colors.primary : colors.muted} />
-            <Text style={[s.progItem, al]}>{lang === 'ar' ? c.ar : c.fr}</Text>
-          </Pressable>
-        ))}
-      </View>
-      )}
 
-      {old && link && (
-        <Pressable style={[s.btn, { backgroundColor: colors.whatsapp, marginTop: 4 }]} onPress={shareWa}>
-          <WaLabel style={s.btnTxt}>{t('share')}</WaLabel>
-        </Pressable>
-      )}
-      {!team && old && !old.verified && !!digits(support) && (
-        <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
-      )}
 
       {on(1) && (<>
       <Text style={[s.label, al]}>{t('typeT')}</Text>
@@ -701,53 +752,9 @@ export default function Boutique() {
       )}
       </>)}
 
-      {old && (
-        <View style={s.adsBox}>
-          <Text style={[s.label, al]}>{t('adsT')}</Text>
-          {!team && <Pressable style={s.btnLight} onPress={() => router.push('/mes-annonces')}><Text style={s.btnLightTxt}>{t('myAds')}</Text></Pressable>}
-          <Pressable style={s.btn} onPress={() => (team ? router.push({ pathname: '/admin/publish', params: { phone: user.phone, name: user.name } }) : router.navigate('/(tabs)/deposer'))}><Text style={s.btnTxt}>{t('addAd')}</Text></Pressable>
-        </View>
-      )}
 
-      {on(4) && <Pressable style={s.btnOutline} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>}
 
-      {old && (
-        <>
-          <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
-          <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{team ? t('delShop') : t('close')}</Text></Pressable>
-        </>
-      )}
 
-      <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
-        <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
-          <View style={s.prevCard}>
-            {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
-            <Text style={[s.h, al]}>{f.name || '—'}</Text>
-            {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}{f.hood ? ' · ' + f.hood : ''}</Text>}
-            {!!f.market && <Text style={[s.p, al]}>{t('previewMarket')} : {f.market}</Text>}
-            {!!f.desc && <Text style={[s.p, al]}>{f.desc}</Text>}
-            {!!f.addr && <Text style={[s.p, al]}>{t('previewAddr')} : {f.addr}</Text>}
-            {!!f.hours && <Text style={[s.p, al]}>{t('previewHours')} : {f.hours}</Text>}
-            <Text style={[s.p, al]}>{t('previewWa')} : {waNum}</Text>
-            {f.deliv && <Text style={[s.p, al]}>{t('previewDeliv')} : {f.delivNote || '✓'}</Text>}
-            {old?.verified && <IconText icon={BadgeCheck} rtl={rtl} size={15} box={[s.badge, s.badgeOk]} style={[s.badge, s.badgeOk]} text={t('verified')} />}
-            {!!waNum && (
-              <Pressable style={[s.prevBtn, { backgroundColor: colors.whatsapp }]} onPress={() => Linking.openURL('https://wa.me/222' + waNum)}>
-                <WaLabel style={s.prevBtnTxt}>{t('contactWa')}</WaLabel>
-              </Pressable>
-            )}
-            {mapsOk(f.maps) && (
-              <Pressable style={[s.prevBtn, s.btnLight]} onPress={() => Linking.openURL(f.maps.trim())}>
-                <IconText icon={Map} rtl={rtl} center size={17} style={[s.btnLightTxt, { marginTop: 0 }]} text={t('mapsBtn')} />
-              </Pressable>
-            )}
-          </View>
-        </ScrollView>
-        {/* Bouton en bas : hors de la zone de l'encoche et de la caméra */}
-        <View style={[s.prevFoot, { paddingBottom: insets.bottom + 12 }]}>
-          <Pressable style={s.prevClose} onPress={() => setPreview(false)}><Text style={s.prevCloseTxt}>{t('previewClose')}</Text></Pressable>
-        </View>
-      </Modal>
     </KeyboardScroll>
 
     {/* Bouton d'enregistrement en bas (clavier fermé) ; clavier ouvert : « Terminé » à la place, comme sur le dépôt d'annonce */}
