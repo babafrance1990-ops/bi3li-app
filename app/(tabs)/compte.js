@@ -107,6 +107,7 @@ export default function Compte() {
 
       {user && (
         <View style={s.blockBox}>
+          <Item Icon={Store} label={user?.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
           <Item Icon={Megaphone} label={ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique'} onPress={() => router.push('/mon-espace')} />
           <Item Icon={MessageCircleMore} label={ar ? 'الرسائل' : 'Messages'} count={unread} onPress={() => router.push('/mes-messages')} />
           <Item Icon={Heart} label={ar ? 'المفضلة' : 'Mes favoris'} onPress={() => router.push('/favoris-compte')} />
