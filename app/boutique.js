@@ -38,6 +38,7 @@ import Map from 'lucide-react-native/icons/map';
 import PartyPopper from 'lucide-react-native/icons/party-popper';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import Store from 'lucide-react-native/icons/store';
+import Trash2 from 'lucide-react-native/icons/trash-2';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import Truck from 'lucide-react-native/icons/truck';
 import User from 'lucide-react-native/icons/user';
@@ -461,6 +462,12 @@ export default function Boutique() {
                       </Pressable>
                     )}
                     {coverUri ? (
+                      <Pressable onPress={() => { setCoverPhoto(null); setCoverGone(true); }} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'حذف الغلاف' : 'Supprimer la couverture'}
+                        style={{ position: 'absolute', top: 8, right: 8, width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                        <Trash2 size={20} color={colors.danger} strokeWidth={1.8} />
+                      </Pressable>
+                    ) : null}
+                    {coverUri ? (
                       <Pressable onPress={chooseCover} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تغيير الغلاف' : 'Changer la couverture'}
                         style={{ position: 'absolute', bottom: 8, right: 8, width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
                         <ImagePlus size={20} color="#000" strokeWidth={1.8} />
@@ -475,7 +482,6 @@ export default function Boutique() {
                     </View>
                   </View>
                   <Text style={[{ fontSize: 12, color: colors.muted }, al]}>{lang === 'ar' ? 'الصورة الشخصية تظهر أيضاً في حسابك.' : 'La photo de profil est aussi celle de votre compte.'}</Text>
-                  {coverUri ? <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={() => { setCoverPhoto(null); setCoverGone(true); }}><Text style={s.chipTxt}>{t('delCover')}</Text></Pressable> : null}
                 </View>
                 <Text style={[s.label, al]}>{t('desc')}</Text>
                 <TextInput style={[s.input, al, { minHeight: 110, textAlignVertical: 'top' }]} value={f.desc} onChangeText={(v) => set({ desc: v })} placeholder={t('descPh')} placeholderTextColor={colors.muted} multiline maxLength={400} />
