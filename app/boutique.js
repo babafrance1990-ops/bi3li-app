@@ -547,6 +547,8 @@ export default function Boutique() {
       )}
             </>)}
           </View>
+          {/* Espace réservé sous le contenu : la dernière ligne peut remonter au-dessus des boutons */}
+          <View style={{ height: footerH + 24 }} />
         </KeyboardScroll>
 
         {kbOpen ? (
