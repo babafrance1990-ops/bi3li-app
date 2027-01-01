@@ -451,18 +451,31 @@ export default function Boutique() {
 
             {step === 3 && (
               <>
-                <View style={[row, { alignItems: 'center', gap: 14 }]}>
-                  {logo ? <Image source={logo} style={s.logo} contentFit="cover" /> : <View style={[s.logo, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
-                  <View style={{ flex: 1, gap: 8 }}>
-                    <Text style={[s.label, al]}>{t('logo')}</Text>
-                    <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
+                {/* Couverture, avec la photo de profil qui la chevauche en bas */}
+                <View {...at('cover')} style={{ gap: 10 }}>
+                  <Text style={[s.label, al]}>{lang === 'ar' ? 'صور المتجر' : 'Photos de la boutique'}</Text>
+                  <View style={{ marginBottom: 34 }}>
+                    {coverUri ? <Image source={coverUri} style={s.coverPrev} contentFit="cover" /> : (
+                      <Pressable onPress={chooseCover} style={[s.coverPrev, { backgroundColor: '#EEF5F0', alignItems: 'center', justifyContent: 'center' }]}>
+                        <Text style={s.chipTxt}>{t('addCover')}</Text>
+                      </Pressable>
+                    )}
+                    {coverUri ? (
+                      <Pressable onPress={chooseCover} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تغيير الغلاف' : 'Changer la couverture'}
+                        style={{ position: 'absolute', bottom: 8, right: 8, width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                        <ImagePlus size={20} color="#000" strokeWidth={1.8} />
+                      </Pressable>
+                    ) : null}
+                    <View style={[{ position: 'absolute', bottom: -34 }, rtl ? { right: 12 } : { left: 12 }]}>
+                      {logo ? <Image source={logo} style={s.profileOver} contentFit="cover" /> : <View style={[s.profileOver, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
+                      <Pressable onPress={choose} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تغيير الصورة الشخصية' : 'Changer la photo de profil'}
+                        style={{ position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+                        <ImagePlus size={14} color="#000" strokeWidth={1.8} />
+                      </Pressable>
+                    </View>
                   </View>
-                </View>
-                <Text {...at('cover')} style={[s.label, al]}>{t('cover')}</Text>
-                {coverUri ? <Image source={coverUri} style={s.coverPrev} contentFit="cover" /> : null}
-                <View style={[row, { gap: 10 }]}>
-                  <Pressable style={s.chip} onPress={chooseCover}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={coverUri ? t('change') : t('addCover')} /></Pressable>
-                  {coverUri ? <Pressable style={s.chip} onPress={() => { setCoverPhoto(null); setCoverGone(true); }}><Text style={s.chipTxt}>{t('delCover')}</Text></Pressable> : null}
+                  <Text style={[{ fontSize: 12, color: colors.muted }, al]}>{lang === 'ar' ? 'الصورة الشخصية تظهر أيضاً في حسابك.' : 'La photo de profil est aussi celle de votre compte.'}</Text>
+                  {coverUri ? <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={() => { setCoverPhoto(null); setCoverGone(true); }}><Text style={s.chipTxt}>{t('delCover')}</Text></Pressable> : null}
                 </View>
                 <Text style={[s.label, al]}>{t('desc')}</Text>
                 <TextInput style={[s.input, al, { minHeight: 110, textAlignVertical: 'top' }]} value={f.desc} onChangeText={(v) => set({ desc: v })} placeholder={t('descPh')} placeholderTextColor={colors.muted} multiline maxLength={400} />
@@ -662,6 +675,7 @@ const s = StyleSheet.create({
   prevCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8, marginTop: 8 },
   prevLogo: { width: 80, height: 80, borderRadius: 14, alignSelf: 'center' },
   prevCover: { width: '100%', height: 120, borderRadius: 12, marginBottom: 8 },
+  profileOver: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#fff', backgroundColor: '#EEF5F0' },
   coverPrev: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: '#EEF5F0' },
   prevFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   prevClose: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 14, alignItems: 'center' },
