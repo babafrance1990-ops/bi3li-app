@@ -604,12 +604,14 @@ export default function Boutique() {
         ))}
       </View>
       )}
-      {!team && old && !old.verified && !!digits(support) && (
-        <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
-      )}
       {old && (
         <>
-          <Pressable style={s.btnLight} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {!team && old && !old.verified && !!digits(support) && (
+              <Pressable style={[s.btnLight, { flex: 1 }]} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
+            )}
+            <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
+          </View>
           <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{team ? t('delShop') : t('close')}</Text></Pressable>
         </>
       )}
