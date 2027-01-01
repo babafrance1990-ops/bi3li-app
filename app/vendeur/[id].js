@@ -278,21 +278,23 @@ export default function Vendeur() {
       notify(lang === 'ar' ? 'تعذّر تحديث الصورة الشخصية.' : 'Impossible de changer la photo de profil.');
     }
   }
+  // Couverture de bord à bord, du haut de l'écran (sous la barre d'état) sur une hauteur fixe
+  const COVER_H = insets.top + 220;
   const header = (
-    <View style={{ paddingHorizontal: 5, paddingBottom: 5, paddingTop: insets.top + 5 }}>
+    <View style={{ paddingHorizontal: 0, paddingBottom: 0, paddingTop: 0 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
-      <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#e3ded2' }}>
+      <View style={{ overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: COVER_H }}>
           {/* Sans couverture : dégradé vert Bi3li à la place */}
           {!coverUrl && (
-            <Svg width={winW} height={120} style={{ position: 'absolute', top: 0, left: 0 }}>
+            <Svg width={winW} height={COVER_H} style={{ position: 'absolute', top: 0, left: 0 }}>
               <Defs><LinearGradient id="coverGrad" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#2E6B40" /><Stop offset="0.55" stopColor="#0B6B3A" /><Stop offset="1" stopColor="#C9A24B" /></LinearGradient></Defs>
-              <Rect x="0" y="0" width={winW} height={120} fill="url(#coverGrad)" />
+              <Rect x="0" y="0" width={winW} height={COVER_H} fill="url(#coverGrad)" />
             </Svg>
           )}
           {/* Accueil et retour par-dessus la couverture */}
-          <View style={rtl ? { position: 'absolute', top: 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={rtl ? { position: 'absolute', top: insets.top + 8, left: 8, right: 8, zIndex: 2, elevation: 2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' } : { position: 'absolute', top: insets.top + 8, left: 8, zIndex: 2, elevation: 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <BackButton small style={{ width: 44, height: 44, borderRadius: 22, marginHorizontal: 0, borderWidth: 0.5, borderColor: 'rgba(0,0,0,0.12)', shadowOpacity: 0.14, elevation: 2 }} />
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
               <HomeButton />
@@ -309,7 +311,7 @@ export default function Vendeur() {
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
-            style={{ position: 'absolute', top: 10, ...(rtl ? { right: 56 } : { right: 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', top: insets.top + 10, ...(rtl ? { right: 56 } : { right: 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M14 5l7 6.5-7 6.5v-4c-5 0-8.5 1.5-11 5.5 1-6 4.5-10 11-10.5z" />
             </Svg>
@@ -317,12 +319,12 @@ export default function Vendeur() {
         )}
         {!!u.following && (
           <Pressable hitSlop={8} accessibilityLabel={t('notif')} onPress={toggleBell}
-            style={{ position: 'absolute', top: 10, ...(rtl ? { right: shareLink ? 108 : 56 } : { right: shareLink ? 66 : 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ position: 'absolute', top: insets.top + 10, ...(rtl ? { right: shareLink ? 108 : 56 } : { right: shareLink ? 66 : 10 }), width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
             <Bell size={24} color={u.followNotify ? '#0B6B3A' : '#000'} fill={u.followNotify ? '#0B6B3A' : 'none'} strokeWidth={1.8} />
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: 78 }}>
+      <View style={{ padding: 12, gap: 8, marginTop: COVER_H - 42 }}>
         {/* Le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
         <View style={[row, { gap: 10, alignItems: 'flex-end' }]}>
           <View style={{ width: 84, height: 84 }}>
