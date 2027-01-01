@@ -1,9 +1,8 @@
 // « إعلاناتي ومتجري » : un seul bouton dans Mon compte, qui ouvre cette page
-// (mes annonces, ma boutique, ma page vendeur, toutes les boutiques)
+// (mes annonces, ma page vendeur, toutes les boutiques) ; « ma boutique » est dans Mon compte
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Eye from 'lucide-react-native/icons/eye';
 import Megaphone from 'lucide-react-native/icons/megaphone';
-import Store from 'lucide-react-native/icons/store';
 import Shops from 'lucide-react-native/icons/store';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +29,6 @@ export default function MonEspace() {
       <Stack.Screen options={{ title: ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique' }} />
       <View style={s.box}>
         <Item Icon={Megaphone} label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
-        <Item Icon={Store} label={user?.shop ? (ar ? 'متجري: ' : 'Ma boutique : ') + user.shop.name : (ar ? 'افتح متجري (مجاناً)' : 'Ouvrir ma boutique (gratuit)')} onPress={() => router.push('/boutique')} />
         {!!user && <Item Icon={Eye} label={ar ? 'صفحتي كما يراها المشترون' : 'Ma page vendeur'} onPress={() => router.push('/vendeur/' + user.id)} />}
         <Item Icon={Shops} label={ar ? 'كل المتاجر' : 'Toutes les boutiques'} onPress={() => router.push('/boutiques')} last />
       </View>
