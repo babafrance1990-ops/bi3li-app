@@ -491,8 +491,12 @@ export default function Boutique() {
 
             {step === 4 && (
               <View style={s.wizCard}>
-                {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : null}
-                {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
+                <View style={{ marginBottom: 44 }}>
+                  {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : <View style={[s.prevCover, { backgroundColor: '#EEF5F0' }]} />}
+                  <View style={[{ position: 'absolute', bottom: -38 }, rtl ? { right: 12 } : { left: 12 }]}>
+                    {logo ? <Image source={logo} style={s.profileOver} contentFit="cover" /> : <View style={[s.profileOver, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
+                  </View>
+                </View>
                 <Text style={[s.h, al]}>{f.name || '—'}</Text>
                 <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
                 <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang) || '—'}</Text>
@@ -572,8 +576,12 @@ export default function Boutique() {
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
           <View style={s.prevCard}>
-            {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : null}
-            {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
+            <View style={{ marginBottom: 44 }}>
+              {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : <View style={[s.prevCover, { backgroundColor: '#EEF5F0' }]} />}
+              <View style={[{ position: 'absolute', bottom: -38 }, rtl ? { right: 12 } : { left: 12 }]}>
+                {logo ? <Image source={logo} style={s.profileOver} contentFit="cover" /> : <View style={[s.profileOver, s.logoEmpty]}><Store size={30} color={colors.muted} strokeWidth={1.6} /></View>}
+              </View>
+            </View>
             <Text style={[s.h, al]}>{f.name || '—'}</Text>
             {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}{f.hood ? ' · ' + f.hood : ''}</Text>}
             {!!f.market && <Text style={[s.p, al]}>{t('previewMarket')} : {f.market}</Text>}
