@@ -26,7 +26,7 @@ export default function MonEspace() {
   );
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 + bottomInset }} style={{ backgroundColor: colors.bg }}>
-      <Stack.Screen options={{ title: ar ? 'إعلاناتي ومتجري' : 'Mes annonces et ma boutique' }} />
+      <Stack.Screen options={{ title: ar ? 'إعلاناتي' : 'Mes annonces' }} />
       <View style={s.box}>
         <Item Icon={Megaphone} label={ar ? 'إعلاناتي' : 'Mes annonces'} onPress={() => router.push('/mes-annonces')} />
         {!!user && <Item Icon={Eye} label={ar ? 'صفحتي كما يراها المشترون' : 'Ma page vendeur'} onPress={() => router.push('/vendeur/' + user.id)} />}
