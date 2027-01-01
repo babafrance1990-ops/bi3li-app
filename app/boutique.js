@@ -3,7 +3,7 @@
 // Le logo de la boutique = la photo du compte. Le serveur met à jour le nom de boutique sur toutes mes annonces.
 // Brouillon : à la création, la saisie est gardée sur le téléphone jusqu'à l'enregistrement.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Linking, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, Keyboard, Linking, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import KeyboardScroll from '../src/components/KeyboardScroll';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '../src/components/Ion';
@@ -31,6 +31,9 @@ import Shirt from 'lucide-react-native/icons/shirt';
 import Smartphone from 'lucide-react-native/icons/smartphone';
 import Sofa from 'lucide-react-native/icons/sofa';
 import Wrench from 'lucide-react-native/icons/wrench';
+import X from 'lucide-react-native/icons/x';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Handshake from 'lucide-react-native/icons/handshake';
 import House from 'lucide-react-native/icons/house';
 import ImagePlus from 'lucide-react-native/icons/image-plus';
@@ -178,7 +181,27 @@ export default function Boutique() {
   const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
   const [logoGone, setLogoGone] = useState(false); // photo de profil supprimée (vide aussi la photo du compte)
   const [typesOpen, setTypesOpen] = useState(false); // fenêtre « tous les types » (étape 1)
-  const [groupOpen, setGroupOpen] = useState(false); // choix تاجر / تاجرة / فرد sous « بائع عبر الإنترنت »
+  // Feuille « types » (glissante, comme la musique) : grille, ou les trois choix dans la même feuille après un clic sur la carte vendeur
+  const [groupView, setGroupView] = useState(false);
+  const sheetY = useRef(new Animated.Value(0)).current;
+  const closeTypesRef = useRef(null);
+  const closeTypes = () => { setTypesOpen(false); setGroupView(false); sheetY.setValue(0); };
+  closeTypesRef.current = closeTypes;
+  const openTypes = (group) => { sheetY.setValue(0); setGroupView(!!group); setTypesOpen(true); };
+  // Glisser la poignée ou l'en-tête vers le bas pour fermer
+  const sheetPan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => { if (g.dy > 0) sheetY.setValue(g.dy); },
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 120 || g.vy > 0.9) {
+        Animated.timing(sheetY, { toValue: 800, duration: 180, useNativeDriver: true }).start(() => closeTypesRef.current());
+      } else {
+        Animated.spring(sheetY, { toValue: 0, useNativeDriver: true }).start();
+      }
+    },
+    onPanResponderTerminate: () => { Animated.spring(sheetY, { toValue: 0, useNativeDriver: true }).start(); },
+  })).current;
   const [cropSrc, setCropSrc] = useState(null); // photo en cours de cadrage (couverture 16/9)
   const { width: winW } = useWindowDimensions();
   const cropStart = useRef({ x: 0, y: 0 });
@@ -267,7 +290,7 @@ export default function Boutique() {
   const groupCard = (onOpen) => (
     <Pressable key="group" onPress={onOpen} style={[s.typeCard, groupSel && s.typeCardOn]} accessibilityRole="button">
       <View style={[s.typeIco, groupSel && s.typeIcoOn]}><Store size={26} color={groupSel ? '#fff' : colors.primaryDark} strokeWidth={1.8} /></View>
-      <Text style={[s.typeCardTxt, groupSel && s.typeCardTxtOn]}>{lang === 'ar' ? 'بائع عبر الإنترنت' : 'Vendeur en ligne'}</Text>
+      <Text style={[s.typeCardTxt, groupSel && s.typeCardTxtOn]}>{lang === 'ar' ? 'بائع عن طريق الإنترنت' : 'Vendeur en ligne'}</Text>
       {groupSel ? <Text style={s.groupSub}>{lang === 'ar' ? groupSel.ar : groupSel.fr}</Text> : null}
     </Pressable>
   );
@@ -468,9 +491,9 @@ export default function Boutique() {
             {step === 1 && (
               <>
                 <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
-                  {VISIBLE.map((v) => (v === 'group' ? groupCard(() => setGroupOpen(true)) : typeCard(SHOP_TYPES.find((x) => x.v === v))))}
+                  {VISIBLE.map((v) => (v === 'group' ? groupCard(() => openTypes(true)) : typeCard(SHOP_TYPES.find((x) => x.v === v))))}
                 </View>
-                <Pressable onPress={() => setTypesOpen(true)} style={s.moreBtn} accessibilityRole="button">
+                <Pressable onPress={() => openTypes(false)} style={s.moreBtn} accessibilityRole="button">
                   <Text style={s.moreBtnTxt}>{hiddenType ? (lang === 'ar' ? hiddenType.ar : hiddenType.fr) : (lang === 'ar' ? 'عرض كل الأنواع (10)' : 'Voir tous les types (10)')} ›</Text>
                 </Pressable>
                 <Text style={[s.label, al]}>{t('name')}</Text>
@@ -637,33 +660,41 @@ export default function Boutique() {
             )}
           </View>
         )}
-      <Modal visible={typesOpen} transparent animationType="slide" onRequestClose={() => setTypesOpen(false)}>
-        <Pressable style={s.sheetBg} onPress={() => setTypesOpen(false)} />
-        <View style={[s.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <View style={s.grab} />
-          <Text style={[s.sheetT, al]}>{lang === 'ar' ? 'كل أنواع المتاجر' : 'Tous les types de boutiques'}</Text>
-          <ScrollView>
-            <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
-              {SHOP_TYPES.flatMap((x) => (isGroup(x.v)
-                ? (x.v === 'trader' ? [groupCard(() => { setTypesOpen(false); setTimeout(() => setGroupOpen(true), 350); })] : [])
-                : [typeCard(x, () => setTypesOpen(false))]))}
+      <Modal visible={typesOpen} transparent animationType="slide" onRequestClose={closeTypes}>
+        <View style={s.tsBackdrop}>
+          <Pressable style={{ flex: 1 }} onPress={closeTypes} />
+          <Animated.View style={[s.tsSheet, { paddingBottom: insets.bottom + 16, transform: [{ translateY: sheetY }] }]}>
+            <View {...sheetPan.panHandlers}>
+              <View style={s.tsHandle} />
+              <View style={s.tsHead}>
+                {groupView ? (
+                  <Pressable style={[s.tsBtn, rtl ? { right: 0 } : { left: 0 }]} onPress={() => setGroupView(false)} hitSlop={12} accessibilityLabel={lang === 'ar' ? 'رجوع' : 'Retour'}>
+                    {rtl ? <ChevronRight size={20} color="#1d2b24" /> : <ChevronLeft size={20} color="#1d2b24" />}
+                  </Pressable>
+                ) : null}
+                <Text style={s.tsTitle}>{groupView ? (lang === 'ar' ? 'بائع عن طريق الإنترنت' : 'Vendeur en ligne') : (lang === 'ar' ? 'كل أنواع المتاجر' : 'Tous les types de boutiques')}</Text>
+                <Pressable style={[s.tsBtn, rtl ? { left: 0 } : { right: 0 }]} onPress={closeTypes} hitSlop={12} accessibilityLabel={lang === 'ar' ? 'إغلاق' : 'Fermer'}>
+                  <X size={20} color="#1d2b24" />
+                </Pressable>
+              </View>
             </View>
-          </ScrollView>
-        </View>
-      </Modal>
-      <Modal visible={groupOpen} transparent animationType="slide" onRequestClose={() => setGroupOpen(false)}>
-        <Pressable style={s.sheetBg} onPress={() => setGroupOpen(false)} />
-        <View style={[s.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <View style={s.grab} />
-          <Text style={[s.sheetT, al]}>{lang === 'ar' ? 'بائع عبر الإنترنت' : 'Vendeur en ligne'}</Text>
-          {SHOP_TYPES.filter((x) => isGroup(x.v)).map((x) => {
-            const sel = f.type === x.v;
-            return (
-              <Pressable key={x.v} onPress={() => { set({ type: x.v }); setGroupOpen(false); }} style={[s.rowOpt, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
-                <Text style={[s.rowOptTxt, sel && s.typeCardTxtOn, al]}>{lang === 'ar' ? x.ar : x.fr}</Text>
-              </Pressable>
-            );
-          })}
+            <ScrollView>
+              {groupView ? SHOP_TYPES.filter((x) => isGroup(x.v)).map((x) => {
+                const sel = f.type === x.v;
+                return (
+                  <Pressable key={x.v} onPress={() => { set({ type: x.v }); closeTypes(); }} style={[s.rowOpt, sel && s.typeCardOn]} accessibilityRole="radio" accessibilityState={{ checked: sel }}>
+                    <Text style={[s.rowOptTxt, sel && s.typeCardTxtOn, al]}>{lang === 'ar' ? x.ar : x.fr}</Text>
+                  </Pressable>
+                );
+              }) : (
+                <View style={[s.typeGrid, rtl && { flexDirection: 'row-reverse' }]}>
+                  {SHOP_TYPES.flatMap((x) => (isGroup(x.v)
+                    ? (x.v === 'trader' ? [groupCard(() => setGroupView(true))] : [])
+                    : [typeCard(x, closeTypes)]))}
+                </View>
+              )}
+            </ScrollView>
+          </Animated.View>
         </View>
       </Modal>
       <Modal visible={!!cropSrc} animationType="slide" onRequestClose={() => setCropSrc(null)}>
@@ -770,6 +801,12 @@ const s = StyleSheet.create({
   groupSub: { fontSize: 12, color: colors.primaryDark, textAlign: 'center' },
   rowOpt: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, paddingVertical: 14, paddingHorizontal: 14, marginBottom: 8, backgroundColor: colors.white },
   rowOptTxt: { fontSize: 15, fontWeight: '700', color: colors.text },
+  tsBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
+  tsSheet: { height: '74%', backgroundColor: '#faf6ee', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10 },
+  tsHandle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#d6d0c4', marginBottom: 14 },
+  tsHead: { height: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  tsTitle: { fontSize: 19, fontWeight: '800', color: '#1d2b24', textAlign: 'center' },
+  tsBtn: { position: 'absolute', top: 6, width: 32, height: 32, borderRadius: 16, backgroundColor: '#ece6d8', alignItems: 'center', justifyContent: 'center' },
   stepHead: { gap: 4, marginTop: 4, marginBottom: 6 },
   segRow: { gap: 6 },
   seg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.border },
