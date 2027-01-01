@@ -262,8 +262,9 @@ export default function Vendeur() {
           </Pressable>
         )}
       </View>
-      <View style={{ padding: 12, gap: 8, marginTop: 74 }}>
-        <View style={[row, { gap: 10, alignItems: 'center' }]}>
+      <View style={{ padding: 12, gap: 8, marginTop: coverUrl ? 78 : 74 }}>
+        {/* Avec couverture : le profil chevauche le bas du bandeau, le nom reste sous le bandeau */}
+        <View style={[row, { gap: 10, alignItems: coverUrl ? 'flex-end' : 'center' }]}>
           {u.avatar ? (
             <Pressable onPress={() => setPhotoOpen(true)} accessibilityLabel={lang === 'ar' ? 'تكبير الصورة' : 'Agrandir la photo'}>
               <Image source={mediaUrl(u.avatar)} style={[s.avatar, coverUrl && { borderWidth: 3, borderColor: '#fff' }]} />
