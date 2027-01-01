@@ -578,10 +578,13 @@ export default function Boutique() {
       </>)}
 
       {on(1) && (<>
-      <View {...at('city')}>
+      <View {...at('city')} style={[s.hoodRow, row]}>
+      <View style={s.half}>
       <Text style={[s.label, al]}>{t('city')} *</Text>
       <PickSheet value={f.city} options={CITY_OPTS} placeholder={t('cityPh')} title={t('city')} rtl={rtl} ar={lang === 'ar'}
         onPick={(c) => set({ city: c, hood: c === f.city ? f.hood : '' })} />
+      </View>
+      <View style={s.half}>
       {f.city === 'Nouakchott' ? (
         <>
           <Text style={[s.label, al]}>{t('hoodNkc')}</Text>
@@ -593,7 +596,7 @@ export default function Boutique() {
           <TextInput returnKeyType="done" style={[s.input, al]} value={f.hood} onChangeText={(v) => set({ hood: v })} maxLength={40} />
         </>
       )}
-
+      </View>
       </View>
       </>)}
 
@@ -774,6 +777,7 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, padding: 13, fontSize: 16, backgroundColor: colors.white, color: colors.text },
   pair: { gap: 10 },
   half: { flex: 1, gap: 4 },
+  hoodRow: { gap: 10 },
   waRow: { alignItems: 'stretch', gap: 8 },
   waPrefix: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: '#F4F2EC' },
   waPrefixTxt: { fontSize: 16, fontWeight: '700', color: colors.muted },
