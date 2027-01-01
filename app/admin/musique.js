@@ -61,14 +61,20 @@ function Library() {
       <Text style={s.h}>Bibliothèque de musique</Text>
       <Text style={s.note}>N’ajoutez que des morceaux dont vous avez le droit d’utilisation (licence libre ou autorisation écrite de l’artiste). Gardez la preuve.</Text>
 
-      <TextInput style={s.input} placeholder="Titre (facultatif)" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
-      <TextInput style={s.input} placeholder="Artiste" value={f.artist} onChangeText={(v) => setF({ ...f, artist: v })} />
-      <TextInput style={s.input} placeholder="Licence (facultatif, ex. CC BY 4.0)" value={f.licence} onChangeText={(v) => setF({ ...f, licence: v })} />
-      <TextInput style={[s.input, { height: 80 }]} multiline placeholder="Preuve (facultatif : lien, date, référence)" value={f.proof} onChangeText={(v) => setF({ ...f, proof: v })} />
-
+      <Text style={s.h2}>1. Fichier</Text>
       <Pressable style={s.btnAlt} onPress={pick}>
         <Text style={s.btnTxt}>{file ? 'Fichier : ' + file.name : 'Choisir le fichier audio'}</Text>
       </Pressable>
+      <Text style={s.note}>{file ? 'Fichier choisi. Une minute maximum.' : 'Aucun fichier choisi. Une minute maximum.'}</Text>
+
+      <Text style={s.h2}>2. Informations <Text style={s.opt}>(facultatif)</Text></Text>
+      <TextInput style={s.input} placeholder="Titre" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
+      <TextInput style={s.input} placeholder="Artiste" value={f.artist} onChangeText={(v) => setF({ ...f, artist: v })} />
+
+      <Text style={s.h2}>3. Droits <Text style={s.opt}>(facultatif)</Text></Text>
+      <TextInput style={s.input} placeholder="Licence, ex. CC BY 4.0" value={f.licence} onChangeText={(v) => setF({ ...f, licence: v })} />
+      <TextInput style={[s.input, { height: 80 }]} multiline placeholder="Preuve : lien, date, référence" value={f.proof} onChangeText={(v) => setF({ ...f, proof: v })} />
+
       <Pressable style={[s.btn, busy && { opacity: 0.6 }]} onPress={save} disabled={busy}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>Ajouter à la bibliothèque</Text>}
       </Pressable>
@@ -91,6 +97,7 @@ const s = StyleSheet.create({
   wrap: { padding: 20, gap: 12 },
   h: { fontSize: 22, fontWeight: '800', color: colors.primary },
   h2: { fontSize: 17, fontWeight: '800', marginTop: 10, color: colors.primary },
+  opt: { fontSize: 13, fontWeight: '400', color: '#888' },
   note: { color: '#555', fontSize: 13 },
   input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 10, padding: 12, fontSize: 15, backgroundColor: '#fff' },
   btn: { backgroundColor: colors.primary, borderRadius: 12, padding: 14, alignItems: 'center' },
