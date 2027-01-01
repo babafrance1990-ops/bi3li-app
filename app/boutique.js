@@ -616,15 +616,15 @@ export default function Boutique() {
           <View onLayout={(e) => setFooterH(e.nativeEvent.layout.height)} style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
             {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
             <View style={[s.stepRow, row]}>
-              {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
+              {step > 1 && <Pressable style={[s.btnLight, s.stepBtn, { flex: 0.8 }]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt} numberOfLines={1} adjustsFontSizeToFit>{t('back')}</Text></Pressable>}
               {step < 3 ? (
                 <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn]} onPress={() => go(step + 1)}><Text style={s.btnTxt}>{t('next')}</Text></Pressable>
               ) : (
                 <>
-                  <Pressable style={[s.btnOutline, { marginTop: 0 }, s.stepBtn]} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt}>{t('preview')}</Text></Pressable>
+                  <Pressable style={[s.btnOutline, { marginTop: 0 }, s.stepBtn]} onPress={() => setPreview(true)}><Text style={s.btnOutlineTxt} numberOfLines={1} adjustsFontSizeToFit>{t('preview')}</Text></Pressable>
                   {!old && (
-                    <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
-                      {busy ? <ActivityIndicator color="#fff" /> : <IconText icon={Store} rtl={rtl} center size={18} style={s.btnTxt} text={t('create')} />}
+                    <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, { flex: 1.4 }, busy && { opacity: 0.6 }]} disabled={busy} onPress={save}>
+                      {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt} numberOfLines={1} adjustsFontSizeToFit>{t('create')}</Text>}
                     </Pressable>
                   )}
                 </>
@@ -778,7 +778,7 @@ const s = StyleSheet.create({
   stepTitle: { fontSize: 22, fontWeight: '800', color: colors.text },
   stepSub: { fontSize: 14, color: colors.muted, lineHeight: 20 },
   stepRow: { flexDirection: 'row', gap: 10 },
-  stepBtn: { flex: 1, marginTop: 0 },
+  stepBtn: { flex: 1, marginTop: 0, height: 52, paddingVertical: 0, paddingHorizontal: 6, justifyContent: 'center' },
   chipTxt: { fontWeight: '700', color: colors.text },
   toggle: { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginTop: 6 },
   toggleTxt: { fontSize: 15, color: colors.text, flex: 1, fontWeight: '600' },
