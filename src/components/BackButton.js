@@ -18,7 +18,7 @@ export function backOnlyHeader(rtl) {
 }
 
 // ltr : gardé pour compatibilité ; la flèche suit la langue de l'appli
-export default function BackButton({ onPress, plain = false, small = false } = {}) {
+export default function BackButton({ onPress, plain = false, small = false, style } = {}) {
   const { rtl } = useLang();
   const Arrow = rtl ? ChevronRight : ChevronLeft;
   const go = onPress || (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')));
@@ -33,7 +33,7 @@ export default function BackButton({ onPress, plain = false, small = false } = {
     <Pressable
       onPress={go}
       hitSlop={12}
-      style={{ marginHorizontal: 8, width: small ? 40 : 56, height: small ? 40 : 56, borderRadius: small ? 20 : 28, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
+      style={[{ marginHorizontal: 8, width: small ? 40 : 56, height: small ? 40 : 56, borderRadius: small ? 20 : 28, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 }, style]}
       accessibilityRole="button"
       accessibilityLabel={rtl ? 'رجوع' : 'Retour'}
     >
