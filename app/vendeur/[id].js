@@ -1,7 +1,7 @@
 // Page d'un vendeur ou d'une boutique : identité, note, abonnés, « répond vite », boutique (adresse, horaires),
 // suivre, WhatsApp de la boutique, laisser un avis (seulement après un échange de messages), ses annonces, les avis.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Modal, Pressable, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import KbAvoid from '../../src/components/KbAvoid';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { api, mediaUrl } from '../../src/api';
 import { makePoster } from '../../src/media';
+import { pickPhotos, preparePhoto } from '../../src/photos';
 import { useAuth } from '../../src/auth';
 import AdCard from '../../src/components/AdCard';
 import { useLang } from '../../src/i18n';
@@ -24,6 +25,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Play from 'lucide-react-native/icons/play';
 import Zap from 'lucide-react-native/icons/zap';
+import Camera from 'lucide-react-native/icons/camera';
 import Clock from 'lucide-react-native/icons/clock';
 import House from 'lucide-react-native/icons/house';
 import Link from 'lucide-react-native/icons/link';
@@ -123,6 +125,8 @@ export default function Vendeur() {
   const [reelsOpen, setReelsOpen] = useState(false);
   const [actOpen, setActOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false); // flèche : affiche message et appel avec leur logo
+  const [coverOpen, setCoverOpen] = useState(false); // couverture en plein écran, pincer pour zoomer
+  const [coverBusy, setCoverBusy] = useState(false); // envoi d'une nouvelle couverture en cours
   useEffect(() => { api.reels(undefined, id).then((d) => setReels(d.reels || [])).catch(() => setReels([])); }, [id]);
   // Notification de reel : ouvrir directement ce reel (si encore disponible), sinon rester sur le profil
   const openedReel = useRef(false);
@@ -240,12 +244,36 @@ export default function Vendeur() {
 
   // Couverture de la boutique (champ cover du vendeur) ; sans couverture, la page reste comme avant
   const coverUrl = u.cover ? mediaUrl(u.cover) : null;
+  // Le propriétaire choisit une nouvelle couverture : même méthode que l'étape 3 de la boutique
+  async function changeCover() {
+    if (coverBusy) return;
+    try {
+      const [p] = await pickPhotos('library', 1);
+      if (!p) return;
+      setCoverBusy(true);
+      const data = await preparePhoto(p, 1000, 0.7);
+      await api.updateMe({ cover: data });
+      const r = await api.user(id);
+      setU(r.user);
+      notify(lang === 'ar' ? 'تم تحديث صورة الغلاف.' : 'Couverture mise à jour.');
+    } catch {
+      notify(lang === 'ar' ? 'تعذّر تحديث صورة الغلاف.' : 'Impossible de changer la couverture.');
+    } finally { setCoverBusy(false); }
+  }
   const header = (
     <View style={{ padding: 5 }}>
       {/* Cadre de la zone du haut : couverture, profil, boutons. Les onglets et les reels/annonces sont en dehors */}
       <View style={{ borderRadius: 14, overflow: 'hidden', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#e3ded2' }}>
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#FFFFFF' }}>
-        {!!coverUrl && <Image source={coverUrl} contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />}
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }}>
+          {!!coverUrl && <Pressable onPress={() => setCoverOpen(true)} style={{ flex: 1 }}><Image source={coverUrl} contentFit="cover" style={{ flex: 1 }} /></Pressable>}
+          {me && (
+            <Pressable onPress={changeCover} disabled={coverBusy} hitSlop={8} accessibilityLabel={lang === 'ar' ? 'تعديل صورة الغلاف' : 'Modifier la couverture'}
+              style={{ position: 'absolute', bottom: 8, right: 10, width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2, alignItems: 'center', justifyContent: 'center' }}>
+              {coverBusy ? <ActivityIndicator size="small" color="#000" /> : <Camera size={20} color="#000" strokeWidth={1.8} />}
+            </Pressable>
+          )}
+        </View>
         {!!shareLink && (
           <Pressable accessibilityLabel={lang === 'ar' ? 'مشاركة المتجر' : 'Partager la boutique'} hitSlop={8}
             onPress={() => Share.share({ message: name + '\n' + shareLink }).catch(() => {})}
@@ -383,6 +411,16 @@ export default function Vendeur() {
           </Pressable>
         )}
         {/* Photo de profil en grand : un appui sur l'image ferme */}
+        <Modal visible={coverOpen} transparent animationType="fade" onRequestClose={() => setCoverOpen(false)}>
+          <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'center' }}>
+            <ScrollView maximumZoomScale={3} minimumZoomScale={1} centerContent showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+              {!!coverUrl && <Image source={coverUrl} contentFit="contain" style={{ width: winW, height: winW * 9 / 16 }} />}
+            </ScrollView>
+            <Pressable onPress={() => setCoverOpen(false)} hitSlop={10} style={{ position: 'absolute', top: 50, right: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close" size={22} color="#fff" />
+            </Pressable>
+          </View>
+        </Modal>
         <Modal visible={photoOpen} transparent animationType="fade" onRequestClose={() => setPhotoOpen(false)}>
           <Pressable onPress={() => setPhotoOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' }}>
             {!!u.avatar && <Image source={mediaUrl(u.avatar)} style={{ width: 300, height: 300, borderRadius: 150, borderWidth: 3, borderColor: '#fff' }} />}
