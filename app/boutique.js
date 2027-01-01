@@ -175,6 +175,7 @@ export default function Boutique() {
   const [photo, setPhoto] = useState(null);
   const [coverPhoto, setCoverPhoto] = useState(null); // nouvelle couverture choisie
   const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
+  const [footerH, setFooterH] = useState(200); // hauteur des boutons du bas : le contenu passe au-dessus
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // 'created' | 'saved'
   const [preview, setPreview] = useState(false);
@@ -391,7 +392,7 @@ export default function Boutique() {
     return (
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 44}>
         <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
-        <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={s.wiz} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={[s.wiz, { paddingBottom: footerH + 24 }]} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
               {[1, 2, 3, 4].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
@@ -477,6 +478,7 @@ export default function Boutique() {
 
             {step === 4 && (
               <View style={s.wizCard}>
+                {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : null}
                 {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
                 <Text style={[s.h, al]}>{f.name || '—'}</Text>
                 <Text style={[s.badge, al]}>{typeName(f.type)}</Text>
@@ -535,7 +537,7 @@ export default function Boutique() {
             <Pressable hitSlop={12} onPress={() => Keyboard.dismiss()}><Text style={s.kbDone}>{t('kbDone')}</Text></Pressable>
           </View>
         ) : (
-          <View style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
+          <View onLayout={(e) => setFooterH(e.nativeEvent.layout.height)} style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
             {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
             <View style={[s.stepRow, row]}>
               {step > 1 && <Pressable style={[s.btnLight, s.stepBtn]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt}>{t('back')}</Text></Pressable>}
@@ -557,6 +559,7 @@ export default function Boutique() {
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
           <View style={s.prevCard}>
+            {coverUri ? <Image source={coverUri} style={s.prevCover} contentFit="cover" /> : null}
             {logo ? <Image source={logo} style={s.prevLogo} contentFit="cover" /> : null}
             <Text style={[s.h, al]}>{f.name || '—'}</Text>
             {!!f.city && <Text style={[s.p, al]}>{t('previewCity')} : {cityName(f.city, lang)}{f.hood ? ' · ' + f.hood : ''}</Text>}
@@ -658,6 +661,7 @@ const s = StyleSheet.create({
   dayTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
   prevCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8, marginTop: 8 },
   prevLogo: { width: 80, height: 80, borderRadius: 14, alignSelf: 'center' },
+  prevCover: { width: '100%', height: 120, borderRadius: 12, marginBottom: 8 },
   coverPrev: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: '#EEF5F0' },
   prevFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   prevClose: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 14, alignItems: 'center' },
