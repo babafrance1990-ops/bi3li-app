@@ -7,11 +7,16 @@ import { Ionicons } from './Ion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cityName } from '../places';
 import { useLang } from '../i18n';
-import LangPill from './LangPill';
+import { useAuth } from '../auth';
+import { mediaUrl } from '../api';
 import { colors } from '../theme';
 
 export default function HomeHeader({ city, onCity, collapsed = false }) {
   const { lang, rtl } = useLang();
+  const { user } = useAuth();
+  const shopPhoto = user?.avatar ? mediaUrl(user.avatar) : null;
+  // Boutique ouverte : ouvre ma page boutique ; sinon ouvre le formulaire de création
+  const openShop = () => (user?.shop ? router.push('/vendeur/' + user.id) : router.push('/boutique'));
   const insets = useSafeAreaInsets();
   const dir = rtl && { flexDirection: 'row-reverse' };
   const cityLabel = city ? cityName(city, lang) : (lang === 'ar' ? 'كل المدن' : 'Toutes');
@@ -42,7 +47,13 @@ export default function HomeHeader({ city, onCity, collapsed = false }) {
             <Text style={s.cityTxt} numberOfLines={1}>{cityLabel}</Text>
           </Pressable>
         )}
-        {!collapsed && <LangPill onDark small />}
+        {!collapsed && (
+          <Pressable onPress={openShop} hitSlop={8} accessibilityRole="button"
+            accessibilityLabel={lang === 'ar' ? (user?.shop ? 'متجري' : 'إنشاء متجر') : (user?.shop ? 'Ma boutique' : 'Créer ma boutique')}
+            style={s.shopBtn}>
+            {shopPhoto && user?.shop ? <Image source={{ uri: shopPhoto }} style={s.shopImg} /> : <Ionicons name="storefront-outline" size={20} color={colors.primary} />}
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -56,4 +67,6 @@ const s = StyleSheet.create({
   input: { flex: 1, fontSize: 14.5, color: colors.text, padding: 0, minWidth: 0 },
   city: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: 104, height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.16)' },
   cityTxt: { flexShrink: 1, color: '#fff', fontWeight: '700', fontSize: 13 },
+  shopBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: '#D9B04C', backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  shopImg: { width: 36, height: 36, borderRadius: 18 },
 });

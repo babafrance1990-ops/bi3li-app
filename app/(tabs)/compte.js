@@ -4,6 +4,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from '
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import Bell from 'lucide-react-native/icons/bell';
+import Languages from 'lucide-react-native/icons/languages';
 import BadgeCheck from 'lucide-react-native/icons/badge-check';
 import Eye from 'lucide-react-native/icons/eye';
 import Heart from 'lucide-react-native/icons/heart';
@@ -33,7 +34,7 @@ import { colors, radius } from '../../src/theme';
 
 export default function Compte() {
   const { user, ready, logout } = useAuth();
-  const { t, lang, rtl } = useLang(); // la langue se change sur l'accueil (en haut)
+  const { t, lang, rtl, setLang } = useLang(); // langue : ligne « Langue » dans les réglages du compte
   const align = rtl ? { textAlign: 'right' } : null;
   const rowS = { flexDirection: rtl ? 'row-reverse' : 'row' };
   const ar = lang === 'ar';
@@ -143,6 +144,7 @@ export default function Compte() {
                 <Switch value={demoVerified} onValueChange={setDemoVerified} trackColor={{ true: colors.primary }} />
               </View>
               <Item Icon={Info} label={ar ? 'عن بيعلي والتواصل معنا' : 'À propos et contact'} onPress={() => router.push('/about')} />
+              <Item Icon={Languages} label={ar ? 'اللغة : العربية' : 'Langue : Français'} onPress={() => setLang(ar ? 'fr' : 'ar')} />
               <Item Icon={UserX} label={ar ? 'الأشخاص المحظورون' : 'Personnes bloquées'} onPress={() => router.push('/bloques')} />
               <Item Icon={Trash2} color={colors.danger} label={ar ? 'حذف حسابي' : 'Supprimer mon compte'} onPress={() => router.push('/supprimer-compte')} />
             </>
