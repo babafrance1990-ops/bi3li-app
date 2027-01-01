@@ -47,6 +47,7 @@ const T = {
   fr: {
     createT: 'Ouvrir ma boutique', editT: 'Ma boutique', free: 'Gratuit pendant le lancement.',
     intro: 'Une boutique regroupe toutes vos annonces sur une page à partager, avec votre adresse et vos horaires.',
+    cover: 'Photo de couverture (facultatif)', addCover: 'Ajouter une couverture', delCover: 'Supprimer',
     logo: 'Logo ou photo de la boutique', change: 'Changer', name: 'Nom de la boutique *', nameHelp: 'Ce nom apparaît sur toutes vos annonces.',
     city: 'Ville', hood: 'Quartier (facultatif)', hoodNkc: 'Moughataa (facultatif)', cityPh: 'Choisir la ville', hoodPh: 'Choisir (facultatif)',
     market: 'Marché ou lieu', marketPh: 'Ex. : marché Capitale',
@@ -83,6 +84,7 @@ const T = {
   ar: {
     createT: 'افتح متجري', editT: 'متجري', free: 'مجاني خلال فترة الإطلاق.',
     intro: 'المتجر يجمع كل إعلاناتك في صفحة واحدة تشاركها، مع عنوانك وأوقات عملك.',
+    cover: 'صورة الغلاف (اختياري)', addCover: 'إضافة غلاف', delCover: 'حذف',
     logo: 'شعار أو صورة المتجر', change: 'تغيير', name: 'اسم المتجر *', nameHelp: 'يظهر هذا الاسم على كل إعلاناتك.',
     city: 'المدينة', hood: 'الحي (اختياري)', hoodNkc: 'المقاطعة (اختياري)', cityPh: 'اختر المدينة', hoodPh: 'اختر (اختياري)',
     market: 'السوق أو المكان', marketPh: 'مثال: سوق العاصمة',
@@ -165,6 +167,8 @@ export default function Boutique() {
     wa: old?.wa || '', deliv: !!old?.deliv, delivNote: old?.delivNote || '', type: typeOf(old),
   }));
   const [photo, setPhoto] = useState(null);
+  const [coverPhoto, setCoverPhoto] = useState(null); // nouvelle couverture choisie
+  const [coverGone, setCoverGone] = useState(false); // couverture supprimée par le commerçant
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // 'created' | 'saved'
   const [preview, setPreview] = useState(false);
@@ -248,6 +252,7 @@ export default function Boutique() {
   const renamed = old?.verified && (f.name.trim() !== old.name || f.type !== typeOf(old));
   const link = shop?.slug ? 'https://bi3li.net/?b=' + shop.slug : null;
   const logo = photo?.uri || (user.avatar ? mediaUrl(user.avatar) : null);
+  const coverUri = coverPhoto?.uri || (!coverGone && user.cover ? mediaUrl(user.cover) : null);
   const waNum = digits(f.wa) || digits(user.phone);
   // Liste de contrôle : ce qui rend la boutique complète ; toucher une ligne fait défiler jusqu'au champ
   const checks = [
@@ -287,6 +292,9 @@ export default function Boutique() {
   async function choose() {
     try { const [p] = await pickPhotos('library', 1); if (p) setPhoto(p); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
   }
+  async function chooseCover() {
+    try { const [p] = await pickPhotos('library', 1); if (p) { setCoverPhoto(p); setCoverGone(false); } } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+  }
 
   async function save() {
     if (!f.name.trim()) { notify(t('errName')); return; }
@@ -297,6 +305,8 @@ export default function Boutique() {
     try {
       const body = { shop: { ...f, name: f.name.trim(), maps: f.maps.trim(), wa: digits(f.wa), delivNote: f.deliv ? f.delivNote : '' } };
       if (photo) body.avatar = await preparePhoto(photo, 400, 0.8);
+      if (coverPhoto) body.cover = await preparePhoto(coverPhoto, 1000, 0.7);
+      else if (coverGone) body.cover = '';
       if (team) {
         const r = await api.adminShop({ phone: forPhone, name: user.name || String(params.nm || ''), shop: body.shop, avatar: body.avatar });
         if (r.pass) setPass(r.pass);
@@ -311,6 +321,7 @@ export default function Boutique() {
       invalidateAds(); // le nom de boutique est recopié sur toutes mes annonces
       if (!old) { created.current = true; AsyncStorage.removeItem(DRAFT_KEY).catch(() => {}); }
       setPhoto(null);
+      setCoverPhoto(null);
       setDone(old ? 'saved' : 'created');
     } catch { notify(t('err')); } finally { setBusy(false); }
   }
@@ -438,6 +449,12 @@ export default function Boutique() {
                     <Text style={[s.label, al]}>{t('logo')}</Text>
                     <Pressable style={[s.chip, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]} onPress={choose}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={t('change')} /></Pressable>
                   </View>
+                </View>
+                <Text style={[s.label, al]}>{t('cover')}</Text>
+                {coverUri ? <Image source={coverUri} style={s.coverPrev} contentFit="cover" /> : null}
+                <View style={[row, { gap: 10 }]}>
+                  <Pressable style={s.chip} onPress={chooseCover}><IconText icon={ImagePlus} rtl={rtl} size={16} style={s.chipTxt} text={coverUri ? t('change') : t('addCover')} /></Pressable>
+                  {coverUri ? <Pressable style={s.chip} onPress={() => { setCoverPhoto(null); setCoverGone(true); }}><Text style={s.chipTxt}>{t('delCover')}</Text></Pressable> : null}
                 </View>
                 <Text style={[s.label, al]}>{t('desc')}</Text>
                 <TextInput style={[s.input, al, { minHeight: 110, textAlignVertical: 'top' }]} value={f.desc} onChangeText={(v) => set({ desc: v })} placeholder={t('descPh')} placeholderTextColor={colors.muted} multiline maxLength={400} />
@@ -826,6 +843,7 @@ const s = StyleSheet.create({
   dayTxt: { fontSize: 14, fontWeight: '700', color: colors.text },
   prevCard: { backgroundColor: colors.white, borderRadius: radius.l, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8, marginTop: 8 },
   prevLogo: { width: 80, height: 80, borderRadius: 14, alignSelf: 'center' },
+  coverPrev: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, backgroundColor: '#EEF5F0' },
   prevFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },
   prevClose: { backgroundColor: colors.primary, borderRadius: radius.m, paddingVertical: 14, alignItems: 'center' },
   prevCloseTxt: { color: '#fff', fontSize: 16, fontWeight: '800' },
