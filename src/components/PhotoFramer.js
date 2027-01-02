@@ -61,6 +61,8 @@ export default function PhotoFramer({ photo, frameW, frameH, round = false, onCh
 
   const pan = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponderCapture: () => true,
+    onMoveShouldSetPanResponderCapture: () => true,
     onPanResponderGrant: () => {
       gesture.current.start = { x: v.current.x, y: v.current.y };
       gesture.current.pinch = null;

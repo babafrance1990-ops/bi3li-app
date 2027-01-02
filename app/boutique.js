@@ -472,7 +472,7 @@ export default function Boutique() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Stack.Screen options={{ title: team ? tn('teamT') : old ? t('editT') : t('createT') }} />
-        <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={[s.wiz, { paddingBottom: footerH + 24 }]} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll style={{ flex: 1 }} scrollEnabled={!framing} contentContainerStyle={[s.wiz, { paddingBottom: footerH + 24 }]} keyboardShouldPersistTaps="handled">
           <View style={s.stepHead}>
             <View style={[s.segRow, row]}>
               {[1, 2, 3].map((n) => <View key={n} style={[s.seg, n <= step && s.segOn]} />)}
