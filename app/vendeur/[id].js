@@ -412,7 +412,7 @@ export default function Vendeur() {
                 <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('callB')}</Text>
               </Pressable>
             ) : <View style={{ flex: 1 }} />}
-            <Pressable onPress={() => { setActOpen(false); setContactOpen(true); }} style={[s.pill, s.pillLight]}>
+            <Pressable onPress={() => { setActOpen(false); sendMsg(); }} style={[s.pill, s.pillLight]}>
               <MessageCircle size={18} color={colors.primaryDark} />
               <Text style={[s.pillTxt, { color: colors.primaryDark }]}>{t('msgShort')}</Text>
             </Pressable>
