@@ -447,20 +447,29 @@ export default function Boutique() {
         <Badge as={done === 'created' ? PartyPopper : CircleCheck} size={80} />
         <Text style={s.okT}>{done === 'created' ? t('created') : t('saved')}</Text>
         <IconText icon={Store} rtl={rtl} center size={20} style={s.okName} text={doneName} />
-        {link && (
-          <Pressable style={[s.okBtn, { backgroundColor: '#25D366' }]} onPress={shareWa}>
-            <Ionicons name="logo-whatsapp" size={24} color="#fff" />
-            <Text style={s.okBtnTxt}>{t('share')}</Text>
+        {/* Actions en icônes rondes, sur une seule ligne, libellé dessous */}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 22, marginTop: 8 }}>
+          {link && (
+            <Pressable onPress={shareWa} style={{ alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: '#25D366', alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="logo-whatsapp" size={26} color="#fff" />
+              </View>
+              <Text style={{ fontSize: 13, color: colors.primaryDark }}>{t('share')}</Text>
+            </Pressable>
+          )}
+          <Pressable onPress={() => router.replace('/vendeur/' + user.id)} style={{ alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="eye-outline" size={26} color="#fff" />
+            </View>
+            <Text style={{ fontSize: 13, color: colors.primaryDark }}>{t('see')}</Text>
           </Pressable>
-        )}
-        <Pressable style={[s.okBtn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/vendeur/' + user.id)}>
-          <Ionicons name="eye-outline" size={22} color="#fff" />
-          <Text style={s.okBtnTxt}>{t('see')}</Text>
-        </Pressable>
-        <Pressable style={[s.okBtn, { backgroundColor: '#F0B93A' }]} onPress={() => setDone(null)}>
-          <Ionicons name="create-outline" size={22} color={colors.primaryDark} />
-          <Text style={[s.okBtnTxt, { color: colors.primaryDark }]}>{lang === 'ar' ? 'تعديل' : 'Modifier'}</Text>
-        </Pressable>
+          <Pressable onPress={() => setDone(null)} style={{ alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: '#F0B93A', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="create-outline" size={26} color={colors.primaryDark} />
+            </View>
+            <Text style={{ fontSize: 13, color: colors.primaryDark }}>{lang === 'ar' ? 'تعديل' : 'Modifier'}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     );
   }
@@ -596,22 +605,18 @@ export default function Boutique() {
       <View style={s.progress}>
         <Text style={[s.progTitle, al]}>{t('complete').replace('{p}', pct)}</Text>
         <View style={s.progBar}><View style={[s.progFill, { width: pct + '%' }]} /></View>
-        {checks.map((c) => (
-          <Pressable key={c.key} onPress={() => goTo(c.key)} style={[s.progRow, row]}>
-            <Ionicons name={c.ok ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={c.ok ? colors.primary : colors.muted} />
-            <Text style={[s.progItem, al]}>{lang === 'ar' ? c.ar : c.fr}</Text>
-          </Pressable>
-        ))}
+        {checks.some((c) => !c.ok) && (
+          <Text style={[s.progItem, al]}>
+            {(lang === 'ar' ? 'ينقص: ' : 'Manque : ') + checks.filter((c) => !c.ok).map((c) => (lang === 'ar' ? c.ar : c.fr)).join(' · ')}
+          </Text>
+        )}
       </View>
       )}
       {old && (
         <>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {!team && old && !old.verified && !!digits(support) && (
-              <Pressable style={[s.btnLight, { flex: 1 }]} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
-            )}
-            <Pressable style={[s.btnLight, { flex: 1 }]} onPress={() => router.push('/vendeur/' + user.id)}><IconText icon={Eye} rtl={rtl} center size={17} style={s.btnLightTxt} text={t('see')} /></Pressable>
-          </View>
+          {!team && old && !old.verified && !!digits(support) && (
+            <Pressable style={s.btnLight} onPress={askVerify}><Text style={s.btnLightTxt}>{t('verifyAsk')}</Text></Pressable>
+          )}
           <Pressable onPress={closeShop}><Text style={[s.link, { color: colors.danger }]}>{team ? t('delShop') : t('close')}</Text></Pressable>
         </>
       )}
