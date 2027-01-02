@@ -15,6 +15,7 @@ import { useAuth } from '../src/auth';
 import { useLang } from '../src/i18n';
 import { notify } from '../src/notify';
 import { cropPhoto, pickPhotos, preparePhoto } from '../src/photos';
+import PhotoFramer from '../src/components/PhotoFramer';
 import { CITY_OPTS, HOOD_OPTS, cityName } from '../src/places';
 import PickSheet from '../src/components/PickSheet';
 import { invalidateAds } from '../src/store';
@@ -202,18 +203,9 @@ export default function Boutique() {
     },
     onPanResponderTerminate: () => { Animated.spring(sheetY, { toValue: 0, useNativeDriver: true }).start(); },
   })).current;
-  const [cropSrc, setCropSrc] = useState(null); // photo en cours de cadrage (couverture 16/9)
+  // Photo choisie, en cours de cadrage sur place : { kind: 'cover' | 'avatar', photo, box }
+  const [framing, setFraming] = useState(null);
   const { width: winW } = useWindowDimensions();
-  const cropStart = useRef({ x: 0, y: 0 });
-  const cropPan = PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onPanResponderGrant: () => { cropStart.current = { x: cropSrc?.x || 0, y: cropSrc?.y || 0 }; },
-    onPanResponderMove: (_, g) => setCropSrc((c) => c && ({
-      ...c,
-      x: Math.min(0, Math.max(c.frameW - c.dispW, cropStart.current.x + g.dx)),
-      y: Math.min(0, Math.max(c.frameH - c.dispH, cropStart.current.y + g.dy)),
-    })),
-  });
   const [footerH, setFooterH] = useState(200); // hauteur des boutons du bas : le contenu passe au-dessus
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null); // 'created' | 'saved'
@@ -362,28 +354,22 @@ export default function Boutique() {
   };
   const askVerify = () => Linking.openURL('https://wa.me/222' + digits(support).slice(-8) + '?text=' + encodeURIComponent(verifyText(old || { name: f.name, city: f.city, hood: f.hood, market: f.market, addr: f.addr, hours: f.hours, wa: f.wa, maps: f.maps })));
 
+  // Comme Facebook : la photo s'affiche directement dans la zone, on la glisse ou on la zoome
   async function choose() {
-    try { const [p] = await pickPhotos('library', 1); if (p) { setPhoto(p); setLogoGone(false); } } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+    try { const [p] = await pickPhotos('library', 1); if (p) setFraming({ kind: 'avatar', photo: p, box: null }); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
   }
   async function chooseCover() {
-    try { const [p] = await pickPhotos('library', 1); if (p) openCrop(p); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
+    try { const [p] = await pickPhotos('library', 1); if (p) setFraming({ kind: 'cover', photo: p, box: null }); } catch (e) { if (e.message === 'permission') notify(t('perm')); }
   }
-  // Cadrage : image centrée dans un cadre 16/9, à faire glisser ensuite
-  function openCrop(p) {
-    const pw = p.width || 1, ph = p.height || 1;
-    const frameW = winW - 32, frameH = Math.round(frameW * 9 / 16);
-    const k = Math.max(frameW / pw, frameH / ph);
-    const dispW = pw * k, dispH = ph * k;
-    setCropSrc({ uri: p.uri, width: pw, height: ph, frameW, frameH, dispW, dispH, x: (frameW - dispW) / 2, y: (frameH - dispH) / 2 });
-  }
-  async function validateCrop() {
-    const c = cropSrc, k = c.dispW / c.width;
-    const originX = Math.max(0, Math.round(-c.x / k)), originY = Math.max(0, Math.round(-c.y / k));
-    const width = Math.min(c.width - originX, Math.round(c.frameW / k)), height = Math.min(c.height - originY, Math.round(c.frameH / k));
+  const onFrame = (box) => setFraming((c) => (c ? { ...c, box } : c));
+  async function validateFraming() {
+    const c = framing;
+    if (!c || !c.box) return;
     try {
-      setCoverPhoto(await cropPhoto(c, { originX, originY, width, height }));
-      setCoverGone(false);
-      setCropSrc(null);
+      const out = await cropPhoto(c.photo, c.box);
+      if (c.kind === 'cover') { setCoverPhoto(out); setCoverGone(false); }
+      else { setPhoto(out); setLogoGone(false); }
+      setFraming(null);
     } catch { notify(t('err')); }
   }
 
@@ -548,6 +534,20 @@ export default function Boutique() {
 
             {step === 3 && (
               <>
+                {framing ? (
+                  <View style={{ gap: 10 }}>
+                    <Text style={[s.label, al]}>{framing.kind === 'cover' ? (lang === 'ar' ? 'ضبط صورة الغلاف' : 'Cadrer la couverture') : (lang === 'ar' ? 'ضبط الصورة الشخصية' : 'Cadrer la photo de profil')}</Text>
+                    <Text style={[{ fontSize: 13, color: colors.muted }, al]}>{lang === 'ar' ? 'اسحب الصورة أو قرّبها لاختيار الجزء الظاهر.' : 'Faites glisser ou pincez la photo pour choisir la partie visible.'}</Text>
+                    <View style={{ alignItems: 'center' }}>
+                      <PhotoFramer key={framing.photo.uri + framing.kind} photo={framing.photo}
+                        frameW={framing.kind === 'cover' ? winW - 36 : 220}
+                        frameH={framing.kind === 'cover' ? Math.round((winW - 36) * 9 / 16) : 220}
+                        round={framing.kind === 'avatar'} onChange={onFrame} />
+                    </View>
+                    <Pressable style={s.btn} onPress={validateFraming}><Text style={s.btnTxt}>{lang === 'ar' ? 'تأكيد' : 'Valider le cadrage'}</Text></Pressable>
+                    <Pressable style={s.btnOutline} onPress={() => setFraming(null)}><Text style={s.btnOutlineTxt}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
+                  </View>
+                ) : null}
                 {/* Couverture, avec la photo de profil qui la chevauche en bas */}
                 <View {...at('cover')} style={{ gap: 10 }}>
                   <Text style={[s.label, al]}>{lang === 'ar' ? 'صور المتجر' : 'Photos de la boutique'}</Text>
@@ -691,22 +691,6 @@ export default function Boutique() {
             </ScrollView>
           </Animated.View>
         </View>
-      </Modal>
-      <Modal visible={!!cropSrc} animationType="slide" onRequestClose={() => setCropSrc(null)}>
-        {cropSrc ? (
-          <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 24, paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }}>
-            <Text style={[s.h, { textAlign: 'center' }]}>{lang === 'ar' ? 'ضبط صورة الغلاف' : 'Cadrer la couverture'}</Text>
-            <Text style={{ fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 6 }}>{lang === 'ar' ? 'اسحب الصورة لاختيار الجزء الظاهر.' : "Faites glisser l'image pour choisir la partie visible."}</Text>
-            <View style={{ marginTop: 24, alignItems: 'center' }}>
-              <View {...cropPan.panHandlers} style={{ width: cropSrc.frameW, height: cropSrc.frameH, borderRadius: radius.m, overflow: 'hidden', backgroundColor: '#000' }}>
-                <Image source={{ uri: cropSrc.uri }} style={{ position: 'absolute', left: cropSrc.x, top: cropSrc.y, width: cropSrc.dispW, height: cropSrc.dispH }} contentFit="cover" />
-              </View>
-            </View>
-            <View style={{ flex: 1 }} />
-            <Pressable style={s.btn} onPress={validateCrop}><Text style={s.btnTxt}>{lang === 'ar' ? 'تأكيد الاقتطاع' : 'Valider le cadrage'}</Text></Pressable>
-            <Pressable style={s.btnOutline} onPress={() => setCropSrc(null)}><Text style={s.btnOutlineTxt}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
-          </View>
-        ) : null}
       </Modal>
       <Modal visible={preview} animationType="slide" onRequestClose={() => setPreview(false)}>
         <ScrollView contentContainerStyle={[s.wrap, { paddingTop: insets.top + 16, paddingBottom: 110 + insets.bottom }]}>
