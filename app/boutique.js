@@ -544,8 +544,6 @@ export default function Boutique() {
                         frameH={framing.kind === 'cover' ? Math.round((winW - 36) * 9 / 16) : 220}
                         round={framing.kind === 'avatar'} onChange={onFrame} />
                     </View>
-                    <Pressable style={s.btn} onPress={validateFraming}><Text style={s.btnTxt}>{lang === 'ar' ? 'تأكيد' : 'Valider le cadrage'}</Text></Pressable>
-                    <Pressable style={s.btnOutline} onPress={() => setFraming(null)}><Text style={s.btnOutlineTxt}>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
                   </View>
                 ) : null}
                 {/* Couverture, avec la photo de profil qui la chevauche en bas */}
@@ -632,6 +630,12 @@ export default function Boutique() {
           </View>
         ) : (
           <View onLayout={(e) => setFooterH(e.nativeEvent.layout.height)} style={[s.footer, { paddingBottom: insets.bottom + 16 }]}>
+            {framing ? (
+              <View style={[s.stepRow, row]}>
+                <Pressable style={[s.btnOutline, { marginTop: 0 }, s.stepBtn]} onPress={() => setFraming(null)}><Text style={s.btnOutlineTxt} numberOfLines={1} adjustsFontSizeToFit>{lang === 'ar' ? 'إلغاء' : 'Annuler'}</Text></Pressable>
+                <Pressable style={[s.btn, { marginTop: 0 }, s.stepBtn, { flex: 1.4 }, !framing.box && { opacity: 0.6 }]} disabled={!framing.box} onPress={validateFraming}><Text style={s.btnTxt} numberOfLines={1} adjustsFontSizeToFit>{lang === 'ar' ? 'تأكيد' : 'Valider'}</Text></Pressable>
+              </View>
+            ) : (<>
             {warn && <Text style={[s.warn, al]}>{t(step === 1 ? 'needStep1' : 'needStep2')}</Text>}
             <View style={[s.stepRow, row]}>
               {step > 1 && <Pressable style={[s.btnLight, s.stepBtn, { flex: 0.8 }]} onPress={() => go(step - 1)}><Text style={s.btnLightTxt} numberOfLines={1} adjustsFontSizeToFit>{t('back')}</Text></Pressable>}
@@ -653,6 +657,7 @@ export default function Boutique() {
                 {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnTxt}>{t('save')}</Text>}
               </Pressable>
             )}
+            </>)}
           </View>
         )}
       <Modal visible={typesOpen} transparent animationType="slide" onRequestClose={closeTypes}>
