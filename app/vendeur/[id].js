@@ -123,7 +123,6 @@ export default function Vendeur() {
   const al = rtl ? { textAlign: 'right' } : null;
   const row = { flexDirection: rtl ? 'row-reverse' : 'row' };
 
-  const [contactOpen, setContactOpen] = useState(false);
   const [tab, setTab] = useState(startTab === 'reels' ? 'reels' : 'ads'); // onglets de la boutique : Annonces | Reels
   const [reels, setReels] = useState(null);
   const [reelsOpen, setReelsOpen] = useState(false);
@@ -169,7 +168,6 @@ export default function Vendeur() {
   const contactAd = (ads || [])[0];
   const contactPhone = String(contactAd?.phone || '').replace(/[^0-9]/g, '');
   async function sendMsg() {
-    setContactOpen(false);
     if (!user) { router.push('/connexion'); return; }
     if (!contactAd) { notify(t('noMsg')); return; }
     try {
@@ -178,7 +176,6 @@ export default function Vendeur() {
     } catch (e) { notify(e.code === 'own_ad' ? (lang === 'ar' ? 'هذا إعلانك.' : 'C’est votre annonce.') : t('err')); }
   }
   function callSeller() {
-    setContactOpen(false);
     if (!contactPhone) return;
     api.contact(contactAd.id, 'call').catch(() => {});
     Linking.openURL('tel:+222' + contactPhone).catch(() => {});
@@ -543,19 +540,6 @@ export default function Vendeur() {
         {reelsOpen !== false && <ReelsScreen sellerId={id} startAt={reelsOpen} onBack={() => setReelsOpen(false)} initialList={reels || undefined} />}
       </Modal>
 
-      {/* Feuille Contacter : message ou appel */}
-      <Modal visible={contactOpen} transparent animationType="fade" onRequestClose={() => setContactOpen(false)}>
-        <Pressable style={s.overlay} onPress={() => setContactOpen(false)}>
-          <Pressable style={s.sheet} onPress={() => {}}>
-            <Text style={s.sheetT}>{t('contactT', { n: name })}</Text>
-            <Pressable style={[s.btn, s.btnMain]} onPress={sendMsg}><Text style={s.btnTxt}>{t('msgB')}</Text></Pressable>
-            {!!contactPhone && (
-              <Pressable style={[s.btn, s.btnMain]} onPress={callSeller}><Text style={s.btnTxt}>{t('callB')}</Text></Pressable>
-            )}
-            <Pressable style={[s.btn, s.btnLight]} onPress={() => setContactOpen(false)}><Text style={[s.btnTxt, { color: colors.primaryDark }]}>{t('cancel')}</Text></Pressable>
-          </Pressable>
-        </Pressable>
-      </Modal>
 
       {/* Écrire un avis */}
       <Modal visible={!!rating} transparent animationType="fade" onRequestClose={() => setRating(null)}>
